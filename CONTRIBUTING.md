@@ -293,7 +293,7 @@ version documented by the dashboard.
 
 ## Installer and releases
 
-To cut a release, follow [RELEASING.md](RELEASING.md). The notes below are for
+To cut a release, follow [RELEASE.md](RELEASE.md). The notes below are for
 changing the installer or the release workflow.
 
 - The CI package job validates installer changes with
