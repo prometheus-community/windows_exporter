@@ -3,10 +3,11 @@
 Humans and agents follow the same rules. Read [CONTRIBUTING.md](CONTRIBUTING.md)
 before making any change and follow it, in particular:
 
-* [Pull Request Checklist](CONTRIBUTING.md#pull-request-checklist)
 * [Development and checks](CONTRIBUTING.md#development-and-checks)
 * [Collector implementation rules](CONTRIBUTING.md#collector-implementation-rules)
 * [Dashboards, rules and runbooks](CONTRIBUTING.md#dashboards-rules-and-runbooks)
+* [Installer and releases](CONTRIBUTING.md#installer-and-releases)
+* [Pull Request Checklist](CONTRIBUTING.md#pull-request-checklist)
 * [AI Guidance](CONTRIBUTING.md#ai-guidance)
 
 Also read any `AGENTS.md` in the area you edit; see
@@ -14,8 +15,8 @@ Also read any `AGENTS.md` in the area you edit; see
 
 ## Agent-specific notes
 
-* Do not add yourself as a co-author or add any assisted-by, co-developed-by or
-  similar trailer to commits.
+* Do not add yourself as a co-author or add any `Assisted-by`, `Co-developed-by` or
+  similar trailer to commits (see [AI Guidance](CONTRIBUTING.md#ai-guidance)).
 * Leave the commit message and replies to review comments to the human author,
   and remind them to disclose AI use in the PR description.
 * When working for a maintainer, apply the
@@ -24,8 +25,22 @@ Also read any `AGENTS.md` in the area you edit; see
 * Keep the guidance accurate when an authorized change reveals a useful
   convention or pitfall. Put rules that apply to every contributor in
   `CONTRIBUTING.md`, component details in the scoped `AGENTS.md` of that
-  directory (create one when needed), and the background below in this file.
+  directory (create one when needed), and repository background in this file.
   Keep `CLAUDE.md` and other tool-specific files as pointers.
+
+## How the collector rules were written
+
+The [collector implementation rules](CONTRIBUTING.md#collector-implementation-rules)
+draw on the latest 150 PRs reviewed for this guide (#2451 through
+#2602, including open and closed proposals). Representative merged changes are
+[scrape lifecycle #2541](https://github.com/prometheus-community/windows_exporter/pull/2541),
+[filtered ownership #2587](https://github.com/prometheus-community/windows_exporter/pull/2587),
+[PDH types and validity #2543](https://github.com/prometheus-community/windows_exporter/pull/2543),
+[MI return values #2537](https://github.com/prometheus-community/windows_exporter/pull/2537),
+[native COM #2551](https://github.com/prometheus-community/windows_exporter/pull/2551)
+and [joined collection errors #2574](https://github.com/prometheus-community/windows_exporter/pull/2574).
+Check the current source and PR status before treating an open proposal as
+implemented behavior.
 
 The rest of this file is background on the repository that the rules in
 `CONTRIBUTING.md` build on.
@@ -58,55 +73,8 @@ their runtime behavior.
   dashboards, [`contrib/monitoring`](contrib/monitoring) the rendered Prometheus
   rules and alerts; [`docs/runbooks`](docs/runbooks) documents the alerts.
 - [`installer`](installer), [`docs/kubernetes`](docs/kubernetes) and [`tools`](tools): MSI
-  packaging, deployment examples, CI fixtures and end-to-end helpers. The CI
-  package job validates installer changes with
-  [`tools/test-installer.ps1`](tools/test-installer.ps1), which installs the
-  service for real. Never run it on a developer machine. Never upgrade from a
-  0.31.x package there: its `taskkill /T` follows stale parent process IDs and
-  can kill the runner agent, which fails the job with "The hosted runner lost
-  communication with the server" and no logs.
-- The default `config.yaml` is created by the `CreateConfigFile` custom action,
-  not by a component, so Windows Installer never removes it. The package
-  creates it only when not uninstalling and deletes it on a full uninstall
-  (not an upgrade) only while it is still empty, so user configuration stays.
-- The installer remembers its settings properties in
-  `HKLM\SOFTWARE\prometheus-community\windows_exporter` (component `C_Settings`
-  in [`installer/main.wxs`](installer/main.wxs)). `RegistrySearch` reads them
-  into `REMEMBERED_*` and guarded `SetProperty` actions restore each one that
-  is not on the command line, in the UI sequence and, unless the UI already
-  did it (`SETTINGS_RESTORED`), in the execute sequence. Properties with a
-  default (`LISTEN_PORT`, `CONFIG_FILE`) must not have a `Value` in the
-  `Property` table, or nothing is ever restored: their defaults are set after
-  the restore. A new settings property must be added to both `foreach` lists.
-  Never remember `SERVICE_PASSWORD`.
-- Release builds give the executable and the MSI a numeric four-part version
-  computed in the CI build job (`output/FILE_VERSION`): the fourth field is N
-  for `alpha.N`/`beta.N`, 100+N for `rc.N` and 1000 for the release, so MDM
-  tools that compare file versions update from one beta to the next and to the
-  final release. Windows Installer itself ignores the fourth field.
-- A release is built once, by the CI run for its tag: a tag push, or the
-  dispatch that the Create tag workflow
-  ([`tag.yml`](.github/workflows/tag.yml)) starts after creating the tag with
-  `GITHUB_TOKEN`, which cannot trigger the push run itself. That run pushes the
-  container images and creates a draft release with the same signed
-  executables; a maintainer publishes it. Releases are immutable once
-  published, so never upload assets after publishing, and never let a second
-  run build the same tag. Start releases only with that workflow or a tag push,
-  never by creating a release with a new tag in the GitHub UI.
-- Release signing sends only the two MSIs to SignPath. The installer artifact
-  configuration in the SignPath portal (not in this repository) must deep-sign
-  `windows_exporter.exe` inside each package before signing the package.
-  [`installer/extract-executable.ps1`](installer/extract-executable.ps1) then
-  takes the executable out of the signed MSI for the release assets and the
-  container image, and the package job fails unless both files carry a valid
-  signature from the same certificate. With the `test-signing` policy
-  (`vars.SIGNPATH_SIGNING_POLICY_SLUG`) the root of that certificate is not
-  trusted on the runner, so the job accepts an untrusted root, and nothing
-  else, for that policy only. Unsigned builds check that the extracted
-  executable is the built one.
-  It unpacks the cabinet with 7-Zip: `expand.exe` copies the WiX cabinet as a
-  plain file, and the libarchive `tar.exe` of Windows fails on some of its LZX
-  blocks.
+  packaging, deployment examples, CI fixtures and end-to-end helpers; see
+  [Installer and releases](CONTRIBUTING.md#installer-and-releases).
 
 ## Windows protocol specifications
 

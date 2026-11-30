@@ -1,6 +1,6 @@
 # nsi headers
 
-Read the root [`AGENTS.md`](../../../AGENTS.md) first.
+Read [`CONTRIBUTING.md`](../../../CONTRIBUTING.md) and the root [`AGENTS.md`](../../../AGENTS.md) first.
 
 `nsi.dll` is the client of the network store interface (NSI), the store
 behind the IP Helper API and `netsh int ipv4|ipv6`. Microsoft does not

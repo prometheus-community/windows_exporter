@@ -1,6 +1,7 @@
 # Mixin instructions
 
-Read the root [`AGENTS.md`](../../AGENTS.md) first. This file covers
+Read [`CONTRIBUTING.md`](../../CONTRIBUTING.md#dashboards-rules-and-runbooks)
+and the root [`AGENTS.md`](../../AGENTS.md) first. This file covers
 `contrib/mixin`: Jsonnet recording rules, alerts and dashboard sources.
 [`README.md`](README.md) documents the configuration and the generated rules;
 keep it in sync with every change.

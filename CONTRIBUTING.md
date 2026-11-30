@@ -15,8 +15,9 @@ the help of AI tools. AI agents read the same rules through
 * If you plan to do something more involved, first discuss your ideas
   as [github issue](https://github.com/prometheus-community/windows_exporter/issues).
   This will avoid unnecessary work and surely give you and us a good deal
-  of inspiration. New collectors are unlikely to be accepted, since the
-  `performancecounter` collector is the preferred way to collect metrics.
+  of inspiration. New collectors need discussion with maintainers first and
+  are unlikely to be accepted: prefer the configurable `performancecounter`
+  collector where it can provide the requested metrics.
 
 * Relevant coding style guidelines are the [Go Code Review
   Comments](https://code.google.com/p/go-wiki/wiki/CodeReviewComments)
@@ -58,40 +59,6 @@ make lint
 If it reports an issue and you think that the warning needs to be disregarded or is a false-positive, you can add a special comment `//nolint:linter1[,linter2,...]` before the offending line. Use this sparingly though, fixing the code to comply with the linter's recommendation is in general the preferred course of action. See [this section of the golangci-lint documentation](https://golangci-lint.run/usage/false-positives/#nolint-directive) for more information.
 
 All our issues are regularly tagged so that you can also filter down the issues involving the components you want to work on. For our labeling policy refer [the wiki page](https://github.com/prometheus/prometheus/wiki/Label-Names-and-Descriptions).
-
-## Pull Request Checklist
-
-* Branch from the main branch and, if needed, rebase to the current main branch before submitting your pull request. If it doesn't merge cleanly with main you may be asked to rebase your changes.
-
-* Commits should be as small as possible, while ensuring that each commit is correct independently (i.e., each commit should compile and pass tests).
-
-* The PR title should be of the format: `subsystem: what this PR does` (for example, `cpu: Add support for thing` or `docs: fix typo`).
-
-* If your patch is not getting reviewed or you need a specific person to review it, you can @-reply a reviewer asking for a review in the pull request or a comment.
-
-* Add tests relevant to the fixed bug or new feature.
-
-* Preserve unrelated local changes; use a separate worktree when needed.
-
-* Follow [`.github/PULL_REQUEST_TEMPLATE.md`](.github/PULL_REQUEST_TEMPLATE.md).
-  The title format is checked by
-  [`.github/workflows/pr-check.yaml`](.github/workflows/pr-check.yaml).
-  Explain the problem, resulting behavior and validation, including any limits
-  and skipped checks.
-
-### Pull request labels
-
-Before merging, maintainers apply at least one label from
-[`.github/release.yml`](.github/release.yml). Contributors don't need to.
-
-- `💥 breaking-change`: breaking changes
-- `✨ enhancement`: user-visible functionality
-- `🐞 bug`: fixes
-- `🛠️ dependencies`: dependency updates
-- `📖 docs`: documentation
-- `chore`: internal performance work, tests, CI, or maintenance
-
-Add `💥 breaking-change` alongside any other applicable label.
 
 ## Development and checks
 
@@ -277,17 +244,6 @@ exercised a live Windows role.
   mtime indicates accepted input; a producer's last-success timestamp indicates
   data freshness. Use emitted exporter/collector signals in alert examples.
 
-These rules draw on the latest 150 PRs reviewed for this guide (#2451 through
-#2602, including open and closed proposals). Representative merged changes are
-[scrape lifecycle #2541](https://github.com/prometheus-community/windows_exporter/pull/2541),
-[filtered ownership #2587](https://github.com/prometheus-community/windows_exporter/pull/2587),
-[PDH types and validity #2543](https://github.com/prometheus-community/windows_exporter/pull/2543),
-[MI return values #2537](https://github.com/prometheus-community/windows_exporter/pull/2537),
-[native COM #2551](https://github.com/prometheus-community/windows_exporter/pull/2551)
-and [joined collection errors #2574](https://github.com/prometheus-community/windows_exporter/pull/2574).
-Check the current source and PR status before treating an open proposal as
-implemented behavior.
-
 ## Dashboards, rules and runbooks
 
 Read [`contrib/mixin/README.md`](contrib/mixin/README.md) and
@@ -335,6 +291,57 @@ handle zero denominators. Keep optional-role alerts configurable and provide a
 runbook for each alert. Check required collector availability and the Grafana
 version documented by the dashboard.
 
+## Installer and releases
+
+- The CI package job validates installer changes with
+  [`tools/test-installer.ps1`](tools/test-installer.ps1), which installs the
+  service for real. Never run it on a developer machine. Never upgrade from a
+  0.31.x package there: its `taskkill /T` follows stale parent process IDs and
+  can kill the runner agent, which fails the job with "The hosted runner lost
+  communication with the server" and no logs.
+- The default `config.yaml` is created by the `CreateConfigFile` custom action,
+  not by a component, so Windows Installer never removes it. The package
+  creates it only when not uninstalling and deletes it on a full uninstall
+  (not an upgrade) only while it is still empty, so user configuration stays.
+- The installer remembers its settings properties in
+  `HKLM\SOFTWARE\prometheus-community\windows_exporter` (component `C_Settings`
+  in [`installer/main.wxs`](installer/main.wxs)). `RegistrySearch` reads them
+  into `REMEMBERED_*` and guarded `SetProperty` actions restore each one that
+  is not on the command line, in the UI sequence and, unless the UI already
+  did it (`SETTINGS_RESTORED`), in the execute sequence. Properties with a
+  default (`LISTEN_PORT`, `CONFIG_FILE`) must not have a `Value` in the
+  `Property` table, or nothing is ever restored: their defaults are set after
+  the restore. A new settings property must be added to both `foreach` lists.
+  Never remember `SERVICE_PASSWORD`.
+- Release builds give the executable and the MSI a numeric four-part version
+  computed in the CI build job (`output/FILE_VERSION`): the fourth field is N
+  for `alpha.N`/`beta.N`, 100+N for `rc.N` and 1000 for the release, so MDM
+  tools that compare file versions update from one beta to the next and to the
+  final release. Windows Installer itself ignores the fourth field.
+- A release is built once, by the CI run for its tag: a tag push, or the
+  dispatch that the Create tag workflow
+  ([`tag.yml`](.github/workflows/tag.yml)) starts after creating the tag with
+  `GITHUB_TOKEN`, which cannot trigger the push run itself. That run pushes the
+  container images and creates a draft release with the same signed
+  executables; a maintainer publishes it. Releases are immutable once
+  published, so never upload assets after publishing, and never let a second
+  run build the same tag. Start releases only with that workflow or a tag push,
+  never by creating a release with a new tag in the GitHub UI.
+- Release signing sends only the two MSIs to SignPath. The installer artifact
+  configuration in the SignPath portal (not in this repository) must deep-sign
+  `windows_exporter.exe` inside each package before signing the package.
+  [`installer/extract-executable.ps1`](installer/extract-executable.ps1) then
+  takes the executable out of the signed MSI for the release assets and the
+  container image, and the package job fails unless both files carry a valid
+  signature from the same certificate. With the `test-signing` policy
+  (`vars.SIGNPATH_SIGNING_POLICY_SLUG`) the root of that certificate is not
+  trusted on the runner, so the job accepts an untrusted root, and nothing
+  else, for that policy only. Unsigned builds check that the extracted
+  executable is the built one.
+  It unpacks the cabinet with 7-Zip: `expand.exe` copies the WiX cabinet as a
+  plain file, and the libarchive `tar.exe` of Windows fails on some of its LZX
+  blocks.
+
 ## Dependency management
 
 The Prometheus project uses [Go modules](https://golang.org/cmd/go/#hdr-Modules__module_versions__and_more) to manage dependencies on external packages.
@@ -366,8 +373,43 @@ that component: PDH counter dumps with types and units, Windows API pitfalls
 and debugging techniques. They are written for humans and AI agents alike.
 Read the one for the area you change, and update it when a change establishes
 a useful implementation detail or debugging technique. Background on the
-source layout, the installer, releases and debugging is in the root
+source layout, debugging and live validation is in the root
 [AGENTS.md](AGENTS.md).
+
+## Pull Request Checklist
+
+* Branch from the current upstream main branch and, if needed, rebase to the current main branch before submitting your pull request. If it doesn't merge cleanly with main you may be asked to rebase your changes.
+
+* Commits should be as small as possible, while ensuring that each commit is correct independently (i.e., each commit should compile and pass tests).
+
+* The PR title should be of the format: `subsystem: what this PR does` (for example, `cpu: Add support for thing` or `docs: fix typo`). The subsystem is a collector or package directory name or one of `docs`, `ci`, `fix`, `feat`, `chore`, `mixin` and `revert`, optionally with a scope such as `mixin(dashboard):`.
+
+* If your patch is not getting reviewed or you need a specific person to review it, you can @-reply a reviewer asking for a review in the pull request or a comment.
+
+* Add tests relevant to the fixed bug or new feature.
+
+* Preserve unrelated local changes; use a separate worktree when needed.
+
+* Follow [`.github/PULL_REQUEST_TEMPLATE.md`](.github/PULL_REQUEST_TEMPLATE.md).
+  The title format is checked by
+  [`.github/workflows/pr-check.yaml`](.github/workflows/pr-check.yaml).
+  Explain the problem, resulting behavior and validation, including any limits
+  and skipped checks.
+
+### Pull request labels
+
+Before merging, maintainers apply at least one label from
+[`.github/release.yml`](.github/release.yml). Contributors don't need to;
+the required labels check stays red until a maintainer has labeled the PR.
+
+- `💥 breaking-change`: breaking changes
+- `✨ enhancement`: user-visible functionality
+- `🐞 bug`: fixes
+- `🛠️ dependencies`: dependency updates
+- `📖 docs`: documentation
+- `chore`: internal performance work, tests, CI, or maintenance
+
+Add `💥 breaking-change` alongside any other applicable label.
 
 ## AI Guidance
 
@@ -378,7 +420,7 @@ including "This PR was written in part with the assistance of generative AI,"
 in the PR description is sufficient.
 
 Listing AI tooling as a co-author, co-signing commits using an AI tool, or
-using the assisted-by, co-developed or similar commit trailer is not allowed.
+using the `Assisted-by`, `Co-developed-by` or similar commit trailer is not allowed.
 
 The commit message or the PR description is the primary way in which you
 communicate the intention of a pull request to maintainers and other
