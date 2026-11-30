@@ -32,10 +32,15 @@ and `CODE_SIGN_PASSWORD`). The SignPath settings are described in
 - A failure that needs no code change (a flaky job, a missed or rejected
   SignPath approval, a missing secret): re-run the failed jobs of the same CI
   run. A re-run replaces the assets of its draft.
-- A failure that needs a code change: a re-run builds the old commit again.
-  Until the release is published, the tag is not locked: delete the draft
-  release and the tag, merge the fix, and create the tag again. The next CI
-  run overwrites the container images of that version. A new version, such as
-  the next `-rc.N`, works too.
+- A failure that needs a code change: a re-run builds the old commit again,
+  so merge the fix and release a new version, such as the next `-rc.N` or
+  patch version.
 - Once a release is published, its tag can no longer be moved or deleted, and
   CI refuses to rebuild it. Release a new version instead.
+
+### Disaster recovery
+
+Until the release is published, its tag is not locked. If a version must not
+be skipped, delete the draft release and the tag, merge the fix and create the
+tag again on the fixed commit. The new CI run overwrites the container images
+already pushed for that version.
