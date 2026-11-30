@@ -3,6 +3,7 @@
 # Maintainers
 
 * Ben Reedy <breed808@breed808.com> @breed808
+* Dominik Eisenberg <dominik.eisenberg@beiersdorf.com> @dominik-esb
 * Jan-Otto Kröpke <mail@jkroepke.de> @jkroepke
 
 ## Emeritus
