@@ -293,6 +293,9 @@ version documented by the dashboard.
 
 ## Installer and releases
 
+To cut a release, follow [RELEASING.md](RELEASING.md). The notes below are for
+changing the installer or the release workflow.
+
 - The CI package job validates installer changes with
   [`tools/test-installer.ps1`](tools/test-installer.ps1), which installs the
   service for real. Never run it on a developer machine. Never upgrade from a
