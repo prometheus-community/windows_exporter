@@ -327,7 +327,15 @@ version documented by the dashboard.
   published, so never upload assets after publishing, and never let a second
   run build the same tag. Start releases only with that workflow or a tag push,
   never by creating a release with a new tag in the GitHub UI.
-- Release signing sends only the two MSIs to SignPath. The installer artifact
+- The repository variable `SIGNPATH_ENABLED` selects the release signer. Set
+  to `true`, releases are signed by SignPath as described below. Otherwise the
+  package job signs both executables and then both MSIs in place with the
+  self-signed certificate ([`installer/codesign.cer`](installer/codesign.cer),
+  secrets `CODE_SIGN_KEY` and `CODE_SIGN_PASSWORD`), so the MSI carries the
+  signed executable. Both modes take the release executable from the MSI with
+  the same script, and the self-signed mode accepts the untrusted root of that
+  certificate only.
+- Release signing with SignPath sends only the two MSIs. The installer artifact
   configuration in the SignPath portal (not in this repository) must deep-sign
   `windows_exporter.exe` inside each package before signing the package.
   [`installer/extract-executable.ps1`](installer/extract-executable.ps1) then

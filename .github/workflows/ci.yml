@@ -220,6 +220,51 @@ jobs:
           Get-ChildItem -Path output
           "VERSION=$Version" | Out-File -FilePath $env:GITHUB_OUTPUT -Append
 
+      # Without SignPath (vars.SIGNPATH_ENABLED is not 'true'), releases are
+      # signed with the self-signed certificate (installer/codesign.cer). The
+      # executable is signed in place before it is packaged, so the MSI carries
+      # the signed executable and it is extracted from the MSI below, as with
+      # SignPath.
+      - name: Sign executables with the self-signed certificate
+        id: self-sign-executables
+        if: &self_sign_release ${{ github.repository == 'prometheus-community/windows_exporter' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch') && startsWith(github.ref, 'refs/tags/v') && vars.SIGNPATH_ENABLED != 'true' }}
+        run: |
+          $ErrorActionPreference = "Stop"
+          $Version = Get-Content output\VERSION
+
+          $b64      = $env:CODE_SIGN_KEY
+          $filename = 'windows_exporter_CodeSign.pfx'
+
+          $bytes = [Convert]::FromBase64String($b64)
+          [IO.File]::WriteAllBytes($filename, $bytes)
+
+          $basePath = "C:\Program Files (x86)\Windows Kits\10\bin"
+          $latestSigntool = Get-ChildItem -Path $basePath -Directory |
+          Where-Object { $_.Name -match "^\d+\.\d+\.\d+\.\d+$" } |
+          Sort-Object { [Version]$_.Name } -Descending |
+          Select-Object -First 1 |
+          ForEach-Object { Join-Path $_.FullName "x64\signtool.exe" }
+
+          if (Test-Path $latestSigntool) {
+            Write-Output $latestSigntool
+          } else {
+            throw "signtool.exe not found"
+          }
+
+          try {
+            foreach($Arch in "amd64", "arm64") {
+              & $latestSigntool sign /v /tr "http://timestamp.digicert.com" /d "Prometheus exporter for Windows machines" /td SHA256 /fd SHA256 /a /f "windows_exporter_CodeSign.pfx" /p $env:CODE_SIGN_PASSWORD "output\windows_exporter-$Version-$Arch.exe"
+              if ($LASTEXITCODE -ne 0) {
+                throw "signtool failed for windows_exporter-$Version-$Arch.exe"
+              }
+            }
+          } finally {
+            Remove-Item windows_exporter_CodeSign.pfx
+          }
+        env:
+          CODE_SIGN_KEY: ${{ secrets.CODE_SIGN_KEY }}
+          CODE_SIGN_PASSWORD: ${{ secrets.CODE_SIGN_PASSWORD }}
+
       - name: Install WiX
         run: dotnet tool install --global wix --version 5.0.2
 
@@ -243,21 +288,61 @@ jobs:
           Move-Item installer\*.msi output\
           Get-ChildItem -Path output\
 
+      - name: Sign installers with the self-signed certificate
+        id: self-sign-installers
+        if: *self_sign_release
+        run: |
+          $ErrorActionPreference = "Stop"
+          $Version = Get-Content output\VERSION
+
+          $b64      = $env:CODE_SIGN_KEY
+          $filename = 'windows_exporter_CodeSign.pfx'
+
+          $bytes = [Convert]::FromBase64String($b64)
+          [IO.File]::WriteAllBytes($filename, $bytes)
+
+          $basePath = "C:\Program Files (x86)\Windows Kits\10\bin"
+          $latestSigntool = Get-ChildItem -Path $basePath -Directory |
+          Where-Object { $_.Name -match "^\d+\.\d+\.\d+\.\d+$" } |
+          Sort-Object { [Version]$_.Name } -Descending |
+          Select-Object -First 1 |
+          ForEach-Object { Join-Path $_.FullName "x64\signtool.exe" }
+
+          if (Test-Path $latestSigntool) {
+            Write-Output $latestSigntool
+          } else {
+            throw "signtool.exe not found"
+          }
+
+          try {
+            foreach($Arch in "amd64", "arm64") {
+              & $latestSigntool sign /v /tr "http://timestamp.digicert.com" /d "Prometheus exporter for Windows machines" /td SHA256 /fd SHA256 /a /f "windows_exporter_CodeSign.pfx" /p $env:CODE_SIGN_PASSWORD "output\windows_exporter-$Version-$Arch.msi"
+              if ($LASTEXITCODE -ne 0) {
+                throw "signtool failed for windows_exporter-$Version-$Arch.msi"
+              }
+            }
+          } finally {
+            Remove-Item windows_exporter_CodeSign.pfx
+          }
+        env:
+          CODE_SIGN_KEY: ${{ secrets.CODE_SIGN_KEY }}
+          CODE_SIGN_PASSWORD: ${{ secrets.CODE_SIGN_PASSWORD }}
+
       - name: upload unsigned installers
         id: unsigned-installers
-        if: &sign_release ${{ github.repository == 'prometheus-community/windows_exporter' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch') && startsWith(github.ref, 'refs/tags/v') }}
+        if: &signpath_release ${{ github.repository == 'prometheus-community/windows_exporter' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch') && startsWith(github.ref, 'refs/tags/v') && vars.SIGNPATH_ENABLED == 'true' }}
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: unsigned-installers
           path: output/*.msi
           retention-days: 1
 
-      # Only the MSI goes to SignPath. Its artifact configuration deep-signs
+      # With vars.SIGNPATH_ENABLED set to 'true', only the MSI goes to SignPath. Its artifact configuration deep-signs
       # windows_exporter.exe inside each package before it signs the package,
       # so the standalone executable is extracted from the signed MSI below.
       - name: Sign installer artifacts
         id: sign-installers
-        if: *sign_release
+        if: *signpath_release
         uses: signpath/github-action-submit-signing-request@f6d04783b4569d051e0c80105fe66e82819d0092 # v3.0
         with:
           api-token: ${{ secrets.SIGNPATH_API_TOKEN }}
@@ -277,25 +362,27 @@ jobs:
       # MSI, so the executable users download is the one the package installs.
       - name: Stage release artifacts
         env:
-          SIGNED: ${{ steps.sign-installers.outcome == 'success' }}
+          SIGNPATH_SIGNED: ${{ steps.sign-installers.outcome == 'success' }}
+          SELF_SIGNED: ${{ steps.self-sign-installers.outcome == 'success' }}
           SIGNING_POLICY: ${{ vars.SIGNPATH_SIGNING_POLICY_SLUG }}
         run: |
           $ErrorActionPreference = "Stop"
           $Version = Get-Content output\VERSION
           New-Item -ItemType Directory -Force output\final | Out-Null
+          $SelfSignedThumbprint = [Security.Cryptography.X509Certificates.X509Certificate2]::new((Resolve-Path installer\codesign.cer).Path).Thumbprint
 
           foreach($Arch in "amd64", "arm64") {
             $Name = "windows_exporter-$Version-$Arch"
-            if ($env:SIGNED -eq 'true') {
+            if ($env:SIGNPATH_SIGNED -eq 'true') {
               Copy-Item "output\signed\$Name.msi" output\final\ -ErrorAction Stop
             } else {
-              # Fork pull requests and other unsigned builds.
+              # Self-signed releases, signed in place, and unsigned builds.
               Copy-Item "output\$Name.msi" output\final\ -ErrorAction Stop
             }
 
             .\installer\extract-executable.ps1 -Msi "output\final\$Name.msi" -Destination "output\final\$Name.exe"
 
-            if ($env:SIGNED -eq 'true') {
+            if ($env:SIGNPATH_SIGNED -eq 'true' -or $env:SELF_SIGNED -eq 'true') {
               # A configuration that signs only the package would ship an
               # unsigned executable.
               $Thumbprints = foreach($Extension in "msi", "exe") {
@@ -307,9 +394,9 @@ jobs:
                   throw "$File is not signed: $($Signature.Status) $($Signature.StatusMessage)"
                 }
                 if ($Signature.Status -ne 'Valid') {
-                  # The test-signing policy signs with a certificate whose
-                  # root the runner does not trust. Accept that, and only
-                  # that, for it.
+                  # The self-signed certificate and the certificate of the
+                  # SignPath test-signing policy have a root the runner does
+                  # not trust. Accept that, and only that, for them.
                   $Chain = [Security.Cryptography.X509Certificates.X509Chain]::new()
                   $Chain.ChainPolicy.RevocationMode = 'NoCheck'
                   # Code signing usage, and the intermediate certificates
@@ -325,18 +412,27 @@ jobs:
                   }
                   [void]$Chain.Build($Signature.SignerCertificate)
                   $Problems = @($Chain.ChainStatus | Where-Object Status -ne 'UntrustedRoot')
-                  if ($env:SIGNING_POLICY -ne 'test-signing' -or $Problems) {
+                  $UntrustedRootAllowed = $env:SELF_SIGNED -eq 'true' -or $env:SIGNING_POLICY -eq 'test-signing'
+                  if (-not $UntrustedRootAllowed -or $Problems) {
                     throw "$File signature does not verify: $($Signature.StatusMessage) $($Problems.StatusInformation)"
                   }
-                  Write-Host "::warning::$File is signed by $($Signature.SignerCertificate.Subject), whose root is not trusted (test-signing policy)"
+                  if ($env:SIGNPATH_SIGNED -eq 'true') {
+                    Write-Host "::warning::$File is signed by $($Signature.SignerCertificate.Subject), whose root is not trusted (test-signing policy)"
+                  }
+                }
+                if ($env:SELF_SIGNED -eq 'true' -and $Signature.SignerCertificate.Thumbprint -ne $SelfSignedThumbprint) {
+                  throw "$File is not signed by installer\codesign.cer: $($Signature.SignerCertificate.Subject)"
                 }
                 $Signature.SignerCertificate.Thumbprint
               }
               if (@($Thumbprints | Select-Object -Unique).Count -ne 1) {
                 throw "$Name.msi and $Name.exe are signed by different certificates"
               }
-            } else {
-              # Without signing, the package must carry the built executable unchanged.
+            }
+
+            if ($env:SIGNPATH_SIGNED -ne 'true') {
+              # Without SignPath, the package must carry the built executable
+              # unchanged, signed in place for self-signed releases.
               $Built = (Get-FileHash -Algorithm SHA256 "output\$Name.exe").Hash
               $Extracted = (Get-FileHash -Algorithm SHA256 "output\final\$Name.exe").Hash
               if ($Built -ne $Extracted) {
