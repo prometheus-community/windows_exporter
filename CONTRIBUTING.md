@@ -329,8 +329,8 @@ version documented by the dashboard.
   never by creating a release with a new tag in the GitHub UI.
 - The repository variable `SIGNPATH_ENABLED` selects the release signer. Set
   to `true`, releases are signed by SignPath as described below. Otherwise the
-  package job of a `v*` tag build signs both executables and then both MSIs in place with the
-  self-signed certificate ([`installer/codesign.cer`](installer/codesign.cer),
+  package job of a `v*` tag build signs both executables and then both MSIs
+  in place with the self-signed certificate ([`installer/codesign.cer`](installer/codesign.cer),
   secrets `CODE_SIGN_KEY` and `CODE_SIGN_PASSWORD`), so the MSI carries the
   signed executable. Both modes take the release executable from the MSI with
   the same script, and the self-signed mode accepts the untrusted root of that
