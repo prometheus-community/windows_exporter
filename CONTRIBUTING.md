@@ -329,7 +329,7 @@ version documented by the dashboard.
   never by creating a release with a new tag in the GitHub UI.
 - The repository variable `SIGNPATH_ENABLED` selects the release signer. Set
   to `true`, releases are signed by SignPath as described below. Otherwise the
-  package job signs both executables and then both MSIs in place with the
+  package job of a `v*` tag build signs both executables and then both MSIs in place with the
   self-signed certificate ([`installer/codesign.cer`](installer/codesign.cer),
   secrets `CODE_SIGN_KEY` and `CODE_SIGN_PASSWORD`), so the MSI carries the
   signed executable. Both modes take the release executable from the MSI with
@@ -344,8 +344,8 @@ version documented by the dashboard.
   signature from the same certificate. With the `test-signing` policy
   (`vars.SIGNPATH_SIGNING_POLICY_SLUG`) the root of that certificate is not
   trusted on the runner, so the job accepts an untrusted root, and nothing
-  else, for that policy only. Unsigned builds check that the extracted
-  executable is the built one.
+  else, for that policy only. Builds without SignPath check that the
+  extracted executable is the built one.
   It unpacks the cabinet with 7-Zip: `expand.exe` copies the WiX cabinet as a
   plain file, and the libarchive `tar.exe` of Windows fails on some of its LZX
   blocks.

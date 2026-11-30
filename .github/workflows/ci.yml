@@ -232,11 +232,9 @@ jobs:
           $ErrorActionPreference = "Stop"
           $Version = Get-Content output\VERSION
 
-          $b64      = $env:CODE_SIGN_KEY
-          $filename = 'windows_exporter_CodeSign.pfx'
-
-          $bytes = [Convert]::FromBase64String($b64)
-          [IO.File]::WriteAllBytes($filename, $bytes)
+          if (-not $env:CODE_SIGN_KEY -or -not $env:CODE_SIGN_PASSWORD) {
+            throw "The CODE_SIGN_KEY and CODE_SIGN_PASSWORD secrets are required without SignPath"
+          }
 
           $basePath = "C:\Program Files (x86)\Windows Kits\10\bin"
           $latestSigntool = Get-ChildItem -Path $basePath -Directory |
@@ -251,15 +249,17 @@ jobs:
             throw "signtool.exe not found"
           }
 
+          $filename = Join-Path $env:RUNNER_TEMP 'windows_exporter_CodeSign.pfx'
           try {
+            [IO.File]::WriteAllBytes($filename, [Convert]::FromBase64String($env:CODE_SIGN_KEY))
             foreach($Arch in "amd64", "arm64") {
-              & $latestSigntool sign /v /tr "http://timestamp.digicert.com" /d "Prometheus exporter for Windows machines" /td SHA256 /fd SHA256 /a /f "windows_exporter_CodeSign.pfx" /p $env:CODE_SIGN_PASSWORD "output\windows_exporter-$Version-$Arch.exe"
+              & $latestSigntool sign /v /tr "http://timestamp.digicert.com" /d "Prometheus exporter for Windows machines" /td SHA256 /fd SHA256 /a /f $filename /p $env:CODE_SIGN_PASSWORD "output\windows_exporter-$Version-$Arch.exe"
               if ($LASTEXITCODE -ne 0) {
                 throw "signtool failed for windows_exporter-$Version-$Arch.exe"
               }
             }
           } finally {
-            Remove-Item windows_exporter_CodeSign.pfx
+            Remove-Item $filename -ErrorAction SilentlyContinue
           }
         env:
           CODE_SIGN_KEY: ${{ secrets.CODE_SIGN_KEY }}
@@ -295,11 +295,9 @@ jobs:
           $ErrorActionPreference = "Stop"
           $Version = Get-Content output\VERSION
 
-          $b64      = $env:CODE_SIGN_KEY
-          $filename = 'windows_exporter_CodeSign.pfx'
-
-          $bytes = [Convert]::FromBase64String($b64)
-          [IO.File]::WriteAllBytes($filename, $bytes)
+          if (-not $env:CODE_SIGN_KEY -or -not $env:CODE_SIGN_PASSWORD) {
+            throw "The CODE_SIGN_KEY and CODE_SIGN_PASSWORD secrets are required without SignPath"
+          }
 
           $basePath = "C:\Program Files (x86)\Windows Kits\10\bin"
           $latestSigntool = Get-ChildItem -Path $basePath -Directory |
@@ -314,15 +312,17 @@ jobs:
             throw "signtool.exe not found"
           }
 
+          $filename = Join-Path $env:RUNNER_TEMP 'windows_exporter_CodeSign.pfx'
           try {
+            [IO.File]::WriteAllBytes($filename, [Convert]::FromBase64String($env:CODE_SIGN_KEY))
             foreach($Arch in "amd64", "arm64") {
-              & $latestSigntool sign /v /tr "http://timestamp.digicert.com" /d "Prometheus exporter for Windows machines" /td SHA256 /fd SHA256 /a /f "windows_exporter_CodeSign.pfx" /p $env:CODE_SIGN_PASSWORD "output\windows_exporter-$Version-$Arch.msi"
+              & $latestSigntool sign /v /tr "http://timestamp.digicert.com" /d "Prometheus exporter for Windows machines" /td SHA256 /fd SHA256 /a /f $filename /p $env:CODE_SIGN_PASSWORD "output\windows_exporter-$Version-$Arch.msi"
               if ($LASTEXITCODE -ne 0) {
                 throw "signtool failed for windows_exporter-$Version-$Arch.msi"
               }
             }
           } finally {
-            Remove-Item windows_exporter_CodeSign.pfx
+            Remove-Item $filename -ErrorAction SilentlyContinue
           }
         env:
           CODE_SIGN_KEY: ${{ secrets.CODE_SIGN_KEY }}
@@ -337,7 +337,8 @@ jobs:
           path: output/*.msi
           retention-days: 1
 
-      # With vars.SIGNPATH_ENABLED set to 'true', only the MSI goes to SignPath. Its artifact configuration deep-signs
+      # With vars.SIGNPATH_ENABLED set to 'true', only the MSI goes to
+      # SignPath. Its artifact configuration deep-signs
       # windows_exporter.exe inside each package before it signs the package,
       # so the standalone executable is extracted from the signed MSI below.
       - name: Sign installer artifacts
