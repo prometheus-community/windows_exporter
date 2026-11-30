@@ -2,6 +2,10 @@
 
 windows_exporter uses GitHub to manage reviews of pull requests.
 
+These guidelines apply to everyone, whether a change is written by hand or with
+the help of AI tools. AI agents read the same rules through
+[AGENTS.md](AGENTS.md); see also [AI Guidance](#ai-guidance).
+
 * If you are a new contributor see: [Steps to Contribute](#steps-to-contribute)
 
 * If you have a trivial fix or improvement, go ahead and create a pull request,
@@ -21,7 +25,16 @@ windows_exporter uses GitHub to manage reviews of pull requests.
   Environments](https://peter.bourgon.org/go-in-production/#formatting-and-style).
   gofmt and [golangci-lint](https://github.com/golangci/golangci-lint) are your friends.
 
-* Be sure to sign off on the [DCO](https://github.com/probot/dco#how-it-works).
+* Be sure to [sign off your work](#sign-off-your-work).
+
+## Sign off your work
+
+The [Developer Certificate of Origin](https://developercertificate.org/) (DCO)
+certifies that you wrote or otherwise have the right to submit the code you
+contribute. Every commit needs a `Signed-off-by` line with your name and email,
+matching the commit author. `git commit -s` adds it. The
+[DCO check](https://github.com/apps/dco) fails a pull request with an unsigned
+commit.
 
 ## Steps to Contribute
 
@@ -58,6 +71,270 @@ All our issues are regularly tagged so that you can also filter down the issues 
 
 * Add tests relevant to the fixed bug or new feature.
 
+* Preserve unrelated local changes; use a separate worktree when needed.
+
+* Follow [`.github/PULL_REQUEST_TEMPLATE.md`](.github/PULL_REQUEST_TEMPLATE.md).
+  The title format is checked by
+  [`.github/workflows/pr-check.yaml`](.github/workflows/pr-check.yaml).
+  Explain the problem, resulting behavior and validation, including any limits
+  and skipped checks.
+
+### Pull request labels
+
+Before merging, maintainers apply at least one label from
+[`.github/release.yml`](.github/release.yml). Contributors don't need to.
+
+- `💥 breaking-change`: breaking changes
+- `✨ enhancement`: user-visible functionality
+- `🐞 bug`: fixes
+- `🛠️ dependencies`: dependency updates
+- `📖 docs`: documentation
+- `chore`: internal performance work, tests, CI, or maintenance
+
+Add `💥 breaking-change` alongside any other applicable label.
+
+## Development and checks
+
+Use the Go version specified in [`go.mod`](go.mod) and the linter version pinned
+in [`Makefile`](Makefile). Do not change versions to work around a local tooling
+problem. Follow [`.golangci.yaml`](.golangci.yaml), [`.editorconfig`](.editorconfig)
+and [`.gitattributes`](.gitattributes); keep LF line endings and the existing
+license headers (`SPDX-License-Identifier: MIT`, enforced by `goheader`).
+Use structured `slog` attributes and the existing Windows API wrappers (`golang.org/x/sys/windows`, `NewLazySystemDLL`). `LazyProc.Call`
+panics for a missing export: add every proc a binding calls without its own
+`Find` check to the package's `lazyproc.Once` list, and call the package's
+`Load` in the `Build` of each collector that uses it. New calls that run on
+every scrape use `syscall.SyscallN(proc.Addr(), ...)` instead of `proc.Call`:
+the variadic `Call` moves the values its pointer arguments point to onto the
+heap, `SyscallN` keeps them on the stack. Some bindings, e.g. dhcpsapi and
+clusapi, still use `Call`. Mirrors of native structs
+that MI or COM read by offset need `unsafe.Sizeof`/`Offsetof` checks, see
+[`internal/mi/layout.go`](internal/mi/layout.go).
+
+Before committing, run the repository checks from its root:
+
+```sh
+make fmt
+make lint
+make test
+```
+
+If GNU Make is unavailable on Windows, use the equivalent commands from the
+current Makefile. Its current formatter and linter commands are:
+
+```powershell
+go run github.com/golangci/golangci-lint/v2/cmd/golangci-lint@v2.15.0 fmt
+go run github.com/golangci/golangci-lint/v2/cmd/golangci-lint@v2.15.0 run ./...
+go test ./...
+```
+
+Release builds apply a `go build -overlay` from
+[`tools/go-overlay`](tools/go-overlay/main.go) that removes the 32 MiB FIPS
+140-3 entropy buffer Go links into every binary (golang/go#81956). It is pinned
+to the checksum of the patched standard library file, so a Go update that
+changes that file fails the build job until the overlay is refreshed or, once Go
+fixes the issue, removed. Plain `go build` and `make build` do not apply it.
+
+For collector or concurrency changes, also run the affected packages natively
+on Windows with `go test -race -count=1 -timeout=10m <packages>`. Add regression
+tests for behavior changes and benchmarks for performance improvements. Check
+actual emitted metric values, types and labels through registry gathering;
+configuration or struct assertions alone do not prove publication is correct.
+
+Write invisible or non-ASCII whitespace in source and test data as Go escapes
+(`\u00a0`, `\u3000`, `\u200b`), never as literal characters. Renovate warns about
+hidden Unicode on `main`, and literals are hard to review.
+
+Keep [`README.md`](README.md), or `README-containers.md` once it exists, at
+most 25000 bytes: after a merge,
+[`container_description.yml`](.github/workflows/container_description.yml)
+pushes it to Docker Hub, which rejects anything larger. The super-linter job
+checks the size. Put longer topics in a page under [`docs`](docs) and link it.
+
+Read [`docs/ci-testing.md`](docs/ci-testing.md) before changing fixtures or test
+skip rules. `WINDOWS_EXPORTER_TEST_COLLECTORS` lists collectors provisioned by CI;
+their failures must fail tests. Optional roles may be absent locally. Report
+skipped coverage and checks blocked by missing tools, permissions, services or
+network access in the PR. Do not claim that cross-compilation or a fixture test
+exercised a live Windows role.
+
+## Collector implementation rules
+
+- Preserve metric names, label sets, types, units, defaults and configuration
+  compatibility unless the change intentionally updates that contract. Update
+  the corresponding collector documentation and affected queries together.
+  Replace published metrics with a hard rename: do not keep deprecated copies
+  or aliases, and list the change in the upgrade guide of the next release,
+  [`docs/upgrade/<version>.md`](docs/upgrade). For 0.32, a test in
+  `internal/metriccontract` generates the compatibility recording rules
+  `docs/upgrade/0.32.prom` from the rename and instance label tables of
+  `docs/upgrade/0.32.md`; regenerate them with
+  `UPDATE_COMPATIBILITY_RULES=1 go test ./internal/metriccontract/`.
+- Name metrics after the Prometheus conventions: publish base units (seconds,
+  bytes, hertz, ratios from 0 to 1) and put the unit in the name (`_seconds`,
+  `_bytes`, `_hertz`, `_ratio`), never `_mhz`, `_percent`, `_minutes`,
+  `_milliseconds`, `_microseconds`, `_kb` or an `_in_<unit>` infix. Convert
+  Windows values explicitly (MHz, percent, KiB, ms). Counters end in `_total`;
+  gauges never do. List renamed metrics in the upgrade guide.
+- Name the label that identifies a PDH or WMI instance after the entity it
+  identifies: `service`, `process`, `queue`, `disk`, `volume`, `nic`, `core`,
+  `vm`, `site`, `app`, `database`, `node`, `resource`, `resource_group`,
+  `cluster`, `network`, `pool`, `virtual_disk`, `connection`, `folder` and so
+  on. Never use the generic `name`, and never `instance`: it collides with the
+  target label that Prometheus adds. Reuse the key that other collectors use for
+  the same concept. Descriptive attributes of an info metric (for example the
+  processor model in `windows_cpu_info{name}`) are not instance keys.
+- Determine metric types per counter, using `pdh.Collector.MetricType` where
+  appropriate. Raw PDH values can be cumulative numerators, ticks or counts,
+  even when the Windows counter name says average, percentage or seconds.
+  Convert units explicitly; expose the base/operation count needed for ratios.
+  With `pdh.CounterTypeRaw`, `internal/pdh` converts the time types to seconds:
+  the 100 ns timers and `PERF_COUNTER_100NS_QUEUELEN_TYPE` by dividing by
+  `pdh.TicksPerSecond`, and `PERF_AVERAGE_TIMER` by dividing by the counter's
+  own time base (its `,secondvalue` stays the operation count). Don't scale
+  these again in a collector.
+  Never publish an invalid sample as zero: that can look like a counter reset.
+- Keep the typed PDH collectors and `perfdata` tags. `internal/pdh` passes
+  instance names through unchanged, so a `#N` in a name always comes from
+  Windows (IIS recycling, `Ethernet#2`). Some objects report one name several
+  times per sample (`Process`, `.NET CLR *`, Exchange ADAccess processes,
+  Hyper-V objects keyed by user-chosen VM or switch names). Rows without an
+  `Occurrence int` field get only the first valid instance of a name, and pdh
+  logs a warning once. Any object keyed by names users or applications choose
+  can repeat them: declare the field there and choose the label value,
+  usually with `pdh.SuffixDuplicates`. Those suffixes are not stable
+  identities. Do not remove every name ending in `_Total`: legitimate process and database
+  names can use that suffix. Use the shared aggregate-instance policy.
+  `pdh.Collector.Collect` reuses the backing array of its destination slice
+  and `Row.Values`; do not keep rows, sub-slices or pointers into it across
+  scrapes.
+- PDH collectors add counters by English path. On a Windows installation
+  without en-US resources, the 009 name table holds localized names for v2
+  (manifest-based) counter sets such as `SMB Server Shares` or `HTTP Service`;
+  `internal/pdh/localized.go` then maps the English names through the v2
+  registration API. Classic (v1) sets such as `Processor` are not affected.
+- Keep `Build`, `Collect` and `Close` serialized for each collector instance.
+  Filtered `WithCollectors` views share execution state and do not own shutdown;
+  the original `Collection` owns collectors and MI resources. A timed-out call
+  may still be running: prevent overlap, drain late metrics and do not free its
+  resources while it runs. Honor the supplied scrape budget in blocking APIs.
+  The collection reuses a collector's metrics channel for every call, so
+  `Collect` must not send after it returned, for example from a goroutine it
+  doesn't wait for: the metric would show up in the next scrape.
+  `Build` has no budget: bound its MI probe queries with `mi.BuildQueryTimeout`.
+  A non-positive MI query timeout selects `mi.DefaultQueryTimeout` (5s), which
+  is too short for slow providers.
+- Collectors that reuse metrics or label pairs between scrapes keep an
+  `internal/metriccache` or `internal/labelcache` field and list it in
+  `ScrapeCaches()` (`internal/scrapecache`). The collection resets these caches
+  before `Build` and after `Close`, and begins a scrape before and ends it after
+  each `Collect`; `Collect` gets it with `Scrape()`. Do not call `Begin`,
+  `Commit` or `Reset` in collectors. A direct `Collect` call, as in most tests,
+  runs without the caches; use `testutils.Collect` or `scrapecache.Begin` to
+  test the cached path.
+- Release resources after partial initialization and on error paths. PDH
+  constructors release what they opened and return a nil collector or query
+  with an error, so close only what was returned without one; `Close` is
+  nil-safe (see [`internal/pdh/AGENTS.md`](internal/pdh/AGENTS.md)).
+  Sub-collector cleanup closures must read the initialized field when
+  called; method values captured before initialization can retain nil receivers.
+  Stop background workers before releasing the resources they use, and recover
+  panics inside the goroutine that can panic.
+- Inspect every independent cause in joined errors. An expected no-data or
+  unsupported-subsystem error must not hide an unrelated failure. Preserve valid
+  metrics from successful parts of a scrape and the existing child-success
+  metrics for collectors with sub-collectors.
+- Match native function signatures, struct layouts and buffer-size units to the
+  Windows API contract. Query required buffer sizes safely and retry when they
+  grow. Distinguish bytes from UTF-16 characters, signed integers from bit
+  patterns, and MI NULL values from populated unions. Respect borrowed/owned
+  pointers, allocator-specific cleanup and COM thread initialization; use the
+  native COM helpers rather than restoring the removed `go-ole` dependency.
+  Run COM calls on an `ole.Worker` or another long-lived COM thread that
+  `Build` starts and `Close` stops; initializing and uninitializing COM per
+  scrape unloads in-process COM servers each time. A COM call cannot be
+  interrupted: if `Collect` waits for one, wait without a deadline of its own
+  (`ole.Do` with `context.Background()`), so that the collection's busy-skip
+  handles a hung call instead of every later scrape queueing behind it.
+- A collector's `Close` waits at most 3 seconds (`closeTimeout`) for its own
+  workers, below the 5 seconds the collection gives all collectors to close.
+  Document what a worker still running after that does with its resources.
+- Keep CLI and YAML validation consistent. Reject unknown fields, unsupported
+  sub-collector names and invalid values; preserve CLI precedence and repeated
+  flag/list behavior. Changes to config shapes also need schema, flag parsing
+  and documentation updates. A collector is registered once, in the
+  `registrations` table of `pkg/collector/map.go`, with a `Config` field whose
+  YAML key is the collector name and a `docs/collector.<name>.md`;
+  `TestRegistrations` checks that they agree. The configuration file schema in
+  `internal/config` only checks keys: the flags parse and validate the values.
+  Register include/exclude expression flags with `utils.RegexpFlag`, which
+  anchors the expression, stores the compiled `*regexp.Regexp` in the config
+  and names the flag in parse errors; use `utils.IsMatchAll`/`IsMatchNone` to
+  detect unfiltered defaults.
+- For textfiles, keep HELP/type metadata consistent across files and preserve
+  unrelated valid series when reporting duplicates or parse failures. Publish
+  producer output by replacing a temporary file in the same directory. File
+  mtime indicates accepted input; a producer's last-success timestamp indicates
+  data freshness. Use emitted exporter/collector signals in alert examples.
+
+These rules draw on the latest 150 PRs reviewed for this guide (#2451 through
+#2602, including open and closed proposals). Representative merged changes are
+[scrape lifecycle #2541](https://github.com/prometheus-community/windows_exporter/pull/2541),
+[filtered ownership #2587](https://github.com/prometheus-community/windows_exporter/pull/2587),
+[PDH types and validity #2543](https://github.com/prometheus-community/windows_exporter/pull/2543),
+[MI return values #2537](https://github.com/prometheus-community/windows_exporter/pull/2537),
+[native COM #2551](https://github.com/prometheus-community/windows_exporter/pull/2551)
+and [joined collection errors #2574](https://github.com/prometheus-community/windows_exporter/pull/2574).
+Check the current source and PR status before treating an open proposal as
+implemented behavior.
+
+## Dashboards, rules and runbooks
+
+Read [`contrib/mixin/README.md`](contrib/mixin/README.md) and
+[`contrib/dashboard/README.md`](contrib/dashboard/README.md) before editing monitoring artifacts.
+Edit the Jsonnet/Grafonnet source under `contrib/mixin/dashboards`, including its
+tab modules and shared builders, and regenerate `contrib/dashboard/windows-exporter-*.json`:
+the full dashboard `windows-exporter-dashboard.json` and one dashboard per tab.
+Do not hand-edit generated JSON. Tab dashboards keep only the variables their
+panels reference, so reference variables as `$name` or `${name}`.
+Gate every tab, row, panel and variable on the collectors it queries with
+`on('<collector>')` (names from `_config.collectors`), and run
+`jsonnet -J vendor tests/dashboard.test.jsonnet` to check the layout for several
+collector selections.
+
+From `contrib/mixin`, install the tools pinned in `mise.toml` with
+`mise install`, then run `mise run fmt`, `mise run generate`,
+`mise run check-dashboards` and `mise run test`. Keep generated artifacts in
+sync. The tests cover Jsonnet format, dashboard parity, promtool rules/tests,
+offline pint lint, dashboard lint and runbook coverage.
+
+The tasks are POSIX shell scripts (`set -eu`, `trap`, `mktemp`, `$(...)`) that
+also call `rm`, `cp`, `diff`, `git` and, for `check-runbooks`, `python3`. On
+Windows, mise runs inline tasks with `cmd /c` by default, so run them in WSL, or
+from Git Bash with `MISE_WINDOWS_DEFAULT_INLINE_SHELL_ARGS="bash -c"` and Git's
+`bash` (not `C:\Windows\System32\bash.exe`, which starts WSL) first on `PATH`.
+
+Without mise, run the Jsonnet tools with `go run` at the versions pinned in
+`mise.toml`, for example
+`go run github.com/google/go-jsonnet/cmd/jsonnet@v0.22.0` (also `jsonnetfmt`
+and `jsonnet-lint`) and
+`go run github.com/jsonnet-bundler/jsonnet-bundler/cmd/jb@v0.6.0 install`. That
+covers formatting, generation and the Jsonnet tests; promtool, pint and
+dashboard-linter still need their release binaries, so report those checks as
+skipped. A Windows checkout with `core.autocrlf` has CRLF sources, so compare
+generated output with `diff --strip-trailing-cr`.
+
+`go test ./internal/metriccontract/` checks that every `windows_` metric name
+in the readme files, `docs/collector.*.md`, the runbooks, the mixin and the
+dashboards is created by a collector; it reads the Go sources, so it also runs
+on Linux. When documentation names a renamed or removed metric on purpose, add
+it to `historicalReferences` in that test with the reason.
+
+Preserve target/device labels, apply counter rates before aggregation, and
+handle zero denominators. Keep optional-role alerts configurable and provide a
+runbook for each alert. Check required collector availability and the Grafana
+version documented by the dashboard.
+
 ## Dependency management
 
 The Prometheus project uses [Go modules](https://golang.org/cmd/go/#hdr-Modules__module_versions__and_more) to manage dependencies on external packages.
@@ -80,3 +357,43 @@ GO111MODULE=on go mod tidy
 ```
 
 You have to commit the changes to `go.mod` and `go.sum` before submitting the pull request.
+
+## Component notes
+
+Many directories, for example most collectors under
+[`internal/collector`](internal/collector), have an `AGENTS.md` with notes on
+that component: PDH counter dumps with types and units, Windows API pitfalls
+and debugging techniques. They are written for humans and AI agents alike.
+Read the one for the area you change, and update it when a change establishes
+a useful implementation detail or debugging technique. Background on the
+source layout, the installer, releases and debugging is in the root
+[AGENTS.md](AGENTS.md).
+
+## AI Guidance
+
+Using AI tools to help write your PR is acceptable, but as the author, you are
+responsible for understanding every change. If you used AI tools in preparing
+your PR, you must disclose this in the description of your PR. For example,
+including "This PR was written in part with the assistance of generative AI,"
+in the PR description is sufficient.
+
+Listing AI tooling as a co-author, co-signing commits using an AI tool, or
+using the assisted-by, co-developed or similar commit trailer is not allowed.
+
+The commit message or the PR description is the primary way in which you
+communicate the intention of a pull request to maintainers and other
+contributors.
+
+Please do not use AI to generate the commit message, as it can often turn into
+an unnecessary wall of text, with code-level details about the change, without
+capturing original motivations for it. If such a description is raised, it
+will be ignored for review until rectified.
+
+Do not leave the first review of AI generated changes to the reviewers. Verify
+the changes (code review, testing, etc.) before submitting your PR. Reviewers
+may ask questions about your AI-assisted code, and if you cannot explain why a
+change was made, the PR will be closed.
+
+When responding to review comments, you must do so without relying on AI
+tools. Reviewers want to engage directly with you, not with generated
+responses. If you do not engage directly with reviewers, the PR will be closed.
