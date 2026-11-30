@@ -13,7 +13,7 @@ the help of AI tools. AI agents read the same rules through
   [MAINTAINERS.md](MAINTAINERS.md)) in the description of the pull request.
 
 * If you plan to do something more involved, first discuss your ideas
-  as [github issue](https://github.com/prometheus-community/windows_exporter/issues).
+  as a [GitHub issue](https://github.com/prometheus-community/windows_exporter/issues).
   This will avoid unnecessary work and surely give you and us a good deal
   of inspiration. New collectors need discussion with maintainers first and
   are unlikely to be accepted: prefer the configurable `performancecounter`
