@@ -72,36 +72,36 @@ windows_terminal_services_pool_paged_bytes{session_name="RDP-Tcp 0"} 2.4651264e+
 windows_terminal_services_private_bytes{session_name="RDP-Tcp 0"} 4.310188032e+09
 # HELP windows_terminal_services_session_info Terminal Services sessions info
 # TYPE windows_terminal_services_session_info gauge
-windows_terminal_services_session_info{host="",session_name="RDP-Tcp 0",state="active",user="domain\\user"} 1
-windows_terminal_services_session_info{host="",session_name="RDP-Tcp 0",state="connect_query",user="domain\\user"} 0
-windows_terminal_services_session_info{host="",session_name="RDP-Tcp 0",state="connected",user="domain\\user"} 0
-windows_terminal_services_session_info{host="",session_name="RDP-Tcp 0",state="disconnected",user="domain\\user"} 0
-windows_terminal_services_session_info{host="",session_name="RDP-Tcp 0",state="down",user="domain\\user"} 0
-windows_terminal_services_session_info{host="",session_name="RDP-Tcp 0",state="idle",user="domain\\user"} 0
-windows_terminal_services_session_info{host="",session_name="RDP-Tcp 0",state="init",user="domain\\user"} 0
-windows_terminal_services_session_info{host="",session_name="RDP-Tcp 0",state="listen",user="domain\\user"} 0
-windows_terminal_services_session_info{host="",session_name="RDP-Tcp 0",state="reset",user="domain\\user"} 0
-windows_terminal_services_session_info{host="",session_name="RDP-Tcp 0",state="shadow",user="domain\\user"} 0
-windows_terminal_services_session_info{host="",session_name="console",state="active",user=""} 0
-windows_terminal_services_session_info{host="",session_name="console",state="connect_query",user=""} 0
-windows_terminal_services_session_info{host="",session_name="console",state="connected",user=""} 1
-windows_terminal_services_session_info{host="",session_name="console",state="disconnected",user=""} 0
-windows_terminal_services_session_info{host="",session_name="console",state="down",user=""} 0
-windows_terminal_services_session_info{host="",session_name="console",state="idle",user=""} 0
-windows_terminal_services_session_info{host="",session_name="console",state="init",user=""} 0
-windows_terminal_services_session_info{host="",session_name="console",state="listen",user=""} 0
-windows_terminal_services_session_info{host="",session_name="console",state="reset",user=""} 0
-windows_terminal_services_session_info{host="",session_name="console",state="shadow",user=""} 0
-windows_terminal_services_session_info{host="",session_name="services",state="active",user=""} 0
-windows_terminal_services_session_info{host="",session_name="services",state="connect_query",user=""} 0
-windows_terminal_services_session_info{host="",session_name="services",state="connected",user=""} 0
-windows_terminal_services_session_info{host="",session_name="services",state="disconnected",user=""} 1
-windows_terminal_services_session_info{host="",session_name="services",state="down",user=""} 0
-windows_terminal_services_session_info{host="",session_name="services",state="idle",user=""} 0
-windows_terminal_services_session_info{host="",session_name="services",state="init",user=""} 0
-windows_terminal_services_session_info{host="",session_name="services",state="listen",user=""} 0
-windows_terminal_services_session_info{host="",session_name="services",state="reset",user=""} 0
-windows_terminal_services_session_info{host="",session_name="services",state="shadow",user=""} 0
+windows_terminal_services_session_info{host="",id="2",session_name="RDP-Tcp 0",state="active",user="domain\\user"} 1
+windows_terminal_services_session_info{host="",id="2",session_name="RDP-Tcp 0",state="connect_query",user="domain\\user"} 0
+windows_terminal_services_session_info{host="",id="2",session_name="RDP-Tcp 0",state="connected",user="domain\\user"} 0
+windows_terminal_services_session_info{host="",id="2",session_name="RDP-Tcp 0",state="disconnected",user="domain\\user"} 0
+windows_terminal_services_session_info{host="",id="2",session_name="RDP-Tcp 0",state="down",user="domain\\user"} 0
+windows_terminal_services_session_info{host="",id="2",session_name="RDP-Tcp 0",state="idle",user="domain\\user"} 0
+windows_terminal_services_session_info{host="",id="2",session_name="RDP-Tcp 0",state="init",user="domain\\user"} 0
+windows_terminal_services_session_info{host="",id="2",session_name="RDP-Tcp 0",state="listen",user="domain\\user"} 0
+windows_terminal_services_session_info{host="",id="2",session_name="RDP-Tcp 0",state="reset",user="domain\\user"} 0
+windows_terminal_services_session_info{host="",id="2",session_name="RDP-Tcp 0",state="shadow",user="domain\\user"} 0
+windows_terminal_services_session_info{host="",id="1",session_name="console",state="active",user=""} 0
+windows_terminal_services_session_info{host="",id="1",session_name="console",state="connect_query",user=""} 0
+windows_terminal_services_session_info{host="",id="1",session_name="console",state="connected",user=""} 1
+windows_terminal_services_session_info{host="",id="1",session_name="console",state="disconnected",user=""} 0
+windows_terminal_services_session_info{host="",id="1",session_name="console",state="down",user=""} 0
+windows_terminal_services_session_info{host="",id="1",session_name="console",state="idle",user=""} 0
+windows_terminal_services_session_info{host="",id="1",session_name="console",state="init",user=""} 0
+windows_terminal_services_session_info{host="",id="1",session_name="console",state="listen",user=""} 0
+windows_terminal_services_session_info{host="",id="1",session_name="console",state="reset",user=""} 0
+windows_terminal_services_session_info{host="",id="1",session_name="console",state="shadow",user=""} 0
+windows_terminal_services_session_info{host="",id="0",session_name="services",state="active",user=""} 0
+windows_terminal_services_session_info{host="",id="0",session_name="services",state="connect_query",user=""} 0
+windows_terminal_services_session_info{host="",id="0",session_name="services",state="connected",user=""} 0
+windows_terminal_services_session_info{host="",id="0",session_name="services",state="disconnected",user=""} 1
+windows_terminal_services_session_info{host="",id="0",session_name="services",state="down",user=""} 0
+windows_terminal_services_session_info{host="",id="0",session_name="services",state="idle",user=""} 0
+windows_terminal_services_session_info{host="",id="0",session_name="services",state="init",user=""} 0
+windows_terminal_services_session_info{host="",id="0",session_name="services",state="listen",user=""} 0
+windows_terminal_services_session_info{host="",id="0",session_name="services",state="reset",user=""} 0
+windows_terminal_services_session_info{host="",id="0",session_name="services",state="shadow",user=""} 0
 # HELP windows_terminal_services_threads Number of threads currently active in this process. An instruction is the basic unit of execution in a processor, and a thread is the object that executes instructions. Every running process has at least one thread.
 # TYPE windows_terminal_services_threads gauge
 windows_terminal_services_threads{session_name="RDP-Tcp 0"} 676
