@@ -279,6 +279,8 @@ windows_exporter_collector_timeout{collector="udp"} 0
 # TYPE windows_os_info gauge
 # HELP windows_os_install_time_timestamp_seconds Unix timestamp of OS installation time
 # TYPE windows_os_install_time_timestamp_seconds gauge
+# HELP windows_os_reboot_required 1 if Windows has recorded that a reboot is required for the reason in the label, 0 otherwise
+# TYPE windows_os_reboot_required gauge
 # HELP windows_pagefile_free_bytes Number of bytes that can be mapped into the operating system paging files without causing any other pages to be swapped out
 # TYPE windows_pagefile_free_bytes gauge
 # HELP windows_pagefile_limit_bytes Current size of the paging file in bytes
