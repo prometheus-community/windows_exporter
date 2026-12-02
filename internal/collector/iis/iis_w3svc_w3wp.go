@@ -319,7 +319,7 @@ func (c *Collector) buildW3SVCW3WPDescriptors() {
 	)
 	c.w3SVCW3WPOutputCacheActiveFlushedItems = prometheus.NewDesc(
 		prometheus.BuildFQName(types.Namespace, Name, "worker_output_cache_active_flushed_items"),
-		"",
+		"Current number of flushed items in the output cache",
 		[]string{"app", "pid"},
 		nil,
 	)

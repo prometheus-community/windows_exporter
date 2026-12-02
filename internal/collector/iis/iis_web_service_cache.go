@@ -233,7 +233,7 @@ func (c *Collector) buildWebServiceCacheDescriptors() {
 	)
 	c.serviceCacheOutputCacheActiveFlushedItems = prometheus.NewDesc(
 		prometheus.BuildFQName(types.Namespace, Name, "server_output_cache_active_flushed_items"),
-		"",
+		"Current number of flushed items in the output cache",
 		nil,
 		nil,
 	)
