@@ -20,6 +20,7 @@ import (
 	"github.com/prometheus-community/windows_exporter/internal/osversion"
 	"github.com/prometheus-community/windows_exporter/internal/types"
 	"github.com/prometheus/client_golang/prometheus"
+	"golang.org/x/sys/windows"
 	"golang.org/x/sys/windows/registry"
 )
 
@@ -33,8 +34,13 @@ var ConfigDefaults = Config{}
 // A Collector is a Prometheus Collector for OS metrics.
 type Collector struct {
 	config Config
+	logger *slog.Logger
 
 	installTimeTimestamp float64
+
+	// rebootRequiredDenied records the reasons whose registry location the
+	// exporter can't read, so that the warning is logged once.
+	rebootRequiredDenied map[string]bool
 
 	hostname       *prometheus.Desc
 	osInformation  *prometheus.Desc
@@ -66,7 +72,10 @@ func (c *Collector) Close() error {
 	return nil
 }
 
-func (c *Collector) Build(_ *slog.Logger, _ *mi.Session) error {
+func (c *Collector) Build(logger *slog.Logger, _ *mi.Session) error {
+	c.logger = logger.With(slog.String("collector", Name))
+	c.rebootRequiredDenied = make(map[string]bool)
+
 	if err := sysinfoapi.Load(); err != nil {
 		return err
 	}
@@ -161,30 +170,41 @@ func (c *Collector) Collect(ch chan<- prometheus.Metric, _ time.Duration) error 
 	return errors.Join(errs...)
 }
 
-// rebootRequiredChecks lists the registry locations that Windows components
-// use to record a pending reboot, by the value of the reason label.
-//
-//nolint:gochecknoglobals
-var rebootRequiredChecks = []struct {
-	reason string
-	check  func() (bool, error)
-}{
-	{"component_servicing", func() (bool, error) {
-		return registryKeyExists(`SOFTWARE\Microsoft\Windows\CurrentVersion\Component Based Servicing\RebootPending`)
-	}},
-	{"windows_update", func() (bool, error) {
-		return registryKeyExists(`SOFTWARE\Microsoft\Windows\CurrentVersion\WindowsUpdate\Auto Update\RebootRequired`)
-	}},
-	{"file_rename", pendingFileRenameOperations},
-	{"computer_rename", pendingComputerRename},
-}
-
 func (c *Collector) collectRebootRequired(ch chan<- prometheus.Metric) error {
+	// The registry locations that Windows components use to record a
+	// pending reboot, by the value of the reason label.
+	checks := []struct {
+		reason string
+		check  func() (bool, error)
+	}{
+		{"component_servicing", func() (bool, error) {
+			return registryKeyExists(`SOFTWARE\Microsoft\Windows\CurrentVersion\Component Based Servicing\RebootPending`)
+		}},
+		{"windows_update", func() (bool, error) {
+			return registryKeyExists(`SOFTWARE\Microsoft\Windows\CurrentVersion\WindowsUpdate\Auto Update\RebootRequired`)
+		}},
+		{"file_rename", pendingFileRenameOperations},
+		{"computer_rename", pendingComputerRename},
+	}
+
 	errs := make([]error, 0)
 
-	for _, check := range rebootRequiredChecks {
+	for _, check := range checks {
 		required, err := check.check()
-		if err != nil {
+		if errors.Is(err, windows.ERROR_ACCESS_DENIED) {
+			// The account of the exporter can't read this location. Leave
+			// the reason out instead of failing every scrape.
+			if !c.rebootRequiredDenied[check.reason] {
+				c.rebootRequiredDenied[check.reason] = true
+
+				c.logger.Warn("can't read reboot required reason, leaving it out",
+					slog.String("reason", check.reason),
+					slog.Any("err", err),
+				)
+			}
+
+			continue
+		} else if err != nil {
 			errs = append(errs, fmt.Errorf("%s: %w", check.reason, err))
 
 			continue
@@ -236,9 +256,14 @@ func pendingFileRenameOperations() (bool, error) {
 
 	for _, name := range []string{"PendingFileRenameOperations", "PendingFileRenameOperations2"} {
 		operations, _, err := key.GetStringsValue(name)
-		if errors.Is(err, registry.ErrNotExist) {
+		switch {
+		case errors.Is(err, registry.ErrNotExist):
 			continue
-		} else if err != nil {
+		case errors.Is(err, registry.ErrUnexpectedType):
+			// Windows expects REG_MULTI_SZ. Count a value that another tool
+			// wrote with a different type as pending, like a non-empty list.
+			return true, nil
+		case err != nil:
 			return false, fmt.Errorf("failed to read registry value %q: %w", name, err)
 		}
 

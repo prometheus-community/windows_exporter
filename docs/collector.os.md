@@ -26,15 +26,21 @@ None
 `windows_os_reboot_required` reads the registry locations that Windows uses to
 record a pending reboot, one series per `reason`:
 
-| `reason`              | Set when                                                                                                                                                       |
-|-----------------------|----------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| `reason` | Set when |
+|----------|----------|
 | `component_servicing` | The key `HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Component Based Servicing\RebootPending` exists: an update, feature or role change waits for a reboot. |
-| `windows_update`      | The key `HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\WindowsUpdate\Auto Update\RebootRequired` exists: Windows Update installed updates that need a reboot. |
-| `file_rename`         | The value `PendingFileRenameOperations` or `PendingFileRenameOperations2` of `HKLM\SYSTEM\CurrentControlSet\Control\Session Manager` lists files to replace or delete at the next boot. Installers and antivirus software set it often, so it alone is a weak signal. |
-| `computer_rename`     | The computer name under `HKLM\SYSTEM\CurrentControlSet\Control\ComputerName\ComputerName` differs from the active one: the host was renamed. |
+| `windows_update` | The key `HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\WindowsUpdate\Auto Update\RebootRequired` exists: Windows Update installed updates that need a reboot. |
+| `file_rename` | The value `PendingFileRenameOperations` or `PendingFileRenameOperations2` of `HKLM\SYSTEM\CurrentControlSet\Control\Session Manager` lists files to replace or delete at the next boot. Installers and antivirus software set it often, so it alone is a weak signal. |
+| `computer_rename` | The computer name under `HKLM\SYSTEM\CurrentControlSet\Control\ComputerName\ComputerName` differs from the active one: the host was renamed. |
 
-A reason whose registry location cannot be read is left out and fails the
-collector's scrape (`windows_exporter_collector_success{collector="os"}`).
+The list is not exhaustive: other software, for example a pending domain join
+or a Configuration Manager client, can wait for a reboot without setting these
+locations, so `0` for every reason does not rule out a pending reboot.
+
+A reason whose registry location the exporter's account may not read is left
+out, and a warning is logged once. Any other read error leaves the reason out
+and fails the collector's scrape
+(`windows_exporter_collector_success{collector="os"}`).
 
 ### Example metric
 
