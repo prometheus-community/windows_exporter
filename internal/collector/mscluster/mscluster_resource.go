@@ -140,12 +140,6 @@ func (c *Collector) buildResourceDescriptors() {
 		[]string{"type", "resource_group", "node", "resource"},
 		nil,
 	)
-	c.resourceOwnerNode = prometheus.NewDesc(
-		prometheus.BuildFQName(types.Namespace, nameResource, "owner_node"),
-		"The node hosting the resource. 0: Not hosted; 1: Hosted",
-		[]string{"type", "resource_group", "node", "resource"},
-		nil,
-	)
 	c.resourcePendingTimeout = prometheus.NewDesc(
 		prometheus.BuildFQName(types.Namespace, nameResource, "pending_timeout_seconds"),
 		"Provides access to the resource's PendingTimeout property. If a resource cannot be brought online or taken offline in the number of seconds specified by the PendingTimeout property, the resource is forcibly terminated.",
