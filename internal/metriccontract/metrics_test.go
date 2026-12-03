@@ -91,6 +91,7 @@ var ignoredReferences = map[string]string{
 	"windows_rules":            "a rule file of the mixin tests",
 	"windows_alerts":           "an alert file of the mixin tests",
 	"windows_hyperv_datastore": "the prefix of the datastore metrics in docs/collector.hyperv.md",
+	"windows_update":           "a reason label value of windows_os_reboot_required",
 }
 
 func TestMetricReferences(t *testing.T) {
