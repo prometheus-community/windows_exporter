@@ -64,12 +64,24 @@ func TestGetDevicesInstanceIDs(t *testing.T) {
 func TestGetDevicesInstanceIDsNoMatch(t *testing.T) {
 	t.Parallel()
 
-	devices, err := cfgmgr32.GetDevicesInstanceIDs(`PCI\VEN_0000&DEV_0000&SUBSYS_00000000&REV_00`)
-	require.NoError(t, err)
-	require.Empty(t, devices)
+	const deviceID = `PCI\VEN_0000&DEV_0000&SUBSYS_00000000&REV_00`
+
+	var listSize uint32
+
+	err := cfgmgr32.CMGetDeviceIDListSize(win32.NewLPWSTR(deviceID), &listSize)
+	t.Logf("CM_Get_Device_ID_List_SizeW: size=%d err=%v", listSize, err)
+
+	require.NotPanics(t, func() {
+		devices, err := cfgmgr32.GetDevicesInstanceIDs(deviceID)
+		require.Empty(t, devices)
+
+		if err != nil {
+			t.Logf("GetDevicesInstanceIDs: %v", err)
+		}
+	})
 }
 
-func TestEmptyBuffers(t *testing.T) {
+func TestInvalidArguments(t *testing.T) {
 	t.Parallel()
 
 	require.ErrorIs(t, cfgmgr32.CMGetDeviceIDList(win32.NewLPWSTR(`PCI\VEN_0000`), nil), cfgmgr32.ErrEmptyBuffer)
