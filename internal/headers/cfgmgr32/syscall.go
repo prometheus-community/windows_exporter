@@ -5,6 +5,7 @@
 package cfgmgr32
 
 import (
+	"errors"
 	"fmt"
 	"unsafe"
 
@@ -23,6 +24,13 @@ var (
 	procCMLocateDevNodeW      = cfgmgr32.NewProc("CM_Locate_DevNodeW")
 
 	load = lazyproc.Once(cfgmgr32, procCMGetDeviceIDListW, procCMGetDeviceIDListSize, procCMGetDevNodePropertyW, procCMLocateDevNodeW)
+)
+
+var (
+	// ErrEmptyBuffer is returned if a function is called with an empty buffer.
+	ErrEmptyBuffer = errors.New("buffer is empty")
+	// ErrInvalidDeviceID is returned if a device instance ID is empty or not NUL-terminated.
+	ErrInvalidDeviceID = errors.New("device instance ID is empty or not NUL-terminated")
 )
 
 // Load checks that cfgmgr32.dll exports every function of this package. Call
@@ -44,6 +52,10 @@ func CMGetDeviceIDListSize(filter *win32.LPWSTR, size *uint32) error {
 }
 
 func CMGetDeviceIDList(filter *win32.LPWSTR, buf []uint16) error {
+	if len(buf) == 0 {
+		return ErrEmptyBuffer
+	}
+
 	ret, _, _ := procCMGetDeviceIDListW.Call(
 		filter.Pointer(),
 		uintptr(unsafe.Pointer(&buf[0])),
@@ -59,7 +71,12 @@ func CMGetDeviceIDList(filter *win32.LPWSTR, buf []uint16) error {
 }
 
 // CMLocateDevNode stores the DEVINST (a DWORD) of the device node in devInst.
+// deviceID must be a NUL-terminated UTF-16 string.
 func CMLocateDevNode(devInst *uint32, deviceID []uint16) error {
+	if len(deviceID) == 0 || deviceID[len(deviceID)-1] != 0 {
+		return ErrInvalidDeviceID
+	}
+
 	ret, _, _ := procCMLocateDevNodeW.Call(
 		uintptr(unsafe.Pointer(devInst)),
 		uintptr(unsafe.Pointer(&deviceID[0])),
