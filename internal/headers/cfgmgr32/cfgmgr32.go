@@ -7,6 +7,7 @@ package cfgmgr32
 import (
 	"errors"
 	"fmt"
+	"slices"
 	"unsafe"
 
 	"github.com/prometheus-community/windows_exporter/internal/headers/win32"
@@ -24,6 +25,12 @@ func GetDevicesInstanceIDs(deviceID string) ([]Device, error) {
 	err = CMGetDeviceIDListSize(deviceIDLWStr, &listSize)
 	if err != nil {
 		return nil, err
+	}
+
+	// No device matches the filter. This happens for adapters without a PCI device ID,
+	// e.g. paravirtualized vGPU adapters that report PCI\VEN_0000&DEV_0000.
+	if listSize == 0 {
+		return nil, nil
 	}
 
 	listBuffer := make([]uint16, listSize)
@@ -57,7 +64,8 @@ func GetDevicesInstanceIDs(deviceID string) ([]Device, error) {
 func getDevice(deviceInstanceID []uint16) (Device, error) {
 	var devInst uint32
 
-	if err := CMLocateDevNode(&devInst, deviceInstanceID); err != nil {
+	// ParseMultiSz returns the IDs without the NUL terminator, which CM_Locate_DevNodeW needs.
+	if err := CMLocateDevNode(&devInst, append(slices.Clone(deviceInstanceID), 0)); err != nil {
 		return Device{}, err
 	}
 

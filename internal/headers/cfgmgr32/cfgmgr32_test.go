@@ -12,6 +12,7 @@ import (
 
 	"github.com/prometheus-community/windows_exporter/internal/headers/cfgmgr32"
 	"github.com/prometheus-community/windows_exporter/internal/headers/gdi32"
+	"github.com/prometheus-community/windows_exporter/internal/headers/win32"
 	"github.com/stretchr/testify/require"
 )
 
@@ -56,4 +57,25 @@ func TestGetDevicesInstanceIDs(t *testing.T) {
 	if !tested {
 		t.Skip("no hardware GPU found")
 	}
+}
+
+// Paravirtualized adapters, e.g. NVIDIA GRID vGPU, may not report a physical device ID.
+// The PnP device ID of such adapters doesn't match any device and must not panic.
+func TestGetDevicesInstanceIDsNoMatch(t *testing.T) {
+	t.Parallel()
+
+	devices, err := cfgmgr32.GetDevicesInstanceIDs(`PCI\VEN_0000&DEV_0000&SUBSYS_00000000&REV_00`)
+	require.NoError(t, err)
+	require.Empty(t, devices)
+}
+
+func TestEmptyBuffers(t *testing.T) {
+	t.Parallel()
+
+	require.ErrorIs(t, cfgmgr32.CMGetDeviceIDList(win32.NewLPWSTR(`PCI\VEN_0000`), nil), cfgmgr32.ErrEmptyBuffer)
+
+	var devInst uint32
+
+	require.ErrorIs(t, cfgmgr32.CMLocateDevNode(&devInst, nil), cfgmgr32.ErrInvalidDeviceID)
+	require.ErrorIs(t, cfgmgr32.CMLocateDevNode(&devInst, []uint16{'P', 'C', 'I'}), cfgmgr32.ErrInvalidDeviceID)
 }
