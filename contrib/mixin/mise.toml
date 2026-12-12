@@ -3,7 +3,7 @@
 "go:github.com/jsonnet-bundler/jsonnet-bundler/cmd/jb" = "0.6.0"
 "github:cloudflare/pint" = "0.90.0"
 "github:grafana/dashboard-linter" = "0.5.2"
-"github:prometheus/prometheus" = "3.16.0"
+"github:prometheus/prometheus" = "3.17.0"
 
 [vars]
 sources = "*.libsonnet *.jsonnet lib/*.libsonnet rules/*.libsonnet alerts/*.libsonnet dashboards/*.libsonnet tests/*.libsonnet tests/*.jsonnet"
