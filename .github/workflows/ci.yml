@@ -104,7 +104,7 @@ jobs:
       - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
         with:
           # renovate: golang=go
-          go-version: '1.27.4'
+          go-version: '1.27.5'
 
       # Windows file versions and MSI versions only compare numbers, so every
       # 0.32.0 beta and the final release would all be 0.32.0.0 and MDM tools
@@ -701,7 +701,7 @@ jobs:
         background: true
         with:
           # renovate: golang=go
-          go-version: '1.27.4'
+          go-version: '1.27.5'
 
       # Steps that do not register services run in the background while Windows features install.
       - name: Download SQL Server media
@@ -2015,7 +2015,7 @@ jobs:
       - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
         with:
           # renovate: golang=go
-          go-version: '1.27.4'
+          go-version: '1.27.5'
 
       # W32Time is trigger-started on a workgroup client; the time collector needs it running.
       - name: Start Windows Time service
@@ -2060,7 +2060,7 @@ jobs:
       - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
         with:
           # renovate: golang=go
-          go-version: '1.27.4'
+          go-version: '1.27.5'
 
       # Only the lint step targets Windows; the action installs the Linux
       # golangci-lint binary for the runner.
