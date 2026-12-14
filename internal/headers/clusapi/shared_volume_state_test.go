@@ -48,7 +48,7 @@ func testSharedVolumeValueList(entries ...[]byte) []byte {
 	var list []byte
 
 	for _, entry := range entries {
-		list = binary.LittleEndian.AppendUint32(list, 1) // CLUSPROP_SYNTAX_LIST_VALUE_BINARY
+		list = binary.LittleEndian.AppendUint32(list, 0x00010001) // CLUSPROP_SYNTAX_LIST_VALUE_BINARY
 		list = binary.LittleEndian.AppendUint32(list, uint32(len(entry)))
 		list = append(list, entry...)
 
@@ -82,6 +82,42 @@ func TestParseSharedVolumeStatesLayouts(t *testing.T) {
 			if states[1].NodeName != "NODE2" || states[1].State != SharedVolumeStateActiveRedirected || states[1].RedirectedIOReason != 0x20 || states[1].BlockRedirectedIOReason != 0 {
 				t.Errorf("%s %s: second = %+v", name, format, states[1])
 			}
+		}
+	}
+}
+
+// TestParseSharedVolumeStatesServer2025 pins the format a four-node Storage
+// Spaces Direct cluster on Windows Server 2025 returned: a 6372 byte value
+// list of four CLUSPROP_SYNTAX_LIST_VALUE_BINARY entries, one aligned 1584 byte
+// CLUSTER_SHARED_VOLUME_STATE_INFO_EX per node. Names are replaced; the state
+// and reasons are the observed ones: file system redirected for ReFS and
+// storage tiers.
+func TestParseSharedVolumeStatesServer2025(t *testing.T) {
+	nodes := []string{"NODE1", "NODE2", "NODE3", "NODE4"}
+	entries := make([][]byte, 0, len(nodes))
+
+	for _, node := range nodes {
+		entries = append(entries, testSharedVolumeState(sharedVolumeStateInfoExAlign, node, SharedVolumeStateActiveRedirected, 0x08|0x20, 0))
+	}
+
+	data := testSharedVolumeValueList(entries...)
+	if len(data) != 6372 {
+		t.Fatalf("fixture has %d bytes, the cluster returned 6372", len(data))
+	}
+
+	states, err := ParseSharedVolumeStates(data)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	if len(states) != len(nodes) {
+		t.Fatalf("got %d states, want %d", len(states), len(nodes))
+	}
+
+	for index, state := range states {
+		if state.NodeName != nodes[index] || state.State != SharedVolumeStateActiveRedirected || !state.HasReasons ||
+			state.RedirectedIOReason != 0x08|0x20 || state.BlockRedirectedIOReason != 0 || state.FriendlyName != "Volume1" {
+			t.Errorf("state %d = %+v", index, state)
 		}
 	}
 }

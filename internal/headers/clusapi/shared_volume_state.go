@@ -85,10 +85,12 @@ func (s SharedVolumeState) VolumeGUID() (string, bool) {
 
 // ParseSharedVolumeStates decodes the output of
 // CLUSCTL_RESOURCE_STORAGE_GET_SHARED_VOLUME_STATES. The documentation does
-// not name the output format. [MS-CMRP] ships the same states in
-// notifications as a value list of binary values, one structure each, so a
-// value list is tried first, then a plain array of structures. The entry size
-// tells the structure: with or without reasons, with or without alignment.
+// not name the output format. Windows Server 2025 returns a value list of
+// CLUSPROP_SYNTAX_LIST_VALUE_BINARY entries, one aligned (clusapi.h)
+// CLUSTER_SHARED_VOLUME_STATE_INFO_EX per node, as [MS-CMRP] also uses for the
+// same states in notifications. That is tried first. Plain arrays and the
+// packed and pre-2012 R2 structures are accepted as a fallback for releases
+// that were not tested; the entry size tells the structure.
 func ParseSharedVolumeStates(data []byte) ([]SharedVolumeState, error) {
 	if len(data) == 0 {
 		return nil, nil
