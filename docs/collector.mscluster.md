@@ -286,15 +286,15 @@ count(windows_mscluster_resource_state{type="Network Name"})
 ```yaml
 # A CSV that stays paused or unavailable on a node blocks the VMs on that node.
 - alert: CSVNotAccessible
-    expr: |
-        max by (cluster, shared_volume, node, state) (
-            windows_mscluster_shared_volumes_state{state=~"paused|unavailable"}
-        ) == 1
-    for: 5m
-    labels:
-        severity: critical
-    annotations:
-        summary: "CSV {{ $labels.shared_volume }} is {{ $labels.state }} on {{ $labels.node }}"
+  expr: |
+    max by (cluster, shared_volume, node, state) (
+      windows_mscluster_shared_volumes_state{state=~"paused|unavailable"}
+    ) == 1
+  for: 5m
+  labels:
+    severity: critical
+  annotations:
+    summary: "CSV {{ $labels.shared_volume }} is {{ $labels.state }} on {{ $labels.node }}"
 ```
 
 #### Unexpected redirected access
@@ -302,16 +302,16 @@ count(windows_mscluster_resource_state{type="Network Name"})
 # Redirected access for any reason other than ReFS and storage tiers, for example a lost storage path or an
 # incompatible filter driver. Both are normal on Storage Spaces Direct and not alerted on.
 - alert: CSVUnexpectedRedirectedAccess
-    expr: |
-        max by (cluster, shared_volume, node, reason) (
-            windows_mscluster_shared_volumes_block_redirected_io_reason
-          or
-            windows_mscluster_shared_volumes_redirected_io_reason{reason!~"refs|file_system_tiering"}
-        ) == 1
-    for: 15m
-    labels:
-        severity: warning
-    annotations:
-        summary: "CSV {{ $labels.shared_volume }} is redirected on {{ $labels.node }}"
-        description: "Cluster Shared Volume {{ $labels.shared_volume }} uses redirected access on node {{ $labels.node }} because of {{ $labels.reason }}."
+  expr: |
+    max by (cluster, shared_volume, node, reason) (
+        windows_mscluster_shared_volumes_block_redirected_io_reason
+      or
+        windows_mscluster_shared_volumes_redirected_io_reason{reason!~"refs|file_system_tiering"}
+    ) == 1
+  for: 15m
+  labels:
+    severity: warning
+  annotations:
+    summary: "CSV {{ $labels.shared_volume }} is redirected on {{ $labels.node }}"
+    description: "Cluster Shared Volume {{ $labels.shared_volume }} uses redirected access on node {{ $labels.node }} because of {{ $labels.reason }}."
 ```

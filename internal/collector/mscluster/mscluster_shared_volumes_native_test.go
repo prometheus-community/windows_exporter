@@ -26,15 +26,27 @@ type partitionFixtureSource struct {
 	started    chan struct{}
 	release    chan struct{}
 	closeCount int
+
+	states        clusapi.SharedVolumeStates
+	statesErr     error
+	statesRelease chan struct{}
 }
 
-func (s *partitionFixtureSource) SharedVolumes(time.Time) (clusapi.SharedVolumes, error) {
+func (s *partitionFixtureSource) DiskPartitions(time.Time) ([]clusapi.Partition, error) {
 	if s.started != nil {
 		close(s.started)
 		<-s.release
 	}
 
-	return clusapi.SharedVolumes{Partitions: s.partitions}, s.err
+	return s.partitions, s.err
+}
+
+func (s *partitionFixtureSource) SharedVolumeStates(time.Time) (clusapi.SharedVolumeStates, error) {
+	if s.statesRelease != nil {
+		<-s.statesRelease
+	}
+
+	return s.states, s.statesErr
 }
 
 func (s *partitionFixtureSource) Close() error {
@@ -62,7 +74,7 @@ func gatherSharedVolumes(t *testing.T, partitions []clusapi.Partition, inputErr 
 	c.buildSharedVolumesDescriptors()
 
 	return gatherPublished(t, func(ch chan<- prometheus.Metric) error {
-		return c.publishSharedVolumes(ch, clusapi.SharedVolumes{Partitions: partitions}, inputErr)
+		return c.publishSharedVolumes(ch, partitions, clusapi.SharedVolumeStates{}, inputErr)
 	})
 }
 
@@ -171,13 +183,13 @@ func BenchmarkSharedVolumesPublication(b *testing.B) {
 	c := New(&Config{CollectorsEnabled: []string{subCollectorSharedVolumes}})
 	c.buildSharedVolumesDescriptors()
 
-	volumes := clusapi.SharedVolumes{Partitions: []clusapi.Partition{partitionFixture()}}
+	partitions := []clusapi.Partition{partitionFixture()}
 	ch := make(chan prometheus.Metric, 3)
 
 	b.ReportAllocs()
 
 	for b.Loop() {
-		if err := c.publishSharedVolumes(ch, volumes, nil); err != nil {
+		if err := c.publishSharedVolumes(ch, partitions, clusapi.SharedVolumeStates{}, nil); err != nil {
 			b.Fatal(err)
 		}
 
@@ -193,8 +205,8 @@ func TestSharedVolumesStateMetrics(t *testing.T) {
 
 	partition := partitionFixture()
 	volumeName := `\\?\Volume{D3DBADA3-448F-4C4C-BE4D-122B7F296007}\`
-	volumes := clusapi.SharedVolumes{
-		Partitions: []clusapi.Partition{partition},
+	partitions := []clusapi.Partition{partition}
+	states := clusapi.SharedVolumeStates{
 		States: []clusapi.SharedVolumeState{
 			{Resource: partition.Resource, VolumeName: volumeName, NodeName: "NODE1", State: clusapi.SharedVolumeStateActive, HasReasons: true},
 			{Resource: partition.Resource, VolumeName: volumeName, NodeName: "NODE2", State: clusapi.SharedVolumeStateActiveRedirected, HasReasons: true, RedirectedIOReason: 0x20 | 0x40},
@@ -203,7 +215,7 @@ func TestSharedVolumesStateMetrics(t *testing.T) {
 	}
 
 	families, err := gatherPublished(t, func(ch chan<- prometheus.Metric) error {
-		return c.publishSharedVolumes(ch, volumes, nil)
+		return c.publishSharedVolumes(ch, partitions, states, nil)
 	})
 	if err != nil {
 		t.Fatal(err)
@@ -265,14 +277,12 @@ func TestSharedVolumesStatesAccessDenied(t *testing.T) {
 
 	c.sharedVolumesLogger = slog.New(slog.NewTextHandler(&logged, nil))
 
-	volumes := clusapi.SharedVolumes{
-		Partitions:         []clusapi.Partition{partitionFixture()},
-		StatesAccessDenied: true,
-	}
+	partitions := []clusapi.Partition{partitionFixture()}
+	states := clusapi.SharedVolumeStates{AccessDenied: true}
 
 	for range 2 {
 		families, err := gatherPublished(t, func(ch chan<- prometheus.Metric) error {
-			return c.publishSharedVolumes(ch, volumes, nil)
+			return c.publishSharedVolumes(ch, partitions, states, nil)
 		})
 		if err != nil {
 			t.Fatalf("a denied state query must not fail the scrape: %v", err)
@@ -289,5 +299,47 @@ func TestSharedVolumesStatesAccessDenied(t *testing.T) {
 
 	if got := strings.Count(logged.String(), "Grant-ClusterAccess"); got != 1 {
 		t.Errorf("warning logged %d times, want once:\n%s", got, logged.String())
+	}
+}
+
+func TestSharedVolumesStateFailureKeepsCapacity(t *testing.T) {
+	cause := errors.New("state query failed")
+	source := &partitionFixtureSource{partitions: []clusapi.Partition{partitionFixture()}, statesErr: cause}
+	c := New(&Config{CollectorsEnabled: []string{subCollectorSharedVolumes}})
+	c.sharedVolumesSource = source
+	c.buildSharedVolumesDescriptors()
+
+	families, err := gatherPublished(t, func(ch chan<- prometheus.Metric) error {
+		return c.collectSharedVolumes(ch, time.Minute)
+	})
+	if !errors.Is(err, cause) {
+		t.Fatalf("lost cause: %v", err)
+	}
+
+	for _, name := range []string{"info", "total_bytes", "free_bytes"} {
+		if _, ok := families["windows_mscluster_shared_volumes_"+name]; !ok {
+			t.Errorf("%s is missing after a failed state query", name)
+		}
+	}
+}
+
+func TestSharedVolumesStateTimeoutKeepsCapacity(t *testing.T) {
+	release := make(chan struct{})
+	defer close(release)
+
+	source := &partitionFixtureSource{partitions: []clusapi.Partition{partitionFixture()}, statesRelease: release}
+	c := New(&Config{CollectorsEnabled: []string{subCollectorSharedVolumes}})
+	c.sharedVolumesSource = source
+	c.buildSharedVolumesDescriptors()
+
+	families, err := gatherPublished(t, func(ch chan<- prometheus.Metric) error {
+		return c.collectSharedVolumes(ch, 200*time.Millisecond)
+	})
+	if err == nil {
+		t.Fatal("a hanging state query must be reported")
+	}
+
+	if _, ok := families["windows_mscluster_shared_volumes_total_bytes"]; !ok {
+		t.Error("total_bytes is missing after a hanging state query")
 	}
 }

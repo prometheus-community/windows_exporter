@@ -7,6 +7,7 @@
 package mscluster
 
 import (
+	"errors"
 	"fmt"
 	"log/slog"
 	"strings"
@@ -21,7 +22,8 @@ import (
 const nameSharedVolumes = Name + "_shared_volumes"
 
 type sharedVolumesSource interface {
-	SharedVolumes(deadline time.Time) (clusapi.SharedVolumes, error)
+	DiskPartitions(deadline time.Time) ([]clusapi.Partition, error)
+	SharedVolumeStates(deadline time.Time) (clusapi.SharedVolumeStates, error)
 	Close() error
 }
 
@@ -157,13 +159,28 @@ func (c *Collector) collectSharedVolumes(ch chan<- prometheus.Metric, maxScrapeD
 		return errNotBuilt(subCollectorSharedVolumes)
 	}
 
-	volumes, resultErr := callSource(maxScrapeDuration, c.sharedVolumesSource.SharedVolumes)
+	scrapeStarted := time.Now()
 
-	return c.publishSharedVolumes(ch, volumes, resultErr)
+	partitions, resultErr := callSource(maxScrapeDuration, c.sharedVolumesSource.DiskPartitions)
+
+	// The state query is a separate read with the rest of the budget: if it
+	// hangs or fails, the size and free space read above are still published.
+	var states clusapi.SharedVolumeStates
+
+	budget, err := remainingBudget(maxScrapeDuration, scrapeStarted)
+	if err == nil {
+		states, err = callSource(budget, c.sharedVolumesSource.SharedVolumeStates)
+	}
+
+	if err != nil {
+		resultErr = errors.Join(resultErr, fmt.Errorf("shared volume states: %w", err))
+	}
+
+	return c.publishSharedVolumes(ch, partitions, states, resultErr)
 }
 
-func (c *Collector) publishSharedVolumes(ch chan<- prometheus.Metric, volumes clusapi.SharedVolumes, resultErr error) error {
-	for _, partition := range volumes.Partitions {
+func (c *Collector) publishSharedVolumes(ch chan<- prometheus.Metric, partitions []clusapi.Partition, states clusapi.SharedVolumeStates, resultErr error) error {
+	for _, partition := range partitions {
 		volume := strings.TrimRight(partition.VolumeLabel, " ")
 		volumeGUID := formatVolumeGUID(partition.VolumeGUID)
 
@@ -194,7 +211,7 @@ func (c *Collector) publishSharedVolumes(ch chan<- prometheus.Metric, volumes cl
 		)
 	}
 
-	if volumes.StatesAccessDenied && !c.sharedVolumesAccessWarned {
+	if states.AccessDenied && !c.sharedVolumesAccessWarned {
 		c.sharedVolumesAccessWarned = true
 
 		logger := c.sharedVolumesLogger
@@ -206,8 +223,8 @@ func (c *Collector) publishSharedVolumes(ch chan<- prometheus.Metric, volumes cl
 			"Run the exporter as LocalSystem, or grant the account with Grant-ClusterAccess -Full")
 	}
 
-	for _, state := range volumes.States {
-		volume, volumeGUID := sharedVolumeLabels(state, volumes.Partitions)
+	for _, state := range states.States {
+		volume, volumeGUID := sharedVolumeLabels(state, partitions)
 		c.publishSharedVolumeState(ch, state, volume, volumeGUID)
 	}
 

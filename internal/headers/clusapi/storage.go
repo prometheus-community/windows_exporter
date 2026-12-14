@@ -12,7 +12,6 @@ import (
 	"fmt"
 	"strings"
 	"time"
-	"unsafe"
 
 	"golang.org/x/sys/windows"
 )
@@ -34,16 +33,13 @@ const (
 	maximumAllowed = 0x02000000
 )
 
-// SharedVolumes holds the partitions of the storage class resources and the
-// per-node states of those that are Cluster Shared Volumes.
-type SharedVolumes struct {
-	Partitions []Partition
-	States     []SharedVolumeState
+// SharedVolumeStates holds the per-node states of every Cluster Shared Volume.
+type SharedVolumeStates struct {
+	States []SharedVolumeState
 
-	// StatesAccessDenied is set when the account may not run the state query,
-	// which needs full cluster access. States is then empty; the partitions
-	// are still read.
-	StatesAccessDenied bool
+	// AccessDenied is set when the account may not run the state query, which
+	// needs full cluster access. States is then empty.
+	AccessDenied bool
 }
 
 // Partition is one CLUS_PARTITION_INFO_EX entry of a storage class resource.
@@ -61,45 +57,56 @@ type Partition struct {
 // support the disk information control code are skipped. Successful
 // partitions are retained alongside joined failures.
 func (c *Cluster) DiskPartitions(deadline time.Time) ([]Partition, error) {
-	volumes, err := c.readStorage(deadline, false)
+	partitions, _, err := c.readStorage(deadline, false)
 
-	return volumes.Partitions, err
+	return partitions, err
 }
 
-// SharedVolumes reads the partitions like DiskPartitions, and the per-node
-// state of every Cluster Shared Volume among them.
-func (c *Cluster) SharedVolumes(deadline time.Time) (SharedVolumes, error) {
-	return c.readStorage(deadline, true)
+// SharedVolumeStates reads the per-node state of every Cluster Shared Volume.
+// It is a separate call from DiskPartitions, so a slow state query cannot cost
+// the partitions their scrape budget.
+func (c *Cluster) SharedVolumeStates(deadline time.Time) (SharedVolumeStates, error) {
+	_, states, err := c.readStorage(deadline, true)
+
+	return states, err
 }
 
-func (c *Cluster) readStorage(deadline time.Time, withStates bool) (_ SharedVolumes, resultErr error) {
+func (c *Cluster) readStorage(deadline time.Time, withStates bool) (_ []Partition, _ SharedVolumeStates, resultErr error) {
 	for _, proc := range []*windows.LazyProc{openCluster, openEnum, nextEnum, closeEnum, openResource, closeResource, resourceControl} {
 		if err := proc.Find(); err != nil {
-			return SharedVolumes{}, fmt.Errorf("load ClusAPI: %w: %w", errors.ErrUnsupported, err)
+			return nil, SharedVolumeStates{}, fmt.Errorf("load ClusAPI: %w: %w", errors.ErrUnsupported, err)
 		}
 	}
 
 	if err := c.begin(deadline); err != nil {
-		return SharedVolumes{}, err
+		return nil, SharedVolumeStates{}, err
 	}
 	defer func() { resultErr = errors.Join(resultErr, c.end(resultErr)) }()
 
 	if err := c.open(); err != nil {
-		return SharedVolumes{}, err
+		return nil, SharedVolumeStates{}, err
 	}
 
-	var volumes SharedVolumes
+	var (
+		allPartitions []Partition
+		allStates     SharedVolumeStates
+	)
 
 	err := c.enumerate(enumResource, "resource", deadline, func(name objectName) error {
-		partitions, states, err := c.readResourcePartitions(name, deadline, withStates)
-		volumes.Partitions = append(volumes.Partitions, partitions...)
-		volumes.States = append(volumes.States, states...)
+		partitions, err := c.readResourcePartitions(name, deadline)
+		allPartitions = append(allPartitions, partitions...)
+
+		if err != nil || !withStates || allStates.AccessDenied || len(partitions) == 0 {
+			return err
+		}
+
+		states, err := c.resourceStates(name, partitions, deadline)
+		allStates.States = append(allStates.States, states...)
 
 		if errors.Is(err, errStatesAccessDenied) {
 			// The access check is per cluster, so the other resources would
 			// fail the same way: skip their state query.
-			volumes.StatesAccessDenied = true
-			withStates = false
+			allStates.AccessDenied = true
 
 			return nil
 		}
@@ -107,21 +114,21 @@ func (c *Cluster) readStorage(deadline time.Time, withStates bool) (_ SharedVolu
 		return err
 	})
 
-	return volumes, err
+	return allPartitions, allStates, err
 }
 
-func (c *Cluster) readResourcePartitions(name objectName, deadline time.Time, withStates bool) (_ []Partition, _ []SharedVolumeState, resultErr error) {
+func (c *Cluster) readResourcePartitions(name objectName, deadline time.Time) (_ []Partition, resultErr error) {
 	if err := checkDeadline(deadline); err != nil {
-		return nil, nil, err
+		return nil, err
 	}
 
 	handle, err := openObject(openResource, c.handle, name)
 	if errors.Is(err, windows.ERROR_RESOURCE_NOT_FOUND) {
-		return nil, nil, errObjectDeleted
+		return nil, errObjectDeleted
 	}
 
 	if err != nil {
-		return nil, nil, fmt.Errorf("OpenClusterResourceEx: %w", err)
+		return nil, fmt.Errorf("OpenClusterResourceEx: %w", err)
 	}
 	defer func() {
 		if err := closeObject(closeResource, handle); err != nil {
@@ -131,21 +138,21 @@ func (c *Cluster) readResourcePartitions(name objectName, deadline time.Time, wi
 
 	data, err := c.scratch.resourceControl(handle, resourceGetClassInfo, 8, deadline)
 	if err != nil {
-		return nil, nil, fmt.Errorf("class information: %w", err)
+		return nil, fmt.Errorf("class information: %w", err)
 	}
 
 	if class, _ := parseResourceClassInfo(data); class != resourceClassStorage {
-		return nil, nil, nil
+		return nil, nil
 	}
 
 	data, err = c.scratch.resourceControl(handle, resourceStorageGetDiskInfoEx, propertyListBufferSize, deadline)
 	if errors.Is(err, windows.ERROR_INVALID_FUNCTION) || errors.Is(err, windows.ERROR_NOT_SUPPORTED) {
 		// Storage class resources such as storage pools have no disk layout.
-		return nil, nil, nil
+		return nil, nil
 	}
 
 	if err != nil {
-		return nil, nil, fmt.Errorf("CLUSCTL_RESOURCE_STORAGE_GET_DISK_INFO_EX: %w", err)
+		return nil, fmt.Errorf("CLUSCTL_RESOURCE_STORAGE_GET_DISK_INFO_EX: %w", err)
 	}
 
 	partitions, err := ParseDiskPartitions(data)
@@ -153,31 +160,32 @@ func (c *Cluster) readResourcePartitions(name objectName, deadline time.Time, wi
 		partitions[index].Resource = name.name
 	}
 
-	if err != nil || !withStates || len(partitions) == 0 {
-		return partitions, nil, err
-	}
+	return partitions, err
+}
 
-	// The partition path does not tell a CSV apart: depending on the Windows
-	// version it is C:\ClusterStorage\<name> or the volume GUID path. Ask every
-	// storage resource with partitions; a disk that is no CSV, such as a disk
-	// witness, fails the control and has no state.
-	data, err = c.sharedVolumeStates(name, deadline)
+// resourceStates runs the state query for one storage resource with
+// partitions. The partition path does not tell a CSV apart: depending on the
+// Windows version it is C:\ClusterStorage\<name> or the volume GUID path. So
+// every such resource is asked; a disk that is no CSV fails the control and
+// has no state.
+func (c *Cluster) resourceStates(name objectName, partitions []Partition, deadline time.Time) ([]SharedVolumeState, error) {
+	data, err := c.sharedVolumeStates(name, deadline)
 	if errors.Is(err, windows.ERROR_ACCESS_DENIED) {
-		return partitions, nil, errStatesAccessDenied
+		return nil, errStatesAccessDenied
 	}
 
 	if errors.Is(err, windows.ERROR_INVALID_FUNCTION) || errors.Is(err, windows.ERROR_NOT_SUPPORTED) {
 		// The disk is no CSV, for example the ClusterPerformanceHistory disk
 		// on Storage Spaces Direct, whose path is also a volume GUID path.
-		return partitions, nil, nil
+		return nil, nil
 	}
 
 	if err != nil {
 		if isSharedVolume(partitions) {
-			return partitions, nil, fmt.Errorf("CLUSCTL_RESOURCE_STORAGE_GET_SHARED_VOLUME_STATES: %w", err)
+			return nil, fmt.Errorf("CLUSCTL_RESOURCE_STORAGE_GET_SHARED_VOLUME_STATES: %w", err)
 		}
 
-		return partitions, nil, nil
+		return nil, nil
 	}
 
 	states, err := ParseSharedVolumeStates(data)
@@ -189,7 +197,7 @@ func (c *Cluster) readResourcePartitions(name objectName, deadline time.Time, wi
 		err = fmt.Errorf("CLUSCTL_RESOURCE_STORAGE_GET_SHARED_VOLUME_STATES: %w", err)
 	}
 
-	return partitions, states, err
+	return states, err
 }
 
 // errStatesAccessDenied reports that the account may not run the CSV state query.
@@ -208,23 +216,35 @@ func (c *Cluster) sharedVolumeStates(name objectName, deadline time.Time) ([]byt
 		return data, err
 	}
 
-	cluster, _, callErr := openCluster.Call(0, maximumAllowed, 0)
-	if cluster == 0 {
-		return nil, errors.Join(err, fmt.Errorf("OpenClusterEx: %w", callError(callErr)))
+	if err := checkDeadline(deadline); err != nil {
+		return nil, err
 	}
-	defer closeCluster.Call(cluster) //nolint:errcheck // the result was read already
+
+	api := c.native()
+
+	cluster, openErr := api.openClusterAccess(maximumAllowed)
+	if openErr != nil {
+		return nil, errors.Join(err, fmt.Errorf("OpenClusterEx: %w", openErr))
+	}
+	defer api.closeCluster(cluster) //nolint:errcheck // the state result is already read
 
 	return c.sharedVolumeStatesVia(cluster, name, deadline)
 }
 
 func (c *Cluster) sharedVolumeStatesVia(cluster uintptr, name objectName, deadline time.Time) ([]byte, error) {
-	handle, _, err := openResource.Call(cluster, uintptr(unsafe.Pointer(&name.units[0])), maximumAllowed, 0)
-	if handle == 0 {
-		return nil, fmt.Errorf("OpenClusterResourceEx: %w", callError(err))
+	if err := checkDeadline(deadline); err != nil {
+		return nil, err
 	}
-	defer closeResource.Call(handle) //nolint:errcheck // the result was read already
 
-	return c.scratch.resourceControl(handle, resourceStorageGetSharedVolumeStates, propertyListBufferSize, deadline)
+	api := c.native()
+
+	handle, err := api.openResourceAccess(cluster, name, maximumAllowed)
+	if err != nil {
+		return nil, fmt.Errorf("OpenClusterResourceEx: %w", err)
+	}
+	defer api.closeResource(handle) //nolint:errcheck // the state result is already read
+
+	return api.resourceControl(handle, resourceStorageGetSharedVolumeStates, &c.scratch, deadline)
 }
 
 // isSharedVolume reports whether a storage resource looks like a Cluster

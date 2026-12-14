@@ -65,6 +65,12 @@ type nativeAPI struct {
 	openResource  func(cluster uintptr, name objectName) (uintptr, error)
 	closeResource func(resource uintptr) error
 	readResource  func(resource uintptr, out *Resource, scratch *controlScratch, deadline time.Time) error
+
+	// The Cluster Shared Volume state query needs a handle opened with more
+	// than GENERIC_READ, see sharedVolumeStates.
+	openClusterAccess  func(access uint32) (uintptr, error)
+	openResourceAccess func(cluster uintptr, name objectName, access uint32) (uintptr, error)
+	resourceControl    func(resource uintptr, code uint32, scratch *controlScratch, deadline time.Time) ([]byte, error)
 }
 
 //nolint:gochecknoglobals
@@ -105,6 +111,25 @@ var clusAPI = nativeAPI{
 	},
 	closeResource: func(resource uintptr) error {
 		return closeObject(closeResource, resource)
+	},
+	openClusterAccess: func(access uint32) (uintptr, error) {
+		handle, _, err := openCluster.Call(0, uintptr(access), 0)
+		if handle == 0 {
+			return 0, callError(err)
+		}
+
+		return handle, nil
+	},
+	openResourceAccess: func(cluster uintptr, name objectName, access uint32) (uintptr, error) {
+		handle, _, err := openResource.Call(cluster, uintptr(unsafe.Pointer(&name.units[0])), uintptr(access), 0)
+		if handle == 0 {
+			return 0, callError(err)
+		}
+
+		return handle, nil
+	},
+	resourceControl: func(resource uintptr, code uint32, scratch *controlScratch, deadline time.Time) ([]byte, error) {
+		return scratch.resourceControl(resource, code, propertyListBufferSize, deadline)
 	},
 	readResource: readResource,
 }
