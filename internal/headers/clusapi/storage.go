@@ -12,6 +12,7 @@ import (
 	"fmt"
 	"strings"
 	"time"
+	"unsafe"
 
 	"golang.org/x/sys/windows"
 )
@@ -27,6 +28,10 @@ const (
 	// Windows Server 2008 R2. Without a host node it runs on the owner node.
 	// https://learn.microsoft.com/en-us/previous-versions/windows/desktop/mscs/clusctl-resource-storage-get-shared-volume-states
 	resourceStorageGetSharedVolumeStates = 0x014002a2
+
+	// maximumAllowed is MAXIMUM_ALLOWED, an access mask OpenClusterEx and
+	// OpenClusterResourceEx accept.
+	maximumAllowed = 0x02000000
 )
 
 // SharedVolumes holds the partitions of the storage class resources and the
@@ -142,7 +147,7 @@ func (c *Cluster) readResourcePartitions(name objectName, deadline time.Time, wi
 	// version it is C:\ClusterStorage\<name> or the volume GUID path. Ask every
 	// storage resource with partitions; a disk that is no CSV, such as a disk
 	// witness, fails the control and has no state.
-	data, err = c.scratch.resourceControl(handle, resourceStorageGetSharedVolumeStates, propertyListBufferSize, deadline)
+	data, err = c.sharedVolumeStates(name, deadline)
 	if err != nil {
 		if isSharedVolume(partitions) {
 			return partitions, nil, fmt.Errorf("CLUSCTL_RESOURCE_STORAGE_GET_SHARED_VOLUME_STATES: %w", err)
@@ -161,6 +166,38 @@ func (c *Cluster) readResourcePartitions(name objectName, deadline time.Time, wi
 	}
 
 	return partitions, states, err
+}
+
+// sharedVolumeStates runs CLUSCTL_RESOURCE_STORAGE_GET_SHARED_VOLUME_STATES.
+// The control code carries CLUS_ACCESS_WRITE although it only reads, so a
+// handle opened with GENERIC_READ is refused with ERROR_ACCESS_DENIED. Open a
+// separate handle with MAXIMUM_ALLOWED for this call only: it gets write access
+// when the account has it, as LocalSystem does, and the other queries keep
+// their read-only handle. If the read-only cluster handle limits the resource
+// handle, retry through a cluster handle opened with MAXIMUM_ALLOWED.
+func (c *Cluster) sharedVolumeStates(name objectName, deadline time.Time) ([]byte, error) {
+	data, err := c.sharedVolumeStatesVia(c.handle, name, deadline)
+	if !errors.Is(err, windows.ERROR_ACCESS_DENIED) {
+		return data, err
+	}
+
+	cluster, _, callErr := openCluster.Call(0, maximumAllowed, 0)
+	if cluster == 0 {
+		return nil, errors.Join(err, fmt.Errorf("OpenClusterEx: %w", callError(callErr)))
+	}
+	defer closeCluster.Call(cluster) //nolint:errcheck // the result was read already
+
+	return c.sharedVolumeStatesVia(cluster, name, deadline)
+}
+
+func (c *Cluster) sharedVolumeStatesVia(cluster uintptr, name objectName, deadline time.Time) ([]byte, error) {
+	handle, _, err := openResource.Call(cluster, uintptr(unsafe.Pointer(&name.units[0])), maximumAllowed, 0)
+	if handle == 0 {
+		return nil, fmt.Errorf("OpenClusterResourceEx: %w", callError(err))
+	}
+	defer closeResource.Call(handle) //nolint:errcheck // the result was read already
+
+	return c.scratch.resourceControl(handle, resourceStorageGetSharedVolumeStates, propertyListBufferSize, deadline)
 }
 
 // isSharedVolume reports whether a storage resource looks like a Cluster
