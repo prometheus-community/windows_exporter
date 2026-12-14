@@ -256,3 +256,38 @@ func TestSharedVolumesStateMetrics(t *testing.T) {
 		t.Error("published other without unknown bits")
 	}
 }
+
+func TestSharedVolumesStatesAccessDenied(t *testing.T) {
+	c := New(&Config{CollectorsEnabled: []string{subCollectorSharedVolumes}})
+	c.buildSharedVolumesDescriptors()
+
+	var logged strings.Builder
+
+	c.sharedVolumesLogger = slog.New(slog.NewTextHandler(&logged, nil))
+
+	volumes := clusapi.SharedVolumes{
+		Partitions:         []clusapi.Partition{partitionFixture()},
+		StatesAccessDenied: true,
+	}
+
+	for range 2 {
+		families, err := gatherPublished(t, func(ch chan<- prometheus.Metric) error {
+			return c.publishSharedVolumes(ch, volumes, nil)
+		})
+		if err != nil {
+			t.Fatalf("a denied state query must not fail the scrape: %v", err)
+		}
+
+		if _, ok := families["windows_mscluster_shared_volumes_total_bytes"]; !ok {
+			t.Error("size metrics are missing")
+		}
+
+		if _, ok := families["windows_mscluster_shared_volumes_state"]; ok {
+			t.Error("state metrics are published without a state")
+		}
+	}
+
+	if got := strings.Count(logged.String(), "Grant-ClusterAccess"); got != 1 {
+		t.Errorf("warning logged %d times, want once:\n%s", got, logged.String())
+	}
+}

@@ -231,9 +231,15 @@ func remainingBudget(maxScrapeDuration time.Duration, scrapeStarted time.Time) (
 	return budget, nil
 }
 
-func (c *Collector) Build(_ *slog.Logger, miSession *mi.Session) error {
+func (c *Collector) Build(logger *slog.Logger, miSession *mi.Session) error {
 	c.lifecycleMu.Lock()
 	defer c.lifecycleMu.Unlock()
+
+	if logger != nil {
+		c.sharedVolumesLogger = logger.With(slog.String("collector", Name))
+	}
+
+	c.sharedVolumesAccessWarned = false
 
 	// A failed close is reported, but the old sources are dropped and rebuilt.
 	closeErr := c.closeSources()

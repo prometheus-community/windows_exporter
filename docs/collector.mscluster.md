@@ -204,6 +204,10 @@ only exist for Storage Spaces Direct, are in the [`storage_spaces`](collector.st
 
 #### Access modes and redirected I/O
 
+The state query needs full access to the cluster. LocalSystem, the account the installer uses by default, has it. If the
+exporter runs as an account with read-only cluster access, it logs one warning and skips the state and reason metrics;
+size and free space are still published. Grant the account full access with `Grant-ClusterAccess -User <account> -Full`.
+
 Every node accesses a Cluster Shared Volume in one of these modes; each series describes the view of the node in the
 `node` label. The cluster answers the query on the node that owns the volume, so the exporters of several nodes can
 publish the same series. Use `max by` across instances, as in the alerts below.

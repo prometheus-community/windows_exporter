@@ -39,6 +39,11 @@ const (
 type SharedVolumes struct {
 	Partitions []Partition
 	States     []SharedVolumeState
+
+	// StatesAccessDenied is set when the account may not run the state query,
+	// which needs full cluster access. States is then empty; the partitions
+	// are still read.
+	StatesAccessDenied bool
 }
 
 // Partition is one CLUS_PARTITION_INFO_EX entry of a storage class resource.
@@ -89,6 +94,15 @@ func (c *Cluster) readStorage(deadline time.Time, withStates bool) (_ SharedVolu
 		partitions, states, err := c.readResourcePartitions(name, deadline, withStates)
 		volumes.Partitions = append(volumes.Partitions, partitions...)
 		volumes.States = append(volumes.States, states...)
+
+		if errors.Is(err, errStatesAccessDenied) {
+			// The access check is per cluster, so the other resources would
+			// fail the same way: skip their state query.
+			volumes.StatesAccessDenied = true
+			withStates = false
+
+			return nil
+		}
 
 		return err
 	})
@@ -148,6 +162,10 @@ func (c *Cluster) readResourcePartitions(name objectName, deadline time.Time, wi
 	// storage resource with partitions; a disk that is no CSV, such as a disk
 	// witness, fails the control and has no state.
 	data, err = c.sharedVolumeStates(name, deadline)
+	if errors.Is(err, windows.ERROR_ACCESS_DENIED) {
+		return partitions, nil, errStatesAccessDenied
+	}
+
 	if errors.Is(err, windows.ERROR_INVALID_FUNCTION) || errors.Is(err, windows.ERROR_NOT_SUPPORTED) {
 		// The disk is no CSV, for example the ClusterPerformanceHistory disk
 		// on Storage Spaces Direct, whose path is also a volume GUID path.
@@ -173,6 +191,9 @@ func (c *Cluster) readResourcePartitions(name objectName, deadline time.Time, wi
 
 	return partitions, states, err
 }
+
+// errStatesAccessDenied reports that the account may not run the CSV state query.
+var errStatesAccessDenied = errors.New("CLUSCTL_RESOURCE_STORAGE_GET_SHARED_VOLUME_STATES: access denied")
 
 // sharedVolumeStates runs CLUSCTL_RESOURCE_STORAGE_GET_SHARED_VOLUME_STATES.
 // The control code carries CLUS_ACCESS_WRITE although it only reads, so a

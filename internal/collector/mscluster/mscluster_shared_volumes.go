@@ -8,6 +8,7 @@ package mscluster
 
 import (
 	"fmt"
+	"log/slog"
 	"strings"
 	"time"
 
@@ -26,6 +27,10 @@ type sharedVolumesSource interface {
 
 type collectorSharedVolumes struct {
 	sharedVolumesSource sharedVolumesSource
+
+	// sharedVolumesLogger reports a denied state query once, not every scrape.
+	sharedVolumesLogger       *slog.Logger
+	sharedVolumesAccessWarned bool
 
 	sharedVolumesInfo                    *prometheus.Desc
 	sharedVolumesTotalSize               *prometheus.Desc
@@ -187,6 +192,18 @@ func (c *Collector) publishSharedVolumes(ch chan<- prometheus.Metric, volumes cl
 			volume,
 			volumeGUID,
 		)
+	}
+
+	if volumes.StatesAccessDenied && !c.sharedVolumesAccessWarned {
+		c.sharedVolumesAccessWarned = true
+
+		logger := c.sharedVolumesLogger
+		if logger == nil {
+			logger = slog.Default()
+		}
+
+		logger.Warn("skipping the Cluster Shared Volume state metrics: the query needs full cluster access. " +
+			"Run the exporter as LocalSystem, or grant the account with Grant-ClusterAccess -Full")
 	}
 
 	for _, state := range volumes.States {
