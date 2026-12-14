@@ -134,17 +134,21 @@ func (c *Cluster) readResourcePartitions(name objectName, deadline time.Time, wi
 		partitions[index].Resource = name.name
 	}
 
-	if err != nil || !withStates || !isSharedVolume(partitions) {
+	if err != nil || !withStates || len(partitions) == 0 {
 		return partitions, nil, err
 	}
 
+	// The partition path does not tell a CSV apart: depending on the Windows
+	// version it is C:\ClusterStorage\<name> or the volume GUID path. Ask every
+	// storage resource with partitions; a disk that is no CSV, such as a disk
+	// witness, fails the control and has no state.
 	data, err = c.scratch.resourceControl(handle, resourceStorageGetSharedVolumeStates, propertyListBufferSize, deadline)
-	if errors.Is(err, windows.ERROR_INVALID_FUNCTION) || errors.Is(err, windows.ERROR_NOT_SUPPORTED) {
-		return partitions, nil, nil
-	}
-
 	if err != nil {
-		return partitions, nil, fmt.Errorf("CLUSCTL_RESOURCE_STORAGE_GET_SHARED_VOLUME_STATES: %w", err)
+		if isSharedVolume(partitions) {
+			return partitions, nil, fmt.Errorf("CLUSCTL_RESOURCE_STORAGE_GET_SHARED_VOLUME_STATES: %w", err)
+		}
+
+		return partitions, nil, nil
 	}
 
 	states, err := ParseSharedVolumeStates(data)
@@ -159,12 +163,14 @@ func (c *Cluster) readResourcePartitions(name objectName, deadline time.Time, wi
 	return partitions, states, err
 }
 
-// isSharedVolume reports whether a storage resource is mounted below
-// ClusterStorage, the namespace of Cluster Shared Volumes. Other disks, such
-// as a disk witness, have no shared volume state.
+// isSharedVolume reports whether a storage resource looks like a Cluster
+// Shared Volume, so a failed state query is reported instead of skipped.
+// A CSV is mounted below ClusterStorage or, on newer releases, reported by its
+// volume GUID path; other cluster disks have a drive letter.
 func isSharedVolume(partitions []Partition) bool {
 	for _, partition := range partitions {
-		if strings.Contains(strings.ToLower(partition.DeviceName), `\clusterstorage\`) {
+		path := strings.ToLower(partition.DeviceName)
+		if strings.Contains(path, `\clusterstorage\`) || strings.HasPrefix(path, `\\?\volume{`) {
 			return true
 		}
 	}

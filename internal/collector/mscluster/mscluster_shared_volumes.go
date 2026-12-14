@@ -127,7 +127,7 @@ func (c *Collector) buildSharedVolumesDescriptors() {
 	c.sharedVolumesState = prometheus.NewDesc(
 		prometheus.BuildFQName(types.Namespace, nameSharedVolumes, "state"),
 		"Access mode of the Cluster Shared Volume on the node (1 for the current state). "+
-			"file_system_redirected is normal for ReFS volumes, for example on Storage Spaces Direct",
+			"file_system_redirected is normal for ReFS volumes, as on Storage Spaces Direct",
 		[]string{"shared_volume", "volume_guid", "node", "state"},
 		nil,
 	)

@@ -219,10 +219,10 @@ publish the same series. Use `max by` across instances, as in the alerts below.
 
 Redirected access is not an error by itself:
 
-- **ReFS volumes always run file system redirected** on every node except the owner, because ReFS on a CSV does not
-  support direct I/O. This is the normal state on Storage Spaces Direct, where CSVs are usually ReFS, and the reason is
-  `refs`. With RDMA (SMB Direct) and a dedicated storage network the extra hop is cheap. Keeping every VM on the node
-  that owns its CSV avoids it, but is rarely practical in a larger cluster.
+- **ReFS volumes always run file system redirected**, on every node including the owner, because ReFS on a CSV does
+  not support direct I/O. This is the normal state on Storage Spaces Direct, where CSVs are usually ReFS. The reasons are
+  then `refs` and, for tiered volumes such as mirror-accelerated parity, `file_system_tiering`. With RDMA (SMB Direct)
+  and a dedicated storage network the redirection is cheap.
 - **Block redirected access** means the node can't reach the disk itself and sends block I/O to another node, for example
   when a node of a SAN cluster loses its storage path. The reason labels show why.
 
@@ -234,7 +234,7 @@ and later); bits this release does not know are published as `reason="other"`.
 | `..._redirected_io_reason`              | `user_request`               | Redirected access was turned on by an administrator, for example with `Suspend-ClusterResource -RedirectedAccess` or by backup software. |
 |                                         | `unsafe_file_system_filter`  | A file system filter driver that is not compatible with direct I/O is installed.        |
 |                                         | `unsafe_volume_filter`       | A volume filter driver that is not compatible with direct I/O is installed.             |
-|                                         | `file_system_tiering`        | Tiered storage (file system configuration) needs redirected access.                     |
+|                                         | `file_system_tiering`        | The volume uses storage tiers. Expected on Storage Spaces Direct, see above.            |
 |                                         | `bitlocker_initializing`     | BitLocker is encrypting the volume.                                                      |
 |                                         | `refs`                       | The volume is ReFS. Expected, see above.                                                 |
 | `..._block_redirected_io_reason`        | `no_disk_connectivity`       | The node has no connection to the disk.                                                  |
@@ -295,14 +295,14 @@ count(windows_mscluster_resource_state{type="Network Name"})
 
 #### Unexpected redirected access
 ```yaml
-# Redirected access for any reason other than ReFS, for example a lost storage path or an incompatible filter driver.
-# Redirected access because of ReFS is normal and not alerted on.
+# Redirected access for any reason other than ReFS and storage tiers, for example a lost storage path or an
+# incompatible filter driver. Both are normal on Storage Spaces Direct and not alerted on.
 - alert: CSVUnexpectedRedirectedAccess
     expr: |
         max by (cluster, shared_volume, node, reason) (
             windows_mscluster_shared_volumes_block_redirected_io_reason
           or
-            windows_mscluster_shared_volumes_redirected_io_reason{reason!="refs"}
+            windows_mscluster_shared_volumes_redirected_io_reason{reason!~"refs|file_system_tiering"}
         ) == 1
     for: 15m
     labels:
