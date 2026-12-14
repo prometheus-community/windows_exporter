@@ -10,6 +10,7 @@ import (
 	"encoding/binary"
 	"errors"
 	"fmt"
+	"strings"
 	"time"
 
 	"golang.org/x/sys/windows"
@@ -21,7 +22,19 @@ const (
 	// that the collector publishes.
 	// https://learn.microsoft.com/en-us/previous-versions/windows/desktop/mscs/clusctl-resource-storage-get-disk-info-ex
 	resourceStorageGetDiskInfoEx = 0x010001f1
+
+	// CLUSCTL_RESOURCE_STORAGE_GET_SHARED_VOLUME_STATES, available since
+	// Windows Server 2008 R2. Without a host node it runs on the owner node.
+	// https://learn.microsoft.com/en-us/previous-versions/windows/desktop/mscs/clusctl-resource-storage-get-shared-volume-states
+	resourceStorageGetSharedVolumeStates = 0x014002a2
 )
+
+// SharedVolumes holds the partitions of the storage class resources and the
+// per-node states of those that are Cluster Shared Volumes.
+type SharedVolumes struct {
+	Partitions []Partition
+	States     []SharedVolumeState
+}
 
 // Partition is one CLUS_PARTITION_INFO_EX entry of a storage class resource.
 type Partition struct {
@@ -37,46 +50,59 @@ type Partition struct {
 // source of the MSCluster_DiskPartition WMI class. Resources that do not
 // support the disk information control code are skipped. Successful
 // partitions are retained alongside joined failures.
-func (c *Cluster) DiskPartitions(deadline time.Time) (_ []Partition, resultErr error) {
+func (c *Cluster) DiskPartitions(deadline time.Time) ([]Partition, error) {
+	volumes, err := c.readStorage(deadline, false)
+
+	return volumes.Partitions, err
+}
+
+// SharedVolumes reads the partitions like DiskPartitions, and the per-node
+// state of every Cluster Shared Volume among them.
+func (c *Cluster) SharedVolumes(deadline time.Time) (SharedVolumes, error) {
+	return c.readStorage(deadline, true)
+}
+
+func (c *Cluster) readStorage(deadline time.Time, withStates bool) (_ SharedVolumes, resultErr error) {
 	for _, proc := range []*windows.LazyProc{openCluster, openEnum, nextEnum, closeEnum, openResource, closeResource, resourceControl} {
 		if err := proc.Find(); err != nil {
-			return nil, fmt.Errorf("load ClusAPI: %w: %w", errors.ErrUnsupported, err)
+			return SharedVolumes{}, fmt.Errorf("load ClusAPI: %w: %w", errors.ErrUnsupported, err)
 		}
 	}
 
 	if err := c.begin(deadline); err != nil {
-		return nil, err
+		return SharedVolumes{}, err
 	}
 	defer func() { resultErr = errors.Join(resultErr, c.end(resultErr)) }()
 
 	if err := c.open(); err != nil {
-		return nil, err
+		return SharedVolumes{}, err
 	}
 
-	var partitions []Partition
+	var volumes SharedVolumes
 
 	err := c.enumerate(enumResource, "resource", deadline, func(name objectName) error {
-		found, err := c.readResourcePartitions(name, deadline)
-		partitions = append(partitions, found...)
+		partitions, states, err := c.readResourcePartitions(name, deadline, withStates)
+		volumes.Partitions = append(volumes.Partitions, partitions...)
+		volumes.States = append(volumes.States, states...)
 
 		return err
 	})
 
-	return partitions, err
+	return volumes, err
 }
 
-func (c *Cluster) readResourcePartitions(name objectName, deadline time.Time) (_ []Partition, resultErr error) {
+func (c *Cluster) readResourcePartitions(name objectName, deadline time.Time, withStates bool) (_ []Partition, _ []SharedVolumeState, resultErr error) {
 	if err := checkDeadline(deadline); err != nil {
-		return nil, err
+		return nil, nil, err
 	}
 
 	handle, err := openObject(openResource, c.handle, name)
 	if errors.Is(err, windows.ERROR_RESOURCE_NOT_FOUND) {
-		return nil, errObjectDeleted
+		return nil, nil, errObjectDeleted
 	}
 
 	if err != nil {
-		return nil, fmt.Errorf("OpenClusterResourceEx: %w", err)
+		return nil, nil, fmt.Errorf("OpenClusterResourceEx: %w", err)
 	}
 	defer func() {
 		if err := closeObject(closeResource, handle); err != nil {
@@ -86,21 +112,21 @@ func (c *Cluster) readResourcePartitions(name objectName, deadline time.Time) (_
 
 	data, err := c.scratch.resourceControl(handle, resourceGetClassInfo, 8, deadline)
 	if err != nil {
-		return nil, fmt.Errorf("class information: %w", err)
+		return nil, nil, fmt.Errorf("class information: %w", err)
 	}
 
 	if class, _ := parseResourceClassInfo(data); class != resourceClassStorage {
-		return nil, nil
+		return nil, nil, nil
 	}
 
 	data, err = c.scratch.resourceControl(handle, resourceStorageGetDiskInfoEx, propertyListBufferSize, deadline)
 	if errors.Is(err, windows.ERROR_INVALID_FUNCTION) || errors.Is(err, windows.ERROR_NOT_SUPPORTED) {
 		// Storage class resources such as storage pools have no disk layout.
-		return nil, nil
+		return nil, nil, nil
 	}
 
 	if err != nil {
-		return nil, fmt.Errorf("CLUSCTL_RESOURCE_STORAGE_GET_DISK_INFO_EX: %w", err)
+		return nil, nil, fmt.Errorf("CLUSCTL_RESOURCE_STORAGE_GET_DISK_INFO_EX: %w", err)
 	}
 
 	partitions, err := ParseDiskPartitions(data)
@@ -108,7 +134,42 @@ func (c *Cluster) readResourcePartitions(name objectName, deadline time.Time) (_
 		partitions[index].Resource = name.name
 	}
 
-	return partitions, err
+	if err != nil || !withStates || !isSharedVolume(partitions) {
+		return partitions, nil, err
+	}
+
+	data, err = c.scratch.resourceControl(handle, resourceStorageGetSharedVolumeStates, propertyListBufferSize, deadline)
+	if errors.Is(err, windows.ERROR_INVALID_FUNCTION) || errors.Is(err, windows.ERROR_NOT_SUPPORTED) {
+		return partitions, nil, nil
+	}
+
+	if err != nil {
+		return partitions, nil, fmt.Errorf("CLUSCTL_RESOURCE_STORAGE_GET_SHARED_VOLUME_STATES: %w", err)
+	}
+
+	states, err := ParseSharedVolumeStates(data)
+	for index := range states {
+		states[index].Resource = name.name
+	}
+
+	if err != nil {
+		err = fmt.Errorf("CLUSCTL_RESOURCE_STORAGE_GET_SHARED_VOLUME_STATES: %w", err)
+	}
+
+	return partitions, states, err
+}
+
+// isSharedVolume reports whether a storage resource is mounted below
+// ClusterStorage, the namespace of Cluster Shared Volumes. Other disks, such
+// as a disk witness, have no shared volume state.
+func isSharedVolume(partitions []Partition) bool {
+	for _, partition := range partitions {
+		if strings.Contains(strings.ToLower(partition.DeviceName), `\clusterstorage\`) {
+			return true
+		}
+	}
+
+	return false
 }
 
 // CLUSPROP_SYNTAX_PARTITION_INFO_EX: CLUSPROP_TYPE_PARTITION_INFO_EX (13) with
@@ -178,43 +239,4 @@ func parsePartitionInfoEx(data []byte) (Partition, error) {
 		TotalBytes: binary.LittleEndian.Uint64(data[partitionTotalSizeOffset:]),
 		FreeBytes:  binary.LittleEndian.Uint64(data[partitionFreeSizeOffset:]),
 	}, nil
-}
-
-// Value is one entry of a CLUSPROP value list.
-type Value struct {
-	Syntax uint32
-	Data   []byte
-}
-
-// ParseValueList decodes a value list: CLUSPROP_VALUE headers (syntax and
-// byte length) with DWORD-aligned payloads, terminated by
-// CLUSPROP_SYNTAX_ENDMARK. Zero padding after the endmark is accepted.
-// https://learn.microsoft.com/en-us/previous-versions/windows/desktop/mscs/value-lists
-func ParseValueList(data []byte) ([]Value, error) {
-	var values []Value
-
-	for {
-		if len(data) < 4 {
-			return nil, errors.New("value list is missing its endmark")
-		}
-
-		syntax := binary.LittleEndian.Uint32(data)
-		if syntax == 0 {
-			for _, b := range data[4:] {
-				if b != 0 {
-					return nil, fmt.Errorf("%d bytes of trailing value list data", len(data)-4)
-				}
-			}
-
-			return values, nil
-		}
-
-		payload, rest, err := propertyPayload(data)
-		if err != nil {
-			return nil, fmt.Errorf("value syntax %#x: %w", syntax, err)
-		}
-
-		values = append(values, Value{Syntax: syntax, Data: payload})
-		data = rest
-	}
 }

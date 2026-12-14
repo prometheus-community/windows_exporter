@@ -10,6 +10,7 @@ import (
 	"errors"
 	"log/slog"
 	"maps"
+	"strings"
 	"testing"
 	"time"
 
@@ -27,13 +28,13 @@ type partitionFixtureSource struct {
 	closeCount int
 }
 
-func (s *partitionFixtureSource) DiskPartitions(time.Time) ([]clusapi.Partition, error) {
+func (s *partitionFixtureSource) SharedVolumes(time.Time) (clusapi.SharedVolumes, error) {
 	if s.started != nil {
 		close(s.started)
 		<-s.release
 	}
 
-	return s.partitions, s.err
+	return clusapi.SharedVolumes{Partitions: s.partitions}, s.err
 }
 
 func (s *partitionFixtureSource) Close() error {
@@ -61,7 +62,7 @@ func gatherSharedVolumes(t *testing.T, partitions []clusapi.Partition, inputErr 
 	c.buildSharedVolumesDescriptors()
 
 	return gatherPublished(t, func(ch chan<- prometheus.Metric) error {
-		return c.publishSharedVolumes(ch, partitions, inputErr)
+		return c.publishSharedVolumes(ch, clusapi.SharedVolumes{Partitions: partitions}, inputErr)
 	})
 }
 
@@ -170,18 +171,88 @@ func BenchmarkSharedVolumesPublication(b *testing.B) {
 	c := New(&Config{CollectorsEnabled: []string{subCollectorSharedVolumes}})
 	c.buildSharedVolumesDescriptors()
 
-	partitions := []clusapi.Partition{partitionFixture()}
+	volumes := clusapi.SharedVolumes{Partitions: []clusapi.Partition{partitionFixture()}}
 	ch := make(chan prometheus.Metric, 3)
 
 	b.ReportAllocs()
 
 	for b.Loop() {
-		if err := c.publishSharedVolumes(ch, partitions, nil); err != nil {
+		if err := c.publishSharedVolumes(ch, volumes, nil); err != nil {
 			b.Fatal(err)
 		}
 
 		for range 3 {
 			<-ch
 		}
+	}
+}
+
+func TestSharedVolumesStateMetrics(t *testing.T) {
+	c := New(&Config{CollectorsEnabled: []string{subCollectorSharedVolumes}})
+	c.buildSharedVolumesDescriptors()
+
+	partition := partitionFixture()
+	volumeName := `\\?\Volume{D3DBADA3-448F-4C4C-BE4D-122B7F296007}\`
+	volumes := clusapi.SharedVolumes{
+		Partitions: []clusapi.Partition{partition},
+		States: []clusapi.SharedVolumeState{
+			{Resource: partition.Resource, VolumeName: volumeName, NodeName: "NODE1", State: clusapi.SharedVolumeStateActive, HasReasons: true},
+			{Resource: partition.Resource, VolumeName: volumeName, NodeName: "NODE2", State: clusapi.SharedVolumeStateActiveRedirected, HasReasons: true, RedirectedIOReason: 0x20 | 0x40},
+			{Resource: partition.Resource, VolumeName: "Volume1", NodeName: "NODE3", State: 9},
+		},
+	}
+
+	families, err := gatherPublished(t, func(ch chan<- prometheus.Metric) error {
+		return c.publishSharedVolumes(ch, volumes, nil)
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	values := map[string]float64{}
+
+	for _, name := range []string{"state", "redirected_io_reason", "block_redirected_io_reason"} {
+		family := families["windows_mscluster_shared_volumes_"+name]
+		if family.GetType() != dto.MetricType_GAUGE {
+			t.Fatalf("%s type = %v", name, family.GetType())
+		}
+
+		for _, metric := range family.GetMetric() {
+			labels := metricLabels(metric)
+			if labels["shared_volume"] != "ClusterPerformanceHistory" || labels["volume_guid"] != "d3dbada3-448f-4c4c-be4d-122b7f296007" {
+				t.Errorf("%s labels = %v", name, labels)
+			}
+
+			values[name+"/"+labels["node"]+"/"+labels["state"]+labels["reason"]] = metric.GetGauge().GetValue()
+		}
+	}
+
+	for key, want := range map[string]float64{
+		"state/NODE1/direct":                                    1,
+		"state/NODE1/file_system_redirected":                    0,
+		"state/NODE2/file_system_redirected":                    1,
+		"state/NODE2/direct":                                    0,
+		"state/NODE3/unknown":                                   1,
+		"state/NODE3/direct":                                    0,
+		"redirected_io_reason/NODE2/refs":                       1,
+		"redirected_io_reason/NODE2/other":                      1,
+		"redirected_io_reason/NODE1/refs":                       0,
+		"block_redirected_io_reason/NODE2/no_disk_connectivity": 0,
+	} {
+		got, ok := values[key]
+		if !ok || got != want {
+			t.Errorf("%s = %v (present %v), want %v", key, got, ok, want)
+		}
+	}
+
+	// NODE3 has no reasons, so it must not claim "no reason".
+	for key := range values {
+		if strings.Contains(key, "reason/NODE3/") {
+			t.Errorf("published %s without reasons", key)
+		}
+	}
+
+	if _, ok := values["redirected_io_reason/NODE1/other"]; ok {
+		t.Error("published other without unknown bits")
 	}
 }
