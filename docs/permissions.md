@@ -150,6 +150,7 @@ can still fail.
 | `storage_spaces` | Queries `MSFT_StoragePool` and `MSFT_VirtualDisk` in `root\Microsoft\Windows\Storage`. | WMI namespace security on that namespace. Whether the storage provider allows non-administrators is not verified. |
 | `wmi` | Queries the namespaces that you configure. `root\cimv2` allows all authenticated users. | WMI namespace security for other namespaces. |
 | `file`, `registry`, `textfile` | Read the paths and registry keys that you configure. | Read access on those files, directories and keys. |
+| `time` | The default sub-collectors work. `config`, which is not enabled by default, reads the configuration of the Windows Time service with `W32TimeQueryConfiguration`, which only allows administrators, like `w32tm /query /configuration`. | No narrower grant is known. Use `LocalSystem`, or leave `config` disabled. |
 | `update` | Uses the Windows Update Agent API. Not verified. | Not verified. |
 
 The `logical_disk` collector, including `bitlocker_status`, works for
