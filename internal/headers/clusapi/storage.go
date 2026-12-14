@@ -148,6 +148,12 @@ func (c *Cluster) readResourcePartitions(name objectName, deadline time.Time, wi
 	// storage resource with partitions; a disk that is no CSV, such as a disk
 	// witness, fails the control and has no state.
 	data, err = c.sharedVolumeStates(name, deadline)
+	if errors.Is(err, windows.ERROR_INVALID_FUNCTION) || errors.Is(err, windows.ERROR_NOT_SUPPORTED) {
+		// The disk is no CSV, for example the ClusterPerformanceHistory disk
+		// on Storage Spaces Direct, whose path is also a volume GUID path.
+		return partitions, nil, nil
+	}
+
 	if err != nil {
 		if isSharedVolume(partitions) {
 			return partitions, nil, fmt.Errorf("CLUSCTL_RESOURCE_STORAGE_GET_SHARED_VOLUME_STATES: %w", err)
