@@ -150,6 +150,16 @@ func TestParseConfigurationUnlimitedCorrection(t *testing.T) {
 	require.Equal(t, uint32(0xFFFFFFFF), config.MaxPosPhaseCorrection)
 }
 
+func TestParseConfigurationRejectsShortProvider(t *testing.T) {
+	t.Parallel()
+
+	info := sampleConfiguration(t)
+	(*configurationProvider)(*info.pProviderConfig).ulSize = 16
+
+	_, err := parseConfiguration(info)
+	require.ErrorContains(t, err, "unexpected W32TIME_CONFIGURATION_PROVIDER size 16")
+}
+
 func TestParseConfigurationRejectsShortStructure(t *testing.T) {
 	t.Parallel()
 

@@ -63,8 +63,20 @@ no administrative rights.
   fallback (`0x2`) or uses `SpecialPollInterval` (`0x1`). The source string of
   `W32TimeQueryStatus` has a trailing space after the same entry; the
   `sync_source_info` label keeps it, so it does not match the `peer` label.
+- A nonzero `ulError` in `W32TIME_NTP_PROVIDER_DATA` means that the
+  NtpClient provider fails ([MS-W32T] 2.2.4); `parseNTPPeers` returns it as an
+  error instead of an empty peer list.
+- On a forest root PDC with type `NT5DS` or `AllSync`, the list holds a peer
+  with an empty `wszUniqueName`: the domain hierarchy slot, mode, stratum and
+  reachability 0, state Pending in w32tm, `ulLastSyncError` 0x8007251E after
+  boot and 0x800706E1 later (Time-Service event 12). The collector skips it,
+  otherwise it would look like a broken peer. Reported by a reviewer on
+  Windows Server 2025 (26100); type `NTP` has no such slot.
 - The `State: Active/Pending` line of w32tm is not a field of the structure, so
   the collector does not publish it.
+
+`Load`, `LoadNTPPeers` and `LoadConfiguration` check the exports of each query
+separately, so that a missing export only disables its own sub-collector.
 
 ## `config` (w32time.dll)
 
@@ -75,8 +87,12 @@ Policy included, each with its source (`ul*Flag`: 1 default, 2 local, 3
 policy). Checked against w32tm on Windows Server 2025 (build 26100) over
 WinRM with a read-only diagnostic that printed the buffer.
 
-- Non-administrators get `ERROR_ACCESS_DENIED` (5), like w32tm; that is why
-  `config` is not enabled by default.
+- w32time.dll checks callers against a fixed security descriptor,
+  `D:(A;;GA;;;LS)(A;;GA;;;SY)(A;;GA;;;BA)`: `LocalSystem`, `LocalService` and
+  elevated Administrators pass; `NetworkService`, virtual service accounts and
+  limited tokens get `ERROR_ACCESS_DENIED` (5). No privilege changes that
+  (checked by a reviewer on Windows 11 and Windows Server 2025), so `config`
+  is not enabled by default.
 - On 64-bit Windows `W32TIME_CONFIGURATION_INFO` is 224 bytes,
   `W32TIME_CONFIGURATION_PROVIDER` 56 and
   `W32TIME_NTPCLIENT_PROVIDER_CONFIG_DATA` 112. `pProviderConfig` is an array

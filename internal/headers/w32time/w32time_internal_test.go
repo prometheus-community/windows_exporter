@@ -143,6 +143,16 @@ func TestParseNTPPeersWithoutPeers(t *testing.T) {
 	require.Empty(t, peers)
 }
 
+func TestParseNTPPeersProviderError(t *testing.T) {
+	t.Parallel()
+
+	_, err := parseNTPPeers(&ntpProviderData{
+		ulSize:  uint32(unsafe.Sizeof(ntpProviderData{})),
+		ulError: uint32(windows.ERROR_NOT_READY),
+	})
+	require.ErrorIs(t, err, windows.ERROR_NOT_READY)
+}
+
 func TestParseNTPPeersRejectsShortStructure(t *testing.T) {
 	t.Parallel()
 

@@ -33,17 +33,24 @@ var (
 	procW32TimeQueryConfiguration     = modw32time.NewProc("W32TimeQueryConfiguration")
 	procW32TimeBufferFree             = modw32time.NewProc("W32TimeBufferFree")
 
-	load = lazyproc.Once(modw32time,
-		procW32TimeQueryStatus,
-		procW32TimeQueryNTPProviderStatus,
-		procW32TimeQueryConfiguration,
-		procW32TimeBufferFree,
-	)
+	// Each query has its own check, so that a missing export only disables
+	// the sub-collector that calls it.
+	load              = lazyproc.Once(modw32time, procW32TimeQueryStatus, procW32TimeBufferFree)
+	loadNTPPeers      = lazyproc.Once(modw32time, procW32TimeQueryNTPProviderStatus, procW32TimeBufferFree)
+	loadConfiguration = lazyproc.Once(modw32time, procW32TimeQueryConfiguration, procW32TimeBufferFree)
 )
 
-// Load checks that w32time.dll exports every function this package calls.
+// Load checks that w32time.dll exports the functions QueryStatus calls.
 // Call it in Build: a missing export panics on the first call otherwise.
 func Load() error { return load() }
+
+// LoadNTPPeers checks that w32time.dll exports the functions QueryNTPPeers
+// calls.
+func LoadNTPPeers() error { return loadNTPPeers() }
+
+// LoadConfiguration checks that w32time.dll exports the functions
+// QueryConfiguration calls.
+func LoadConfiguration() error { return loadConfiguration() }
 
 // statusInfo is W32TIME_STATUS_INFO ([MS-W32T] 2.2.17). The layout matches
 // the C structure on amd64 and arm64 only: on 386, Go aligns the 64-bit
@@ -258,6 +265,12 @@ func parseNTPPeers(data *ntpProviderData) ([]Peer, error) {
 
 	if uintptr(data.ulSize) < unsafe.Sizeof(*data) {
 		return nil, fmt.Errorf("W32TimeQueryNTPProviderStatus: unexpected W32TIME_NTP_PROVIDER_DATA size %d, want %d", data.ulSize, unsafe.Sizeof(*data))
+	}
+
+	// A nonzero ulError means that the NtpClient provider itself fails
+	// ([MS-W32T] 2.2.4), whether or not it reports peers.
+	if data.ulError != 0 {
+		return nil, fmt.Errorf("W32TimeQueryNTPProviderStatus: NtpClient provider error: %w", windows.Errno(data.ulError))
 	}
 
 	if data.cPeerInfo == 0 || data.pPeerInfo == nil {

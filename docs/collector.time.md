@@ -80,8 +80,10 @@ They need the Windows Time service, but no administrative rights.
 
 The `ntp_peers` metrics come from the same data as `w32tm /query /peers /verbose`,
 one series per peer of the NtpClient time provider, including fallback peers
-that W32Time does not synchronize with at the moment. The `peer` label is the
-peer as W32Time reports it: for a manually configured peer, the `NtpServer`
+that W32Time does not synchronize with at the moment. A forest root PDC whose
+W32Time type includes the domain hierarchy (`NT5DS`, `AllSync`) reports a peer
+without a name for that hierarchy, which has no source above it; the collector
+skips it. The `peer` label is the peer as W32Time reports it: for a manually configured peer, the `NtpServer`
 entry with its flags, for example `ntp1.example.net,0x2` for a fallback peer
 (`0x1` SpecialInterval, `0x2` UseAsFallbackOnly, `0x4` SymmetricActive,
 `0x8` Client). They need the Windows Time service, but
@@ -94,8 +96,10 @@ converted to seconds: the registry keeps `LargePhaseOffset` in 100 ns units and
 `MinPollInterval` and `MaxPollInterval` as powers of two. A change in the
 registry shows up once W32Time reloads its configuration, for example after
 `w32tm /config /update`. The `config` collector is not enabled by default because
-it needs administrator rights; the default `LocalSystem` account of the service
-has them. Without them, the collector fails with "Access is denied".
+only `LocalSystem` (the default account of the service), `LocalService` and
+elevated members of `Administrators` may read the configuration.
+`NetworkService`, the `NT SERVICE\windows_exporter` virtual account and
+non-elevated users get "Access is denied", and the collector fails.
 
 ## Useful queries
 Seconds since the last successful synchronization:

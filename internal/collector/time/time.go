@@ -301,7 +301,7 @@ func (c *Collector) Build(logger *slog.Logger, _ *mi.Session) error {
 	)
 	c.ntpPeerReachability = prometheus.NewDesc(
 		prometheus.BuildFQName(types.Namespace, Name, "ntp_peer_reachability"),
-		"NTP reachability register of the peer of W32Time: one bit per poll, 255 when the last 8 polls got an answer, 0 when none did.",
+		"NTP reachability register of the peer: one bit per poll, 255 when the last 8 polls got an answer, 0 when none did.",
 		[]string{"peer"},
 		nil,
 	)
@@ -313,13 +313,13 @@ func (c *Collector) Build(logger *slog.Logger, _ *mi.Session) error {
 	)
 	c.ntpPeerLastSyncError = prometheus.NewDesc(
 		prometheus.BuildFQName(types.Namespace, Name, "ntp_peer_last_sync_error"),
-		"Windows error code of the last synchronization of W32Time with the NTP peer, 0 on success.",
+		"Windows error code of the last synchronization with the NTP peer, 0 on success. For example 2147953401 (0x80072AF9) when the name of the peer does not resolve.",
 		[]string{"peer"},
 		nil,
 	)
 	c.ntpPeerResolveFailures = prometheus.NewDesc(
 		prometheus.BuildFQName(types.Namespace, Name, "ntp_peer_resolve_failures"),
-		"Number of consecutive failed attempts of W32Time to resolve the NTP peer, 0 when the last attempt succeeded.",
+		"Number of consecutive failed attempts to resolve the NTP peer, 0 when the last attempt succeeded. Windows wraps it around to 0.",
 		[]string{"peer"},
 		nil,
 	)
@@ -331,18 +331,25 @@ func (c *Collector) Build(logger *slog.Logger, _ *mi.Session) error {
 	)
 	c.ntpPeerLastSuccessfulSync = prometheus.NewDesc(
 		prometheus.BuildFQName(types.Namespace, Name, "ntp_peer_last_success_timestamp_seconds"),
-		"Time of the last successful synchronization of W32Time with the NTP peer, in Unix time. Omitted until the first synchronization.",
+		"Time of the last successful synchronization with the NTP peer, in Unix time. Omitted until the first synchronization.",
 		[]string{"peer"},
 		nil,
 	)
 
 	c.buildConfigDescs()
 
-	if slices.Contains(c.config.CollectorsEnabled, collectorSyncStatus) ||
-		slices.Contains(c.config.CollectorsEnabled, collectorNTPPeers) ||
-		slices.Contains(c.config.CollectorsEnabled, collectorConfig) {
-		if err := w32time.Load(); err != nil {
-			return err
+	for _, l := range []struct {
+		collector string
+		load      func() error
+	}{
+		{collectorSyncStatus, w32time.Load},
+		{collectorNTPPeers, w32time.LoadNTPPeers},
+		{collectorConfig, w32time.LoadConfiguration},
+	} {
+		if slices.Contains(c.config.CollectorsEnabled, l.collector) {
+			if err := l.load(); err != nil {
+				return err
+			}
 		}
 	}
 
@@ -588,7 +595,19 @@ func (c *Collector) collectNTPPeers(ch chan<- prometheus.Metric) error {
 		return err
 	}
 
+	c.publishNTPPeers(ch, peers)
+
+	return nil
+}
+
+func (c *Collector) publishNTPPeers(ch chan<- prometheus.Metric, peers []w32time.Peer) {
 	for _, peer := range peers {
+		if peer.Name == "" {
+			// The domain hierarchy slot of a forest root PDC (NT5DS, AllSync):
+			// there is no source above it, so it is not a broken peer.
+			continue
+		}
+
 		for _, m := range []struct {
 			desc  *prometheus.Desc
 			value float64
@@ -615,8 +634,6 @@ func (c *Collector) collectNTPPeers(ch chan<- prometheus.Metric) error {
 			)
 		}
 	}
-
-	return nil
 }
 
 func (c *Collector) buildConfigDescs() {
@@ -634,13 +651,13 @@ func (c *Collector) buildConfigDescs() {
 	)
 	c.configMaxPosPhaseCorrection = prometheus.NewDesc(
 		prometheus.BuildFQName(types.Namespace, Name, "config_max_pos_phase_correction_seconds"),
-		"Largest forward time correction that W32Time makes (MaxPosPhaseCorrection), in seconds. 4294967295 means unlimited.",
+		"Largest forward time correction that W32Time makes (MaxPosPhaseCorrection), in seconds. 4294967295 (0xFFFFFFFF) means unlimited.",
 		nil,
 		nil,
 	)
 	c.configMaxNegPhaseCorrection = prometheus.NewDesc(
 		prometheus.BuildFQName(types.Namespace, Name, "config_max_neg_phase_correction_seconds"),
-		"Largest backward time correction that W32Time makes (MaxNegPhaseCorrection), in seconds. 4294967295 means unlimited.",
+		"Largest backward time correction that W32Time makes (MaxNegPhaseCorrection), in seconds. 4294967295 (0xFFFFFFFF) means unlimited.",
 		nil,
 		nil,
 	)
@@ -664,7 +681,7 @@ func (c *Collector) buildConfigDescs() {
 	)
 	c.configSpecialPollInterval = prometheus.NewDesc(
 		prometheus.BuildFQName(types.Namespace, Name, "config_special_poll_interval_seconds"),
-		"Poll interval of NTP peers with the SpecialInterval flag 0x1 (SpecialPollInterval), in seconds.",
+		"Poll interval of NTP peers with the SpecialInterval flag 0x1 (SpecialPollInterval of the NtpClient provider), in seconds.",
 		nil,
 		nil,
 	)
@@ -684,6 +701,12 @@ func (c *Collector) collectConfig(ch chan<- prometheus.Metric) error {
 		return err
 	}
 
+	c.publishConfig(ch, config)
+
+	return nil
+}
+
+func (c *Collector) publishConfig(ch chan<- prometheus.Metric, config w32time.Configuration) {
 	for _, m := range []struct {
 		desc  *prometheus.Desc
 		value float64
@@ -703,6 +726,4 @@ func (c *Collector) collectConfig(ch chan<- prometheus.Metric) error {
 	if config.HasNTPClient {
 		ch <- prometheus.MustNewConstMetric(c.configSpecialPollInterval, prometheus.GaugeValue, float64(config.SpecialPollInterval))
 	}
-
-	return nil
 }

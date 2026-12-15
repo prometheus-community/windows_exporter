@@ -247,13 +247,17 @@ func findNTPClient(info *configurationInfo) (*ntpClientProviderConfigData, error
 
 	for _, p := range unsafe.Slice(info.pProviderConfig, info.cProviderConfig) {
 		provider := (*configurationProvider)(p)
-		if provider == nil || provider.wszProviderName == nil ||
-			!strings.EqualFold(windows.UTF16PtrToString(provider.wszProviderName), "NtpClient") {
+		if provider == nil {
 			continue
 		}
 
 		if uintptr(provider.ulSize) < unsafe.Sizeof(*provider) {
 			return nil, fmt.Errorf("W32TimeQueryConfiguration: unexpected W32TIME_CONFIGURATION_PROVIDER size %d, want %d", provider.ulSize, unsafe.Sizeof(*provider))
+		}
+
+		if provider.wszProviderName == nil ||
+			!strings.EqualFold(windows.UTF16PtrToString(provider.wszProviderName), "NtpClient") {
+			continue
 		}
 
 		config := provider.pProviderConfig
