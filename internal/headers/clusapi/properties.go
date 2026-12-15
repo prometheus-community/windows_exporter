@@ -241,3 +241,42 @@ func decodeUnits(units []uint16) string {
 
 	return builder.String()
 }
+
+// Value is one entry of a CLUSPROP value list.
+type Value struct {
+	Syntax uint32
+	Data   []byte
+}
+
+// ParseValueList decodes a value list: CLUSPROP_VALUE headers (syntax and
+// byte length) with DWORD-aligned payloads, terminated by
+// CLUSPROP_SYNTAX_ENDMARK. Zero padding after the endmark is accepted.
+// https://learn.microsoft.com/en-us/previous-versions/windows/desktop/mscs/value-lists
+func ParseValueList(data []byte) ([]Value, error) {
+	var values []Value
+
+	for {
+		if len(data) < 4 {
+			return nil, errors.New("value list is missing its endmark")
+		}
+
+		syntax := binary.LittleEndian.Uint32(data)
+		if syntax == 0 {
+			for _, b := range data[4:] {
+				if b != 0 {
+					return nil, fmt.Errorf("%d bytes of trailing value list data", len(data)-4)
+				}
+			}
+
+			return values, nil
+		}
+
+		payload, rest, err := propertyPayload(data)
+		if err != nil {
+			return nil, fmt.Errorf("value syntax %#x: %w", syntax, err)
+		}
+
+		values = append(values, Value{Syntax: syntax, Data: payload})
+		data = rest
+	}
+}

@@ -1,6 +1,6 @@
 # mscluster_cluster collector
 
-The collector exposes Windows failover cluster metrics. All subcollectors read through the read-only Windows Cluster API (ClusAPI) instead of the `root\MSCluster` WMI provider. `shared_volumes` reads the partitions of every storage class resource with `CLUSCTL_RESOURCE_STORAGE_GET_DISK_INFO_EX`, the source of the former `MSCluster_DiskPartition` class, and keeps its whole-megabyte resolution. Metric names, types, labels and units are unchanged.
+The collector exposes Windows failover cluster metrics. All subcollectors read through the read-only Windows Cluster API (ClusAPI) instead of the `root\MSCluster` WMI provider. `shared_volumes` reads the partitions of every storage class resource with `CLUSCTL_RESOURCE_STORAGE_GET_DISK_INFO_EX`, the source of the former `MSCluster_DiskPartition` class, and keeps its whole-megabyte resolution. For Cluster Shared Volumes it also reads the access mode of every node with `CLUSCTL_RESOURCE_STORAGE_GET_SHARED_VOLUME_STATES`, the source of `Get-ClusterSharedVolumeState`. Metric names, types, labels and units are unchanged.
 
 Each subcollector opens its cluster handle on its first scrape so a transient cluster-service failure is reported during collection; a handle whose RPC binding broke (for example after a cluster service restart) is reopened on the next scrape. ClusAPI calls cannot be cancelled while they are running. The subcollectors check the remaining scrape budget before starting each native call and stop waiting when the budget is spent. A call that is still running then makes the next scrapes of the same subcollector fail fast until it returns, while the other subcollectors keep publishing.
 
@@ -198,6 +198,56 @@ only exist for Storage Spaces Direct, are in the [`storage_spaces`](collector.st
 | `windows_mscluster_shared_volumes_info`  | Cluster Shared Volumes information (value is always 1)         | gauge | `shared_volume`,`path`,`volume_guid` |
 | `windows_mscluster_shared_volumes_total_bytes`| Total size of the Cluster Shared Volume in bytes               | gauge | `shared_volume`,`volume_guid`        |
 | `windows_mscluster_shared_volumes_free_bytes`| Free space on the Cluster Shared Volume in bytes               | gauge | `shared_volume`,`volume_guid`        |
+| `windows_mscluster_shared_volumes_state` | Access mode of the Cluster Shared Volume on the node, one series per `state` (1 for the current state). See [Access modes](#access-modes-and-redirected-io) | gauge | `shared_volume`,`volume_guid`,`node`,`state` |
+| `windows_mscluster_shared_volumes_redirected_io_reason` | Reasons for file system redirected access on the node, one series per `reason` (1 if it applies) | gauge | `shared_volume`,`volume_guid`,`node`,`reason` |
+| `windows_mscluster_shared_volumes_block_redirected_io_reason` | Reasons for block redirected access on the node, one series per `reason` (1 if it applies) | gauge | `shared_volume`,`volume_guid`,`node`,`reason` |
+
+#### Access modes and redirected I/O
+
+The state query needs full access to the cluster. LocalSystem, the account the installer uses by default, has it. If the
+exporter runs as an account with read-only cluster access, it logs one warning and skips the state and reason metrics;
+size and free space are still published. Grant the account full access with `Grant-ClusterAccess -User <account> -Full`.
+
+Every node accesses a Cluster Shared Volume in one of these modes; each series describes the view of the node in the
+`node` label. The cluster answers the query on the node that owns the volume, so the exporters of several nodes can
+publish the same series. Use `max by` across instances, as in the alerts below.
+
+| `state`                  | Windows name (`Get-ClusterSharedVolumeState`) | Meaning                                                                                                                                       |
+|--------------------------|-----------------------------------------------|-----------------------------------------------------------------------------------------------------------------------------------------------|
+| `direct`                 | `Direct` (`SharedVolumeStateActive`)          | The node reads and writes the disk directly.                                                                                                  |
+| `file_system_redirected` | `FileSystemRedirected`                        | File system metadata and data go over SMB to the owner node.                                                                                  |
+| `block_redirected`       | `BlockRedirected`                             | The file system runs on the node, but block I/O goes over SMB to a node that can reach the disk.                                              |
+| `paused`                 | `SharedVolumeStatePaused`                     | I/O to the volume is paused, for example while its owner moves to another node.                                                |
+| `unavailable`            | `SharedVolumeStateUnavailable`                | The volume can't be accessed on the node.                                                                                                     |
+| `unknown`                | -                                             | Published only for a state value this release does not know.                                                                                  |
+
+Redirected access is not an error by itself:
+
+- **ReFS volumes always run file system redirected**, on every node including the owner, because ReFS on a CSV does
+  not support direct I/O. This is the normal state on Storage Spaces Direct, where CSVs are usually ReFS. The reasons are
+  then `refs` and, for tiered volumes such as mirror-accelerated parity, `file_system_tiering`. With RDMA (SMB Direct)
+  and a dedicated storage network the redirection is cheap.
+- **Block redirected access** means the node can't reach the disk itself and sends block I/O to another node, for example
+  when a node of a SAN cluster loses its storage path. The reason labels show why.
+
+So alert on the reason, not on the mode. Reasons are only published by clusters that report them (Windows Server 2012 R2
+and later); bits this release does not know are published as `reason="other"`.
+
+| Metric                                  | `reason`                     | Meaning                                                                                  |
+|-----------------------------------------|------------------------------|------------------------------------------------------------------------------------------|
+| `..._redirected_io_reason`              | `user_request`               | Redirected access was turned on by an administrator, for example with `Suspend-ClusterResource -RedirectedAccess` or by backup software. |
+|                                         | `unsafe_file_system_filter`  | A file system filter driver that is not compatible with direct I/O is installed.        |
+|                                         | `unsafe_volume_filter`       | A volume filter driver that is not compatible with direct I/O is installed.             |
+|                                         | `file_system_tiering`        | The volume uses storage tiers. Expected on Storage Spaces Direct, see above.            |
+|                                         | `bitlocker_initializing`     | BitLocker is encrypting the volume.                                                      |
+|                                         | `refs`                       | The volume is ReFS. Expected, see above.                                                 |
+| `..._block_redirected_io_reason`        | `no_disk_connectivity`       | The node has no connection to the disk.                                                  |
+|                                         | `storage_space_not_attached` | The storage space can only be reached through another node.                             |
+|                                         | `volume_replication_enabled` | Storage Replica replicates the volume.                                                   |
+
+The reason names follow `clusapi.h`. The values are documented in
+[CLUSTER_SHARED_VOLUME_STATE_INFO_EX](https://learn.microsoft.com/en-us/windows/win32/api/clusapi/ns-clusapi-cluster_shared_volume_state_info_ex)
+and in section 2.2.3.32 of the MS-CMRP protocol specification.
 
 ### Example metric
 Query the state of all cluster resource owned by node1
@@ -230,4 +280,38 @@ count(windows_mscluster_resource_state{type="Network Name"})
         summary: "Low CSV free space on {{ $labels.shared_volume }}"
         description: |
         Cluster Shared Volume {{ $labels.shared_volume }} on cluster {{ $labels.cluster }} has less than 20% free space (current: {{ printf "%.2f" $value }}%)
+```
+
+#### Cluster Shared Volume paused or unavailable
+```yaml
+# A CSV that stays paused or unavailable on a node blocks the VMs on that node.
+- alert: CSVNotAccessible
+  expr: |
+    max by (cluster, shared_volume, node, state) (
+      windows_mscluster_shared_volumes_state{state=~"paused|unavailable"}
+    ) == 1
+  for: 5m
+  labels:
+    severity: critical
+  annotations:
+    summary: "CSV {{ $labels.shared_volume }} is {{ $labels.state }} on {{ $labels.node }}"
+```
+
+#### Unexpected redirected access
+```yaml
+# Redirected access for any reason other than ReFS and storage tiers, for example a lost storage path or an
+# incompatible filter driver. Both are normal on Storage Spaces Direct and not alerted on.
+- alert: CSVUnexpectedRedirectedAccess
+  expr: |
+    max by (cluster, shared_volume, node, reason) (
+        windows_mscluster_shared_volumes_block_redirected_io_reason
+      or
+        windows_mscluster_shared_volumes_redirected_io_reason{reason!~"refs|file_system_tiering"}
+    ) == 1
+  for: 15m
+  labels:
+    severity: warning
+  annotations:
+    summary: "CSV {{ $labels.shared_volume }} is redirected on {{ $labels.node }}"
+    description: "Cluster Shared Volume {{ $labels.shared_volume }} uses redirected access on node {{ $labels.node }} because of {{ $labels.reason }}."
 ```
