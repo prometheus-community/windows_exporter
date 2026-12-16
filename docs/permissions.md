@@ -150,6 +150,7 @@ can still fail.
 | `storage_spaces` | Queries `MSFT_StoragePool` and `MSFT_VirtualDisk` in `root\Microsoft\Windows\Storage`. | WMI namespace security on that namespace. Whether the storage provider allows non-administrators is not verified. |
 | `wmi` | Queries the namespaces that you configure. `root\cimv2` allows all authenticated users. | WMI namespace security for other namespaces. |
 | `file`, `registry`, `textfile` | Read the paths and registry keys that you configure. | Read access on those files, directories and keys. |
+| `time` | The default sub-collectors work. `config`, which is not enabled by default, reads the configuration of the Windows Time service with `W32TimeQueryConfiguration`. `w32time.dll` only allows `LocalSystem`, `LocalService` and members of `Administrators` (fixed security descriptor), like `w32tm /query /configuration`. | No grant is possible. Run the exporter as `LocalSystem` or `LocalService`, or leave `config` disabled. `NetworkService` and virtual service accounts are denied. |
 | `update` | Uses the Windows Update Agent API. Not verified. | Not verified. |
 
 The `logical_disk` collector, including `bitlocker_status`, works for

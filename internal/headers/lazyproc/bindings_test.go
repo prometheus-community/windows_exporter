@@ -56,6 +56,8 @@ func TestBindingsLoad(t *testing.T) {
 		{name: "slc", load: slc.Load},
 		{name: "sysinfoapi", load: sysinfoapi.Load},
 		{name: "w32time", load: w32time.Load},
+		{name: "w32time ntp peers", load: w32time.LoadNTPPeers},
+		{name: "w32time configuration", load: w32time.LoadConfiguration},
 		{name: "winspool", load: winspool.Load},
 		{name: "wtsapi32", load: wtsapi32.Load},
 		{name: "pdh", load: pdh.Load},

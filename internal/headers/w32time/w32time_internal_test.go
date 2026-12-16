@@ -72,6 +72,111 @@ func TestParseStatusRejectsShortStructure(t *testing.T) {
 	require.ErrorContains(t, err, "unexpected W32TIME_STATUS_INFO size 64")
 }
 
+// peerSamples are W32TIME_NTP_PEER_INFO entries that
+// W32TimeQueryNTPProviderStatus returned on Windows 11 (build 26200): a peer
+// in sync and a peer whose name does not resolve. The name pointers are zero.
+//
+//nolint:gochecknoglobals
+var peerSamples = []string{
+	"" +
+		"38000000 00000000 744d12f3 01000000" +
+		"0ee4eedb 3188dd01 00000000 00000000" +
+		"07000000 5a000000 00000000 00000000" +
+		"0303ff0a 0a000000",
+	"" +
+		"38000000 04000000 0a2287b1 10000000" +
+		"00000000 00000000 f92a0780 70000000" +
+		"00000000 5a000000 00000000 00000000" +
+		"00000000 00000000",
+}
+
+func TestParseNTPPeers(t *testing.T) {
+	t.Parallel()
+
+	names := []string{"ntp1.example.net", "ntp2.example.net"}
+	infos := make([]ntpPeerInfo, len(peerSamples))
+
+	for i, sample := range peerSamples {
+		raw, err := hex.DecodeString(strings.ReplaceAll(sample, " ", ""))
+		require.NoError(t, err)
+		require.Len(t, raw, int(unsafe.Sizeof(ntpPeerInfo{})))
+
+		copy(unsafe.Slice((*byte)(unsafe.Pointer(&infos[i])), len(raw)), raw)
+
+		infos[i].wszUniqueName, err = windows.UTF16PtrFromString(names[i])
+		require.NoError(t, err)
+	}
+
+	peers, err := parseNTPPeers(&ntpProviderData{
+		ulSize:    uint32(unsafe.Sizeof(ntpProviderData{})),
+		cPeerInfo: uint32(len(infos)),
+		pPeerInfo: &infos[0],
+	})
+	require.NoError(t, err)
+	require.Len(t, peers, 2)
+
+	require.True(t, peers[0].LastSuccessfulSync.Equal(time.Date(2026, 12, 9, 23, 6, 1, 562420600, time.UTC)), peers[0].LastSuccessfulSync)
+
+	peers[0].LastSuccessfulSync = time.Time{}
+	require.Equal(t, []Peer{
+		{
+			Name:             "ntp1.example.net",
+			ValidSamples:     7,
+			Mode:             3,
+			Stratum:          3,
+			Reachability:     255,
+			HostPollInterval: 1024 * time.Second,
+		},
+		{
+			Name:            "ntp2.example.net",
+			ResolveAttempts: 4,
+			LastSyncError:   0x80072af9, // WSAHOST_NOT_FOUND.
+		},
+	}, peers)
+}
+
+func TestParseNTPPeersWithoutPeers(t *testing.T) {
+	t.Parallel()
+
+	peers, err := parseNTPPeers(&ntpProviderData{ulSize: uint32(unsafe.Sizeof(ntpProviderData{}))})
+	require.NoError(t, err)
+	require.Empty(t, peers)
+}
+
+func TestParseNTPPeersProviderError(t *testing.T) {
+	t.Parallel()
+
+	_, err := parseNTPPeers(&ntpProviderData{
+		ulSize:  uint32(unsafe.Sizeof(ntpProviderData{})),
+		ulError: uint32(windows.ERROR_NOT_READY),
+	})
+	require.ErrorIs(t, err, windows.ERROR_NOT_READY)
+}
+
+func TestIsProviderNotFound(t *testing.T) {
+	t.Parallel()
+
+	// A disabled NtpClient provider returns HRESULT 0x80070490.
+	require.True(t, isProviderNotFound(0x80070490))
+	require.True(t, isProviderNotFound(uintptr(windows.ERROR_NOT_FOUND)))
+	require.False(t, isProviderNotFound(0))
+	require.False(t, isProviderNotFound(uintptr(windows.RPC_S_SERVER_UNAVAILABLE)))
+	require.False(t, isProviderNotFound(uintptr(windows.ERROR_ACCESS_DENIED)))
+}
+
+func TestParseNTPPeersRejectsShortStructure(t *testing.T) {
+	t.Parallel()
+
+	info := ntpPeerInfo{ulSize: 48}
+
+	_, err := parseNTPPeers(&ntpProviderData{
+		ulSize:    uint32(unsafe.Sizeof(ntpProviderData{})),
+		cPeerInfo: 1,
+		pPeerInfo: &info,
+	})
+	require.ErrorContains(t, err, "unexpected W32TIME_NTP_PEER_INFO size 48")
+}
+
 func TestLog2Duration(t *testing.T) {
 	t.Parallel()
 
