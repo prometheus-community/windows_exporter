@@ -83,7 +83,9 @@ one series per peer of the NtpClient time provider, including fallback peers
 that W32Time does not synchronize with at the moment. A forest root PDC whose
 W32Time type includes the domain hierarchy (`NT5DS`, `AllSync`) reports a peer
 without a name for that hierarchy, which has no source above it; the collector
-skips it. The `peer` label is the peer as W32Time reports it: for a manually configured peer, the `NtpServer`
+skips it. When the NtpClient provider is disabled
+(`TimeProviders\NtpClient\Enabled` 0, for example on Hyper-V guests that only
+use `VMICTimeProvider`), there are no peers and no `ntp_peer` series. The `peer` label is the peer as W32Time reports it: for a manually configured peer, the `NtpServer`
 entry with its flags, for example `ntp1.example.net,0x2` for a fallback peer
 (`0x1` SpecialInterval, `0x2` UseAsFallbackOnly, `0x4` SymmetricActive,
 `0x8` Client). They need the Windows Time service, but

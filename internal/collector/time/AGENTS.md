@@ -66,6 +66,11 @@ no administrative rights.
 - A nonzero `ulError` in `W32TIME_NTP_PROVIDER_DATA` means that the
   NtpClient provider fails ([MS-W32T] 2.2.4); `parseNTPPeers` returns it as an
   error instead of an empty peer list.
+- With the NtpClient provider disabled (`TimeProviders\NtpClient\Enabled` 0,
+  common on Hyper-V guests that only use `VMICTimeProvider`),
+  `W32TimeQueryNTPProviderStatus` returns 0x80070490 (`ERROR_NOT_FOUND`) and
+  `w32tm /query /peers` prints "Element not found". `QueryNTPPeers` treats it
+  as no peers so that the default `ntp_peers` does not fail every scrape.
 - On a forest root PDC with type `NT5DS` or `AllSync`, the list holds a peer
   with an empty `wszUniqueName`: the domain hierarchy slot, mode, stratum and
   reachability 0, state Pending in w32tm, `ulLastSyncError` 0x8007251E after

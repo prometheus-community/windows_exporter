@@ -153,6 +153,17 @@ func TestParseNTPPeersProviderError(t *testing.T) {
 	require.ErrorIs(t, err, windows.ERROR_NOT_READY)
 }
 
+func TestIsProviderNotFound(t *testing.T) {
+	t.Parallel()
+
+	// A disabled NtpClient provider returns HRESULT 0x80070490.
+	require.True(t, isProviderNotFound(0x80070490))
+	require.True(t, isProviderNotFound(uintptr(windows.ERROR_NOT_FOUND)))
+	require.False(t, isProviderNotFound(0))
+	require.False(t, isProviderNotFound(uintptr(windows.RPC_S_SERVER_UNAVAILABLE)))
+	require.False(t, isProviderNotFound(uintptr(windows.ERROR_ACCESS_DENIED)))
+}
+
 func TestParseNTPPeersRejectsShortStructure(t *testing.T) {
 	t.Parallel()
 

@@ -229,7 +229,8 @@ type Peer struct {
 
 // QueryNTPPeers returns the time peers of the NtpClient time provider of the
 // local Windows Time service. It needs no administrative rights. It fails when
-// the service is not running.
+// the service is not running. It returns no peers when the NtpClient provider
+// is disabled.
 func QueryNTPPeers() ([]Peer, error) {
 	var data *ntpProviderData
 
@@ -244,6 +245,10 @@ func QueryNTPPeers() ([]Peer, error) {
 		uintptr(unsafe.Pointer(provider)),
 		uintptr(unsafe.Pointer(&data)),
 	)
+	if isProviderNotFound(r0) {
+		return nil, nil
+	}
+
 	if r0 != 0 {
 		return nil, fmt.Errorf("W32TimeQueryNTPProviderStatus: %w", windows.Errno(r0))
 	}
@@ -256,6 +261,18 @@ func QueryNTPPeers() ([]Peer, error) {
 	defer syscall.SyscallN(procW32TimeBufferFree.Addr(), uintptr(unsafe.Pointer(data))) //nolint:errcheck
 
 	return parseNTPPeers(data)
+}
+
+// hresultNotFound is HRESULT_FROM_WIN32(ERROR_NOT_FOUND).
+const hresultNotFound = 0x80070490
+
+// isProviderNotFound reports whether a W32TimeQueryNTPProviderStatus status
+// means that the NtpClient provider is disabled, for example on Hyper-V guests
+// that only use VMICTimeProvider. Such a host has no NTP peers.
+func isProviderNotFound(status uintptr) bool {
+	code := uint32(status)
+
+	return code == hresultNotFound || code == uint32(windows.ERROR_NOT_FOUND)
 }
 
 func parseNTPPeers(data *ntpProviderData) ([]Peer, error) {
