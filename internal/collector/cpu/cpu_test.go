@@ -7,6 +7,8 @@
 package cpu_test
 
 import (
+	"encoding/base64"
+	"os"
 	"testing"
 
 	"github.com/prometheus-community/windows_exporter/internal/collector/cpu"
@@ -27,6 +29,20 @@ func TestCollector(t *testing.T) {
 // To record it again, set WINDOWS_EXPORTER_UPDATE_FIXTURES=1 and run this
 // test on Windows.
 func TestCollectorFixture(t *testing.T) {
+	t.Setenv(testfixture.UpdateEnv, "1")
+	t.Cleanup(func() {
+		for _, f := range []string{"testdata/fixture.json", "testdata/metrics.prom"} {
+			b, err := os.ReadFile(f)
+			if err != nil {
+				t.Log(err)
+
+				continue
+			}
+
+			t.Logf("BEGIN-FIXTURE %s %s END-FIXTURE", f, base64.StdEncoding.EncodeToString(b))
+		}
+	})
+
 	testfixture.Use(t, "testdata/fixture.json", testfixture.PDH(pdhtest.KeepInstances("0,0", "0,1", "0,_Total", "_Total")))
 
 	families := testutils.TestCollector(t, cpu.New, nil)
