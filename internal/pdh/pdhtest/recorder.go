@@ -58,7 +58,9 @@ type RecorderOption func(*Recorder)
 
 // KeepInstances records only the items of the named instances, to keep a
 // fixture small, e.g. two cores and _Total of a host with many cores. The
-// names are compared case-insensitively.
+// collector does not see the other instances either, so its metrics during
+// the recording match those of the replay. The names are compared
+// case-insensitively.
 func KeepInstances(names ...string) RecorderOption {
 	return func(r *Recorder) {
 		r.keep = func(instance string) bool {
@@ -237,6 +239,8 @@ func (r *Recorder) GetRawCounterArray(counter pdh.CounterHandle, bufferSize, ite
 		return ret
 	}
 
+	r.filter(counter, buffer, itemCount, unsafe.Sizeof(pdh.RawCounterItem{}))
+
 	items := make([]Item, 0, *itemCount)
 
 	if *itemCount > 0 {
@@ -266,6 +270,8 @@ func (r *Recorder) GetFormattedCounterArrayDouble(counter pdh.CounterHandle, buf
 		return ret
 	}
 
+	r.filter(counter, buffer, itemCount, unsafe.Sizeof(pdh.FmtCounterValueItemDouble{}))
+
 	items := make([]Item, 0, *itemCount)
 
 	if *itemCount > 0 {
@@ -289,6 +295,42 @@ func (r *Recorder) GetFormattedCounterArrayDouble(counter pdh.CounterHandle, buf
 	return ret
 }
 
+// filter removes the items of instances that [KeepInstances] does not keep
+// from the counter array in buffer, so the collector reads the same items
+// during the recording as during the replay. Only a path for all instances
+// is filtered, so an object without instances keeps its item.
+func (r *Recorder) filter(counter pdh.CounterHandle, buffer *byte, itemCount *uint32, itemSize uintptr) {
+	r.mu.Lock()
+	h, ok := r.handles[counter]
+	r.mu.Unlock()
+
+	if !ok || h.counter.counter.Instance != "*" || *itemCount == 0 {
+		return
+	}
+
+	var kept uint32
+
+	for i := range *itemCount {
+		item := unsafe.Add(unsafe.Pointer(buffer), uintptr(i)*itemSize)
+
+		// SzName is the first field of both item types.
+		if !r.keep(utf16PtrToString(*(**uint16)(item))) {
+			continue
+		}
+
+		// Copy the bytes: the names stay where they are, so the pointers
+		// remain valid, and no GC write barrier runs on the buffer.
+		if kept != i {
+			dst := unsafe.Add(unsafe.Pointer(buffer), uintptr(kept)*itemSize)
+			copy(unsafe.Slice((*byte)(dst), itemSize), unsafe.Slice((*byte)(item), itemSize))
+		}
+
+		kept++
+	}
+
+	*itemCount = kept
+}
+
 // record stores the items of the current sample of the query of counter.
 // nil items record a sample without data.
 func (r *Recorder) record(counter pdh.CounterHandle, formatted bool, items []Item) {
@@ -298,12 +340,6 @@ func (r *Recorder) record(counter pdh.CounterHandle, formatted bool, items []Ite
 	h, ok := r.handles[counter]
 	if !ok || h.query == nil || h.query.collected == 0 {
 		return
-	}
-
-	// Only the instances of a path for all instances are filtered, so an
-	// object without instances keeps its item.
-	if items != nil && h.counter.counter.Instance == "*" {
-		items = slices.DeleteFunc(items, func(item Item) bool { return !r.keep(item.Name) })
 	}
 
 	samples := &h.counter.counter.Raw

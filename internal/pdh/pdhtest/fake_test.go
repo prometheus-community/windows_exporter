@@ -7,8 +7,8 @@
 package pdhtest_test
 
 import (
+	"bytes"
 	"log/slog"
-	"path/filepath"
 	"testing"
 
 	"github.com/prometheus-community/windows_exporter/internal/pdh"
@@ -176,10 +176,11 @@ func TestRecorderRoundTrip(t *testing.T) {
 	c.Close()
 	restore()
 
-	path := filepath.Join(t.TempDir(), "fixture.json")
-	require.NoError(t, recorder.Data().WriteFile(path))
+	var buf bytes.Buffer
 
-	data, err := pdhtest.ReadFile(path)
+	recorder.Data().AppendJSON(&buf, "")
+
+	data, err := pdhtest.Parse(buf.Bytes())
 	require.NoError(t, err)
 	require.Equal(t, vmData(), data)
 

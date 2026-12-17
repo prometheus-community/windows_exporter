@@ -10,7 +10,6 @@ import (
 	"bytes"
 	"encoding/json"
 	"fmt"
-	"os"
 	"slices"
 	"strings"
 )
@@ -58,94 +57,120 @@ type Item struct {
 	Value      float64 `json:"value,omitempty"`
 }
 
-// ReadFile reads data written by [Data.WriteFile].
-func ReadFile(path string) (*Data, error) {
-	b, err := os.ReadFile(path)
-	if err != nil {
-		return nil, err
-	}
-
+// Parse decodes data written by [Data.AppendJSON]. Unknown fields are an
+// error, so a typo in a hand-edited fixture is not ignored.
+func Parse(b []byte) (*Data, error) {
 	var data Data
 
 	decoder := json.NewDecoder(bytes.NewReader(b))
 	decoder.DisallowUnknownFields()
 
 	if err := decoder.Decode(&data); err != nil {
-		return nil, fmt.Errorf("failed to read PDH fixture %s: %w", path, err)
+		return nil, fmt.Errorf("failed to parse PDH data: %w", err)
 	}
 
 	return &data, nil
 }
 
-// WriteFile writes the data as JSON with one item per line, sorted by object,
-// counter and instance, so a fixture that is recorded again gives a readable
-// diff.
-func (d *Data) WriteFile(path string) error {
-	var buf bytes.Buffer
-
+// AppendJSON writes the data as JSON with one item per line, sorted by
+// object, counter and instance, so data that is recorded again gives a
+// readable diff. Every line after the first starts with indent.
+func (d *Data) AppendJSON(buf *bytes.Buffer, indent string) {
 	d.sort()
 
-	buf.WriteString("{\n  \"objects\": [")
-
-	for i, object := range d.Objects {
-		writeSeparator(&buf, i)
-		buf.WriteString("\n    {\n      \"name\": ")
-		writeJSON(&buf, object.Name)
-		buf.WriteString(",\n      \"counters\": [")
-
-		for j, counter := range object.Counters {
-			writeSeparator(&buf, j)
-			buf.WriteString("\n        {\n          \"name\": ")
-			writeJSON(&buf, counter.Name)
-			buf.WriteString(",\n          \"instance\": ")
-			writeJSON(&buf, counter.Instance)
-			fmt.Fprintf(&buf, ",\n          \"type\": %d", counter.Type)
-
-			if counter.TimeBase != 0 {
-				fmt.Fprintf(&buf, ",\n          \"timeBase\": %d", counter.TimeBase)
-			}
-
-			writeSamples(&buf, "raw", counter.Raw)
-			writeSamples(&buf, "formatted", counter.Formatted)
-			buf.WriteString("\n        }")
-		}
-
-		buf.WriteString("\n      ]\n    }")
+	nl := func(level int) {
+		buf.WriteByte('\n')
+		buf.WriteString(indent)
+		buf.WriteString(strings.Repeat("  ", level))
 	}
 
-	buf.WriteString("\n  ]\n}\n")
+	buf.WriteString("{")
+	nl(1)
+	buf.WriteString(`"objects": [`)
 
-	return os.WriteFile(path, buf.Bytes(), 0o600)
+	for i, object := range d.Objects {
+		writeSeparator(buf, i)
+		nl(2)
+		buf.WriteString("{")
+		nl(3)
+		buf.WriteString(`"name": `)
+		writeJSON(buf, object.Name)
+		buf.WriteString(",")
+		nl(3)
+		buf.WriteString(`"counters": [`)
+
+		for j, counter := range object.Counters {
+			writeSeparator(buf, j)
+			nl(4)
+			buf.WriteString("{")
+			nl(5)
+			buf.WriteString(`"name": `)
+			writeJSON(buf, counter.Name)
+			buf.WriteString(",")
+			nl(5)
+			buf.WriteString(`"instance": `)
+			writeJSON(buf, counter.Instance)
+			buf.WriteString(",")
+			nl(5)
+			fmt.Fprintf(buf, `"type": %d`, counter.Type)
+
+			if counter.TimeBase != 0 {
+				buf.WriteString(",")
+				nl(5)
+				fmt.Fprintf(buf, `"timeBase": %d`, counter.TimeBase)
+			}
+
+			writeSamples(buf, nl, "raw", counter.Raw)
+			writeSamples(buf, nl, "formatted", counter.Formatted)
+			nl(4)
+			buf.WriteString("}")
+		}
+
+		nl(3)
+		buf.WriteString("]")
+		nl(2)
+		buf.WriteString("}")
+	}
+
+	nl(1)
+	buf.WriteString("]")
+	nl(0)
+	buf.WriteString("}")
 }
 
-func writeSamples(buf *bytes.Buffer, name string, samples [][]Item) {
+func writeSamples(buf *bytes.Buffer, nl func(level int), name string, samples [][]Item) {
 	if len(samples) == 0 {
 		return
 	}
 
-	fmt.Fprintf(buf, ",\n          %q: [", name)
+	buf.WriteString(",")
+	nl(5)
+	fmt.Fprintf(buf, "%q: [", name)
 
 	for i, sample := range samples {
 		writeSeparator(buf, i)
+		nl(6)
 
 		if sample == nil {
-			buf.WriteString("\n            null")
+			buf.WriteString("null")
 
 			continue
 		}
 
-		buf.WriteString("\n            [")
+		buf.WriteString("[")
 
 		for j, item := range sample {
 			writeSeparator(buf, j)
-			buf.WriteString("\n              ")
+			nl(7)
 			writeJSON(buf, item)
 		}
 
-		buf.WriteString("\n            ]")
+		nl(6)
+		buf.WriteString("]")
 	}
 
-	buf.WriteString("\n          ]")
+	nl(5)
+	buf.WriteString("]")
 }
 
 func writeSeparator(buf *bytes.Buffer, i int) {
@@ -157,7 +182,7 @@ func writeSeparator(buf *bytes.Buffer, i int) {
 func writeJSON(buf *bytes.Buffer, v any) {
 	b, err := json.Marshal(v)
 	if err != nil {
-		// Strings, numbers and Item always marshal.
+		// Strings and Item always marshal; the recorder drops NaN and Inf.
 		panic(err)
 	}
 

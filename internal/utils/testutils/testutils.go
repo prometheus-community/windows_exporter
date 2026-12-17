@@ -23,8 +23,8 @@ import (
 	"github.com/prometheus-community/windows_exporter/internal/collector/update"
 	"github.com/prometheus-community/windows_exporter/internal/mi"
 	"github.com/prometheus-community/windows_exporter/internal/pdh"
-	"github.com/prometheus-community/windows_exporter/internal/pdh/pdhtest"
 	"github.com/prometheus-community/windows_exporter/internal/scrapecache"
+	"github.com/prometheus-community/windows_exporter/internal/testfixture"
 	"github.com/prometheus-community/windows_exporter/internal/types"
 	"github.com/prometheus-community/windows_exporter/pkg/collector"
 	"github.com/prometheus/client_golang/prometheus"
@@ -88,7 +88,7 @@ func TestCollector[C collector.Collector, V any](t *testing.T, fn func(*V) C, co
 	logger := slog.New(slog.NewTextHandler(os.Stderr, &slog.HandlerOptions{Level: slog.LevelWarn}))
 	c := fn(conf)
 	// A collector that replays a fixture must not skip a counter missing from it.
-	required := pdhtest.Replaying() || slices.Contains(strings.Split(os.Getenv("WINDOWS_EXPORTER_TEST_COLLECTORS"), ","), c.GetName())
+	required := testfixture.Replaying() || slices.Contains(strings.Split(os.Getenv("WINDOWS_EXPORTER_TEST_COLLECTORS"), ","), c.GetName())
 
 	miApp, err := mi.ApplicationInitialize()
 	require.NoError(t, err)
@@ -313,8 +313,8 @@ func noDataOnly(err error) bool {
 }
 
 // RequireGolden compares the metric families with the text exposition format
-// in path. If [pdhtest.Updating], it writes the families to path instead.
-// Use it with [pdhtest.Use], so the metrics come from recorded counter data.
+// in path. If [testfixture.Updating], it writes the families to path instead.
+// Use it with [testfixture.Use], so the metrics come from recorded data.
 func RequireGolden(t *testing.T, families map[string]*dto.MetricFamily, path string) {
 	t.Helper()
 
@@ -325,7 +325,7 @@ func RequireGolden(t *testing.T, families map[string]*dto.MetricFamily, path str
 		require.NoError(t, err)
 	}
 
-	if pdhtest.Updating() {
+	if testfixture.Updating() {
 		require.NoError(t, os.MkdirAll(filepath.Dir(path), 0o755))
 		require.NoError(t, os.WriteFile(path, buf.Bytes(), 0o600))
 
@@ -334,5 +334,5 @@ func RequireGolden(t *testing.T, families map[string]*dto.MetricFamily, path str
 
 	want, err := os.ReadFile(path)
 	require.NoError(t, err)
-	require.Equal(t, string(want), buf.String(), "metrics differ from %s; set %s=1 to record it again", path, pdhtest.UpdateEnv)
+	require.Equal(t, string(want), buf.String(), "metrics differ from %s; set %s=1 to record it again", path, testfixture.UpdateEnv)
 }
