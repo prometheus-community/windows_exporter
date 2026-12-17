@@ -7,9 +7,12 @@
 package testutils
 
 import (
+	"bytes"
 	"errors"
 	"log/slog"
+	"maps"
 	"os"
+	"path/filepath"
 	"slices"
 	"strings"
 	"sync"
@@ -20,11 +23,13 @@ import (
 	"github.com/prometheus-community/windows_exporter/internal/collector/update"
 	"github.com/prometheus-community/windows_exporter/internal/mi"
 	"github.com/prometheus-community/windows_exporter/internal/pdh"
+	"github.com/prometheus-community/windows_exporter/internal/pdh/pdhtest"
 	"github.com/prometheus-community/windows_exporter/internal/scrapecache"
 	"github.com/prometheus-community/windows_exporter/internal/types"
 	"github.com/prometheus-community/windows_exporter/pkg/collector"
 	"github.com/prometheus/client_golang/prometheus"
 	dto "github.com/prometheus/client_model/go"
+	"github.com/prometheus/common/expfmt"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 	"golang.org/x/sys/windows"
@@ -304,4 +309,29 @@ func noDataOnly(err error) bool {
 	}
 
 	return errors.Is(err, pdh.ErrNoData) || errors.Is(err, types.ErrNoData)
+}
+
+// RequireGolden compares the metric families with the text exposition format
+// in path. If [pdhtest.Updating], it writes the families to path instead.
+// Use it with [pdhtest.Use], so the metrics come from recorded counter data.
+func RequireGolden(t *testing.T, families map[string]*dto.MetricFamily, path string) {
+	t.Helper()
+
+	var buf bytes.Buffer
+
+	for _, name := range slices.Sorted(maps.Keys(families)) {
+		_, err := expfmt.MetricFamilyToText(&buf, families[name])
+		require.NoError(t, err)
+	}
+
+	if pdhtest.Updating() {
+		require.NoError(t, os.MkdirAll(filepath.Dir(path), 0o755))
+		require.NoError(t, os.WriteFile(path, buf.Bytes(), 0o600))
+
+		return
+	}
+
+	want, err := os.ReadFile(path)
+	require.NoError(t, err)
+	require.Equal(t, string(want), buf.String(), "metrics differ from %s; set %s=1 to record it again", path, pdhtest.UpdateEnv)
 }
