@@ -125,7 +125,7 @@ func TestFakeFormatted(t *testing.T) {
 	var rows []pdh.Row
 
 	require.NoError(t, c.Collect(&rows))
-	require.Equal(t, []pdh.Row{{Values: []float64{2.5}}}, rows)
+	require.Equal(t, []pdh.Row{{Name: pdh.InstanceEmpty, Values: []float64{2.5}}}, rows)
 }
 
 func TestFakeMissingCounter(t *testing.T) {

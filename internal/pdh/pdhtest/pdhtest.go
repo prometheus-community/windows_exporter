@@ -22,6 +22,7 @@ package pdhtest
 import (
 	"os"
 	"path/filepath"
+	"sync/atomic"
 	"testing"
 
 	"github.com/prometheus-community/windows_exporter/internal/pdh"
@@ -30,6 +31,15 @@ import (
 // UpdateEnv is the environment variable that makes [Use] record fixtures
 // instead of replaying them.
 const UpdateEnv = "WINDOWS_EXPORTER_UPDATE_FIXTURES"
+
+//nolint:gochecknoglobals
+var replaying atomic.Int32
+
+// Replaying reports whether a test replays a fixture. A collector without a
+// counter of the fixture then fails instead of being skipped as unsupported.
+func Replaying() bool {
+	return replaying.Load() > 0
+}
 
 // Updating reports whether fixtures are recorded instead of replayed.
 func Updating() bool {
@@ -47,7 +57,13 @@ func Use(tb testing.TB, path string, opts ...RecorderOption) {
 			tb.Fatal(err)
 		}
 
-		tb.Cleanup(pdh.SetNativeAPI(NewFake(data)))
+		restore := pdh.SetNativeAPI(NewFake(data))
+
+		replaying.Add(1)
+		tb.Cleanup(func() {
+			replaying.Add(-1)
+			restore()
+		})
 
 		return
 	}
@@ -60,7 +76,8 @@ func Use(tb testing.TB, path string, opts ...RecorderOption) {
 	tb.Cleanup(func() {
 		restore()
 
-		if tb.Failed() {
+		// A skipped test, e.g. on a host without the counters, recorded nothing useful.
+		if tb.Failed() || tb.Skipped() {
 			return
 		}
 

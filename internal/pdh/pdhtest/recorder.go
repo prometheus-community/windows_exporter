@@ -7,6 +7,7 @@
 package pdhtest
 
 import (
+	"math"
 	"slices"
 	"strings"
 	"sync"
@@ -25,6 +26,10 @@ import (
 // that collects the same queries as often returns the same values in the
 // same order. A counter array that is not read successfully, e.g. the initial
 // sample of a shared query, is recorded as missing and replays PDH_NO_DATA.
+//
+// A counter path is recorded once. If two queries add the same path, e.g.
+// two collectors of the same object, the samples of the later query
+// overwrite those of the earlier one.
 type Recorder struct {
 	next pdh.NativeAPI
 	keep func(instance string) bool
@@ -97,7 +102,11 @@ func (r *Recorder) Data() *Data {
 			data.Objects = append(data.Objects, Object{Name: recorded.object.Name})
 		}
 
-		data.Objects[i].Counters = append(data.Objects[i].Counters, recorded.counter)
+		counter := recorded.counter
+		counter.Raw = cloneSamples(counter.Raw)
+		counter.Formatted = cloneSamples(counter.Formatted)
+
+		data.Objects[i].Counters = append(data.Objects[i].Counters, counter)
 	}
 
 	data.sort()
@@ -221,6 +230,10 @@ func (r *Recorder) GetCounterTimeBase(counter pdh.CounterHandle, timeBase *int64
 func (r *Recorder) GetRawCounterArray(counter pdh.CounterHandle, bufferSize, itemCount *uint32, buffer *byte) uint32 {
 	ret := r.next.GetRawCounterArray(counter, bufferSize, itemCount, buffer)
 	if ret != pdh.ErrorSuccess {
+		if ret != pdh.MoreData {
+			r.record(counter, false, nil)
+		}
+
 		return ret
 	}
 
@@ -246,6 +259,10 @@ func (r *Recorder) GetRawCounterArray(counter pdh.CounterHandle, bufferSize, ite
 func (r *Recorder) GetFormattedCounterArrayDouble(counter pdh.CounterHandle, bufferSize, itemCount *uint32, buffer *byte) uint32 {
 	ret := r.next.GetFormattedCounterArrayDouble(counter, bufferSize, itemCount, buffer)
 	if ret != pdh.ErrorSuccess {
+		if ret != pdh.MoreData {
+			r.record(counter, true, nil)
+		}
+
 		return ret
 	}
 
@@ -253,10 +270,16 @@ func (r *Recorder) GetFormattedCounterArrayDouble(counter pdh.CounterHandle, buf
 
 	if *itemCount > 0 {
 		for _, item := range unsafe.Slice((*pdh.FmtCounterValueItemDouble)(unsafe.Pointer(buffer)), *itemCount) {
+			value := item.FmtValue.DoubleValue
+			// JSON has no NaN or Inf. PDH can report them with an invalid status.
+			if math.IsNaN(value) || math.IsInf(value, 0) {
+				value = 0
+			}
+
 			items = append(items, Item{
 				Name:   utf16PtrToString(item.SzName),
 				Status: item.FmtValue.CStatus,
-				Value:  item.FmtValue.DoubleValue,
+				Value:  value,
 			})
 		}
 	}
@@ -267,15 +290,20 @@ func (r *Recorder) GetFormattedCounterArrayDouble(counter pdh.CounterHandle, buf
 }
 
 // record stores the items of the current sample of the query of counter.
+// nil items record a sample without data.
 func (r *Recorder) record(counter pdh.CounterHandle, formatted bool, items []Item) {
-	items = slices.DeleteFunc(items, func(item Item) bool { return !r.keep(item.Name) })
-
 	r.mu.Lock()
 	defer r.mu.Unlock()
 
 	h, ok := r.handles[counter]
 	if !ok || h.query == nil || h.query.collected == 0 {
 		return
+	}
+
+	// Only the instances of a path for all instances are filtered, so an
+	// object without instances keeps its item.
+	if items != nil && h.counter.counter.Instance == "*" {
+		items = slices.DeleteFunc(items, func(item Item) bool { return !r.keep(item.Name) })
 	}
 
 	samples := &h.counter.counter.Raw
@@ -288,6 +316,19 @@ func (r *Recorder) record(counter pdh.CounterHandle, formatted bool, items []Ite
 	}
 
 	(*samples)[h.query.collected-1] = items
+}
+
+func cloneSamples(samples [][]Item) [][]Item {
+	if samples == nil {
+		return nil
+	}
+
+	clone := make([][]Item, len(samples))
+	for i, sample := range samples {
+		clone[i] = slices.Clone(sample)
+	}
+
+	return clone
 }
 
 func utf16PtrToString(p *uint16) string {

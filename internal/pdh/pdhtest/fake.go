@@ -294,25 +294,25 @@ func (f *Fake) getCounterArray(counter pdh.CounterHandle, formatted bool, buffer
 
 		itemPtr := unsafe.Add(unsafe.Pointer(buffer), uintptr(i)*itemSize)
 
+		// Write the values without the name, then the name pointer as an
+		// integer, like pdh.dll: a typed pointer store into the []byte
+		// buffer would run a GC write barrier on the stale bytes it replaces.
 		if formatted {
-			*(*pdh.FmtCounterValueItemDouble)(itemPtr) = pdh.FmtCounterValueItemDouble{
-				SzName: namePtr,
-				FmtValue: pdh.FmtCounterValueDouble{
-					CStatus:     item.Status,
-					DoubleValue: item.Value,
-				},
+			(*pdh.FmtCounterValueItemDouble)(itemPtr).FmtValue = pdh.FmtCounterValueDouble{
+				CStatus:     item.Status,
+				DoubleValue: item.Value,
 			}
 		} else {
-			*(*pdh.RawCounterItem)(itemPtr) = pdh.RawCounterItem{
-				SzName: namePtr,
-				RawValue: pdh.RawCounter{
-					CStatus:     item.Status,
-					FirstValue:  item.First,
-					SecondValue: item.Second,
-					MultiCount:  item.MultiCount,
-				},
+			(*pdh.RawCounterItem)(itemPtr).RawValue = pdh.RawCounter{
+				CStatus:     item.Status,
+				FirstValue:  item.First,
+				SecondValue: item.Second,
+				MultiCount:  item.MultiCount,
 			}
 		}
+
+		// SzName is the first field of both item types.
+		*(*uintptr)(itemPtr) = uintptr(unsafe.Pointer(namePtr))
 	}
 
 	return pdh.ErrorSuccess

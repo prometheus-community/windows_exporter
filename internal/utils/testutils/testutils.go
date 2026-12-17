@@ -87,7 +87,8 @@ func TestCollector[C collector.Collector, V any](t *testing.T, fn func(*V) C, co
 
 	logger := slog.New(slog.NewTextHandler(os.Stderr, &slog.HandlerOptions{Level: slog.LevelWarn}))
 	c := fn(conf)
-	required := slices.Contains(strings.Split(os.Getenv("WINDOWS_EXPORTER_TEST_COLLECTORS"), ","), c.GetName())
+	// A collector that replays a fixture must not skip a counter missing from it.
+	required := pdhtest.Replaying() || slices.Contains(strings.Split(os.Getenv("WINDOWS_EXPORTER_TEST_COLLECTORS"), ","), c.GetName())
 
 	miApp, err := mi.ApplicationInitialize()
 	require.NoError(t, err)

@@ -55,4 +55,8 @@ collector (`NewDynamicCollector`).
 - A replay counts `PdhCollectQueryData` calls per query, so the test must
   build and collect the same way as the recording; extra collections repeat
   the last sample. Recorded fixtures do not prove that a counter exists on
-  another Windows build.
+  another Windows build, and `perfdata_min_build` is checked against the
+  build of the host that replays them.
+- While a fixture replays, `testutils.TestCollector` treats the collector as
+  required, so a counter missing from the fixture fails the test instead of
+  skipping it.
