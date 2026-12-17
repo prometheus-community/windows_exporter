@@ -1,3 +1,7 @@
 *.go text eol=lf
 *.sh text eol=lf
 Makefile text eol=lf
+
+# Recorded fixtures are compared byte for byte.
+*.prom text eol=lf
+internal/**/testdata/*.json text eol=lf
