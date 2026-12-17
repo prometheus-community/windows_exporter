@@ -16,8 +16,9 @@
 //	go test ./internal/collector/cpu -run TestCollectorFixture -count=1
 //
 // The file has one section per data source. While a fixture replays, a
-// source without a section has no data, so a test never reads from the host
-// by accident. Supported sources:
+// supported source without a section has no data, so the test cannot read it
+// from the host by accident. Sources without support, e.g. MI for now, still
+// read the host. Supported sources:
 //
 //   - pdh: performance counters, see the package pdhtest.
 //
@@ -107,6 +108,10 @@ func replay(tb testing.TB, path string) {
 		tb.Fatalf("failed to read fixture %s: %v", path, err)
 	}
 
+	if decoder.More() {
+		tb.Fatalf("failed to read fixture %s: content after the JSON object", path)
+	}
+
 	pdhData := &pdhtest.Data{}
 
 	if f.PDH != nil {
@@ -158,8 +163,8 @@ func write(path string, pdhData *pdhtest.Data) error {
 	buf.WriteString("{")
 
 	if len(pdhData.Objects) > 0 {
-		buf.WriteString("\n  \"pdh\": ")
-		pdhData.AppendJSON(&buf, "  ")
+		buf.WriteString("\n    \"pdh\": ")
+		pdhData.AppendJSON(&buf, "    ")
 	}
 
 	buf.WriteString("\n}\n")

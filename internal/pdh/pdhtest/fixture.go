@@ -81,7 +81,7 @@ func (d *Data) AppendJSON(buf *bytes.Buffer, indent string) {
 	nl := func(level int) {
 		buf.WriteByte('\n')
 		buf.WriteString(indent)
-		buf.WriteString(strings.Repeat("  ", level))
+		buf.WriteString(strings.Repeat("    ", level))
 	}
 
 	buf.WriteString("{")
