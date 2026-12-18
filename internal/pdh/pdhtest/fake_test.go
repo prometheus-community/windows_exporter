@@ -86,7 +86,11 @@ func TestFakeSingleInstanceOfAll(t *testing.T) {
 		Name: "Processor",
 		Counters: []pdhtest.Counter{{
 			Name: "Interrupts/sec", Instance: "*", Type: pdh.PERF_COUNTER_COUNTER,
-			Raw: [][]pdhtest.Item{{{Name: "0", First: 1}, {Name: "_Total", First: 3}, {Name: "1", First: 2}}},
+			// The constructor reads the first sample, Collect the second.
+			Raw: [][]pdhtest.Item{
+				{{Name: "0", First: 0}, {Name: "_Total", First: 0}, {Name: "1", First: 0}},
+				{{Name: "0", First: 1}, {Name: "_Total", First: 3}, {Name: "1", First: 2}},
+			},
 		}},
 	}}})))
 
