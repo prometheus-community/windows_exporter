@@ -39,11 +39,16 @@ type Counter struct {
 	// TimeBase is the frequency that PdhGetCounterTimeBase reported, or 0.
 	TimeBase int64 `json:"timeBase,omitempty"`
 	// Raw holds the PdhGetRawCounterArrayW items of each sample. A nil sample
-	// returns PDH_NO_DATA.
+	// returns the status in RawStatus, or PDH_NO_DATA.
 	Raw [][]Item `json:"raw,omitempty"`
+	// RawStatus holds the error that PdhGetRawCounterArrayW returned for each
+	// sample, 0 for success. It is omitted if every read succeeded.
+	RawStatus []uint32 `json:"rawStatus,omitempty"`
 	// Formatted holds the PdhGetFormattedCounterArrayW items of each sample,
 	// with the value in [Item.Value].
 	Formatted [][]Item `json:"formatted,omitempty"`
+	// FormattedStatus is RawStatus for Formatted.
+	FormattedStatus []uint32 `json:"formattedStatus,omitempty"`
 }
 
 // Item is one instance in a counter array.
@@ -121,7 +126,9 @@ func (d *Data) AppendJSON(buf *bytes.Buffer, indent string) {
 			}
 
 			writeSamples(buf, nl, "raw", counter.Raw)
+			writeStatus(buf, nl, "rawStatus", counter.RawStatus)
 			writeSamples(buf, nl, "formatted", counter.Formatted)
+			writeStatus(buf, nl, "formattedStatus", counter.FormattedStatus)
 			nl(4)
 			buf.WriteString("}")
 		}
@@ -171,6 +178,19 @@ func writeSamples(buf *bytes.Buffer, nl func(level int), name string, samples []
 
 	nl(5)
 	buf.WriteString("]")
+}
+
+// writeStatus writes the statuses on one line, or nothing if every read
+// succeeded.
+func writeStatus(buf *bytes.Buffer, nl func(level int), name string, status []uint32) {
+	if !slices.ContainsFunc(status, func(s uint32) bool { return s != 0 }) {
+		return
+	}
+
+	buf.WriteString(",")
+	nl(5)
+	fmt.Fprintf(buf, "%q: ", name)
+	writeJSON(buf, status)
 }
 
 func writeSeparator(buf *bytes.Buffer, i int) {

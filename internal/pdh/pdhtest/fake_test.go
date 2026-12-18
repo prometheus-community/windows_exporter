@@ -77,10 +77,8 @@ func TestFakeReplaysSamples(t *testing.T) {
 	// The second instance has no valid CPU Time in the second sample.
 	require.Equal(t, []vmRow{{Name: "vm", Occurrence: 0, Uptime: 11, CPU: 3, Packets: 7}}, rows)
 
-	// More collections than samples repeat the last one.
-	require.NoError(t, c.Collect(&rows))
-	require.Len(t, rows, 1)
-	require.InDelta(t, 3.0, rows[0].CPU, 0)
+	// A collection that was not recorded has no data.
+	require.ErrorIs(t, c.Collect(&rows), pdh.ErrNoData)
 }
 
 func TestFakeSingleInstanceOfAll(t *testing.T) {
@@ -209,4 +207,44 @@ func TestRecorderKeepInstances(t *testing.T) {
 	for _, counter := range recorder.Data().Objects[0].Counters {
 		require.Equal(t, [][]pdhtest.Item{{}}, counter.Raw, counter.Name)
 	}
+}
+
+func TestRecorderRecordsStatus(t *testing.T) {
+	type row struct {
+		Name    string
+		Packets float64 `perfdata:"Packets"`
+	}
+
+	data := &pdhtest.Data{Objects: []pdhtest.Object{{
+		Name: "Test VM",
+		Counters: []pdhtest.Counter{{
+			Name: "Packets", Instance: "*", Type: pdh.PERF_COUNTER_RAWCOUNT,
+			Raw:       [][]pdhtest.Item{nil, {{Name: "vm", First: 7}}},
+			RawStatus: []uint32{pdh.CstatusInvalidData, 0},
+		}},
+	}}}
+
+	recorder := pdhtest.NewRecorder(pdhtest.NewFake(data))
+	restore := pdh.SetNativeAPI(recorder)
+
+	// The constructor reads the first sample, which fails.
+	c, err := pdh.NewCollector[row](slog.New(slog.DiscardHandler), pdh.CounterTypeRaw, "Test VM", pdh.InstancesAll)
+	require.NoError(t, err)
+
+	var rows []row
+
+	require.NoError(t, c.Collect(&rows))
+	require.Equal(t, []row{{Name: "vm", Packets: 7}}, rows)
+
+	c.Close()
+	restore()
+
+	var buf bytes.Buffer
+
+	recorder.Data().AppendJSON(&buf, "")
+	require.Contains(t, buf.String(), `"rawStatus": [3221228474,0]`)
+
+	got, err := pdhtest.Parse(buf.Bytes())
+	require.NoError(t, err)
+	require.Equal(t, data, got)
 }

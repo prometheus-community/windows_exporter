@@ -43,15 +43,17 @@ collector (`NewDynamicCollector`).
 
 ## Recorded fixtures
 
-- `testfixture.Use(t, "testdata/fixture.json")` replays data recorded on a
-  real host, so a collector test sees the same values on every machine. The
-  PDH section is replayed through `pdhtest.Fake`. With
-  `WINDOWS_EXPORTER_UPDATE_FIXTURES=1` the test reads pdh.dll and the file is
-  written from what the collector read; pass
+- `testfixture.Run(t, "testdata/fixture.json", body)` replays data recorded
+  on a real host, so a collector test sees the same values on every machine.
+  The PDH section is replayed through `pdhtest.Fake`. With
+  `WINDOWS_EXPORTER_UPDATE_FIXTURES=1` the body first runs against pdh.dll,
+  the file is written from what the collector read, and the body runs again
+  against the new file; pass
   `testfixture.PDH(pdhtest.KeepInstances(...))` to keep it small. See
   `internal/testfixture` and `internal/collector/cpu/cpu_test.go`.
 - A replay counts `PdhCollectQueryData` calls per query, so the test must
-  build and collect the same way as the recording; extra collections repeat
-  the last sample. Recorded fixtures do not prove that a counter exists on
+  build and collect the same way as the recording; a collection past the
+  recorded ones has no data. A failed read is recorded with its status
+  (`rawStatus`, `formattedStatus`) and replays the same status. Recorded fixtures do not prove that a counter exists on
   another Windows build, and `perfdata_min_build` is checked against the
   build of the host that replays them.

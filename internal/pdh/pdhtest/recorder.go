@@ -107,6 +107,8 @@ func (r *Recorder) Data() *Data {
 		counter := recorded.counter
 		counter.Raw = cloneSamples(counter.Raw)
 		counter.Formatted = cloneSamples(counter.Formatted)
+		counter.RawStatus = recordedStatus(counter.RawStatus)
+		counter.FormattedStatus = recordedStatus(counter.FormattedStatus)
 
 		data.Objects[i].Counters = append(data.Objects[i].Counters, counter)
 	}
@@ -233,7 +235,7 @@ func (r *Recorder) GetRawCounterArray(counter pdh.CounterHandle, bufferSize, ite
 	ret := r.next.GetRawCounterArray(counter, bufferSize, itemCount, buffer)
 	if ret != pdh.ErrorSuccess {
 		if ret != pdh.MoreData {
-			r.record(counter, false, nil)
+			r.record(counter, false, nil, ret)
 		}
 
 		return ret
@@ -255,7 +257,7 @@ func (r *Recorder) GetRawCounterArray(counter pdh.CounterHandle, bufferSize, ite
 		}
 	}
 
-	r.record(counter, false, items)
+	r.record(counter, false, items, pdh.ErrorSuccess)
 
 	return ret
 }
@@ -264,7 +266,7 @@ func (r *Recorder) GetFormattedCounterArrayDouble(counter pdh.CounterHandle, buf
 	ret := r.next.GetFormattedCounterArrayDouble(counter, bufferSize, itemCount, buffer)
 	if ret != pdh.ErrorSuccess {
 		if ret != pdh.MoreData {
-			r.record(counter, true, nil)
+			r.record(counter, true, nil, ret)
 		}
 
 		return ret
@@ -290,7 +292,7 @@ func (r *Recorder) GetFormattedCounterArrayDouble(counter pdh.CounterHandle, buf
 		}
 	}
 
-	r.record(counter, true, items)
+	r.record(counter, true, items, pdh.ErrorSuccess)
 
 	return ret
 }
@@ -333,7 +335,7 @@ func (r *Recorder) filter(counter pdh.CounterHandle, buffer *byte, itemCount *ui
 
 // record stores the items of the current sample of the query of counter.
 // nil items record a sample without data.
-func (r *Recorder) record(counter pdh.CounterHandle, formatted bool, items []Item) {
+func (r *Recorder) record(counter pdh.CounterHandle, formatted bool, items []Item, status uint32) {
 	r.mu.Lock()
 	defer r.mu.Unlock()
 
@@ -342,16 +344,30 @@ func (r *Recorder) record(counter pdh.CounterHandle, formatted bool, items []Ite
 		return
 	}
 
-	samples := &h.counter.counter.Raw
+	samples, statuses := &h.counter.counter.Raw, &h.counter.counter.RawStatus
 	if formatted {
-		samples = &h.counter.counter.Formatted
+		samples, statuses = &h.counter.counter.Formatted, &h.counter.counter.FormattedStatus
 	}
 
 	for len(*samples) < h.query.collected {
 		*samples = append(*samples, nil)
 	}
 
+	for len(*statuses) < h.query.collected {
+		*statuses = append(*statuses, 0)
+	}
+
 	(*samples)[h.query.collected-1] = items
+	(*statuses)[h.query.collected-1] = status
+}
+
+// recordedStatus returns a copy of status, or nil if every read succeeded.
+func recordedStatus(status []uint32) []uint32 {
+	if !slices.ContainsFunc(status, func(s uint32) bool { return s != 0 }) {
+		return nil
+	}
+
+	return slices.Clone(status)
 }
 
 func cloneSamples(samples [][]Item) [][]Item {

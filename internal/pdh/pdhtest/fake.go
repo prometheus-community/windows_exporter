@@ -18,9 +18,10 @@ import (
 // Fake is a [pdh.NativeAPI] that replays [Data] instead of calling pdh.dll.
 //
 // Every PdhCollectQueryData call of a query moves its counters to the next
-// sample. A query that is collected more often than the data has samples
-// keeps returning the last one. Reading a counter array before the first
-// collection, or a sample that was not recorded, returns PDH_NO_DATA.
+// sample. Reading a counter array before the first collection, after the
+// last recorded one, or in a sample that was not recorded returns
+// PDH_NO_DATA. A sample whose read failed during the recording returns the
+// recorded error.
 type Fake struct {
 	mu       sync.Mutex
 	counters map[counterKey]*Counter
@@ -189,10 +190,12 @@ func (f *Fake) GetCounterInfo(counter pdh.CounterHandle, bufferSize *uint32, buf
 	}
 
 	*bufferSize = size
-	*(*pdh.CounterInfo)(unsafe.Pointer(buffer)) = pdh.CounterInfo{
-		DwLength: size,
-		DwType:   c.counter.Type,
-	}
+
+	// Write the fields, not the struct: a typed store of its pointer fields
+	// into the []byte buffer would run a GC write barrier on stale bytes.
+	info := (*pdh.CounterInfo)(unsafe.Pointer(buffer))
+	info.DwLength = size
+	info.DwType = c.counter.Type
 
 	return pdh.ErrorSuccess
 }
@@ -235,16 +238,23 @@ func (f *Fake) getCounterArray(counter pdh.CounterHandle, formatted bool, buffer
 		return pdh.InvalidHandle
 	}
 
-	samples := c.counter.Raw
+	samples, statuses := c.counter.Raw, c.counter.RawStatus
 	if formatted {
-		samples = c.counter.Formatted
+		samples, statuses = c.counter.Formatted, c.counter.FormattedStatus
 	}
 
-	if c.query.collected == 0 || len(samples) == 0 {
+	// A collection that the recording did not have, before the first one
+	// or after the last one, has no data, so a test that collects more
+	// often than the recording fails instead of reading a stale sample.
+	if c.query.collected == 0 || c.query.collected > len(samples) {
 		return pdh.NoData
 	}
 
-	sample := samples[min(c.query.collected, len(samples))-1]
+	if i := c.query.collected - 1; i < len(statuses) && statuses[i] != pdh.ErrorSuccess {
+		return statuses[i]
+	}
+
+	sample := samples[c.query.collected-1]
 	if sample == nil {
 		return pdh.NoData
 	}

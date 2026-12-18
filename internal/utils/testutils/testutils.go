@@ -87,8 +87,8 @@ func TestCollector[C collector.Collector, V any](t *testing.T, fn func(*V) C, co
 
 	logger := slog.New(slog.NewTextHandler(os.Stderr, &slog.HandlerOptions{Level: slog.LevelWarn}))
 	c := fn(conf)
-	// A collector that replays a fixture must not skip a counter missing from it.
-	required := testfixture.Replaying() || slices.Contains(strings.Split(os.Getenv("WINDOWS_EXPORTER_TEST_COLLECTORS"), ","), c.GetName())
+	// A collector that replays or records a fixture must not skip missing data.
+	required := testfixture.Active() || slices.Contains(strings.Split(os.Getenv("WINDOWS_EXPORTER_TEST_COLLECTORS"), ","), c.GetName())
 
 	miApp, err := mi.ApplicationInitialize()
 	require.NoError(t, err)
@@ -114,8 +114,11 @@ func TestCollector[C collector.Collector, V any](t *testing.T, fn func(*V) C, co
 		require.NoError(t, err, "build %s", c.GetName())
 	}
 
-	// PDH rate counters need a second sample after initialization.
-	time.Sleep(time.Second)
+	// PDH rate counters need a second sample after initialization. A replay
+	// has its samples already.
+	if !testfixture.Replaying() {
+		time.Sleep(time.Second)
+	}
 
 	var families map[string]*dto.MetricFamily
 	for scrape := range 2 {
@@ -313,10 +316,13 @@ func noDataOnly(err error) bool {
 }
 
 // RequireGolden compares the metric families with the text exposition format
-// in path. If [testfixture.Updating], it writes the families to path instead.
-// Use it with [testfixture.Use], so the metrics come from recorded data.
+// in path. While [testfixture.Recording], it writes the families to path
+// instead. Call it inside [testfixture.Run], so the metrics come from
+// recorded data.
 func RequireGolden(t *testing.T, families map[string]*dto.MetricFamily, path string) {
 	t.Helper()
+
+	require.True(t, testfixture.Active(), "RequireGolden needs testfixture.Run, or it compares live values")
 
 	var buf bytes.Buffer
 
@@ -325,7 +331,7 @@ func RequireGolden(t *testing.T, families map[string]*dto.MetricFamily, path str
 		require.NoError(t, err)
 	}
 
-	if testfixture.Updating() {
+	if testfixture.Recording() {
 		require.NoError(t, os.MkdirAll(filepath.Dir(path), 0o755))
 		require.NoError(t, os.WriteFile(path, buf.Bytes(), 0o600))
 
