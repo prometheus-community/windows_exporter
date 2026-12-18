@@ -1,0 +1,70 @@
+# TEMPORARY: benchstat of main vs this branch for PR #2888. Removed before merge.
+name: TMP PDH benchstat
+
+on:
+  push:
+    branches:
+      - claude/project-thread-9z5r3x
+    paths:
+      - .github/workflows/tmp-pdh-bench.yml
+
+permissions:
+  contents: read
+
+jobs:
+  bench:
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [windows-2022, windows-11-arm]
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version: '1.27.5'
+          cache: false
+      - name: Build test binaries
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          go install golang.org/x/perf/cmd/benchstat@latest
+          git worktree add ../base origin/main
+          $pkgs = 'pdh','collector/cpu','collector/process','collector/net','collector/physical_disk','collector/logical_disk','collector/cache','collector/system','collector/memory'
+          New-Item -ItemType Directory -Force ../bin | Out-Null
+          foreach ($variant in 'base','head') {
+            $dir = if ($variant -eq 'base') { '../base' } else { '.' }
+            Push-Location $dir
+            foreach ($p in $pkgs) {
+              $name = $p -replace '/','_'
+              go test -c -o "$env:GITHUB_WORKSPACE/../bin/$variant-$name.exe" "./internal/$p"
+              if ($LASTEXITCODE -ne 0) { throw "build $variant $p" }
+            }
+            Pop-Location
+          }
+      - name: Run benchmarks interleaved
+        shell: pwsh
+        run: |
+          $pkgs = 'pdh','collector/cpu','collector/process','collector/net','collector/physical_disk','collector/logical_disk','collector/cache','collector/system','collector/memory'
+          for ($i = 1; $i -le 10; $i++) {
+            foreach ($p in $pkgs) {
+              $name = $p -replace '/','_'
+              foreach ($variant in 'base','head') {
+                Push-Location "internal/$p"
+                & "$env:GITHUB_WORKSPACE/../bin/$variant-$name.exe" -test.run '^$' -test.bench . -test.benchmem -test.count 1 -test.benchtime 1s 2>&1 |
+                  Select-String -Pattern '^(Benchmark|goos|goarch|pkg|cpu)' |
+                  ForEach-Object { $_.Line } | Add-Content "$env:GITHUB_WORKSPACE/../$variant.txt"
+                Pop-Location
+              }
+            }
+          }
+      - name: benchstat
+        shell: pwsh
+        run: |
+          $out = & "$(go env GOPATH)/bin/benchstat.exe" "$env:GITHUB_WORKSPACE/../base.txt" "$env:GITHUB_WORKSPACE/../head.txt"
+          $out
+          "## ${{ matrix.runner }}`n``````n$($out -join "`n")`n``````" >> $env:GITHUB_STEP_SUMMARY
