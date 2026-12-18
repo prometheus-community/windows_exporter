@@ -49,19 +49,24 @@ jobs:
       - name: Run benchmarks interleaved
         shell: pwsh
         run: |
+          $ErrorActionPreference = 'Continue'
+          $PSNativeCommandUseErrorActionPreference = $false
           $pkgs = 'pdh','collector/cpu','collector/process','collector/net','collector/physical_disk','collector/logical_disk','collector/cache','collector/system','collector/memory'
           for ($i = 1; $i -le 10; $i++) {
             foreach ($p in $pkgs) {
               $name = $p -replace '/','_'
               foreach ($variant in 'base','head') {
                 Push-Location "internal/$p"
-                & "$env:GITHUB_WORKSPACE/../bin/$variant-$name.exe" -test.run '^$' -test.bench . -test.benchmem -test.count 1 -test.benchtime 1s 2>&1 |
-                  Select-String -Pattern '^(Benchmark|goos|goarch|pkg|cpu)' |
-                  ForEach-Object { $_.Line } | Add-Content "$env:GITHUB_WORKSPACE/../$variant.txt"
+                $exe = "$env:GITHUB_WORKSPACE/../bin/$variant-$name.exe"
+                $lines = & $exe '-test.run=^$' '-test.bench=.' '-test.benchmem' '-test.count=1' '-test.benchtime=1s' 2>&1 | ForEach-Object { "$_" }
+                if ($LASTEXITCODE -ne 0) { "exit $LASTEXITCODE for $variant $p"; $lines | Select-Object -Last 20 }
+                $lines | Where-Object { $_ -match '^(Benchmark|goos|goarch|pkg|cpu)' } | Add-Content "$env:GITHUB_WORKSPACE/../$variant.txt"
                 Pop-Location
               }
             }
           }
+          Get-Content "$env:GITHUB_WORKSPACE/../head.txt" | Select-Object -First 40
+          exit 0
       - name: benchstat
         shell: pwsh
         run: |
