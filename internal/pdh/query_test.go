@@ -68,6 +68,10 @@ func TestQuery(t *testing.T) {
 
 	_, err = pdh.NewQueryCollector[memoryValues](slog.New(slog.DiscardHandler), nil, pdh.CounterTypeRaw, "Memory", nil)
 	require.ErrorIs(t, err, pdh.ErrPerformanceCounterNotInitialized)
+
+	// A zero Query was never opened.
+	_, err = pdh.NewQueryCollector[memoryValues](slog.New(slog.DiscardHandler), &pdh.Query{}, pdh.CounterTypeRaw, "Memory", nil)
+	require.ErrorIs(t, err, pdh.ErrPerformanceCounterNotInitialized)
 }
 
 // A collector whose object is missing reports the error, and the other

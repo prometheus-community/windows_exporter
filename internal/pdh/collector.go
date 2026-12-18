@@ -350,30 +350,35 @@ func newCollector[T any](logger *slog.Logger, query *Query, resultType CounterTy
 		return nil, fmt.Errorf("invalid result type: %v", resultType)
 	}
 
-	// A collector in a shared query uses the implementation of the query.
-	api := currentNativeAPI()
-	if query != nil {
-		api = query.api
-	}
-
-	if err := api.Load(); err != nil {
-		return nil, err
-	}
-
-	var handle pdhQueryHandle
+	var (
+		api    NativeAPI
+		handle pdhQueryHandle
+	)
 
 	if query != nil {
 		// Adding counters while the query samples is not safe.
 		query.mu.Lock()
 		defer query.mu.Unlock()
 
-		if query.handle == 0 {
+		// A zero Query has neither a handle nor an implementation.
+		if query.handle == 0 || query.api == nil {
 			return nil, ErrPerformanceCounterNotInitialized
 		}
 
+		// A collector in a shared query uses the implementation of the
+		// query, which NewQuery has loaded.
+		api = query.api
 		handle = query.handle
-	} else if ret := api.OpenQuery(&handle); ret != ErrorSuccess {
-		return nil, NewPdhError(ret)
+	} else {
+		api = currentNativeAPI()
+
+		if err := api.Load(); err != nil {
+			return nil, err
+		}
+
+		if ret := api.OpenQuery(&handle); ret != ErrorSuccess {
+			return nil, NewPdhError(ret)
+		}
 	}
 
 	if len(instances) == 0 {

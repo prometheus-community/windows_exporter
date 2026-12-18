@@ -26,6 +26,15 @@ type vmRow struct {
 	Packets float64 `perfdata:"Packets"`
 }
 
+// withNativeAPI runs fn with api installed and restores the previous one
+// afterwards, also when an assertion in fn stops the test.
+func withNativeAPI(api pdh.NativeAPI, fn func()) {
+	restore := pdh.SetNativeAPI(api)
+	defer restore()
+
+	fn()
+}
+
 // vmData has two samples of an object with duplicate instance names. The
 // counters are sorted by name, like a recording.
 func vmData() *pdhtest.Data {
@@ -167,16 +176,17 @@ func TestFakeSharedQuery(t *testing.T) {
 // the recording, and checks that it replays the same values.
 func TestRecorderRoundTrip(t *testing.T) {
 	recorder := pdhtest.NewRecorder(pdhtest.NewFake(vmData()))
-	restore := pdh.SetNativeAPI(recorder)
-
-	c, err := pdh.NewCollector[vmRow](slog.New(slog.DiscardHandler), pdh.CounterTypeRaw, "Test VM", pdh.InstancesAll)
-	require.NoError(t, err)
 
 	var want []vmRow
 
-	require.NoError(t, c.Collect(&want))
-	c.Close()
-	restore()
+	withNativeAPI(recorder, func() {
+		c, err := pdh.NewCollector[vmRow](slog.New(slog.DiscardHandler), pdh.CounterTypeRaw, "Test VM", pdh.InstancesAll)
+		require.NoError(t, err)
+
+		defer c.Close()
+
+		require.NoError(t, c.Collect(&want))
+	})
 
 	var buf bytes.Buffer
 
@@ -188,7 +198,7 @@ func TestRecorderRoundTrip(t *testing.T) {
 
 	t.Cleanup(pdh.SetNativeAPI(pdhtest.NewFake(data)))
 
-	c, err = pdh.NewCollector[vmRow](slog.New(slog.DiscardHandler), pdh.CounterTypeRaw, "Test VM", pdh.InstancesAll)
+	c, err := pdh.NewCollector[vmRow](slog.New(slog.DiscardHandler), pdh.CounterTypeRaw, "Test VM", pdh.InstancesAll)
 	require.NoError(t, err)
 
 	t.Cleanup(c.Close)
@@ -229,19 +239,19 @@ func TestRecorderRecordsStatus(t *testing.T) {
 	}}}
 
 	recorder := pdhtest.NewRecorder(pdhtest.NewFake(data))
-	restore := pdh.SetNativeAPI(recorder)
 
-	// The constructor reads the first sample, which fails.
-	c, err := pdh.NewCollector[row](slog.New(slog.DiscardHandler), pdh.CounterTypeRaw, "Test VM", pdh.InstancesAll)
-	require.NoError(t, err)
+	withNativeAPI(recorder, func() {
+		// The constructor reads the first sample, which fails.
+		c, err := pdh.NewCollector[row](slog.New(slog.DiscardHandler), pdh.CounterTypeRaw, "Test VM", pdh.InstancesAll)
+		require.NoError(t, err)
 
-	var rows []row
+		defer c.Close()
 
-	require.NoError(t, c.Collect(&rows))
-	require.Equal(t, []row{{Name: "vm", Packets: 7}}, rows)
+		var rows []row
 
-	c.Close()
-	restore()
+		require.NoError(t, c.Collect(&rows))
+		require.Equal(t, []row{{Name: "vm", Packets: 7}}, rows)
+	})
 
 	var buf bytes.Buffer
 
