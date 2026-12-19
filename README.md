@@ -278,6 +278,15 @@ log:
 
 CLI flags enjoy a higher priority over values specified in the configuration file.
 
+## Code signing policy
+
+Free code signing provided by [SignPath.io](https://about.signpath.io/),
+certificate by [SignPath Foundation](https://signpath.org/).
+
+- Committers and reviewers: [Maintainers](MAINTAINERS.md)
+- Approvers: [Maintainers](MAINTAINERS.md)
+- Privacy policy: [PRIVACY.md](PRIVACY.md)
+
 ## License
 
 Under [MIT](LICENSE)
