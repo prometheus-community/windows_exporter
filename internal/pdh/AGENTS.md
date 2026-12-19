@@ -36,3 +36,24 @@ collector (`NewDynamicCollector`).
   instead of passing a NULL path to PDH.
 - Build a `pdh.Error` with `NewPdhError` only for a status that is reported as
   an error: it formats the message text with `FormatMessage`.
+- `Query` and `Collector` call PDH through the `NativeAPI` they were created
+  with, so a test can replace pdh.dll with `SetNativeAPI`. Per-scrape calls
+  pass pointers into `collectState`, not to local variables: an interface
+  call moves the variables its pointer arguments point to onto the heap.
+
+## Recorded fixtures
+
+- `testfixture.Run(t, "testdata/fixture.json", body)` replays data recorded
+  on a real host, so a collector test sees the same values on every machine.
+  The PDH section is replayed through `pdhtest.Fake`. With
+  `WINDOWS_EXPORTER_UPDATE_FIXTURES=1` the body first runs against pdh.dll,
+  the file is written from what the collector read, and the body runs again
+  against the new file; pass
+  `testfixture.PDH(pdhtest.KeepInstances(...))` to keep it small. See
+  `internal/testfixture` and `internal/collector/cpu/cpu_test.go`.
+- A replay counts `PdhCollectQueryData` calls per query, so the test must
+  build and collect the same way as the recording; a collection past the
+  recorded ones has no data. A failed read is recorded with its status
+  (`rawStatus`, `formattedStatus`) and replays the same status. Recorded fixtures do not prove that a counter exists on
+  another Windows build, and `perfdata_min_build` is checked against the
+  build of the host that replays them.
