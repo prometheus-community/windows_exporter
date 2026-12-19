@@ -32,9 +32,12 @@ import (
 	"bytes"
 	"encoding/json"
 	"fmt"
+	"maps"
 	"os"
 	"path/filepath"
+	"slices"
 	"strconv"
+	"sync"
 	"sync/atomic"
 	"testing"
 
@@ -59,6 +62,29 @@ func Updating() bool {
 // Replaying reports whether a test replays a fixture.
 func Replaying() bool {
 	return replaying.Load() > 0
+}
+
+//nolint:gochecknoglobals
+var pending struct {
+	mu    sync.Mutex
+	files map[string][]byte
+}
+
+// WriteWithFixture writes b to path together with the fixture that the test
+// records, after the test passed, so a failed recording does not leave a
+// new file next to an old fixture. It fails the test if no fixture is
+// recorded.
+func WriteWithFixture(tb testing.TB, path string, b []byte) {
+	tb.Helper()
+
+	pending.mu.Lock()
+	defer pending.mu.Unlock()
+
+	if pending.files == nil {
+		tb.Fatalf("no fixture is recorded, so %s cannot be written", path)
+	}
+
+	pending.files[path] = bytes.Clone(b)
 }
 
 // Recording reports whether a test records a fixture.
@@ -175,11 +201,20 @@ func record(tb testing.TB, path string, opts []Option) {
 
 	recording.Add(1)
 
+	pending.mu.Lock()
+	pending.files = map[string][]byte{}
+	pending.mu.Unlock()
+
 	// Cleanups run in reverse order, so the collectors of the test are
 	// closed before the recording is written.
 	tb.Cleanup(func() {
 		recording.Add(-1)
 		restorePDH()
+
+		pending.mu.Lock()
+		files := pending.files
+		pending.files = nil
+		pending.mu.Unlock()
 
 		if tb.Failed() {
 			return
@@ -195,8 +230,28 @@ func record(tb testing.TB, path string, opts []Option) {
 
 		if err := write(path, pdhRecorder.Data()); err != nil {
 			tb.Error(err)
+
+			return
+		}
+
+		for _, file := range slices.Sorted(maps.Keys(files)) {
+			if err := writeFile(file, files[file]); err != nil {
+				tb.Error(err)
+			}
 		}
 	})
+}
+
+func writeFile(path string, b []byte) error {
+	if err := os.MkdirAll(filepath.Dir(path), 0o755); err != nil {
+		return err
+	}
+
+	if err := os.WriteFile(path, b, 0o600); err != nil {
+		return fmt.Errorf("failed to write %s: %w", path, err)
+	}
+
+	return nil
 }
 
 func write(path string, pdhData *pdhtest.Data) error {
@@ -211,13 +266,5 @@ func write(path string, pdhData *pdhtest.Data) error {
 
 	buf.WriteString("\n}\n")
 
-	if err := os.MkdirAll(filepath.Dir(path), 0o755); err != nil {
-		return err
-	}
-
-	if err := os.WriteFile(path, buf.Bytes(), 0o600); err != nil {
-		return fmt.Errorf("failed to write fixture %s: %w", path, err)
-	}
-
-	return nil
+	return writeFile(path, buf.Bytes())
 }

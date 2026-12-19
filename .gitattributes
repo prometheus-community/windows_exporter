@@ -3,5 +3,5 @@
 Makefile text eol=lf
 
 # Recorded fixtures are compared byte for byte.
-*.prom text eol=lf
+internal/**/testdata/*.prom text eol=lf
 internal/**/testdata/*.json text eol=lf

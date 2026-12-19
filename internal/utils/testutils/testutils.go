@@ -12,7 +12,6 @@ import (
 	"log/slog"
 	"maps"
 	"os"
-	"path/filepath"
 	"slices"
 	"strings"
 	"sync"
@@ -317,8 +316,8 @@ func noDataOnly(err error) bool {
 
 // RequireGolden compares the metric families with the text exposition format
 // in path. While [testfixture.Recording], it writes the families to path
-// instead. Call it inside [testfixture.Run], so the metrics come from
-// recorded data.
+// instead, together with the fixture after the test passed. Call it inside
+// [testfixture.Run], so the metrics come from recorded data.
 func RequireGolden(t *testing.T, families map[string]*dto.MetricFamily, path string) {
 	t.Helper()
 
@@ -332,8 +331,7 @@ func RequireGolden(t *testing.T, families map[string]*dto.MetricFamily, path str
 	}
 
 	if testfixture.Recording() {
-		require.NoError(t, os.MkdirAll(filepath.Dir(path), 0o755))
-		require.NoError(t, os.WriteFile(path, buf.Bytes(), 0o600))
+		testfixture.WriteWithFixture(t, path, buf.Bytes())
 
 		return
 	}

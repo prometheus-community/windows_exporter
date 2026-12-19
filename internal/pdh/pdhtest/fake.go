@@ -21,7 +21,9 @@ import (
 // sample. Reading a counter array before the first collection, after the
 // last recorded one, or in a sample that was not recorded returns
 // PDH_NO_DATA. A sample whose read failed during the recording returns the
-// recorded error.
+// recorded error. PdhCollectQueryData itself is not recorded: it succeeds for
+// every query with counters, so an object that pdh.dll reported as
+// PDH_NO_DATA there replays as empty counter arrays instead.
 type Fake struct {
 	mu       sync.Mutex
 	counters map[counterKey]*Counter
