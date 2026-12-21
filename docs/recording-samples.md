@@ -58,7 +58,7 @@ please share the output in an issue instead.
 
 Instance names are recorded as Windows reports them. Depending on the
 collector, they can contain process, service, site, database, virtual machine,
-network adapter or volume names, and user names. Some tests keep only a few
+network adapter or volume names, and usernames. Some tests keep only a few
 instances, but check both files before you share them.
 
 To hide a name, replace it with a neutral one, such as `site1`, in both files,
@@ -75,7 +75,7 @@ Pick one:
 
 - Open a pull request with the two files. Sign off the commit as described in
   [CONTRIBUTING.md](../CONTRIBUTING.md#sign-off-your-work).
-- Attach both files, in a zip archive, to an issue.
+- Attach both files, in a ZIP archive, to an issue.
 
 Add the Windows version (the output of `winver`) and the version of the role,
 for example Exchange Server 2019 CU14.
