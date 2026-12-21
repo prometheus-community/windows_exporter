@@ -22,23 +22,26 @@ import (
 // sample without taking a new one.
 type Query struct {
 	mu     sync.Mutex
+	api    NativeAPI
 	handle pdhQueryHandle
 }
 
 // NewQuery opens a query for [NewQueryCollector]. The caller must Close it
 // after the collectors in it.
 func NewQuery() (*Query, error) {
-	if err := Load(); err != nil {
+	api := currentNativeAPI()
+
+	if err := api.Load(); err != nil {
 		return nil, err
 	}
 
 	var handle pdhQueryHandle
 
-	if ret := OpenQuery(0, 0, &handle); ret != ErrorSuccess {
+	if ret := api.OpenQuery(&handle); ret != ErrorSuccess {
 		return nil, NewPdhError(ret)
 	}
 
-	return &Query{handle: handle}, nil
+	return &Query{api: api, handle: handle}, nil
 }
 
 // Collect takes one sample of all counters in the query.
@@ -54,7 +57,7 @@ func (q *Query) Collect() error {
 		return ErrPerformanceCounterNotInitialized
 	}
 
-	if ret := CollectQueryData(q.handle); ret != ErrorSuccess {
+	if ret := q.api.CollectQueryData(q.handle); ret != ErrorSuccess {
 		return fmt.Errorf("failed to collect query data: %w", NewPdhError(ret))
 	}
 
@@ -71,7 +74,7 @@ func (q *Query) Close() {
 	defer q.mu.Unlock()
 
 	if q.handle != 0 {
-		CloseQuery(q.handle)
+		q.api.CloseQuery(q.handle)
 	}
 
 	q.handle = 0

@@ -42,6 +42,7 @@ type Collector[T any] struct {
 	resultType            CounterType
 	counters              []Counter
 	counterIndex          map[string]int // index in counters by counter name
+	api                   NativeAPI
 	handle                pdhQueryHandle
 	totalCounterRequested bool
 	mu                    sync.RWMutex
@@ -349,24 +350,35 @@ func newCollector[T any](logger *slog.Logger, query *Query, resultType CounterTy
 		return nil, fmt.Errorf("invalid result type: %v", resultType)
 	}
 
-	if err := Load(); err != nil {
-		return nil, err
-	}
-
-	var handle pdhQueryHandle
+	var (
+		api    NativeAPI
+		handle pdhQueryHandle
+	)
 
 	if query != nil {
 		// Adding counters while the query samples is not safe.
 		query.mu.Lock()
 		defer query.mu.Unlock()
 
-		if query.handle == 0 {
+		// A zero Query has neither a handle nor an implementation.
+		if query.handle == 0 || query.api == nil {
 			return nil, ErrPerformanceCounterNotInitialized
 		}
 
+		// A collector in a shared query uses the implementation of the
+		// query, which NewQuery has loaded.
+		api = query.api
 		handle = query.handle
-	} else if ret := OpenQuery(0, 0, &handle); ret != ErrorSuccess {
-		return nil, NewPdhError(ret)
+	} else {
+		api = currentNativeAPI()
+
+		if err := api.Load(); err != nil {
+			return nil, err
+		}
+
+		if ret := api.OpenQuery(&handle); ret != ErrorSuccess {
+			return nil, NewPdhError(ret)
+		}
 	}
 
 	if len(instances) == 0 {
@@ -379,6 +391,7 @@ func newCollector[T any](logger *slog.Logger, query *Query, resultType CounterTy
 		resultType:            resultType,
 		counters:              make([]Counter, 0, len(fields)),
 		counterIndex:          make(map[string]int, len(fields)),
+		api:                   api,
 		handle:                handle,
 		totalCounterRequested: slices.ContainsFunc(instances, func(instance string) bool { return IsTotalInstance(object, instance) }),
 		mu:                    sync.RWMutex{},
@@ -421,7 +434,7 @@ func newCollector[T any](logger *slog.Logger, query *Query, resultType CounterTy
 
 			var counterHandle pdhCounterHandle
 
-			if ret := addEnglishCounter(handle, object, instance, counterName, &counterHandle); ret != ErrorSuccess {
+			if ret := api.AddCounter(handle, object, instance, counterName, &counterHandle); ret != ErrorSuccess {
 				if ret == CstatusNoCounter && f.minOSBuild > osversion.Build() {
 					continue
 				}
@@ -440,7 +453,7 @@ func newCollector[T any](logger *slog.Logger, query *Query, resultType CounterTy
 			// Get the info with the current buffer size
 			var bufLen uint32
 
-			if ret := GetCounterInfo(counterHandle, 0, &bufLen, nil); ret != MoreData {
+			if ret := api.GetCounterInfo(counterHandle, &bufLen, nil); ret != MoreData {
 				errs = append(errs, fmt.Errorf("GetCounterInfo: %w", NewPdhError(ret)))
 
 				continue
@@ -453,7 +466,7 @@ func newCollector[T any](logger *slog.Logger, query *Query, resultType CounterTy
 				continue
 			}
 
-			if ret := GetCounterInfo(counterHandle, 0, &bufLen, &buf[0]); ret != ErrorSuccess {
+			if ret := api.GetCounterInfo(counterHandle, &bufLen, &buf[0]); ret != ErrorSuccess {
 				errs = append(errs, fmt.Errorf("GetCounterInfo: %w", NewPdhError(ret)))
 
 				continue
@@ -471,7 +484,7 @@ func newCollector[T any](logger *slog.Logger, query *Query, resultType CounterTy
 
 			switch counter.Type {
 			case PERF_ELAPSED_TIME:
-				if ret := GetCounterTimeBase(counterHandle, &counter.Frequency); ret != ErrorSuccess && ret != NoData {
+				if ret := api.GetCounterTimeBase(counterHandle, &counter.Frequency); ret != ErrorSuccess && ret != NoData {
 					errs = append(errs, fmt.Errorf("GetCounterTimeBase: %w", NewPdhError(ret)))
 
 					continue
@@ -479,7 +492,7 @@ func newCollector[T any](logger *slog.Logger, query *Query, resultType CounterTy
 			case PERF_AVERAGE_TIMER:
 				// The time base of an average timer is the performance counter
 				// frequency, so use that if PDH has none.
-				if ret := GetCounterTimeBase(counterHandle, &counter.Frequency); ret != ErrorSuccess || counter.Frequency <= 0 {
+				if ret := api.GetCounterTimeBase(counterHandle, &counter.Frequency); ret != ErrorSuccess || counter.Frequency <= 0 {
 					counter.Frequency, _ = kernel32.QueryPerformanceFrequency()
 				}
 			}
@@ -504,7 +517,7 @@ func newCollector[T any](logger *slog.Logger, query *Query, resultType CounterTy
 
 	// Collect initial data because some counters need to be read twice to get the correct value.
 	if query != nil {
-		if ret := CollectQueryData(handle); ret != ErrorSuccess && ret != NoData {
+		if ret := api.CollectQueryData(handle); ret != ErrorSuccess && ret != NoData {
 			collector.release()
 
 			return nil, fmt.Errorf("failed to collect initial data: %w", NewPdhError(ret))
@@ -620,6 +633,10 @@ type collectState struct {
 	// which corrupts the neighboring heap memory of a tiny allocation.
 	buf []byte
 
+	// bufferSize and itemCount receive the sizes of a counter array. The
+	// calls through NativeAPI would move local variables to the heap.
+	bufferSize, itemCount uint32
+
 	// valid records for every row and counter whether the counter had a valid value.
 	valid []bool
 
@@ -648,7 +665,7 @@ func (c *Collector[T]) collect(dst *[]T, state *collectState) (err error) {
 
 	// A collector in a shared query reads the sample taken by Query.Collect.
 	if c.query == nil {
-		if ret := CollectQueryData(c.handle); ret != ErrorSuccess {
+		if ret := c.api.CollectQueryData(c.handle); ret != ErrorSuccess {
 			return fmt.Errorf("failed to collect query data: %w", NewPdhError(ret))
 		}
 	}
@@ -674,7 +691,7 @@ func (c *Collector[T]) collect(dst *[]T, state *collectState) (err error) {
 		c.loadTimeBase(&c.counters[counterIndex])
 
 		for _, instance := range c.counters[counterIndex].Instances {
-			itemCount, ok, err := c.getCounterArray(instance, &state.buf)
+			itemCount, ok, err := c.getCounterArray(instance, state)
 			if err != nil {
 				return err
 			}
@@ -721,15 +738,15 @@ func (c *Collector[T]) loadTimeBase(counter *Counter) {
 		return
 	}
 
+	// counter is not a local variable, so passing its field through the
+	// interface does not allocate.
 	for _, instance := range counter.Instances {
-		var frequency int64
-
-		if ret := GetCounterTimeBase(instance, &frequency); ret == ErrorSuccess && frequency > 0 {
-			counter.Frequency = frequency
-
+		if ret := c.api.GetCounterTimeBase(instance, &counter.Frequency); ret == ErrorSuccess && counter.Frequency > 0 {
 			return
 		}
 	}
+
+	counter.Frequency = 0
 }
 
 // pdhBufferSlack is extra space allocated beyond the buffer size reported by PDH.
@@ -739,31 +756,28 @@ func (c *Collector[T]) loadTimeBase(counter *Counter) {
 // heap object and SzName points into it, which the GC reports as "found pointer to free object".
 const pdhBufferSlack = 8
 
-// getCounterArray reads the counter array of instance into buf and returns the number of items.
+// getCounterArray reads the counter array of instance into state.buf and returns the number of items.
 // ok is false if the counter has no data in this sample.
-func (c *Collector[T]) getCounterArray(instance pdhCounterHandle, buf *[]byte) (uint32, bool, error) {
+func (c *Collector[T]) getCounterArray(instance pdhCounterHandle, state *collectState) (uint32, bool, error) {
 	name := "GetRawCounterArray"
 	if c.resultType == CounterTypeFormatted {
 		name = "GetFormattedCounterArrayDouble"
 	}
 
-	var itemCount uint32
-
-	// Get the info with the current buffer size
-	bytesNeeded := uint32(len(*buf))
-
 	for {
-		// Direct calls instead of a function value keep bytesNeeded and
-		// itemCount on the stack.
+		// Get the info with the current buffer size
+		state.bufferSize = uint32(len(state.buf))
+		state.itemCount = 0
+
 		var ret uint32
 		if c.resultType == CounterTypeFormatted {
-			ret = GetFormattedCounterArrayDouble(instance, &bytesNeeded, &itemCount, unsafe.SliceData(*buf))
+			ret = c.api.GetFormattedCounterArrayDouble(instance, &state.bufferSize, &state.itemCount, unsafe.SliceData(state.buf))
 		} else {
-			ret = GetRawCounterArray(instance, &bytesNeeded, &itemCount, unsafe.SliceData(*buf))
+			ret = c.api.GetRawCounterArray(instance, &state.bufferSize, &state.itemCount, unsafe.SliceData(state.buf))
 		}
 
 		if ret == ErrorSuccess {
-			return itemCount, true, nil
+			return state.itemCount, true, nil
 		}
 
 		// Check the status before creating an error: NewPdhError formats the
@@ -777,11 +791,11 @@ func (c *Collector[T]) getCounterArray(instance pdhCounterHandle, buf *[]byte) (
 			return 0, false, fmt.Errorf("%s: %w", name, NewPdhError(ret))
 		}
 
-		if bytesNeeded <= uint32(len(*buf)) {
-			return 0, false, fmt.Errorf("%s reports buffer too small (%d), but buffer is large enough (%d): %w", name, uint32(len(*buf)), bytesNeeded, NewPdhError(ret))
+		if state.bufferSize <= uint32(len(state.buf)) {
+			return 0, false, fmt.Errorf("%s reports buffer too small (%d), but buffer is large enough (%d): %w", name, uint32(len(state.buf)), state.bufferSize, NewPdhError(ret))
 		}
 
-		*buf = make([]byte, bytesNeeded+pdhBufferSlack)
+		state.buf = make([]byte, state.bufferSize+pdhBufferSlack)
 	}
 }
 
@@ -1125,13 +1139,13 @@ func (c *Collector[T]) release() {
 	switch {
 	case c.handle == 0:
 	case c.query == nil:
-		CloseQuery(c.handle)
+		c.api.CloseQuery(c.handle)
 	case c.query.handle != 0:
 		// The query belongs to its other collectors; only remove the
 		// counters of this one.
 		for _, counter := range c.counters {
 			for _, instance := range counter.Instances {
-				RemoveCounter(instance)
+				c.api.RemoveCounter(instance)
 			}
 		}
 	}

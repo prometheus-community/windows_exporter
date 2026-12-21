@@ -1,0 +1,67 @@
+# HELP windows_cpu_clock_interrupts_total Total number of received and serviced clock tick interrupts
+# TYPE windows_cpu_clock_interrupts_total counter
+windows_cpu_clock_interrupts_total{core="0,0"} 168421
+windows_cpu_clock_interrupts_total{core="0,1"} 45596
+# HELP windows_cpu_core_frequency_hertz Core frequency in hertz
+# TYPE windows_cpu_core_frequency_hertz gauge
+windows_cpu_core_frequency_hertz{core="0,0"} 3.399e+09
+windows_cpu_core_frequency_hertz{core="0,1"} 3.399e+09
+# HELP windows_cpu_cstate_seconds_total Time spent in low-power idle state
+# TYPE windows_cpu_cstate_seconds_total counter
+windows_cpu_cstate_seconds_total{core="0,0",state="c1"} 345.4664422
+windows_cpu_cstate_seconds_total{core="0,0",state="c2"} 0
+windows_cpu_cstate_seconds_total{core="0,0",state="c3"} 0
+windows_cpu_cstate_seconds_total{core="0,1",state="c1"} 335.7995269
+windows_cpu_cstate_seconds_total{core="0,1",state="c2"} 0
+windows_cpu_cstate_seconds_total{core="0,1",state="c3"} 0
+# HELP windows_cpu_dpcs_total Total number of received and serviced deferred procedure calls (DPCs)
+# TYPE windows_cpu_dpcs_total counter
+windows_cpu_dpcs_total{core="0,0"} 163326
+windows_cpu_dpcs_total{core="0,1"} 12754
+# HELP windows_cpu_idle_break_events_total Total number of time processor was woken from idle
+# TYPE windows_cpu_idle_break_events_total counter
+windows_cpu_idle_break_events_total{core="0,0"} 308094
+windows_cpu_idle_break_events_total{core="0,1"} 173240
+# HELP windows_cpu_interrupts_total Total number of received and serviced hardware interrupts
+# TYPE windows_cpu_interrupts_total counter
+windows_cpu_interrupts_total{core="0,0"} 549875
+windows_cpu_interrupts_total{core="0,1"} 300544
+# HELP windows_cpu_logical_processor Total number of logical processors
+# TYPE windows_cpu_logical_processor gauge
+windows_cpu_logical_processor 2
+# HELP windows_cpu_parking_status Parking Status represents whether a processor is parked or not
+# TYPE windows_cpu_parking_status gauge
+windows_cpu_parking_status{core="0,0"} 0
+windows_cpu_parking_status{core="0,1"} 0
+# HELP windows_cpu_processor_mperf_total Processor MPerf is the number of TSC ticks incremented while executing instructions
+# TYPE windows_cpu_processor_mperf_total counter
+windows_cpu_processor_mperf_total{core="0,0"} 253
+windows_cpu_processor_mperf_total{core="0,1"} 361
+# HELP windows_cpu_processor_performance_total Processor Performance is the average performance of the processor while it is executing instructions, as a percentage of the nominal performance of the processor. On some processors, Processor Performance may exceed 100%
+# TYPE windows_cpu_processor_performance_total counter
+windows_cpu_processor_performance_total{core="0,0"} 6.471773381e+09
+windows_cpu_processor_performance_total{core="0,1"} 6.979524106e+09
+# HELP windows_cpu_processor_privileged_utility_total Processor Privileged Utility represents is the amount of time the core has spent executing instructions inside the kernel
+# TYPE windows_cpu_processor_privileged_utility_total counter
+windows_cpu_processor_privileged_utility_total{core="0,0"} 5.5866568e+07
+windows_cpu_processor_privileged_utility_total{core="0,1"} 5.441562e+06
+# HELP windows_cpu_processor_rtc_total Processor RTC represents the number of RTC ticks made since the system booted. It should consistently be 64e6, and can be used to properly derive Processor Utility Rate
+# TYPE windows_cpu_processor_rtc_total counter
+windows_cpu_processor_rtc_total{core="0,0"} 635
+windows_cpu_processor_rtc_total{core="0,1"} 631
+# HELP windows_cpu_processor_utility_total Processor Utility represents is the amount of time the core spends executing instructions
+# TYPE windows_cpu_processor_utility_total counter
+windows_cpu_processor_utility_total{core="0,0"} 6.471774525e+09
+windows_cpu_processor_utility_total{core="0,1"} 6.979524106e+09
+# HELP windows_cpu_time_seconds_total Time that processor spent in different modes (dpc, idle, interrupt, privileged, user)
+# TYPE windows_cpu_time_seconds_total counter
+windows_cpu_time_seconds_total{core="0,0",mode="dpc"} 2.78125
+windows_cpu_time_seconds_total{core="0,0",mode="idle"} 346.328125
+windows_cpu_time_seconds_total{core="0,0",mode="interrupt"} 2.0625
+windows_cpu_time_seconds_total{core="0,0",mode="privileged"} 49.75
+windows_cpu_time_seconds_total{core="0,0",mode="user"} 52.609375
+windows_cpu_time_seconds_total{core="0,1",mode="dpc"} 0.328125
+windows_cpu_time_seconds_total{core="0,1",mode="idle"} 337.234375
+windows_cpu_time_seconds_total{core="0,1",mode="interrupt"} 1.6875
+windows_cpu_time_seconds_total{core="0,1",mode="privileged"} 54.828125
+windows_cpu_time_seconds_total{core="0,1",mode="user"} 56.609375
