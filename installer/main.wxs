@@ -125,7 +125,8 @@
             Error="The windows_exporter service runs as [SERVICE_ACCOUNT], which needs a password. Pass it again with SERVICE_PASSWORD, or pass RESET_SETTINGS=1 to install the service as LocalSystem." />
         <!-- Windows Installer lets a standard user repair an installed package. Only an administrator may
             change its settings or features in such a run. AdminUser is the same as Privileged, which is
-            also set for that repair, unless MSIUSEREALADMINDETECTION is set. -->
+            also set for that repair, unless MSIUSEREALADMINDETECTION is 1. The command line can change that
+            value, so CheckMaintenanceUser accepts AdminUser only while it is 1. -->
         <Property Id="MSIUSEREALADMINDETECTION" Value="1" />
         <CustomAction Id="CheckMaintenanceUser"
             Error="Only an administrator can change the settings of an installed windows_exporter. Run the installer again from an elevated command prompt." />
@@ -274,7 +275,7 @@
                 dialogs always pass them. Windows Installer evaluates REINSTALL, ADDSOURCE and ADDDEFAULT
                 after REMOVE, so REMOVE=ALL together with one of them does not count as an uninstall. -->
             <Custom Action="CheckMaintenanceUser" Before="AppSearch"
-                    Condition="Installed AND NOT AdminUser AND NOT (REMOVE~=&quot;ALL&quot; AND NOT REINSTALL AND NOT ADDSOURCE AND NOT ADDDEFAULT) AND (ENABLED_COLLECTORS OR EXTRA_FLAGS OR CONFIG_FILE OR LISTEN_ADDR OR LISTEN_PORT OR METRICS_PATH OR REMOTE_ADDR OR TEXTFILE_DIRS OR SERVICE_ACCOUNT OR SERVICE_PASSWORD OR APPLICATIONFOLDER OR RESET_SETTINGS OR SETTINGS_RESTORED OR ADDLOCAL OR ADDSOURCE OR ADDDEFAULT OR INSTALLLEVEL&gt;1 OR REMOVE)" />
+                    Condition="Installed AND NOT (AdminUser AND MSIUSEREALADMINDETECTION=&quot;1&quot;) AND NOT (REMOVE~=&quot;ALL&quot; AND NOT REINSTALL AND NOT ADDSOURCE AND NOT ADDDEFAULT) AND (ENABLED_COLLECTORS OR EXTRA_FLAGS OR CONFIG_FILE OR LISTEN_ADDR OR LISTEN_PORT OR METRICS_PATH OR REMOTE_ADDR OR TEXTFILE_DIRS OR SERVICE_ACCOUNT OR SERVICE_PASSWORD OR APPLICATIONFOLDER OR RESET_SETTINGS OR SETTINGS_RESTORED OR ADDLOCAL OR ADDSOURCE OR ADDDEFAULT OR INSTALLLEVEL&gt;1 OR REMOVE)" />
 
             <Custom Action="CheckServicePassword" Before="InstallInitialize"
                     Condition="NOT (REMOVE~=&quot;ALL&quot;) AND ServicePasswordSet AND NOT SERVICE_PASSWORD" />
