@@ -118,6 +118,8 @@ If the installer is run without any parameters, the exporter will run with defau
 
 The service runs as `LocalSystem` unless `SERVICE_ACCOUNT` is set. To run it as an unprivileged service account instead, see [Running as a least-privilege service account](docs/permissions.md).
 
+Metrics are served without authentication by default, and only administrators may have write access to the install folder and the config files. See [Securing the exporter](docs/security.md).
+
 The installer provides a configuration file to customize the exporter.
 
 The configuration file
@@ -161,9 +163,9 @@ Example service collector with a custom query.
 msiexec /i <path-to-msi-file> --% ENABLED_COLLECTORS=os,service EXTRA_FLAGS="--collector.exchange.enabled=""ADAccessProcesses"""
 ```
 
-Define a config file.
+Define a config file. Create the folder and the file first. Only administrators may have [write access](docs/security.md#files-and-folders) to it.
 ```powershell
-msiexec /i <path-to-msi-file> --% CONFIG_FILE="D:\config.yaml"
+msiexec /i <path-to-msi-file> --% CONFIG_FILE="C:\Program Files\windows_exporter\custom.yaml"
 ```
 
 Run the service as its virtual account. Grant the account its rights afterwards, see [permissions](docs/permissions.md).
@@ -171,7 +173,7 @@ Run the service as its virtual account. Grant the account its rights afterwards,
 msiexec /i <path-to-msi-file> --% SERVICE_ACCOUNT="NT SERVICE\windows_exporter"
 ```
 
-Alternative install directory
+Alternative install directory. The installer does not restrict access to it, see [Files and folders](docs/security.md#files-and-folders).
 ```powershell
 msiexec /i <path-to-msi-file> --% ADDLOCAL=FirewallException APPLICATIONFOLDER="F:\Program Files\windows_exporter"
 ```
@@ -179,7 +181,7 @@ msiexec /i <path-to-msi-file> --% ADDLOCAL=FirewallException APPLICATIONFOLDER="
 On some older versions of Windows,
 you may need to surround parameter values with double quotes to get the installation command parsing properly:
 ```powershell
-msiexec /i C:\Users\Administrator\Downloads\windows_exporter.msi --% ENABLED_COLLECTORS="ad,iis,memory,process,tcp,textfile" TEXTFILE_DIRS="C:\custom_metrics\"
+msiexec /i C:\Users\Administrator\Downloads\windows_exporter.msi --% ENABLED_COLLECTORS="ad,iis,memory,process,tcp,textfile" TEXTFILE_DIRS="C:\Program Files\custom_metrics"
 ```
 
 To install the exporter with creating a firewall exception, use the following command:

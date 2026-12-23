@@ -49,6 +49,11 @@ key can't be watched and the cache is disabled.
 | `windows_service_state`      | The state of the service, 1 if the current state, 0 otherwise                                 | gauge | service, state                                                           |
 | `windows_service_process`    | Process of started service. The value is the creation time of the process as a Unix timestamp | gauge | service, process_id                                                      |
 
+The `path_name` label holds the command line of the service, with its arguments.
+Some services take passwords or tokens there, and everyone who can scrape the exporter
+can read them. Exclude such a service with `--collector.service.exclude`, or restrict who
+can scrape, see [Securing the exporter](security.md#who-can-read-the-metrics).
+
 ### States
 
 A service can be in the following states:
