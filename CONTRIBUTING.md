@@ -318,6 +318,14 @@ changing the installer or the release workflow.
   and to the condition of `CheckMaintenanceUser`, which stops a standard user
   from changing settings with a repair.
   Never remember `SERVICE_PASSWORD`.
+- Never put a property that a user can set into the code of a PowerShell custom
+  action. `KillProcess` reads the install folder from the remembered settings
+  instead. Start programs by their full path below `[WindowsFolder]`.
+- When a standard user repairs the package, Windows asks for administrator
+  credentials only if the repair runs an elevated custom action
+  ([KB5067315](https://support.microsoft.com/help/5067315)). Keep at least one
+  that runs on every repair, currently `KillProcess` and
+  `ConfigureServiceRecovery`.
 - Release builds give the executable and the MSI a numeric four-part version
   computed in the CI build job (`output/FILE_VERSION`): the fourth field is N
   for `alpha.N`/`beta.N`, 100+N for `rc.N` and 1000 for the release, so MDM
