@@ -7,7 +7,8 @@ and the files and folders that the service trusts.
 
 By default, the exporter listens on port 9182 on all addresses, without TLS and
 without authentication. Everyone who can connect can read all metrics. The MSI
-opens the port in the Windows Firewall only with `ADDLOCAL=FirewallException`.
+opens the port in the Windows Firewall only if the Firewall Exception feature is
+selected, on the command line with `ADDLOCAL=FirewallException`.
 
 Some labels hold more than numbers:
 
@@ -40,11 +41,14 @@ access to them:
 - The folder of the log file, if `--log.file` is a path.
 
 The default install folder below `C:\Program Files` is writable only for
-administrators, so files in it are protected too. Other places usually are not:
+administrators. Files that you create there or copy to it are protected too. A file
+that you move there can keep its old permissions, so copy it instead. Other places
+are usually not protected:
 
 - In a new folder in the root of a drive, such as `D:\windows_exporter`, all
-  signed-in users can create and change files by default. This also applies to a
-  folder that is only named `Program Files` on another drive.
+  signed-in users can create files by default, and on many systems also change
+  existing ones. This also applies to a folder that is only named `Program Files`
+  on another drive.
 - In a new folder below `C:\ProgramData`, all users can create files by default.
 
 The installer does not change the access to a folder that you choose with
@@ -60,15 +64,9 @@ New-Item -ItemType Directory -Path $folder
 icacls $folder /inheritance:r /grant:r '*S-1-5-18:(OI)(CI)F' '*S-1-5-32-544:(OI)(CI)F' '*S-1-5-32-545:(OI)(CI)RX'
 ```
 
-`New-Item` fails if the folder already exists. Then a user may have created it or
-files in it, and the owner of a file can always change its permissions. Check the
-content first, and then also run:
-
-```powershell
-# Make Administrators the owner of everything, and let the content inherit from the folder.
-icacls $folder /setowner '*S-1-5-32-544' /T
-icacls "$folder\*" /reset /T
-```
+`New-Item` fails if the folder already exists. Do not reuse such a folder: a user
+may have created it, and then keeps access that these commands do not remove.
+Rename it, create a new one, and copy back only files that you have checked.
 
 The folders above it must not let users rename or replace it either, so do not
 use a folder below one that users can change.

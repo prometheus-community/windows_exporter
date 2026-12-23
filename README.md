@@ -118,7 +118,7 @@ If the installer is run without any parameters, the exporter will run with defau
 
 The service runs as `LocalSystem` unless `SERVICE_ACCOUNT` is set. To run it as an unprivileged service account instead, see [Running as a least-privilege service account](docs/permissions.md).
 
-Metrics are served without authentication by default, and only administrators may have write access to the folders and files the service uses. See [Securing the exporter](docs/security.md).
+Metrics are served without authentication by default, and only administrators may have write access to the install folder and the config files. See [Securing the exporter](docs/security.md).
 
 The installer provides a configuration file to customize the exporter.
 
@@ -163,7 +163,7 @@ Example service collector with a custom query.
 msiexec /i <path-to-msi-file> --% ENABLED_COLLECTORS=os,service EXTRA_FLAGS="--collector.exchange.enabled=""ADAccessProcesses"""
 ```
 
-Define a config file. Only administrators may have [write access](docs/security.md#files-and-folders) to it.
+Define a config file. Create the folder and the file first. Only administrators may have [write access](docs/security.md#files-and-folders) to it.
 ```powershell
 msiexec /i <path-to-msi-file> --% CONFIG_FILE="C:\Program Files\windows_exporter\custom.yaml"
 ```
