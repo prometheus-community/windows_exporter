@@ -1,7 +1,7 @@
 # Tests the MSI lifecycle on a disposable Windows host: upgrade from the
 # previous release, repair, uninstall, a fresh install, the settings that
-# later runs without properties keep, and an install with a virtual service
-# account. An independent windows_exporter.exe from another
+# later runs without properties keep, repairs as a standard user, and an
+# install with a virtual service account. An independent windows_exporter.exe from another
 # directory must survive every operation of the new package. Run it only on
 # a throwaway machine such as a CI runner: it installs and removes the
 # windows_exporter service.
@@ -111,6 +111,114 @@ function Invoke-Msiexec([String] $Name, [String[]] $Arguments, [Switch] $Previou
     if ($process.ExitCode -ne 0 -and $process.ExitCode -ne 3010) {
         throw "msiexec $Name failed with exit code $($process.ExitCode), see $log"
     }
+}
+
+# Runs msiexec as SYSTEM through a scheduled task.
+function Invoke-MsiexecAsSystem([String] $Name, [String] $Arguments) {
+    $log = Join-Path $WorkDir "$Name.log"
+    $taskName = "windows_exporter-installer-test-$Name"
+    $action = New-ScheduledTaskAction -Execute 'msiexec.exe' -Argument "$Arguments /qn /norestart /L*v `"$log`""
+    Write-Host "msiexec $($action.Arguments) (SYSTEM)"
+    Register-ScheduledTask -TaskName $taskName -Action $action -User 'SYSTEM' -RunLevel Highest -Force | Out-Null
+    try {
+        Start-ScheduledTask -TaskName $taskName
+        $deadline = (Get-Date).AddSeconds(120)
+        do {
+            if ((Get-Date) -ge $deadline) {
+                throw "msiexec $Name as SYSTEM did not end, see $log"
+            }
+
+            Start-Sleep -Seconds 1
+            # 0x41301 means that the task is running, 0x41303 that it has not run yet.
+            $exitCode = (Get-ScheduledTaskInfo -TaskName $taskName).LastTaskResult
+        } while ($exitCode -in 0x41301, 0x41303)
+    } finally {
+        Unregister-ScheduledTask -TaskName $taskName -Confirm:$false
+    }
+
+    if ($exitCode -notin 0, 3010) {
+        throw "msiexec $Name as SYSTEM failed with exit code $exitCode, see $log"
+    }
+}
+
+function Get-ProductCode {
+    $codes = @(Get-ChildItem 'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall' |
+            Where-Object { $_.GetValue('DisplayName') -eq $serviceName -and $_.GetValue('WindowsInstaller') -eq 1 } |
+            ForEach-Object PSChildName)
+    if ($codes.Count -ne 1) {
+        throw "expected one installed $serviceName package, found '$($codes -join "', '")'"
+    }
+
+    return $codes[0]
+}
+
+# Creates a local account that is only in the Users group, and a directory for
+# its installer logs.
+function New-StandardUser([String] $Directory) {
+    $name = 'wetest'
+    $password = 'Aa1!' + [Guid]::NewGuid().ToString('N').Substring(0, 20)
+    & net.exe user $name $password /add /y | Out-Null
+    if ($LASTEXITCODE -ne 0) {
+        throw "net user $name failed with exit code $LASTEXITCODE"
+    }
+
+    New-Item -ItemType Directory -Force -Path $Directory | Out-Null
+    & icacls.exe $Directory /grant "${name}:(OI)(CI)M" | Out-Null
+    if ($LASTEXITCODE -ne 0) {
+        throw "icacls $Directory failed with exit code $LASTEXITCODE"
+    }
+
+    return [PSCredential]::new("$env:COMPUTERNAME\$name", (ConvertTo-SecureString $password -AsPlainText -Force))
+}
+
+function Remove-StandardUser([PSCredential] $Credential) {
+    & net.exe user $Credential.GetNetworkCredential().UserName /delete | Out-Null
+}
+
+# Windows asks a standard user for administrator credentials before it repairs
+# a package that runs elevated custom actions (KB5067315). Exempt this package,
+# so that its own check is tested.
+$repairPolicyKey = 'HKLM:\SOFTWARE\Policies\Microsoft\Windows\Installer'
+
+# Newer updates of Windows 11 24H2 and 25H2 read another name of the list.
+$repairPolicyLists = 'SecureRepairAllowlist', 'SecureRepairWhitelist'
+
+function Enable-StandardUserRepair([String] $ProductCode) {
+    foreach ($list in $repairPolicyLists) {
+        New-Item -Force -Path "$repairPolicyKey\$list" | Out-Null
+        New-ItemProperty -Force -Path "$repairPolicyKey\$list" -Name $ProductCode -PropertyType String -Value '' | Out-Null
+    }
+
+    New-ItemProperty -Force -Path $repairPolicyKey -Name 'SecureRepairPolicy' -PropertyType DWord -Value 2 | Out-Null
+}
+
+function Disable-StandardUserRepair {
+    Remove-ItemProperty -Path $repairPolicyKey -Name 'SecureRepairPolicy' -ErrorAction SilentlyContinue
+    foreach ($list in $repairPolicyLists) {
+        Remove-Item -Recurse -Force -Path "$repairPolicyKey\$list" -ErrorAction SilentlyContinue
+    }
+}
+
+function Invoke-MsiexecAsUser([PSCredential] $Credential, [String] $Directory, [String] $Name, [String] $Arguments) {
+    $log = Join-Path $Directory "$Name.log"
+    Write-Host "msiexec $Arguments /qn /norestart (standard user)"
+    $process = Start-Process -FilePath 'msiexec.exe' -Credential $Credential -WorkingDirectory $Directory -PassThru `
+        -ArgumentList "$Arguments /qn /norestart /L*v `"$log`""
+    # Keeps the exit code available after the process ended.
+    $null = $process.Handle
+    if (-not $process.WaitForExit(120000)) {
+        Stop-Process -Id $process.Id -Force
+        throw "msiexec $Name as a standard user did not end"
+    }
+
+    $rejected = $false
+    if (Test-Path $log) {
+        Copy-Item -Force $log $WorkDir
+        $rejected = $null -ne (Select-String -Path $log -Encoding unicode -SimpleMatch 'Only an administrator can change the settings')
+    }
+
+    Write-Host "  exit code $($process.ExitCode), rejected by the package: $rejected"
+    return [PSCustomObject] @{ ExitCode = $process.ExitCode; Rejected = $rejected }
 }
 
 function Wait-HttpOk([Int32] $Port, [String] $Path, [Int32] $TimeoutSeconds = 60) {
@@ -388,6 +496,54 @@ try {
     Assert-ServiceFlags -Operation 'the change of the port' `
         -Expected @("--web.listen-address=`":$changedPort`"", '--collectors.enabled os,service', '--log.level=debug') `
         -Unexpected @(":$settingsPort")
+    Write-Host '::endgroup::'
+
+    Write-Step 'Change a setting as SYSTEM'
+    # Software deployment tools run the installer as SYSTEM.
+    $systemPort = 9185
+    Invoke-MsiexecAsSystem -Name 'change-system' -Arguments "/i `"$HigherMsi`" LISTEN_PORT=$systemPort"
+    Assert-ServiceRunning -Port $systemPort | Out-Null
+    Assert-ServiceFlags -Operation 'the change as SYSTEM' `
+        -Expected @("--web.listen-address=`":$systemPort`"", '--collectors.enabled os,service', '--log.level=debug')
+    Write-Host '::endgroup::'
+
+    Write-Step 'Repair as a standard user'
+    # A standard user may repair the package, but not change its settings.
+    $productCode = Get-ProductCode
+    $repairFlags = @("--web.listen-address=`":$systemPort`"", '--collectors.enabled os,service', '--log.level=debug')
+    $userDir = Join-Path $env:PUBLIC 'windows_exporter-installer-test'
+    $credential = New-StandardUser -Directory $userDir
+    try {
+        Enable-StandardUserRepair -ProductCode $productCode
+        $result = Invoke-MsiexecAsUser -Credential $credential -Directory $userDir -Name 'repair-user' -Arguments "/fa $productCode"
+        if ($result.ExitCode -notin 0, 3010) {
+            throw "the repair by a standard user failed with exit code $($result.ExitCode)"
+        }
+
+        Assert-ServiceRunning -Port $systemPort | Out-Null
+        Assert-ServiceFlags -Operation 'the repair by a standard user' -Expected $repairFlags
+
+        $attempts = @(
+            'LISTEN_PORT=9186'
+            'EXTRA_FLAGS="--log.level=warn"'
+            'RESET_SETTINGS=1'
+            'SETTINGS_RESTORED=1'
+            'LISTEN_PORT=9186 MSIUSEREALADMINDETECTION=0'
+            'LISTEN_PORT=9186 MSIUSEREALADMINDETECTION=""'
+        )
+        for ($i = 0; $i -lt $attempts.Count; $i++) {
+            $result = Invoke-MsiexecAsUser -Credential $credential -Directory $userDir -Name "repair-user-$i" -Arguments "/fa $productCode $($attempts[$i])"
+            if ($result.ExitCode -ne 1603 -or -not $result.Rejected) {
+                throw "the repair by a standard user with $($attempts[$i]) was not rejected: exit code $($result.ExitCode)"
+            }
+        }
+
+        Assert-ServiceRunning -Port $systemPort | Out-Null
+        Assert-ServiceFlags -Operation 'the rejected repairs' -Expected $repairFlags -Unexpected @('--log.level=warn')
+    } finally {
+        Disable-StandardUserRepair
+        Remove-StandardUser -Credential $credential
+    }
     Write-Host '::endgroup::'
 
     Write-Step 'Reset the settings'

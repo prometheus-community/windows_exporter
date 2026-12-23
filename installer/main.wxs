@@ -123,6 +123,12 @@
             Condition="SERVICE_PASSWORD OR (REMEMBERED_SERVICE_PASSWORD_SET AND SERVICE_ACCOUNT AND SERVICE_ACCOUNT~=REMEMBERED_SERVICE_ACCOUNT)" />
         <CustomAction Id="CheckServicePassword"
             Error="The windows_exporter service runs as [SERVICE_ACCOUNT], which needs a password. Pass it again with SERVICE_PASSWORD, or pass RESET_SETTINGS=1 to install the service as LocalSystem." />
+        <!-- Windows Installer lets a standard user repair an installed package. Only an administrator may
+            change its settings or features in such a run. AdminUser is the same as Privileged, which is
+            also set for that repair, unless MSIUSEREALADMINDETECTION is set. -->
+        <Property Id="MSIUSEREALADMINDETECTION" Value="1" />
+        <CustomAction Id="CheckMaintenanceUser"
+            Error="Only an administrator can change the settings of an installed windows_exporter. Run the installer again from an elevated command prompt." />
         <!-- END REMEMBERED SETTINGS -->
 
         <!-- Configuration for how the installer shows in Add/Remove Programs. -->
@@ -262,6 +268,11 @@
             <Custom Action="RestoreEmptyConfigFile" After="KillProcess" Condition="REMOVE~=&quot;ALL&quot; AND NOT UPGRADINGPRODUCTCODE" />
             <Custom Action="RemoveEmptyConfigFile" After="RestoreEmptyConfigFile" Condition="REMOVE~=&quot;ALL&quot; AND NOT UPGRADINGPRODUCTCODE" />
             <Custom Action="SetInstallLocation" After="CostFinalize" />
+
+            <!-- Before AppSearch, no action has restored a setting or set its default, so every value
+                comes from the command line or the dialogs. -->
+            <Custom Action="CheckMaintenanceUser" Before="AppSearch"
+                    Condition="Installed AND NOT AdminUser AND (ENABLED_COLLECTORS OR EXTRA_FLAGS OR CONFIG_FILE OR LISTEN_ADDR OR LISTEN_PORT OR METRICS_PATH OR REMOTE_ADDR OR TEXTFILE_DIRS OR SERVICE_ACCOUNT OR SERVICE_PASSWORD OR APPLICATIONFOLDER OR RESET_SETTINGS OR SETTINGS_RESTORED OR ADDLOCAL OR ADDSOURCE OR ADDDEFAULT OR INSTALLLEVEL&gt;1 OR (REMOVE AND NOT (REMOVE~=&quot;ALL&quot;)))" />
 
             <Custom Action="CheckServicePassword" Before="InstallInitialize"
                     Condition="NOT (REMOVE~=&quot;ALL&quot;) AND ServicePasswordSet AND NOT SERVICE_PASSWORD" />

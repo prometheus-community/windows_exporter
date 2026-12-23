@@ -314,7 +314,9 @@ changing the installer or the release workflow.
   did it (`SETTINGS_RESTORED`), in the execute sequence. Properties with a
   default (`LISTEN_PORT`, `CONFIG_FILE`) must not have a `Value` in the
   `Property` table, or nothing is ever restored: their defaults are set after
-  the restore. A new settings property must be added to both `foreach` lists.
+  the restore. A new settings property must be added to both `foreach` lists
+  and to the condition of `CheckMaintenanceUser`, which stops a standard user
+  from changing settings with a repair.
   Never remember `SERVICE_PASSWORD`.
 - Release builds give the executable and the MSI a numeric four-part version
   computed in the CI build job (`output/FILE_VERSION`): the fourth field is N

@@ -21,6 +21,10 @@ Remembered `ENABLED_COLLECTORS`, `EXTRA_FLAGS` and `TEXTFILE_DIRS` carry over in
 If a release removes or renames a flag or a collector you use, pass the new values, or
 `RESET_SETTINGS=1`, with the upgrade, or the service does not start.
 
+Only an administrator can pass parameters to an installed windows_exporter. A repair by a standard
+user keeps the settings, and stops with an error if it has parameters. If the installer shows this
+error to an administrator, start it from an elevated command prompt.
+
 An empty parameter on the command line counts as not set, so it keeps its remembered value. To
 remove one setting, pass `RESET_SETTINGS=1` together with the parameters to keep.
 
