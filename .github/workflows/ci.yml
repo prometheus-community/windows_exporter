@@ -105,6 +105,9 @@ jobs:
         with:
           # renovate: golang=go
           go-version: '1.27.5'
+          # This job builds the release executables, so it does not use the Go
+          # cache, which other jobs and workflow runs write.
+          cache: false
 
       # Windows file versions and MSI versions only compare numbers, so every
       # 0.32.0 beta and the final release would all be 0.32.0.0 and MDM tools
@@ -691,7 +694,7 @@ jobs:
 
       # Skip the SQL Server download and extraction when the setup files are cached.
       - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-        with:
+        with: # zizmor: ignore[cache-poisoning] No release artifacts.
           path: ${{ runner.temp }}/sql-server/setup
           key: sql-server-2025-express-fa7e1fabc9a2-${{ runner.os }}
 
@@ -699,7 +702,7 @@ jobs:
       - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
         id: setup-go
         background: true
-        with:
+        with: # zizmor: ignore[cache-poisoning] No release artifacts.
           # renovate: golang=go
           go-version: '1.27.5'
 
@@ -2013,7 +2016,7 @@ jobs:
           persist-credentials: 'false'
 
       - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
-        with:
+        with: # zizmor: ignore[cache-poisoning] No release artifacts.
           # renovate: golang=go
           go-version: '1.27.5'
 
@@ -2058,7 +2061,7 @@ jobs:
           persist-credentials: 'false'
 
       - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
-        with:
+        with: # zizmor: ignore[cache-poisoning] No release artifacts.
           # renovate: golang=go
           go-version: '1.27.5'
 
