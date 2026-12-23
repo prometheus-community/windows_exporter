@@ -270,9 +270,11 @@
             <Custom Action="SetInstallLocation" After="CostFinalize" />
 
             <!-- Before AppSearch, no action has restored a setting or set its default, so every value
-                comes from the command line or the dialogs. -->
+                comes from the command line or the dialogs. A full uninstall may have settings, because the
+                dialogs always pass them. Windows Installer evaluates REINSTALL, ADDSOURCE and ADDDEFAULT
+                after REMOVE, so REMOVE=ALL together with one of them does not count as an uninstall. -->
             <Custom Action="CheckMaintenanceUser" Before="AppSearch"
-                    Condition="Installed AND NOT AdminUser AND (ENABLED_COLLECTORS OR EXTRA_FLAGS OR CONFIG_FILE OR LISTEN_ADDR OR LISTEN_PORT OR METRICS_PATH OR REMOTE_ADDR OR TEXTFILE_DIRS OR SERVICE_ACCOUNT OR SERVICE_PASSWORD OR APPLICATIONFOLDER OR RESET_SETTINGS OR SETTINGS_RESTORED OR ADDLOCAL OR ADDSOURCE OR ADDDEFAULT OR INSTALLLEVEL&gt;1 OR (REMOVE AND NOT (REMOVE~=&quot;ALL&quot;)))" />
+                    Condition="Installed AND NOT AdminUser AND NOT (REMOVE~=&quot;ALL&quot; AND NOT REINSTALL AND NOT ADDSOURCE AND NOT ADDDEFAULT) AND (ENABLED_COLLECTORS OR EXTRA_FLAGS OR CONFIG_FILE OR LISTEN_ADDR OR LISTEN_PORT OR METRICS_PATH OR REMOTE_ADDR OR TEXTFILE_DIRS OR SERVICE_ACCOUNT OR SERVICE_PASSWORD OR APPLICATIONFOLDER OR RESET_SETTINGS OR SETTINGS_RESTORED OR ADDLOCAL OR ADDSOURCE OR ADDDEFAULT OR INSTALLLEVEL&gt;1 OR REMOVE)" />
 
             <Custom Action="CheckServicePassword" Before="InstallInitialize"
                     Condition="NOT (REMOVE~=&quot;ALL&quot;) AND ServicePasswordSet AND NOT SERVICE_PASSWORD" />

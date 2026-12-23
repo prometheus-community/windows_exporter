@@ -1,10 +1,10 @@
 # Tests the MSI lifecycle on a disposable Windows host: upgrade from the
 # previous release, repair, uninstall, a fresh install, the settings that
 # later runs without properties keep, repairs as a standard user, and an
-# install with a virtual service account. An independent windows_exporter.exe from another
-# directory must survive every operation of the new package. Run it only on
-# a throwaway machine such as a CI runner: it installs and removes the
-# windows_exporter service.
+# install with a virtual service account. An independent windows_exporter.exe
+# from another directory must survive every operation of the new package. Run
+# it only on a throwaway machine such as a CI runner: it installs and removes
+# the windows_exporter service.
 
 [CmdletBinding()]
 Param (
@@ -181,22 +181,18 @@ function Remove-StandardUser([PSCredential] $Credential) {
 $repairPolicyKey = 'HKLM:\SOFTWARE\Policies\Microsoft\Windows\Installer'
 
 # Newer updates of Windows 11 24H2 and 25H2 read another name of the list.
-$repairPolicyLists = 'SecureRepairAllowlist', 'SecureRepairWhitelist'
+# Only one of them may exist. The runner is a Windows Server.
+$repairPolicyList = 'SecureRepairWhitelist'
 
 function Enable-StandardUserRepair([String] $ProductCode) {
-    foreach ($list in $repairPolicyLists) {
-        New-Item -Force -Path "$repairPolicyKey\$list" | Out-Null
-        New-ItemProperty -Force -Path "$repairPolicyKey\$list" -Name $ProductCode -PropertyType String -Value '' | Out-Null
-    }
-
+    New-Item -Force -Path "$repairPolicyKey\$repairPolicyList" | Out-Null
+    New-ItemProperty -Force -Path "$repairPolicyKey\$repairPolicyList" -Name $ProductCode -PropertyType String -Value '' | Out-Null
     New-ItemProperty -Force -Path $repairPolicyKey -Name 'SecureRepairPolicy' -PropertyType DWord -Value 2 | Out-Null
 }
 
 function Disable-StandardUserRepair {
     Remove-ItemProperty -Path $repairPolicyKey -Name 'SecureRepairPolicy' -ErrorAction SilentlyContinue
-    foreach ($list in $repairPolicyLists) {
-        Remove-Item -Recurse -Force -Path "$repairPolicyKey\$list" -ErrorAction SilentlyContinue
-    }
+    Remove-Item -Recurse -Force -Path "$repairPolicyKey\$repairPolicyList" -ErrorAction SilentlyContinue
 }
 
 function Invoke-MsiexecAsUser([PSCredential] $Credential, [String] $Directory, [String] $Name, [String] $Arguments) {
@@ -528,11 +524,13 @@ try {
             'EXTRA_FLAGS="--log.level=warn"'
             'RESET_SETTINGS=1'
             'SETTINGS_RESTORED=1'
+            'REMOVE=ALL LISTEN_PORT=9186'
             'LISTEN_PORT=9186 MSIUSEREALADMINDETECTION=0'
             'LISTEN_PORT=9186 MSIUSEREALADMINDETECTION=""'
         )
+        # msiexec /f ignores properties on its command line, so use /i.
         for ($i = 0; $i -lt $attempts.Count; $i++) {
-            $result = Invoke-MsiexecAsUser -Credential $credential -Directory $userDir -Name "repair-user-$i" -Arguments "/fa $productCode $($attempts[$i])"
+            $result = Invoke-MsiexecAsUser -Credential $credential -Directory $userDir -Name "repair-user-$i" -Arguments "/i $productCode REINSTALL=ALL REINSTALLMODE=amus $($attempts[$i])"
             if ($result.ExitCode -ne 1603 -or -not $result.Rejected) {
                 throw "the repair by a standard user with $($attempts[$i]) was not rejected: exit code $($result.ExitCode)"
             }
