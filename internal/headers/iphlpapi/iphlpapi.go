@@ -7,12 +7,12 @@
 package iphlpapi
 
 import (
-	"encoding/binary"
 	"fmt"
 	"syscall"
 	"unsafe"
 
 	"github.com/prometheus-community/windows_exporter/internal/headers/lazyproc"
+	"github.com/prometheus-community/windows_exporter/internal/headers/win32"
 	"golang.org/x/sys/windows"
 )
 
@@ -178,7 +178,7 @@ func getExtendedTable[T any](proc *windows.LazyProc, ulAf uint32, tableClass uin
 
 		ret, _, _ = syscall.SyscallN(
 			proc.Addr(),
-			uintptr(unsafe.Pointer(&buf[0])),
+			uintptr(unsafe.Pointer(unsafe.SliceData(buf))),
 			uintptr(unsafe.Pointer(&size)),
 			0,
 			uintptr(ulAf),
@@ -188,7 +188,12 @@ func getExtendedTable[T any](proc *windows.LazyProc, ulAf uint32, tableClass uin
 
 		switch ret {
 		case 0:
-			return unsafe.Slice((*T)(unsafe.Pointer(&buf[4])), binary.LittleEndian.Uint32(buf)), nil
+			rows, err := tableRows[T](buf)
+			if err != nil {
+				return nil, fmt.Errorf("%s: %w", proc.Name, err)
+			}
+
+			return rows, nil
 		case uintptr(windows.ERROR_INSUFFICIENT_BUFFER):
 			continue
 		default:
@@ -197,4 +202,21 @@ func getExtendedTable[T any](proc *windows.LazyProc, ulAf uint32, tableClass uin
 	}
 
 	return nil, fmt.Errorf("%s (data query) failed: the table kept growing", proc.Name)
+}
+
+// tableRows returns the rows of a table that starts with the 32-bit number of rows.
+func tableRows[T any](buf []byte) ([]T, error) {
+	const headerSize = unsafe.Sizeof(uint32(0))
+
+	header, err := win32.SliceBuffer[uint32](buf, 0, 1)
+	if err != nil {
+		return nil, fmt.Errorf("table header: %w", err)
+	}
+
+	rows, err := win32.SliceBuffer[T](buf, headerSize, header[0])
+	if err != nil {
+		return nil, fmt.Errorf("table rows: %w", err)
+	}
+
+	return rows, nil
 }

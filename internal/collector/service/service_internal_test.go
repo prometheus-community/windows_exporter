@@ -17,6 +17,7 @@ import (
 	"time"
 	"unsafe"
 
+	"github.com/prometheus-community/windows_exporter/internal/headers/win32"
 	"github.com/prometheus-community/windows_exporter/internal/scrapecache"
 	"github.com/prometheus/client_golang/prometheus"
 	"github.com/stretchr/testify/assert"
@@ -295,6 +296,17 @@ func TestQueryAllServicesResumes(t *testing.T) {
 	require.NoError(t, err)
 	require.InDelta(t, len(all), len(grown), 5)
 	require.Greater(t, len(c.queryAllServicesBuffer), 16)
+}
+
+func TestAppendServiceEntriesRejectsCountPastBuffer(t *testing.T) {
+	t.Parallel()
+
+	c := &Collector{
+		queryAllServicesBuffer: make([]byte, 2*unsafe.Sizeof(windows.ENUM_SERVICE_STATUS_PROCESS{})),
+	}
+
+	_, err := c.appendServiceEntries(nil, 3)
+	require.ErrorIs(t, err, win32.ErrBufferTooSmall)
 }
 
 // TestCollectorPublishesServiceWithDeniedConfig creates a service whose DACL
