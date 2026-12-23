@@ -162,7 +162,7 @@
         <!-- START CUSTOM ACTION FOR CONFIG FILE CREATION -->
         <SetProperty
             Id="CreateConfigFile"
-            Value="&quot;[%ComSpec]&quot; /c TYPE NUL >>&quot;[ConfigFile_NonDefault][ConfigFile_Default]&quot;"
+            Value="&quot;[WindowsFolder]System32\cmd.exe&quot; /c TYPE NUL >>&quot;[ConfigFile_NonDefault][ConfigFile_Default]&quot;"
             Before="CreateConfigFile"
             Sequence="execute"
         />
@@ -182,7 +182,7 @@
             is still empty: a configuration the user wrote stays, and so does every file during upgrades. -->
         <SetProperty
             Id="RemoveEmptyConfigFile"
-            Value="&quot;[%ComSpec]&quot; /c for %I in (&quot;[APPLICATIONFOLDER]config.yaml&quot;) do @if exist &quot;%~fI&quot; if &quot;%~zI&quot;==&quot;0&quot; del /f /q &quot;%~fI&quot;"
+            Value="&quot;[WindowsFolder]System32\cmd.exe&quot; /c for %I in (&quot;[APPLICATIONFOLDER]config.yaml&quot;) do @if exist &quot;%~fI&quot; if &quot;%~zI&quot;==&quot;0&quot; del /f /q &quot;%~fI&quot;"
             Before="RemoveEmptyConfigFile"
             Sequence="execute"
         />
@@ -197,7 +197,7 @@
         <!-- If the uninstall fails, rollback restores the service, which still reads config.yaml. -->
         <SetProperty
             Id="RestoreEmptyConfigFile"
-            Value="&quot;[%ComSpec]&quot; /c TYPE NUL >>&quot;[APPLICATIONFOLDER]config.yaml&quot;"
+            Value="&quot;[WindowsFolder]System32\cmd.exe&quot; /c TYPE NUL >>&quot;[APPLICATIONFOLDER]config.yaml&quot;"
             Before="RestoreEmptyConfigFile"
             Sequence="execute"
         />
@@ -215,10 +215,14 @@
         <!-- ServiceControl stops the service. A service process can keep running for a while after it
             reported STOPPED, and then blocks replacing the binary and re-creating the service. Kill only
             processes that run the binary of this installation, so other windows_exporter.exe instances,
-            like a copy in another directory or a Kubernetes HostProcess container, keep running. -->
+            like a copy in another directory or a Kubernetes HostProcess container, keep running.
+            PowerShell reads the install folder from the remembered settings (C_Settings) instead of
+            getting it on its command line, so that a folder name is never parsed as PowerShell code.
+            Without a remembered folder, no process matches. The action must run before
+            RemoveRegistryValues, which deletes the key. -->
         <SetProperty
             Id="KillProcess"
-            Value="&quot;[WindowsFolder]System32\WindowsPowerShell\v1.0\powershell.exe&quot; -NoLogo -NoProfile -NonInteractive -ExecutionPolicy Bypass -Command &quot;Get-Process -Name windows_exporter -ErrorAction SilentlyContinue | Where-Object Path -EQ '[APPLICATIONFOLDER]windows_exporter.exe' | Stop-Process -Force&quot;"
+            Value="&quot;[WindowsFolder]System32\WindowsPowerShell\v1.0\powershell.exe&quot; -NoLogo -NoProfile -NonInteractive -ExecutionPolicy Bypass -Command &quot;Get-Process -Name windows_exporter -ErrorAction SilentlyContinue | Where-Object Path -EQ ((Get-ItemProperty -LiteralPath 'HKLM:\$(var.SettingsKey)' -ErrorAction SilentlyContinue).APPLICATIONFOLDER + 'windows_exporter.exe') | Stop-Process -Force&quot;"
             Before="KillProcess"
             Sequence="execute"
         />
@@ -258,9 +262,9 @@
             <Custom Action="set_reinstallmode_property" Before="LaunchConditions" Condition="MAINTENANCE"/>
             <Custom Action="CreateConfigFile" Before="InstallServices" Condition="ConfigFile_Default AND NOT REMOVE~=&quot;ALL&quot;" />
             <Custom Action="ConfigureServiceRecovery" After="InstallServices" Condition="NOT REMOVE" />
-            <Custom Action="KillProcess" Before="RemoveFiles" />
-            <Custom Action="RestoreEmptyConfigFile" After="KillProcess" Condition="REMOVE~=&quot;ALL&quot; AND NOT UPGRADINGPRODUCTCODE" />
-            <Custom Action="RemoveEmptyConfigFile" After="RestoreEmptyConfigFile" Condition="REMOVE~=&quot;ALL&quot; AND NOT UPGRADINGPRODUCTCODE" />
+            <Custom Action="KillProcess" After="StopServices" />
+            <Custom Action="RestoreEmptyConfigFile" Before="RemoveEmptyConfigFile" Condition="REMOVE~=&quot;ALL&quot; AND NOT UPGRADINGPRODUCTCODE" />
+            <Custom Action="RemoveEmptyConfigFile" Before="RemoveFiles" Condition="REMOVE~=&quot;ALL&quot; AND NOT UPGRADINGPRODUCTCODE" />
             <Custom Action="SetInstallLocation" After="CostFinalize" />
 
             <Custom Action="CheckServicePassword" Before="InstallInitialize"

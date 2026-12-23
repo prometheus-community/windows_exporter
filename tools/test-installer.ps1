@@ -1,10 +1,10 @@
 # Tests the MSI lifecycle on a disposable Windows host: upgrade from the
 # previous release, repair, uninstall, a fresh install, the settings that
-# later runs without properties keep, and an install with a virtual service
-# account. An independent windows_exporter.exe from another
-# directory must survive every operation of the new package. Run it only on
-# a throwaway machine such as a CI runner: it installs and removes the
-# windows_exporter service.
+# later runs without properties keep, an install in a folder with special
+# characters, and an install with a virtual service account. An independent
+# windows_exporter.exe from another directory must survive every operation of
+# the new package. Run it only on a throwaway machine such as a CI runner: it
+# installs and removes the windows_exporter service.
 
 [CmdletBinding()]
 Param (
@@ -46,6 +46,7 @@ $Executable = (Resolve-Path $Executable).Path
 $serviceName = 'windows_exporter'
 $servicePort = 9182
 $foreignPort = 19182
+$lingeringPort = 19183
 $installDir = Join-Path $env:ProgramFiles 'windows_exporter'
 $installedExe = Join-Path $installDir 'windows_exporter.exe'
 $configFile = Join-Path $installDir 'config.yaml'
@@ -449,6 +450,43 @@ try {
     }
 
     Assert-ForeignAlive -Operation 'the install in another folder'
+    Write-Host '::endgroup::'
+
+    Write-Step 'Install, repair and uninstall in a folder with special characters'
+    # The custom actions pass the folder to PowerShell and cmd.exe. Processes
+    # that still run the installed binary must be stopped, whatever the folder
+    # is called, so start one next to the service.
+    $specialDir = Join-Path $env:SystemDrive "windows_exporter 100% R&D's"
+    $specialExe = Join-Path $specialDir 'windows_exporter.exe'
+    Invoke-Msiexec -Name 'install-special' -Arguments @('/i', "`"$Msi`"", "APPLICATIONFOLDER=`"$specialDir\`"")
+    Assert-ServiceRunning | Out-Null
+    Assert-ServiceFlags -Operation 'the install in a folder with special characters' `
+        -Expected @($specialExe, "--config.file=`"$specialDir\config.yaml`"")
+
+    foreach ($operation in 'repair', 'uninstall') {
+        $lingering = Start-Process -FilePath $specialExe -PassThru `
+            -ArgumentList "--web.listen-address=127.0.0.1:$lingeringPort", '--collectors.enabled=os' `
+            -RedirectStandardOutput (Join-Path $WorkDir "lingering-$operation.stdout.log") `
+            -RedirectStandardError (Join-Path $WorkDir "lingering-$operation.stderr.log")
+        Wait-HttpOk -Port $lingeringPort -Path '/health' | Out-Null
+
+        Invoke-Msiexec -Name "$operation-special" -Arguments @($(if ($operation -eq 'repair') { '/fa' } else { '/x' }), "`"$Msi`"")
+        if (-not $lingering.WaitForExit(5000)) {
+            Stop-Process -Id $lingering.Id -Force
+            throw "the $operation did not stop the process that runs $specialExe"
+        }
+
+        Assert-ForeignAlive -Operation "$operation in a folder with special characters"
+        if ($operation -eq 'repair') {
+            Assert-ServiceRunning | Out-Null
+        }
+    }
+
+    Assert-ServiceRemoved
+    if (Test-Path -LiteralPath $specialDir) {
+        throw "$specialDir still exists after uninstall: $((Get-ChildItem -Recurse -Force -Name -LiteralPath $specialDir) -join ', ')"
+    }
+
     Write-Host '::endgroup::'
 
     Write-Step 'Install this build with a virtual service account'
