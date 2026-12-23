@@ -74,7 +74,8 @@ panics for a missing export: add every proc a binding calls without its own
 every scrape use `syscall.SyscallN(proc.Addr(), ...)` instead of `proc.Call`:
 the variadic `Call` moves the values its pointer arguments point to onto the
 heap, `SyscallN` keeps them on the stack. Some bindings, e.g. dhcpsapi and
-clusapi, still use `Call`. Mirrors of native structs
+clusapi, still use `Call`. Before slicing a buffer by an element count that Windows
+returned, check the count with `win32.SliceBuffer` or `win32.CheckBuffer`. Mirrors of native structs
 that MI or COM read by offset need `unsafe.Sizeof`/`Offsetof` checks, see
 [`internal/mi/layout.go`](internal/mi/layout.go).
 

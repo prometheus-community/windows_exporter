@@ -21,6 +21,7 @@ import (
 	"unsafe"
 
 	"github.com/prometheus-community/windows_exporter/internal/headers/kernel32"
+	"github.com/prometheus-community/windows_exporter/internal/headers/win32"
 	"github.com/prometheus-community/windows_exporter/internal/osversion"
 	"github.com/prometheus/client_golang/prometheus"
 	"golang.org/x/sys/windows"
@@ -760,8 +761,11 @@ const pdhBufferSlack = 8
 // ok is false if the counter has no data in this sample.
 func (c *Collector[T]) getCounterArray(instance pdhCounterHandle, state *collectState) (uint32, bool, error) {
 	name := "GetRawCounterArray"
+	itemSize := unsafe.Sizeof(RawCounterItem{})
+
 	if c.resultType == CounterTypeFormatted {
 		name = "GetFormattedCounterArrayDouble"
+		itemSize = unsafe.Sizeof(FmtCounterValueItemDouble{})
 	}
 
 	for {
@@ -777,6 +781,11 @@ func (c *Collector[T]) getCounterArray(instance pdhCounterHandle, state *collect
 		}
 
 		if ret == ErrorSuccess {
+			// addRawItems and addFormattedItems rely on this check.
+			if err := win32.CheckBuffer(len(state.buf), 0, itemSize, state.itemCount); err != nil {
+				return 0, false, fmt.Errorf("%s: %w", name, err)
+			}
+
 			return state.itemCount, true, nil
 		}
 

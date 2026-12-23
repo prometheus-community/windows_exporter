@@ -270,7 +270,8 @@ func parseCounterNames(buf []byte) map[uint32]string {
 	}
 
 	count := binary.LittleEndian.Uint32(buf[4:8])
-	names := make(map[uint32]string, count)
+	// Every name takes at least the 8 bytes of its header.
+	names := make(map[uint32]string, min(int64(count), int64(len(buf)/8)))
 
 	for i := range count {
 		header := 8 + 8*int(i)

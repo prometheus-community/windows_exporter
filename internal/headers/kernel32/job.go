@@ -8,8 +8,10 @@ package kernel32
 
 import (
 	"errors"
+	"fmt"
 	"unsafe"
 
+	"github.com/prometheus-community/windows_exporter/internal/headers/win32"
 	"golang.org/x/sys/windows"
 )
 
@@ -82,7 +84,11 @@ func QueryJobObjectProcessIDs(job windows.Handle) ([]uint32, error) {
 			return nil, err
 		}
 
-		ids := unsafe.Slice(&list.ProcessIdList[0], int(list.NumberOfProcessIdsInList))
+		ids, err := win32.SliceBuffer[uintptr](buf, headerSize, list.NumberOfProcessIdsInList)
+		if err != nil {
+			return nil, fmt.Errorf("QueryInformationJobObject: %w", err)
+		}
+
 		pids := make([]uint32, len(ids))
 
 		for i, id := range ids {

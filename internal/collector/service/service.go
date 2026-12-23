@@ -21,6 +21,7 @@ import (
 	"unsafe"
 
 	"github.com/alecthomas/kingpin/v2"
+	"github.com/prometheus-community/windows_exporter/internal/headers/win32"
 	"github.com/prometheus-community/windows_exporter/internal/metriccache"
 	"github.com/prometheus-community/windows_exporter/internal/mi"
 	"github.com/prometheus-community/windows_exporter/internal/scrapecache"
@@ -596,7 +597,12 @@ func (c *Collector) queryAllServices() ([]serviceEntry, error) {
 			return nil, err
 		}
 
-		entries = c.appendServiceEntries(entries, servicesReturned)
+		var appendErr error
+
+		entries, appendErr = c.appendServiceEntries(entries, servicesReturned)
+		if appendErr != nil {
+			return nil, fmt.Errorf("EnumServicesStatusEx: %w", appendErr)
+		}
 
 		if err == nil {
 			break
@@ -622,12 +628,11 @@ func (c *Collector) queryAllServices() ([]serviceEntry, error) {
 }
 
 // appendServiceEntries copies servicesReturned services out of the enumeration buffer.
-func (c *Collector) appendServiceEntries(entries []serviceEntry, servicesReturned uint32) []serviceEntry {
-	if servicesReturned == 0 {
-		return entries
+func (c *Collector) appendServiceEntries(entries []serviceEntry, servicesReturned uint32) ([]serviceEntry, error) {
+	services, err := win32.SliceBuffer[windows.ENUM_SERVICE_STATUS_PROCESS](c.queryAllServicesBuffer, 0, servicesReturned)
+	if err != nil {
+		return nil, err
 	}
-
-	services := unsafe.Slice((*windows.ENUM_SERVICE_STATUS_PROCESS)(unsafe.Pointer(&c.queryAllServicesBuffer[0])), int(servicesReturned))
 
 	for _, service := range services {
 		if uintptr(unsafe.Pointer(service.ServiceName)) == uintptr(windows.InvalidHandle) {
@@ -645,7 +650,7 @@ func (c *Collector) appendServiceEntries(entries []serviceEntry, servicesReturne
 		})
 	}
 
-	return entries
+	return entries, nil
 }
 
 // errServiceDeleted reports a service that was deleted after the enumeration.

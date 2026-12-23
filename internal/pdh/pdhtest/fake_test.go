@@ -10,7 +10,9 @@ import (
 	"bytes"
 	"log/slog"
 	"testing"
+	"unsafe"
 
+	"github.com/prometheus-community/windows_exporter/internal/headers/win32"
 	"github.com/prometheus-community/windows_exporter/internal/pdh"
 	"github.com/prometheus-community/windows_exporter/internal/pdh/pdhtest"
 	"github.com/prometheus/client_golang/prometheus"
@@ -137,6 +139,46 @@ func TestFakeFormatted(t *testing.T) {
 
 	require.NoError(t, c.Collect(&rows))
 	require.Equal(t, []pdh.Row{{Name: pdh.InstanceEmpty, Values: []float64{2.5}}}, rows)
+}
+
+// overcountingAPI reports one more item than the buffer holds.
+type overcountingAPI struct {
+	pdh.NativeAPI
+}
+
+func (a overcountingAPI) GetRawCounterArray(counter pdh.CounterHandle, bufferSize, itemCount *uint32, buffer *byte) uint32 {
+	ret := a.NativeAPI.GetRawCounterArray(counter, bufferSize, itemCount, buffer)
+	if ret == pdh.ErrorSuccess {
+		*itemCount = *bufferSize/uint32(unsafe.Sizeof(pdh.RawCounterItem{})) + 1
+	}
+
+	return ret
+}
+
+func (a overcountingAPI) GetFormattedCounterArrayDouble(counter pdh.CounterHandle, bufferSize, itemCount *uint32, buffer *byte) uint32 {
+	ret := a.NativeAPI.GetFormattedCounterArrayDouble(counter, bufferSize, itemCount, buffer)
+	if ret == pdh.ErrorSuccess {
+		*itemCount = *bufferSize/uint32(unsafe.Sizeof(pdh.FmtCounterValueItemDouble{})) + 1
+	}
+
+	return ret
+}
+
+func TestCollectorRejectsItemCountPastBuffer(t *testing.T) {
+	t.Cleanup(pdh.SetNativeAPI(overcountingAPI{pdhtest.NewFake(&pdhtest.Data{Objects: []pdhtest.Object{{
+		Name: "Memory",
+		Counters: []pdhtest.Counter{{
+			Name: "Pages/sec", Instance: pdh.InstanceEmpty, Type: pdh.PERF_COUNTER_COUNTER,
+			Raw:       [][]pdhtest.Item{{{First: 1}}},
+			Formatted: [][]pdhtest.Item{{{Value: 1}}},
+		}},
+	}}})}))
+
+	for _, resultType := range []pdh.CounterType{pdh.CounterTypeRaw, pdh.CounterTypeFormatted} {
+		// The constructor reads the first sample.
+		_, err := pdh.NewDynamicCollector(slog.New(slog.DiscardHandler), resultType, "Memory", nil, []string{"Pages/sec"})
+		require.ErrorIs(t, err, win32.ErrBufferTooSmall)
+	}
 }
 
 func TestFakeMissingCounter(t *testing.T) {

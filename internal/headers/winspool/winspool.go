@@ -18,6 +18,7 @@ import (
 	"unsafe"
 
 	"github.com/prometheus-community/windows_exporter/internal/headers/lazyproc"
+	"github.com/prometheus-community/windows_exporter/internal/headers/win32"
 	"golang.org/x/sys/windows"
 )
 
@@ -59,6 +60,10 @@ func EnumPrinters(flags uint32) ([]Printer, error) {
 
 	if count == 0 {
 		return []Printer{}, nil
+	}
+
+	if err := win32.CheckBuffer(len(buf), 0, unsafe.Sizeof(printerInfo2{}), count); err != nil {
+		return nil, fmt.Errorf("EnumPrintersW: %w", err)
 	}
 
 	infos := unsafe.Slice((*printerInfo2)(unsafe.Pointer(&buf[0])), count)
@@ -130,6 +135,10 @@ func EnumJobs(handle windows.Handle) ([]Job, error) {
 
 	if count == 0 {
 		return []Job{}, nil
+	}
+
+	if err := win32.CheckBuffer(len(buf), 0, unsafe.Sizeof(jobInfo1{}), count); err != nil {
+		return nil, fmt.Errorf("EnumJobsW: %w", err)
 	}
 
 	infos := unsafe.Slice((*jobInfo1)(unsafe.Pointer(&buf[0])), count)
