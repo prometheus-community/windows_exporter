@@ -3,6 +3,12 @@
 This page adds details on the MSI installer to the
 [installation section](../README.md#installation) of the readme.
 
+## Install folder
+
+The default folder below `C:\Program Files` is writable only for administrators. The installer
+does not restrict access to a folder set with `APPLICATIONFOLDER`: whoever picks one has to protect
+it, see [Files and folders](security.md#files-and-folders).
+
 ## Upgrades and repairs
 
 The installer remembers the parameters of each install, `APPLICATIONFOLDER` included and

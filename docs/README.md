@@ -13,6 +13,9 @@ administrator rights.
 [Recording samples](recording-samples.md) describes how users can record
 collector data on their own host, so maintainers can test with it.
 
+[Securing the exporter](security.md) describes who can read the metrics and
+which files and folders need protection.
+
 [Installer](installer.md) describes how the MSI keeps its settings across
 upgrades and repairs.
 

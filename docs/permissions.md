@@ -122,10 +122,14 @@ Remove-LocalGroupMember -SID 'S-1-5-32-558' -Member 'NT SERVICE\windows_exporter
 Restart-Service windows_exporter
 ```
 
-The MSI does not remember `SERVICE_ACCOUNT`, like its other properties. An
-upgrade installs the service again, as `LocalSystem` unless you pass
-`SERVICE_ACCOUNT` (and `SERVICE_PASSWORD`) again. Pass the same properties to
-every `msiexec` run. Group memberships and user rights of the account stay.
+The MSI remembers `SERVICE_ACCOUNT`, so an upgrade or a repair keeps the
+account. Only a user account needs `SERVICE_PASSWORD` again on every run, see
+[Upgrades and repairs](installer.md#upgrades-and-repairs). The MSI does not see
+an account that you set with `sc.exe` or the Services console, so an upgrade
+replaces it with the remembered account, or `LocalSystem` if there is none.
+After switching back to `LocalSystem` as shown above, run the MSI once with
+`RESET_SETTINGS=1` and the properties to keep, so that it forgets the old
+account. Group memberships and user rights of the account stay.
 
 ## Collectors with limits
 
