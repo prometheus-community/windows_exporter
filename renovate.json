@@ -153,6 +153,7 @@
   ],
   "ignoreDeps": [
     "mcr.microsoft.com/oss/kubernetes/windows-host-process-containers-base-image",
+    "mcr.microsoft.com/oss/v2/kubernetes/windows-host-process-containers-base-image",
     "gopkg.in/yaml.v3"
   ],
   "customManagers": [
