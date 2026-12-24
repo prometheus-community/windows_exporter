@@ -1242,7 +1242,7 @@ jobs:
                 runAsUserName: 'NT AUTHORITY\SYSTEM'
             containers:
               - name: hostprocess
-                image: mcr.microsoft.com/oss/kubernetes/windows-host-process-containers-base-image:v1.0.0
+                image: mcr.microsoft.com/oss/v2/kubernetes/windows-host-process-containers-base-image:2.0.0
                 imagePullPolicy: IfNotPresent
                 command:
                   - 'C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe'
@@ -1294,7 +1294,7 @@ jobs:
           for ($attempt = 1; $attempt -le $maxAttempts; $attempt++) {
               & $crictl `
                   --runtime-endpoint $env:CRI_ENDPOINT `
-                  pull mcr.microsoft.com/oss/kubernetes/windows-host-process-containers-base-image:v1.0.0
+                  pull mcr.microsoft.com/oss/v2/kubernetes/windows-host-process-containers-base-image:2.0.0
 
               if ($LASTEXITCODE -eq 0) {
                   break
@@ -1380,7 +1380,7 @@ jobs:
               $images = & $crictl --runtime-endpoint $env:CRI_ENDPOINT images -o json | ConvertFrom-Json
               $imageNames = @($images.images.repoTags)
 
-              $hostProcessReady = $imageNames -contains "mcr.microsoft.com/oss/kubernetes/windows-host-process-containers-base-image:v1.0.0"
+              $hostProcessReady = $imageNames -contains "mcr.microsoft.com/oss/v2/kubernetes/windows-host-process-containers-base-image:2.0.0"
               $nanoServerReady = $imageNames -contains $env:NANOSERVER_IMAGE
 
               if ($networkReady -and $hostProcessReady -and $nanoServerReady) {
