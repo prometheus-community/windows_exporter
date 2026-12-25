@@ -37,6 +37,10 @@ type perfDataCounterValuesHost struct {
 	HypervisorLogicalProcessorTotalRunTimePercent float64 `perfdata:"% Total Run Time"`
 }
 
+// errNoProcessorCount is returned if the Host Compute Service answers without a
+// valid processor count.
+var errNoProcessorCount = errors.New("invalid virtual processor count")
+
 // vmMemoryProperties is the "Memory" property of a compute system. It is the only
 // HCS property type that exposes a virtual machine's processor allocation: every
 // other documented type is rejected for VMMS-owned virtual machines.
@@ -149,10 +153,6 @@ func (c *Collector) publishVMProcessors(ch chan<- prometheus.Metric, scrape *lab
 			continue
 		}
 
-		if count <= 0 {
-			continue
-		}
-
 		total += float64(count)
 
 		ch <- scrape.MustNewConstMetric(
@@ -234,22 +234,38 @@ func (c *Collector) getVMProcessorCount(vmID string) (int, error) {
 		return 0, hcs.ErrEmptyResultDocument
 	}
 
+	return parseVMProcessorCount(resultDocument)
+}
+
+// parseVMProcessorCount returns the processor count of a "Memory" property
+// document. A running VM has at least one processor, so a document without
+// processors is an error and not a count of 0.
+func parseVMProcessorCount(document string) (int, error) {
 	var properties struct {
 		Memory *vmMemoryProperties `json:"Memory,omitempty"`
 	}
 
-	if err := json.Unmarshal([]byte(resultDocument), &properties); err != nil {
+	if err := json.Unmarshal([]byte(document), &properties); err != nil {
 		return 0, fmt.Errorf("failed to unmarshal properties: %w", err)
 	}
 
 	if properties.Memory == nil {
-		return 0, nil
+		return 0, fmt.Errorf("%w: no memory properties", errNoProcessorCount)
 	}
 
 	// A virtual machine's processors are reported per virtual NUMA node.
 	processorCount := 0
+
 	for _, node := range properties.Memory.VirtualNodes {
+		if node.VirtualProcessorCount < 0 {
+			return 0, fmt.Errorf("%w: virtual node %d has %d processors", errNoProcessorCount, node.VirtualNodeIndex, node.VirtualProcessorCount)
+		}
+
 		processorCount += node.VirtualProcessorCount
+	}
+
+	if processorCount == 0 {
+		return 0, fmt.Errorf("%w: no processors in %d virtual nodes", errNoProcessorCount, len(properties.Memory.VirtualNodes))
 	}
 
 	return processorCount, nil

@@ -50,6 +50,13 @@ func TestPublishVMProcessors(t *testing.T) {
 			wantErr: windows.ERROR_TIMEOUT,
 		},
 		{
+			name:    "no processor count",
+			systems: []hcs.Properties{web, db},
+			errs:    map[string]error{db.ID: errNoProcessorCount},
+			wantVMs: map[string]float64{web.ID: 4},
+			wantErr: errNoProcessorCount,
+		},
+		{
 			name:    "all lookups fail",
 			systems: []hcs.Properties{web, db},
 			errs:    map[string]error{web.ID: windows.ERROR_ACCESS_DENIED, db.ID: windows.ERROR_ACCESS_DENIED},
@@ -134,4 +141,36 @@ func TestPublishVMProcessors(t *testing.T) {
 			require.Equal(t, tc.wantTotal, gotTotal)
 		})
 	}
+}
+
+func TestParseVMProcessorCount(t *testing.T) {
+	t.Parallel()
+
+	for _, tc := range []struct {
+		name     string
+		document string
+		want     int
+		wantErr  error
+	}{
+		{name: "one node", document: `{"Memory":{"VirtualNodeCount":1,"VirtualNodes":[{"VirtualProcessorCount":4}]}}`, want: 4},
+		{name: "two nodes", document: `{"Memory":{"VirtualNodeCount":2,"VirtualNodes":[{"VirtualProcessorCount":4},{"VirtualNodeIndex":1,"VirtualProcessorCount":2}]}}`, want: 6},
+		{name: "node without processors", document: `{"Memory":{"VirtualNodes":[{"VirtualProcessorCount":4},{"VirtualNodeIndex":1}]}}`, want: 4},
+		{name: "no memory properties", document: `{}`, wantErr: errNoProcessorCount},
+		{name: "null memory properties", document: `{"Memory":null}`, wantErr: errNoProcessorCount},
+		{name: "no virtual nodes", document: `{"Memory":{}}`, wantErr: errNoProcessorCount},
+		{name: "empty virtual nodes", document: `{"Memory":{"VirtualNodeCount":1,"VirtualNodes":[]}}`, wantErr: errNoProcessorCount},
+		{name: "zero processors", document: `{"Memory":{"VirtualNodes":[{"VirtualProcessorCount":0}]}}`, wantErr: errNoProcessorCount},
+		{name: "negative processors", document: `{"Memory":{"VirtualNodes":[{"VirtualProcessorCount":4},{"VirtualNodeIndex":1,"VirtualProcessorCount":-1}]}}`, wantErr: errNoProcessorCount},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			t.Parallel()
+
+			got, err := parseVMProcessorCount(tc.document)
+			require.ErrorIs(t, err, tc.wantErr)
+			require.Equal(t, tc.want, got)
+		})
+	}
+
+	_, err := parseVMProcessorCount(`{`)
+	require.Error(t, err)
 }
