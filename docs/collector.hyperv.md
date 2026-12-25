@@ -133,6 +133,11 @@ is skipped with a warning.
 | `windows_hyperv_vm_processors`             | Number of virtual processors assigned to the VM                        | gauge | `vm_id`, `vm`      |
 | `windows_hyperv_assigned_vm_processors`       | Total number of virtual processors assigned to all VMs                 | gauge | None               |
 
+If the processor count of a running VM cannot be read, `windows_hyperv_assigned_vm_processors` is omitted and the
+scrape reports an error, because a partial sum would look like a lower allocation. The counts of the other VMs and
+`windows_hyperv_host_logical_processors` are still published. A VM that stops or moves to another host during the
+scrape is not an error.
+
 The CPU allocation ratio can be computed in PromQL. Virtual cores per **logical** host core:
 
 ```

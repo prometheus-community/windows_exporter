@@ -17,6 +17,9 @@ var (
 	ErrEmptyResultDocument = errors.New("empty result document")
 	ErrInvalidHandle       = errors.New("invalid handle")
 	ErrIDNotFound          = windows.Errno(2151088398)
+	// ErrAlreadyStopped is HCS_E_SYSTEM_ALREADY_STOPPED, returned when the
+	// compute system stopped after it was opened.
+	ErrAlreadyStopped = windows.Errno(0x80370110)
 	// ErrServiceNotAvailable is HCS_E_SERVICE_NOT_AVAILABLE, returned when the
 	// Host Compute Service is not installed, e.g. without the Containers feature.
 	ErrServiceNotAvailable = windows.Errno(2151088411)

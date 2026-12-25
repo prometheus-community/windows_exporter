@@ -37,12 +37,9 @@ type perfDataCounterValuesHost struct {
 	HypervisorLogicalProcessorTotalRunTimePercent float64 `perfdata:"% Total Run Time"`
 }
 
-type vmTopology struct {
-	ID             string
-	Name           string
-	State          string
-	ProcessorCount int
-}
+// errNoProcessorCount is returned if the Host Compute Service answers without a
+// valid processor count.
+var errNoProcessorCount = errors.New("invalid virtual processor count")
 
 // vmMemoryProperties is the "Memory" property of a compute system. It is the only
 // HCS property type that exposes a virtual machine's processor allocation: every
@@ -75,6 +72,12 @@ func (c *Collector) buildHost() error {
 		return fmt.Errorf("failed to create memory property query: %w", err)
 	}
 
+	c.buildHostDescriptors()
+
+	return nil
+}
+
+func (c *Collector) buildHostDescriptors() {
 	c.vmProcessorCount = prometheus.NewDesc(
 		prometheus.BuildFQName(types.Namespace, Name, "vm_processors"),
 		"Number of virtual processors assigned to the VM",
@@ -95,8 +98,6 @@ func (c *Collector) buildHost() error {
 		nil,
 		nil,
 	)
-
-	return nil
 }
 
 func (c *Collector) collectHost(ch chan<- prometheus.Metric, scrape *labelcache.Scrape) error {
@@ -105,45 +106,78 @@ func (c *Collector) collectHost(ch chan<- prometheus.Metric, scrape *labelcache.
 		return fmt.Errorf("failed to collect Hyper-V Hypervisor Logical Processor metrics: %w", err)
 	}
 
-	logicalCoreCount := float64(len(c.perfDataObjectLogicalProcessor))
+	// Host capacity does not depend on the Host Compute Service.
+	ch <- scrape.MustNewConstMetric(
+		c.hostLogicalProcessorCount,
+		prometheus.GaugeValue,
+		float64(len(c.perfDataObjectLogicalProcessor)),
+	)
 
-	vms, err := c.getVMsWithProcessorCounts()
+	systems, err := enumerateVMs()
 	if err != nil {
 		return fmt.Errorf("failed to get VM processor counts: %w", err)
 	}
 
-	var totalVirtualCoreCount float64
+	return c.publishVMProcessors(ch, scrape, systems, c.getVMProcessorCount)
+}
 
-	for _, vm := range vms {
-		if vm.ProcessorCount > 0 {
-			processorCount := float64(vm.ProcessorCount)
-			totalVirtualCoreCount += processorCount
+// publishVMProcessors publishes the processor count of every running VM and
+// their total. A VM whose lookup fails is missing from the total, so the total
+// is omitted then: a partial sum looks like a valid, lower allocation.
+func (c *Collector) publishVMProcessors(ch chan<- prometheus.Metric, scrape *labelcache.Scrape, systems []hcs.Properties, processorCount func(vmID string) (int, error)) error {
+	var (
+		total float64
+		errs  []error
+	)
 
-			ch <- scrape.MustNewConstMetric(
-				c.vmProcessorCount,
-				prometheus.GaugeValue,
-				processorCount,
-				vm.ID, vm.Name,
-			)
+	for _, system := range systems {
+		// HcsEnumerateComputeSystems does not populate State for VMMS-owned virtual
+		// machines, so only skip a system when it reports a state that is not running.
+		if system.State != "" && system.State != "Running" {
+			continue
 		}
+
+		count, err := processorCount(system.ID)
+		if errors.Is(err, hcs.ErrIDNotFound) || errors.Is(err, hcs.ErrAlreadyStopped) {
+			// The VM stopped or moved to another host after the enumeration.
+			c.logger.Debug("VM disappeared before its processor count was read",
+				slog.String("vm_id", system.ID),
+			)
+
+			continue
+		}
+
+		if err != nil {
+			errs = append(errs, fmt.Errorf("failed to get processor count for VM %s: %w", system.ID, err))
+
+			continue
+		}
+
+		total += float64(count)
+
+		ch <- scrape.MustNewConstMetric(
+			c.vmProcessorCount,
+			prometheus.GaugeValue,
+			float64(count),
+			system.ID, system.Name,
+		)
 	}
 
-	ch <- scrape.MustNewConstMetric(
-		c.hostLogicalProcessorCount,
-		prometheus.GaugeValue,
-		logicalCoreCount,
-	)
+	if len(errs) != 0 {
+		return errors.Join(errs...)
+	}
 
 	ch <- scrape.MustNewConstMetric(
 		c.totalVMProcessorCount,
 		prometheus.GaugeValue,
-		totalVirtualCoreCount,
+		total,
 	)
 
 	return nil
 }
 
-func (c *Collector) getVMsWithProcessorCounts() ([]vmTopology, error) {
+// enumerateVMs lists the virtual machines that the Host Compute Service knows.
+func enumerateVMs() ([]hcs.Properties, error) {
 	vmQuery, err := windows.UTF16PtrFromString(`{"Types":["VirtualMachine"]}`)
 	if err != nil {
 		return nil, fmt.Errorf("failed to create VM query: %w", err)
@@ -171,38 +205,7 @@ func (c *Collector) getVMsWithProcessorCounts() ([]vmTopology, error) {
 		return nil, fmt.Errorf("failed to unmarshal compute systems: %w", err)
 	}
 
-	vms := make([]vmTopology, 0, len(computeSystems))
-	errs := make([]error, 0)
-
-	for _, system := range computeSystems {
-		// HcsEnumerateComputeSystems does not populate State for VMMS-owned virtual
-		// machines, so only skip a system when it reports a state that is not running.
-		if system.State != "" && system.State != "Running" {
-			continue
-		}
-
-		processorCount, err := c.getVMProcessorCount(system.ID)
-		if err != nil {
-			errs = append(errs, fmt.Errorf("failed to get processor count for VM %s: %w", system.ID, err))
-
-			continue
-		}
-
-		vms = append(vms, vmTopology{
-			ID:             system.ID,
-			Name:           system.Name,
-			State:          system.State,
-			ProcessorCount: processorCount,
-		})
-	}
-
-	if len(errs) > 0 {
-		c.logger.Debug("some VMs failed processor count retrieval",
-			slog.Any("err", errors.Join(errs...)),
-		)
-	}
-
-	return vms, nil
+	return computeSystems, nil
 }
 
 func (c *Collector) getVMProcessorCount(vmID string) (int, error) {
@@ -231,22 +234,38 @@ func (c *Collector) getVMProcessorCount(vmID string) (int, error) {
 		return 0, hcs.ErrEmptyResultDocument
 	}
 
+	return parseVMProcessorCount(resultDocument)
+}
+
+// parseVMProcessorCount returns the processor count of a "Memory" property
+// document. A running VM has at least one processor, so a document without
+// processors is an error and not a count of 0.
+func parseVMProcessorCount(document string) (int, error) {
 	var properties struct {
 		Memory *vmMemoryProperties `json:"Memory,omitempty"`
 	}
 
-	if err := json.Unmarshal([]byte(resultDocument), &properties); err != nil {
+	if err := json.Unmarshal([]byte(document), &properties); err != nil {
 		return 0, fmt.Errorf("failed to unmarshal properties: %w", err)
 	}
 
 	if properties.Memory == nil {
-		return 0, nil
+		return 0, fmt.Errorf("%w: no memory properties", errNoProcessorCount)
 	}
 
 	// A virtual machine's processors are reported per virtual NUMA node.
 	processorCount := 0
+
 	for _, node := range properties.Memory.VirtualNodes {
+		if node.VirtualProcessorCount < 0 {
+			return 0, fmt.Errorf("%w: virtual node %d has %d processors", errNoProcessorCount, node.VirtualNodeIndex, node.VirtualProcessorCount)
+		}
+
 		processorCount += node.VirtualProcessorCount
+	}
+
+	if processorCount == 0 {
+		return 0, fmt.Errorf("%w: no processors in %d virtual nodes", errNoProcessorCount, len(properties.Memory.VirtualNodes))
 	}
 
 	return processorCount, nil
