@@ -163,8 +163,11 @@ func (c *Collector) collectSharedVolumes(ch chan<- prometheus.Metric, maxScrapeD
 
 	partitions, resultErr := callSource(maxScrapeDuration, c.sharedVolumesSource.DiskPartitions)
 
-	// The state query is a separate read with the rest of the budget: if it
-	// hangs or fails, the size and free space read above are still published.
+	// Publish size and free space before the state query. If that query hangs,
+	// the scrape ends before callSource gives up, and later metrics are dropped.
+	c.publishSharedVolumeCapacity(ch, partitions)
+
+	// The state query is a separate read with the rest of the budget.
 	var states clusapi.SharedVolumeStates
 
 	budget, err := remainingBudget(maxScrapeDuration, scrapeStarted)
@@ -176,10 +179,12 @@ func (c *Collector) collectSharedVolumes(ch chan<- prometheus.Metric, maxScrapeD
 		resultErr = errors.Join(resultErr, fmt.Errorf("shared volume states: %w", err))
 	}
 
-	return c.publishSharedVolumes(ch, partitions, states, resultErr)
+	c.publishSharedVolumeStates(ch, partitions, states)
+
+	return resultErr
 }
 
-func (c *Collector) publishSharedVolumes(ch chan<- prometheus.Metric, partitions []clusapi.Partition, states clusapi.SharedVolumeStates, resultErr error) error {
+func (c *Collector) publishSharedVolumeCapacity(ch chan<- prometheus.Metric, partitions []clusapi.Partition) {
 	for _, partition := range partitions {
 		volume := strings.TrimRight(partition.VolumeLabel, " ")
 		volumeGUID := formatVolumeGUID(partition.VolumeGUID)
@@ -210,7 +215,11 @@ func (c *Collector) publishSharedVolumes(ch chan<- prometheus.Metric, partitions
 			volumeGUID,
 		)
 	}
+}
 
+// publishSharedVolumeStates publishes the access mode of every volume and node.
+// The partitions supply the labels of the matching volumes.
+func (c *Collector) publishSharedVolumeStates(ch chan<- prometheus.Metric, partitions []clusapi.Partition, states clusapi.SharedVolumeStates) {
 	if states.AccessDenied && !c.sharedVolumesAccessWarned {
 		c.sharedVolumesAccessWarned = true
 
@@ -227,8 +236,6 @@ func (c *Collector) publishSharedVolumes(ch chan<- prometheus.Metric, partitions
 		volume, volumeGUID := sharedVolumeLabels(state, partitions)
 		c.publishSharedVolumeState(ch, state, volume, volumeGUID)
 	}
-
-	return resultErr
 }
 
 func (c *Collector) publishSharedVolumeState(ch chan<- prometheus.Metric, state clusapi.SharedVolumeState, volume, volumeGUID string) {
