@@ -25,6 +25,7 @@ Required: No
 > - Files larger than 32 MiB are not read.
 > - A metric with an invalid label name, such as one that starts with two underscores, or with an unsupported type, such as `gaugehistogram`, is skipped with all its series. Other metrics of the same file are still exposed, but its `windows_textfile_mtime_seconds` is not.
 > - In both cases, `windows_exporter_collector_success{collector="textfile"}` is 0 and the logged error names the file.
+> - Several files can contribute series to the same metric. A file without a `# HELP` line uses the text of the other files. If the texts differ, all series are published with the text of the file that is read first, and the collector reports an error that names both files. If the types differ (a missing `# TYPE` line means `untyped`), only the series of the file that is read first are published, the collector reports an error and `windows_textfile_mtime_seconds` is omitted for the other file. Files are read in the order of the configured directories, then by name.
 
 
 

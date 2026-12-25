@@ -8,6 +8,7 @@ package textfile
 
 import (
 	"bufio"
+	"cmp"
 	"errors"
 	"fmt"
 	"io"
@@ -33,6 +34,9 @@ const Name = "textfile"
 
 // maxFileSize is the size in bytes up to which a file is read.
 const maxFileSize = 32 << 20
+
+// fallbackHelp is the HELP text of a metric family that no file documents.
+const fallbackHelp = "Metric read from textfile collector"
 
 type Config struct {
 	TextFileDirectories []string `yaml:"directories"`
@@ -328,9 +332,10 @@ func (cr carriageReturnFilteringReader) Read(p []byte) (int, error) {
 func (c *Collector) Collect(ch chan<- prometheus.Metric, _ time.Duration) error {
 	mTimes := map[string]time.Time{}
 
-	var metrics []prometheus.Metric
+	var families []convertedFamily
 
 	seriesFiles := make(map[string]string)
+	metadata := make(map[string]*familyMetadata)
 
 	errs := make([]error, 0)
 
@@ -370,6 +375,15 @@ func (c *Collector) Collect(ch chan<- prometheus.Metric, _ time.Duration) error 
 			fileHasErrors := false
 
 			for _, family := range families_array {
+				if first, exists := metadata[family.GetName()]; exists && first.metricType != family.GetType() {
+					errs = append(errs, fmt.Errorf("conflicting types of metric %q: %s in %q and %s in %q",
+						family.GetName(), first.metricType, first.typeFile, family.GetType(), path,
+					))
+					fileHasErrors = true
+
+					continue
+				}
+
 				uniqueMetrics := family.GetMetric()[:0]
 
 				for _, metric := range family.GetMetric() {
@@ -383,7 +397,16 @@ func (c *Collector) Collect(ch chan<- prometheus.Metric, _ time.Duration) error 
 					uniqueMetrics = append(uniqueMetrics, metric)
 				}
 
+				if len(uniqueMetrics) == 0 {
+					continue
+				}
+
 				family.Metric = uniqueMetrics
+
+				help := family.GetHelp()
+				if help == "" {
+					family.Help = new(fallbackHelp)
+				}
 
 				familyMetrics, err := convertMetricFamily(family)
 				if err != nil {
@@ -398,7 +421,11 @@ func (c *Collector) Collect(ch chan<- prometheus.Metric, _ time.Duration) error 
 					seriesFiles[seriesKey(family.GetName(), metric.GetLabel())] = path
 				}
 
-				metrics = append(metrics, familyMetrics...)
+				if err := mergeMetadata(metadata, family, help, path); err != nil {
+					errs = append(errs, err)
+				}
+
+				families = append(families, convertedFamily{family: family, metrics: familyMetrics})
 			}
 
 			if !fileHasErrors {
@@ -414,11 +441,68 @@ func (c *Collector) Collect(ch chan<- prometheus.Metric, _ time.Duration) error 
 
 	c.exportMTimes(mTimes, ch)
 
-	for _, metric := range metrics {
-		ch <- metric
+	for _, converted := range families {
+		family, familyMetrics := converted.family, converted.metrics
+
+		// Another file can determine the HELP text, even one that was read later.
+		if help := cmp.Or(metadata[family.GetName()].help, fallbackHelp); help != family.GetHelp() {
+			family.Help = &help
+
+			var err error
+
+			familyMetrics, err = convertMetricFamily(family)
+			if err != nil {
+				errs = append(errs, fmt.Errorf("error converting metric %q: %w", family.GetName(), err))
+
+				continue
+			}
+		}
+
+		for _, metric := range familyMetrics {
+			ch <- metric
+		}
 	}
 
 	return errors.Join(errs...)
+}
+
+// convertedFamily is a metric family of one file and its converted metrics.
+type convertedFamily struct {
+	family  *dto.MetricFamily
+	metrics []prometheus.Metric
+}
+
+// familyMetadata is the metadata that all files of a metric family share. The
+// registry drops samples whose HELP or type differs from the first ones.
+type familyMetadata struct {
+	metricType dto.MetricType
+	typeFile   string
+	// help is empty until a file with a HELP line is read.
+	help     string
+	helpFile string
+}
+
+// mergeMetadata records the metadata of a family read from path. help is the text
+// of that file, or empty if it has none; such a file uses the HELP of the other
+// files. If the HELP texts differ, the first one is used for all samples, and the
+// conflict is returned as error.
+func mergeMetadata(metadata map[string]*familyMetadata, family *dto.MetricFamily, help, path string) error {
+	merged, exists := metadata[family.GetName()]
+	if !exists {
+		merged = &familyMetadata{metricType: family.GetType(), typeFile: path}
+		metadata[family.GetName()] = merged
+	}
+
+	switch {
+	case help == "" || help == merged.help:
+		return nil
+	case merged.help == "":
+		merged.help, merged.helpFile = help, path
+
+		return nil
+	default:
+		return fmt.Errorf("conflicting HELP of metric %q in %q and %q, using the first one", family.GetName(), merged.helpFile, path)
+	}
 }
 
 func scrapeFile(path string, logger *slog.Logger) ([]*dto.MetricFamily, error) {
@@ -455,11 +539,6 @@ func scrapeFile(path string, logger *slog.Logger) ([]*dto.MetricFamily, error) {
 			if m.TimestampMs != nil {
 				return nil, errors.New("textfile contains unsupported client-side timestamps")
 			}
-		}
-
-		if mf.Help == nil {
-			help := "Metric read from textfile collector"
-			mf.Help = &help
 		}
 	}
 
