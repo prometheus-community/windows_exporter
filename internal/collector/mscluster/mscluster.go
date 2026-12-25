@@ -231,6 +231,14 @@ func remainingBudget(maxScrapeDuration time.Duration, scrapeStarted time.Time) (
 	return budget, nil
 }
 
+// needsNodes reports whether an enabled sub-collector reads the cluster nodes.
+// The resource and resource group collectors publish owner_node for every node.
+func (c *Collector) needsNodes() bool {
+	return slices.ContainsFunc(c.config.CollectorsEnabled, func(name string) bool {
+		return name == subCollectorNode || name == subCollectorResource || name == subCollectorResourceGroup
+	})
+}
+
 func (c *Collector) Build(logger *slog.Logger, miSession *mi.Session) error {
 	c.lifecycleMu.Lock()
 	defer c.lifecycleMu.Unlock()
@@ -285,7 +293,7 @@ func (c *Collector) Build(logger *slog.Logger, miSession *mi.Session) error {
 		}
 	}
 
-	if slices.Contains(c.config.CollectorsEnabled, subCollectorNode) {
+	if c.needsNodes() {
 		if err := c.buildNode(); err != nil {
 			errs = append(errs, fmt.Errorf("failed to build node collector: %w", err))
 		}
@@ -350,7 +358,7 @@ func (c *Collector) Collect(ch chan<- prometheus.Metric, maxScrapeDuration time.
 		})
 	}
 
-	// The resource and resource group collectors need the node names.
+	// The resource and resource group collectors need the node names for owner_node.
 	g.Go(func() error {
 		var (
 			nodeNames []string
@@ -361,6 +369,11 @@ func (c *Collector) Collect(ch chan<- prometheus.Metric, maxScrapeDuration time.
 			nodeNames, err = c.collectNode(ch, maxScrapeDuration)
 			if err != nil {
 				err = fmt.Errorf("failed to collect node metrics: %w", err)
+			}
+		} else if c.needsNodes() {
+			nodeNames, err = c.collectNodeNames(maxScrapeDuration)
+			if err != nil {
+				err = fmt.Errorf("failed to collect node names: %w", err)
 			}
 		}
 

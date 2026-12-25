@@ -141,6 +141,35 @@ func (c *Cluster) Nodes(deadline time.Time) ([]Object, error) {
 	return c.objects(&nodeAPI, deadline)
 }
 
+// NodeNames enumerates the names of the cluster nodes without opening them, so
+// it is much cheaper than Nodes; see Resources for the deadline contract.
+func (c *Cluster) NodeNames(deadline time.Time) (_ []string, resultErr error) {
+	for _, proc := range []*windows.LazyProc{openCluster, openEnum, nextEnum, closeEnum} {
+		if err := proc.Find(); err != nil {
+			return nil, fmt.Errorf("load ClusAPI: %w: %w", errors.ErrUnsupported, err)
+		}
+	}
+
+	if err := c.begin(deadline); err != nil {
+		return nil, err
+	}
+	defer func() { resultErr = errors.Join(resultErr, c.end(resultErr)) }()
+
+	if err := c.open(); err != nil {
+		return nil, err
+	}
+
+	var names []string
+
+	err := c.enumerate(nodeAPI.enumType, nodeAPI.kind, deadline, func(name objectName) error {
+		names = append(names, name.name)
+
+		return nil
+	})
+
+	return names, err
+}
+
 // Groups reads every cluster group. Successful groups and properties are
 // retained alongside joined failures; see Resources for the deadline contract.
 func (c *Cluster) Groups(deadline time.Time) ([]Object, error) {

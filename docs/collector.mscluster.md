@@ -24,6 +24,9 @@ Comma-separated list of collectors to use, for example:
 `--collector.mscluster.enabled=cluster,network,node,resource,resourcegroup,shared_volumes`.
 Matching is case-sensitive. All of these subcollectors are enabled by default.
 
+`resource` and `resourcegroup` publish an `owner_node` series for every cluster node. If `node` is disabled, they still
+enumerate the names of the cluster nodes, but no `windows_mscluster_node_*` metrics are published.
+
 ## Metrics
 
 ### Cluster

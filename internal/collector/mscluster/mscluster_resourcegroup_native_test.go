@@ -47,6 +47,17 @@ func (s *objectFixtureSource) Nodes(time.Time) ([]clusapi.Object, error) {
 	return s.objectsWithDeadline()
 }
 
+func (s *objectFixtureSource) NodeNames(time.Time) ([]string, error) {
+	objects, err := s.objectsWithDeadline()
+	names := make([]string, 0, len(objects))
+
+	for _, object := range objects {
+		names = append(names, object.Name)
+	}
+
+	return names, err
+}
+
 func (s *objectFixtureSource) Networks(time.Time) ([]clusapi.Object, error) {
 	return s.objectsWithDeadline()
 }
@@ -241,6 +252,7 @@ func TestResourceGroupCloseWaitsForCollection(t *testing.T) {
 	source := &objectFixtureSource{objects: []clusapi.Object{resourceGroupFixture()}, started: make(chan struct{}), release: make(chan struct{})}
 	c := New(&Config{CollectorsEnabled: []string{subCollectorResourceGroup}})
 	c.resourceGroupSource = source
+	c.nodeSource = &objectFixtureSource{}
 	c.buildResourceGroupDescriptors()
 
 	collectDone := make(chan error, 1)

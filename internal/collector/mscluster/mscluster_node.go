@@ -7,6 +7,7 @@
 package mscluster
 
 import (
+	"slices"
 	"time"
 
 	"github.com/prometheus-community/windows_exporter/internal/headers/clusapi"
@@ -19,6 +20,7 @@ const nameNode = Name + "_node"
 
 type nodeSource interface {
 	Nodes(deadline time.Time) ([]clusapi.Object, error)
+	NodeNames(deadline time.Time) ([]string, error)
 	Close() error
 }
 
@@ -177,6 +179,20 @@ func (c *Collector) collectNode(ch chan<- prometheus.Metric, maxScrapeDuration t
 	nodes, resultErr := callSource(maxScrapeDuration, c.nodeSource.Nodes)
 
 	return c.publishNodes(ch, nodes, osversion.Build(), resultErr)
+}
+
+// collectNodeNames returns the node names for owner_node when the node
+// sub-collector is disabled. It publishes no node metrics.
+func (c *Collector) collectNodeNames(maxScrapeDuration time.Duration) ([]string, error) {
+	if c.nodeSource == nil {
+		return nil, errNotBuilt(subCollectorNode)
+	}
+
+	// The resource and resource group reads start after this one. A hanging
+	// enumeration costs owner_node, but must leave them enough time.
+	names, err := callSource(maxScrapeDuration/2, c.nodeSource.NodeNames)
+
+	return slices.DeleteFunc(names, func(name string) bool { return name == "" }), err
 }
 
 func (c *Collector) publishNodes(ch chan<- prometheus.Metric, nodes []clusapi.Object, build uint16, resultErr error) ([]string, error) {

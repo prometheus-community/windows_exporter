@@ -18,6 +18,10 @@
   second call fails with `clusapi.ErrBusy`, and `Close` leaves the handle to
   the running call. `callSource` stops waiting at the scrape budget, so one
   stuck RPC does not hold `Collect` and the other subcollectors.
+- `resource` and `resourcegroup` need the node names for `owner_node`. Without
+  the `node` subcollector, `Build` still opens the node source and `Collect`
+  reads only the names (`Cluster.NodeNames`). That read gets half of the scrape
+  budget, so a hanging enumeration does not suppress the resource metrics.
 - A `Cluster` keeps its handle between scrapes. A cluster service restart can
   leave it half broken: `GetClusterInformation` still returns the name while
   `ClusterControl` and `GetClusterQuorumResource` fail with
