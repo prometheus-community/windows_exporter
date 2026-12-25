@@ -7,10 +7,11 @@ in the GitHub UI.
 ## Steps
 
 1. Run the [Create tag](https://github.com/prometheus-community/windows_exporter/actions/workflows/tag.yml)
-   workflow on `main` (or the release branch) with the new tag. Alternatively,
-   push a `v*` tag on the release commit. Allowed forms are `v1.2.3`,
-   `v1.2.3-alpha.N`, `v1.2.3-beta.N` (N up to 99) and `v1.2.3-rc.N` (N up to
-   899); tags with a suffix become prereleases.
+   workflow on `main` (or a release branch such as `0.32`) with the new tag. It
+   refuses any other branch. Alternatively, push a `v*` tag on the release
+   commit. Allowed forms are `v1.2.3`, `v1.2.3-alpha.N`, `v1.2.3-beta.N` (N up
+   to 99) and `v1.2.3-rc.N` (N up to 899); tags with a suffix become
+   prereleases.
 2. Wait for the [CI run](https://github.com/prometheus-community/windows_exporter/actions/workflows/ci.yml)
    of that tag. It builds and signs the binaries, **pushes the container
    images** and creates a **draft** release with generated notes. The images

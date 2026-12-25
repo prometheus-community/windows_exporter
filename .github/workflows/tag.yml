@@ -31,6 +31,12 @@ jobs:
           GH_REPO: ${{ github.repository }}
           TAG: ${{ inputs.tag }}
         run: |
+          # A run started on another branch by mistake would release its commit.
+          if [[ ! "$GITHUB_REF" =~ ^refs/heads/(main|[0-9]+\.[0-9]+)$ ]]; then
+            echo "::error::Run this workflow on main or a release branch such as 0.32, not on $GITHUB_REF"
+            exit 1
+          fi
+
           # The CI build derives the Windows file version from the tag and
           # accepts only these forms: alpha.N and beta.N up to 99, rc.N up to
           # 899.
