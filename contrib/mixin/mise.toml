@@ -1,6 +1,6 @@
 [tools]
 "github:google/go-jsonnet" = "0.22.0"
-"go:github.com/jsonnet-bundler/jsonnet-bundler/cmd/jb" = "0.6.0"
+"go:github.com/jsonnet-bundler/jsonnet-bundler/cmd/jb" = "0.6.1"
 "github:cloudflare/pint" = "0.91.0"
 "github:grafana/dashboard-linter" = "0.5.2"
 "github:prometheus/prometheus" = "3.17.0"
