@@ -7,6 +7,7 @@
 package mscluster
 
 import (
+	"context"
 	"errors"
 	"fmt"
 	"log/slog"
@@ -14,6 +15,7 @@ import (
 	"slices"
 	"strings"
 	"testing"
+	"testing/synctest"
 	"time"
 
 	"github.com/prometheus-community/windows_exporter/internal/headers/clusapi"
@@ -220,6 +222,42 @@ func TestOwnerMetricsWithoutNodeCollector(t *testing.T) {
 
 // Failing to read the node names must be reported, and must not hide the
 // other metrics of the groups.
+// A hanging node enumeration must not use up the budget of the resources.
+func TestOwnerMetricsNodeNamesTimeout(t *testing.T) {
+	synctest.Test(t, func(t *testing.T) {
+		nodes := &objectFixtureSource{started: make(chan struct{}), release: make(chan struct{})}
+		defer close(nodes.release)
+
+		c := New(&Config{CollectorsEnabled: []string{subCollectorResource, subCollectorResourceGroup}})
+		c.nodeSource = nodes
+		c.resourceSource = &resourceFixtureSource{resources: []clusapi.Resource{resourceFixture()}}
+		c.resourceGroupSource = &objectFixtureSource{objects: []clusapi.Object{resourceGroupFixture()}}
+		c.buildResourceDescriptors()
+		c.buildResourceGroupDescriptors()
+
+		const budget = 10 * time.Second
+
+		start := time.Now()
+
+		families, err := gatherPublished(t, func(ch chan<- prometheus.Metric) error {
+			return c.Collect(ch, budget)
+		})
+		if !errors.Is(err, context.DeadlineExceeded) {
+			t.Errorf("a hanging enumeration must be reported as timeout: %v", err)
+		}
+
+		if elapsed := time.Since(start); elapsed >= budget {
+			t.Errorf("collection took %s of %s", elapsed, budget)
+		}
+
+		for _, name := range []string{"windows_mscluster_resource_state", "windows_mscluster_resourcegroup_state"} {
+			if _, ok := families[name]; !ok {
+				t.Errorf("%s is missing", name)
+			}
+		}
+	})
+}
+
 func TestOwnerMetricsNodeNamesFailure(t *testing.T) {
 	cause := errors.New("enumeration failed")
 	c := New(&Config{CollectorsEnabled: []string{subCollectorResourceGroup}})

@@ -188,7 +188,9 @@ func (c *Collector) collectNodeNames(maxScrapeDuration time.Duration) ([]string,
 		return nil, errNotBuilt(subCollectorNode)
 	}
 
-	names, err := callSource(maxScrapeDuration, c.nodeSource.NodeNames)
+	// The resource and resource group reads start after this one. A hanging
+	// enumeration costs owner_node, but must leave them enough time.
+	names, err := callSource(maxScrapeDuration/2, c.nodeSource.NodeNames)
 
 	return slices.DeleteFunc(names, func(name string) bool { return name == "" }), err
 }
