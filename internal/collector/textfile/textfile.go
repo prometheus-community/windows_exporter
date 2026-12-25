@@ -31,6 +31,9 @@ import (
 
 const Name = "textfile"
 
+// maxFileSize is the size in bytes up to which a file is read.
+const maxFileSize = 32 << 20
+
 type Config struct {
 	TextFileDirectories []string `yaml:"directories"`
 }
@@ -158,10 +161,10 @@ func seriesKey(metricName string, labelPairs []*dto.LabelPair) string {
 	return sb.String()
 }
 
-func (c *Collector) convertMetricFamily(logger *slog.Logger, metricFamily *dto.MetricFamily, ch chan<- prometheus.Metric) {
-	var valType prometheus.ValueType
-
-	var val float64
+// convertMetricFamily converts all metrics of a family, or none of them. The parser accepts names that
+// client_golang rejects, such as label names that start with two underscores.
+func convertMetricFamily(metricFamily *dto.MetricFamily) ([]prometheus.Metric, error) {
+	metrics := make([]prometheus.Metric, 0, len(metricFamily.GetMetric()))
 
 	allLabelNames := map[string]struct{}{}
 
@@ -175,12 +178,6 @@ func (c *Collector) convertMetricFamily(logger *slog.Logger, metricFamily *dto.M
 	}
 
 	for _, metric := range metricFamily.GetMetric() {
-		if metric.TimestampMs != nil {
-			logger.Warn("ignoring unsupported custom timestamp on textfile metric",
-				slog.String("metric", metric.String()),
-			)
-		}
-
 		labels := metric.GetLabel()
 
 		var names []string
@@ -199,32 +196,28 @@ func (c *Collector) convertMetricFamily(logger *slog.Logger, metricFamily *dto.M
 			}
 		}
 
-		metricType := metricFamily.GetType()
-		switch metricType {
+		desc := prometheus.NewDesc(metricFamily.GetName(), metricFamily.GetHelp(), names, nil)
+
+		var (
+			constMetric prometheus.Metric
+			err         error
+		)
+
+		switch metricFamily.GetType() {
 		case dto.MetricType_COUNTER:
-			valType = prometheus.CounterValue
-			val = metric.GetCounter().GetValue()
-
+			constMetric, err = prometheus.NewConstMetric(desc, prometheus.CounterValue, metric.GetCounter().GetValue(), values...)
 		case dto.MetricType_GAUGE:
-			valType = prometheus.GaugeValue
-			val = metric.GetGauge().GetValue()
-
+			constMetric, err = prometheus.NewConstMetric(desc, prometheus.GaugeValue, metric.GetGauge().GetValue(), values...)
 		case dto.MetricType_UNTYPED:
-			valType = prometheus.UntypedValue
-			val = metric.GetUntyped().GetValue()
-
+			constMetric, err = prometheus.NewConstMetric(desc, prometheus.UntypedValue, metric.GetUntyped().GetValue(), values...)
 		case dto.MetricType_SUMMARY:
 			quantiles := map[float64]float64{}
 			for _, q := range metric.GetSummary().GetQuantile() {
 				quantiles[q.GetQuantile()] = q.GetValue()
 			}
 
-			ch <- prometheus.MustNewConstSummary(
-				prometheus.NewDesc(
-					metricFamily.GetName(),
-					metricFamily.GetHelp(),
-					names, nil,
-				),
+			constMetric, err = prometheus.NewConstSummary(
+				desc,
 				metric.GetSummary().GetSampleCount(),
 				metric.GetSummary().GetSampleSum(),
 				quantiles, values...,
@@ -235,33 +228,24 @@ func (c *Collector) convertMetricFamily(logger *slog.Logger, metricFamily *dto.M
 				buckets[b.GetUpperBound()] = b.GetCumulativeCount()
 			}
 
-			ch <- prometheus.MustNewConstHistogram(
-				prometheus.NewDesc(
-					metricFamily.GetName(),
-					metricFamily.GetHelp(),
-					names, nil,
-				),
+			constMetric, err = prometheus.NewConstHistogram(
+				desc,
 				metric.GetHistogram().GetSampleCount(),
 				metric.GetHistogram().GetSampleSum(),
 				buckets, values...,
 			)
 		default:
-			logger.Error("unknown metric type for file")
-
-			continue
+			err = fmt.Errorf("unknown metric type %s", metricFamily.GetType())
 		}
 
-		if metricType == dto.MetricType_GAUGE || metricType == dto.MetricType_COUNTER || metricType == dto.MetricType_UNTYPED {
-			ch <- prometheus.MustNewConstMetric(
-				prometheus.NewDesc(
-					metricFamily.GetName(),
-					metricFamily.GetHelp(),
-					names, nil,
-				),
-				valType, val, values...,
-			)
+		if err != nil {
+			return nil, err
 		}
+
+		metrics = append(metrics, constMetric)
 	}
+
+	return metrics, nil
 }
 
 func (c *Collector) exportMTimes(modTimes map[string]time.Time, ch chan<- prometheus.Metric) {
@@ -284,6 +268,35 @@ func (c *Collector) exportMTimes(modTimes map[string]time.Time, ch chan<- promet
 			ch <- prometheus.MustNewConstMetric(c.modTimeDesc, prometheus.GaugeValue, modTime, filename)
 		}
 	}
+}
+
+// maxSizeReader returns an error as soon as r has more than the remaining bytes. It counts what it reads,
+// because a file can grow after its size was checked.
+type maxSizeReader struct {
+	r         io.Reader
+	remaining int64
+}
+
+func (m *maxSizeReader) Read(p []byte) (int, error) {
+	if m.remaining <= 0 {
+		var probe [1]byte
+
+		n, err := m.r.Read(probe[:])
+		if n > 0 {
+			return 0, fmt.Errorf("file is larger than %d bytes", maxFileSize)
+		}
+
+		return 0, err
+	}
+
+	if int64(len(p)) > m.remaining {
+		p = p[:m.remaining]
+	}
+
+	n, err := m.r.Read(p)
+	m.remaining -= int64(n)
+
+	return n, err
 }
 
 type carriageReturnFilteringReader struct {
@@ -315,7 +328,7 @@ func (cr carriageReturnFilteringReader) Read(p []byte) (int, error) {
 func (c *Collector) Collect(ch chan<- prometheus.Metric, _ time.Duration) error {
 	mTimes := map[string]time.Time{}
 
-	var metricFamilies []*dto.MetricFamily
+	var metrics []prometheus.Metric
 
 	seriesFiles := make(map[string]string)
 
@@ -354,31 +367,41 @@ func (c *Collector) Collect(ch chan<- prometheus.Metric, _ time.Duration) error 
 				return nil
 			}
 
-			fileHasDuplicates := false
+			fileHasErrors := false
 
 			for _, family := range families_array {
-				metrics := family.GetMetric()[:0]
+				uniqueMetrics := family.GetMetric()[:0]
+
 				for _, metric := range family.GetMetric() {
-					key := seriesKey(family.GetName(), metric.GetLabel())
-					if previousFile, exists := seriesFiles[key]; exists {
+					if previousFile, exists := seriesFiles[seriesKey(family.GetName(), metric.GetLabel())]; exists {
 						errs = append(errs, fmt.Errorf("duplicate metric %q with labels %v in %q and %q", family.GetName(), metric.GetLabel(), previousFile, path))
-						fileHasDuplicates = true
+						fileHasErrors = true
 
 						continue
 					}
 
-					seriesFiles[key] = path
-
-					metrics = append(metrics, metric)
+					uniqueMetrics = append(uniqueMetrics, metric)
 				}
 
-				family.Metric = metrics
-				if len(metrics) != 0 {
-					metricFamilies = append(metricFamilies, family)
+				family.Metric = uniqueMetrics
+
+				familyMetrics, err := convertMetricFamily(family)
+				if err != nil {
+					errs = append(errs, fmt.Errorf("error converting metric %q in %q: %w", family.GetName(), path, err))
+					fileHasErrors = true
+
+					continue
 				}
+
+				// Only exported series count as duplicates, so a skipped family does not block another file.
+				for _, metric := range uniqueMetrics {
+					seriesFiles[seriesKey(family.GetName(), metric.GetLabel())] = path
+				}
+
+				metrics = append(metrics, familyMetrics...)
 			}
 
-			if !fileHasDuplicates {
+			if !fileHasErrors {
 				mTimes[fileInfo.Name()] = fileInfo.ModTime()
 			}
 
@@ -391,8 +414,8 @@ func (c *Collector) Collect(ch chan<- prometheus.Metric, _ time.Duration) error 
 
 	c.exportMTimes(mTimes, ch)
 
-	for _, mf := range metricFamilies {
-		c.convertMetricFamily(c.logger, mf, ch)
+	for _, metric := range metrics {
+		ch <- metric
 	}
 
 	return errors.Join(errs...)
@@ -412,14 +435,12 @@ func scrapeFile(path string, logger *slog.Logger) ([]*dto.MetricFamily, error) {
 		}
 	}()
 
-	parser := expfmt.NewTextParser(model.UTF8Validation)
-
-	r := bufio.NewReader(carriageReturnFilteringReader{r: file})
+	r := bufio.NewReader(carriageReturnFilteringReader{r: &maxSizeReader{r: file, remaining: maxFileSize}})
 	if err := skipUTF8BOM(r); err != nil {
 		return nil, err
 	}
 
-	parsedFamilies, err := parser.TextToMetricFamilies(r)
+	parsedFamilies, err := parseMetricFamilies(r)
 	if err != nil {
 		return nil, err
 	}
@@ -448,6 +469,20 @@ func scrapeFile(path string, logger *slog.Logger) ([]*dto.MetricFamily, error) {
 	}
 
 	return families_array, nil
+}
+
+// parseMetricFamilies parses the text format. The parser panics on some malformed input, which must not stop
+// the collection of the other files.
+func parseMetricFamilies(r io.Reader) (_ map[string]*dto.MetricFamily, err error) {
+	defer func() {
+		if p := recover(); p != nil {
+			err = fmt.Errorf("panic while parsing: %v", p)
+		}
+	}()
+
+	parser := expfmt.NewTextParser(model.UTF8Validation)
+
+	return parser.TextToMetricFamilies(r)
 }
 
 func getDefaultPath() string {

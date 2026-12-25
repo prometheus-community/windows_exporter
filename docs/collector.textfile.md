@@ -22,6 +22,9 @@ Required: No
 > **Note:**
 > - If there are duplicated filenames among the directories, only the first one found will be read. For any other files with the same name, the `windows_exporter_collector_success{collector="textfile"}` metric will be 0 and an error message will be logged.
 > - Only files with the extension `.prom` are read. The `.prom` file must end with an empty line feed to work properly.
+> - Files larger than 32 MiB are not read.
+> - A metric with an invalid label name, such as one that starts with two underscores, or with an unsupported type, such as `gaugehistogram`, is skipped with all its series. Other metrics of the same file are still exposed, but its `windows_textfile_mtime_seconds` is not.
+> - In both cases, `windows_exporter_collector_success{collector="textfile"}` is 0 and the logged error names the file.
 
 
 
