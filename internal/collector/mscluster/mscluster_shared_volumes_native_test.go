@@ -7,11 +7,14 @@
 package mscluster
 
 import (
+	"context"
 	"errors"
 	"log/slog"
 	"maps"
 	"strings"
+	"sync"
 	"testing"
+	"testing/synctest"
 	"time"
 
 	"github.com/prometheus-community/windows_exporter/internal/headers/clusapi"
@@ -74,7 +77,9 @@ func gatherSharedVolumes(t *testing.T, partitions []clusapi.Partition, inputErr 
 	c.buildSharedVolumesDescriptors()
 
 	return gatherPublished(t, func(ch chan<- prometheus.Metric) error {
-		return c.publishSharedVolumes(ch, partitions, clusapi.SharedVolumeStates{}, inputErr)
+		c.publishSharedVolumeCapacity(ch, partitions)
+
+		return inputErr
 	})
 }
 
@@ -189,9 +194,7 @@ func BenchmarkSharedVolumesPublication(b *testing.B) {
 	b.ReportAllocs()
 
 	for b.Loop() {
-		if err := c.publishSharedVolumes(ch, partitions, clusapi.SharedVolumeStates{}, nil); err != nil {
-			b.Fatal(err)
-		}
+		c.publishSharedVolumeCapacity(ch, partitions)
 
 		for range 3 {
 			<-ch
@@ -215,7 +218,10 @@ func TestSharedVolumesStateMetrics(t *testing.T) {
 	}
 
 	families, err := gatherPublished(t, func(ch chan<- prometheus.Metric) error {
-		return c.publishSharedVolumes(ch, partitions, states, nil)
+		c.publishSharedVolumeCapacity(ch, partitions)
+		c.publishSharedVolumeStates(ch, partitions, states)
+
+		return nil
 	})
 	if err != nil {
 		t.Fatal(err)
@@ -282,7 +288,10 @@ func TestSharedVolumesStatesAccessDenied(t *testing.T) {
 
 	for range 2 {
 		families, err := gatherPublished(t, func(ch chan<- prometheus.Metric) error {
-			return c.publishSharedVolumes(ch, partitions, states, nil)
+			c.publishSharedVolumeCapacity(ch, partitions)
+			c.publishSharedVolumeStates(ch, partitions, states)
+
+			return nil
 		})
 		if err != nil {
 			t.Fatalf("a denied state query must not fail the scrape: %v", err)
@@ -342,4 +351,56 @@ func TestSharedVolumesStateTimeoutKeepsCapacity(t *testing.T) {
 	if _, ok := families["windows_mscluster_shared_volumes_total_bytes"]; !ok {
 		t.Error("total_bytes is missing after a hanging state query")
 	}
+}
+
+// The scrape stops forwarding metrics at its deadline, before the state query
+// times out, so capacity has to be sent while the state query still runs.
+func TestSharedVolumesCapacityPrecedesStateQuery(t *testing.T) {
+	synctest.Test(t, func(t *testing.T) {
+		release := make(chan struct{})
+		releaseStates := sync.OnceFunc(func() { close(release) })
+
+		defer releaseStates()
+
+		source := &partitionFixtureSource{
+			partitions:    []clusapi.Partition{partitionFixture()},
+			states:        clusapi.SharedVolumeStates{States: []clusapi.SharedVolumeState{{NodeName: "NODE1", State: clusapi.SharedVolumeStateActive}}},
+			statesRelease: release,
+		}
+		c := New(&Config{CollectorsEnabled: []string{subCollectorSharedVolumes}})
+		c.sharedVolumesSource = source
+		c.buildSharedVolumesDescriptors()
+
+		ch := make(chan prometheus.Metric, 100)
+		done := make(chan error, 1)
+
+		go func() { done <- c.collectSharedVolumes(ch, time.Second) }()
+
+		// Waits until the state query blocks. The clock stands still until then, so
+		// nothing has timed out yet.
+		synctest.Wait()
+
+		if len(ch) != 3 {
+			t.Fatalf("%d metrics published before the state query returned, want 3", len(ch))
+		}
+
+		for _, name := range []string{"info", "total_bytes", "free_bytes"} {
+			metric := <-ch
+			if want := "windows_mscluster_shared_volumes_" + name; !strings.Contains(metric.Desc().String(), `"`+want+`"`) {
+				t.Fatalf("got %s, want %s", metric.Desc(), want)
+			}
+		}
+
+		if err := <-done; !errors.Is(err, context.DeadlineExceeded) {
+			t.Fatalf("a hanging state query must be reported as timeout: %v", err)
+		}
+
+		// The late result of the state query must not be published.
+		releaseStates()
+		synctest.Wait()
+
+		if len(ch) != 0 {
+			t.Fatalf("%d metrics published after the timeout", len(ch))
+		}
+	})
 }
