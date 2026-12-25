@@ -294,6 +294,12 @@ In addition, the collector exposes the following metrics for each configured obj
 | `windows_performancecounter_collector_success` | Whether a performancecounter child collector was successful. | gauge | `collector` |
 | `windows_performancecounter_collector_duration_seconds` | Duration of an performancecounter child collection. | gauge | `collector` |
 
+An object or counter that does not exist on the host, for example because its role is not installed, does not affect the
+other objects. The exporter logs a warning at startup, reports `windows_performancecounter_collector_success` 0 for that
+object on every scrape and `windows_exporter_collector_success{collector="performancecounter"}` 0 for the collector. If
+none of the configured objects exists, the collector is not started. The exporter looks for the objects only at startup,
+so restart it after you install the role. An invalid configuration still prevents the start.
+
 The `collector` label contains the configured object `name`.
 
 # Examples

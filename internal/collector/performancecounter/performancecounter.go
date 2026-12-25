@@ -128,7 +128,11 @@ func (c *Collector) Build(logger *slog.Logger, _ *mi.Session) error {
 	c.objects = make([]Object, 0, len(c.config.Objects))
 	names := make([]string, 0, len(c.config.Objects))
 
-	var errs []error
+	var (
+		errs []error
+		// unavailable holds the errors of objects that Windows doesn't provide.
+		unavailable []error
+	)
 
 	for i, object := range c.config.Objects {
 		if object.Name == "" {
@@ -220,9 +224,16 @@ func (c *Collector) Build(logger *slog.Logger, _ *mi.Session) error {
 
 		collector, err := pdh.NewDynamicCollector(c.logger, object.Type, object.Object, object.Instances, counterNames)
 		if err != nil {
-			errs = append(errs, fmt.Errorf("failed collector for %s: %w", object.Name, err))
+			err = fmt.Errorf("failed collector for %s: %w", object.Name, err)
+
+			if unavailableObject(err) {
+				unavailable = append(unavailable, err)
+			} else {
+				errs = append(errs, err)
+			}
 		}
 
+		// Without a collector, the object reports a failure on every scrape.
 		object.collector = collector
 
 		c.objects = append(c.objects, object)
@@ -241,7 +252,35 @@ func (c *Collector) Build(logger *slog.Logger, _ *mi.Session) error {
 		nil,
 	)
 
-	return errors.Join(errs...)
+	// An unavailable object must not disable the other objects: a collector
+	// whose Build fails is never collected.
+	if len(errs) == 0 && len(unavailable) < len(c.objects) {
+		for _, err := range unavailable {
+			c.logger.Warn("performance counter object is not available, restart the exporter once it exists",
+				slog.Any("err", err),
+			)
+		}
+
+		return nil
+	}
+
+	return errors.Join(append(errs, unavailable...)...)
+}
+
+// unavailableObject reports whether every cause of err is an object or counter
+// that Windows doesn't provide, for example because a role is not installed.
+func unavailableObject(err error) bool {
+	if joined, ok := err.(interface{ Unwrap() []error }); ok {
+		causes := joined.Unwrap()
+
+		return len(causes) != 0 && !slices.ContainsFunc(causes, func(cause error) bool { return !unavailableObject(cause) })
+	}
+
+	if wrapped := errors.Unwrap(err); wrapped != nil {
+		return unavailableObject(wrapped)
+	}
+
+	return errors.Is(err, pdh.NewPdhError(pdh.CstatusNoObject)) || errors.Is(err, pdh.NewPdhError(pdh.CstatusNoCounter))
 }
 
 // Collect sends the metric values for each metric
