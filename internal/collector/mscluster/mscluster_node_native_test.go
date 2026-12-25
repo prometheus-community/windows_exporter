@@ -12,6 +12,7 @@ import (
 	"log/slog"
 	"maps"
 	"slices"
+	"strings"
 	"testing"
 	"time"
 
@@ -174,6 +175,67 @@ func TestNodeNamesFeedOwnerMetrics(t *testing.T) {
 		if metric.GetGauge().GetValue() != want {
 			t.Fatalf("owner %v = %v", metricLabels(metric), metric.GetGauge().GetValue())
 		}
+	}
+}
+
+// The owner_node series need the node names even if the node sub-collector is
+// disabled. Its own metrics stay disabled.
+func TestOwnerMetricsWithoutNodeCollector(t *testing.T) {
+	names := &objectFixtureSource{objects: []clusapi.Object{{Name: "nodeA"}, {Name: "nodeB"}}}
+	c := New(&Config{CollectorsEnabled: []string{subCollectorResource, subCollectorResourceGroup}})
+	c.nodeSource = names
+	c.resourceSource = &resourceFixtureSource{resources: []clusapi.Resource{resourceFixture()}}
+	c.resourceGroupSource = &objectFixtureSource{objects: []clusapi.Object{resourceGroupFixture()}}
+	c.buildResourceDescriptors()
+	c.buildResourceGroupDescriptors()
+
+	families, err := gatherPublished(t, func(ch chan<- prometheus.Metric) error {
+		return c.Collect(ch, time.Minute)
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	for _, name := range []string{"windows_mscluster_resource_owner_node", "windows_mscluster_resourcegroup_owner_node"} {
+		owners := map[string]float64{}
+		for _, metric := range families[name].GetMetric() {
+			owners[metricLabels(metric)["node"]] = metric.GetGauge().GetValue()
+		}
+
+		if !maps.Equal(owners, map[string]float64{"nodeA": 0, "nodeB": 1}) {
+			t.Errorf("%s = %v", name, owners)
+		}
+	}
+
+	for name := range families {
+		if strings.HasPrefix(name, "windows_mscluster_node_") {
+			t.Errorf("published %s of the disabled node collector", name)
+		}
+	}
+
+	if err := c.Close(); err != nil || names.closeCount != 1 {
+		t.Fatalf("node source close count = %d, err = %v", names.closeCount, err)
+	}
+}
+
+// Failing to read the node names must be reported, and must not hide the
+// other metrics of the groups.
+func TestOwnerMetricsNodeNamesFailure(t *testing.T) {
+	cause := errors.New("enumeration failed")
+	c := New(&Config{CollectorsEnabled: []string{subCollectorResourceGroup}})
+	c.nodeSource = &objectFixtureSource{err: cause}
+	c.resourceGroupSource = &objectFixtureSource{objects: []clusapi.Object{resourceGroupFixture()}}
+	c.buildResourceGroupDescriptors()
+
+	families, err := gatherPublished(t, func(ch chan<- prometheus.Metric) error {
+		return c.Collect(ch, time.Minute)
+	})
+	if !errors.Is(err, cause) {
+		t.Fatalf("lost cause: %v", err)
+	}
+
+	if _, ok := families["windows_mscluster_resourcegroup_state"]; !ok {
+		t.Error("group state is missing")
 	}
 }
 

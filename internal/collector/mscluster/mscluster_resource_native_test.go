@@ -222,6 +222,7 @@ func TestResourceCloseWaitsForCollection(t *testing.T) {
 	source := &resourceFixtureSource{resources: []clusapi.Resource{resourceFixture()}, started: make(chan struct{}), release: make(chan struct{})}
 	c := New(&Config{CollectorsEnabled: []string{subCollectorResource}})
 	c.resourceSource = source
+	c.nodeSource = &objectFixtureSource{}
 	c.buildResourceDescriptors()
 
 	collectDone := make(chan error, 1)

@@ -7,8 +7,10 @@
 package clusapi
 
 import (
+	"context"
 	"errors"
 	"fmt"
+	"slices"
 	"sync"
 	"testing"
 	"time"
@@ -160,6 +162,25 @@ func TestClusterBusyAndCloseWhileRunning(t *testing.T) {
 
 	if _, err := c.Resources(time.Time{}); err == nil || errors.Is(err, ErrBusy) {
 		t.Fatalf("closed cluster: %v", err)
+	}
+}
+
+// NodeNames only enumerates: it opens no node and keeps the handle.
+func TestClusterNodeNames(t *testing.T) {
+	fake := &fakeAPI{names: []string{"node1", "node2"}}
+	c := &Cluster{api: fake.api()}
+
+	names, err := c.NodeNames(time.Time{})
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	if !slices.Equal(names, fake.names) || fake.opens != 1 || len(fake.closes) != 0 {
+		t.Fatalf("names = %v, opens = %d, closes = %v", names, fake.opens, fake.closes)
+	}
+
+	if _, err := c.NodeNames(time.Now().Add(-time.Second)); !errors.Is(err, context.DeadlineExceeded) {
+		t.Fatalf("expired deadline: %v", err)
 	}
 }
 
