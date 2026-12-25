@@ -67,6 +67,20 @@ func TestInvalidFamilyIsNoDuplicate(t *testing.T) {
 	}, values)
 }
 
+func TestParserPanicPreservesOtherFiles(t *testing.T) {
+	t.Parallel()
+
+	values, err := collectFiles(t, map[string]string{
+		"a.prom": "# TYPE s summary\n# HELP g x\n{\"s\",a=\"b\"} 1\n",
+		"b.prom": "other_file 3\n",
+	})
+	require.ErrorContains(t, err, "a.prom")
+	require.Equal(t, map[string]float64{
+		"other_file":                            3,
+		"windows_textfile_mtime_seconds/b.prom": 1,
+	}, values)
+}
+
 func TestTooLargeFilePreservesOtherFiles(t *testing.T) {
 	t.Parallel()
 

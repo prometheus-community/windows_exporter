@@ -435,14 +435,12 @@ func scrapeFile(path string, logger *slog.Logger) ([]*dto.MetricFamily, error) {
 		}
 	}()
 
-	parser := expfmt.NewTextParser(model.UTF8Validation)
-
 	r := bufio.NewReader(carriageReturnFilteringReader{r: &maxSizeReader{r: file, remaining: maxFileSize}})
 	if err := skipUTF8BOM(r); err != nil {
 		return nil, err
 	}
 
-	parsedFamilies, err := parser.TextToMetricFamilies(r)
+	parsedFamilies, err := parseMetricFamilies(r)
 	if err != nil {
 		return nil, err
 	}
@@ -471,6 +469,20 @@ func scrapeFile(path string, logger *slog.Logger) ([]*dto.MetricFamily, error) {
 	}
 
 	return families_array, nil
+}
+
+// parseMetricFamilies parses the text format. The parser panics on some malformed input, which must not stop
+// the collection of the other files.
+func parseMetricFamilies(r io.Reader) (_ map[string]*dto.MetricFamily, err error) {
+	defer func() {
+		if p := recover(); p != nil {
+			err = fmt.Errorf("panic while parsing: %v", p)
+		}
+	}()
+
+	parser := expfmt.NewTextParser(model.UTF8Validation)
+
+	return parser.TextToMetricFamilies(r)
 }
 
 func getDefaultPath() string {
