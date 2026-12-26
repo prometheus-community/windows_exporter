@@ -1,4 +1,5 @@
 // Checks the PromQL the Hyper-V helpers build. Run with jsonnet tests/hyperv.test.jsonnet.
+// hyperv_queries.test.yaml evaluates the expressions that identify VMs.
 local h = import '../lib/hyperv.libsonnet';
 local config = (import '../config.libsonnet')._config;
 
@@ -7,6 +8,31 @@ local eq(name, got, want) =
   true;
 
 std.all([
+  eq(
+    'runningVms',
+    h.runningVms('job="a"'),
+    'count(max by (vm_id) (windows_hyperv_vm_processors{job="a"}))'
+  ),
+  eq(
+    'runningVmsPerHost',
+    h.runningVmsPerHost('job="a"'),
+    'count by (instance) (max by (instance, vm_id) (windows_hyperv_vm_processors{job="a"}))'
+  ),
+  eq(
+    'vmsWithSameName',
+    h.vmsWithSameName('job="a"', 'vm_id="b"'),
+    'max(count by (instance, vm) (windows_hyperv_vm_processors{job="a"}) and on (instance, vm) windows_hyperv_vm_processors{vm_id="b"})'
+  ),
+  eq(
+    'ofVm',
+    h.ofVm('x', 'job="a"', 'vm_id="b"'),
+    '(x and on (instance, vm) windows_hyperv_vm_processors{vm_id="b"} and on (instance, vm) (count by (instance, vm) (windows_hyperv_vm_processors{job="a"}) == 1))'
+  ),
+  eq(
+    'cpuPerVm',
+    h.cpuPerVm('job="a"'),
+    'sum by (vm) (rate(windows_hyperv_hypervisor_virtual_processor_run_time_seconds_total{job="a"}[$__rate_interval])) / count by (vm) (windows_hyperv_hypervisor_virtual_processor_run_time_seconds_total{job="a"})'
+  ),
   eq(
     'vhdVm',
     h.vhdVm('job=~"$job", vm="$vm"'),

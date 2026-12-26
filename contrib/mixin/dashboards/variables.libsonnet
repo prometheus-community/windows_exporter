@@ -13,14 +13,17 @@ local common = query.withKind()
                + query.spec.withRegex('')
                + query.spec.withSkipUrlSync(false)
                + query.spec.withSort('alphabeticalAsc');
-local new(name, definition) = common
-                              + query.spec.withName(name)
-                              + query.spec.withDefinition(definition)
-                              + query.spec.withQuery(b.dataQuery({
-                                qryType: 1,
-                                query: definition,
-                                refId: 'PrometheusVariableQueryEditor-VariableQuery',
-                              }));
+// Query types of the Prometheus variable editor.
+local labelValues = 1;
+local queryResult = 3;
+local new(name, definition, qryType=labelValues) = common
+                                                   + query.spec.withName(name)
+                                                   + query.spec.withDefinition(definition)
+                                                   + query.spec.withQuery(b.dataQuery({
+                                                     qryType: qryType,
+                                                     query: definition,
+                                                     refId: 'PrometheusVariableQueryEditor-VariableQuery',
+                                                   }));
 
 local all = query.spec.withCurrent({
               text: [
@@ -47,7 +50,10 @@ local cluster = [
   + query.spec.withLabel('Cluster hosts'),
   new('instance', 'label_values(windows_mscluster_cluster_quorum_type_value{job=~"$job", cluster="$cluster"}, instance)')
   + query.spec.withLabel('Host'),
-  new('vm', 'label_values(windows_hyperv_vm_processors{job=~"$job", instance=~"$cluster_instance"}, vm)')
+  // The value is the GUID of the VM, because names are not unique in a cluster.
+  // The list shows the name with the first block of the GUID.
+  new('vm', 'query_result(label_join(label_replace(max by (vm, vm_id) (windows_hyperv_vm_processors{job=~"$job", instance=~"$cluster_instance"}), "short_id", "($1)", "vm_id", "([^-]*).*"), "display", " ", "vm", "short_id"))', queryResult)
+  + query.spec.withRegex('/display="(?<text>[^"]+)".*vm_id="(?<value>[^"]+)"/')
   + query.spec.withLabel('VM'),
 ];
 

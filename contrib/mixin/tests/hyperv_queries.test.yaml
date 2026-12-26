@@ -1,0 +1,131 @@
+# Evaluates the queries that identify VMs. hyperv.test.jsonnet checks that the
+# helpers in lib/ build these expressions.
+evaluation_interval: 1m
+
+tests:
+  - name: VMs with the same name on two hosts stay apart
+    interval: 1m
+    input_series:
+      - series: 'windows_hyperv_vm_processors{job="a", instance="h1:9182", vm="Web", vm_id="11111111-0000-0000-0000-000000000001"}'
+        values: '4x10'
+      - series: 'windows_hyperv_vm_processors{job="a", instance="h2:9182", vm="Web", vm_id="22222222-0000-0000-0000-000000000002"}'
+        values: '4x10'
+      - series: 'windows_hyperv_hypervisor_virtual_processor_run_time_seconds_total{job="a", instance="h1:9182", vm="Web", core="0"}'
+        values: '0+180x10'
+      - series: 'windows_hyperv_hypervisor_virtual_processor_run_time_seconds_total{job="a", instance="h2:9182", vm="Web", core="0"}'
+        values: '0+60x10'
+    promql_expr_test:
+      - expr: 'count(max by (vm_id) (windows_hyperv_vm_processors{job="a"}))'
+        eval_time: 10m
+        exp_samples:
+          - {labels: '{}', value: 2}
+      - expr: 'count by (instance) (max by (instance, vm_id) (windows_hyperv_vm_processors{job="a"}))'
+        eval_time: 10m
+        exp_samples:
+          - {labels: '{instance="h1:9182"}', value: 1}
+          - {labels: '{instance="h2:9182"}', value: 1}
+      - expr: 'sum((rate(windows_hyperv_hypervisor_virtual_processor_run_time_seconds_total{job="a"}[5m]) and on (instance, vm) windows_hyperv_vm_processors{job="a", vm_id="11111111-0000-0000-0000-000000000001"} and on (instance, vm) (count by (instance, vm) (windows_hyperv_vm_processors{job="a"}) == 1))) / max(windows_hyperv_vm_processors{job="a", vm_id="11111111-0000-0000-0000-000000000001"})'
+        eval_time: 10m
+        exp_samples:
+          - {labels: '{}', value: 0.75}
+      - expr: 'sum((rate(windows_hyperv_hypervisor_virtual_processor_run_time_seconds_total{job="a"}[5m]) and on (instance, vm) windows_hyperv_vm_processors{job="a", vm_id="22222222-0000-0000-0000-000000000002"} and on (instance, vm) (count by (instance, vm) (windows_hyperv_vm_processors{job="a"}) == 1))) / max(windows_hyperv_vm_processors{job="a", vm_id="22222222-0000-0000-0000-000000000002"})'
+        eval_time: 10m
+        exp_samples:
+          - {labels: '{}', value: 0.25}
+      - expr: 'max(count by (instance, vm) (windows_hyperv_vm_processors{job="a"}) and on (instance, vm) windows_hyperv_vm_processors{job="a", vm_id="11111111-0000-0000-0000-000000000001"})'
+        eval_time: 10m
+        exp_samples:
+          - {labels: '{}', value: 1}
+
+  - name: VMs with the same name on one host are counted, and their counters are not assigned to either
+    interval: 1m
+    input_series:
+      - series: 'windows_hyperv_vm_processors{job="a", instance="h1:9182", vm="Web", vm_id="11111111-0000-0000-0000-000000000001"}'
+        values: '4x10'
+      - series: 'windows_hyperv_vm_processors{job="a", instance="h1:9182", vm="Web", vm_id="22222222-0000-0000-0000-000000000002"}'
+        values: '4x10'
+      - series: 'windows_hyperv_vm_processors{job="a", instance="h1:9182", vm="DB", vm_id="33333333-0000-0000-0000-000000000003"}'
+        values: '4x10'
+      - series: 'windows_hyperv_hypervisor_virtual_processor_run_time_seconds_total{job="a", instance="h1:9182", vm="Web", core="0"}'
+        values: '0+180x10'
+      - series: 'windows_hyperv_hypervisor_virtual_processor_run_time_seconds_total{job="a", instance="h1:9182", vm="Web#1", core="0"}'
+        values: '0+60x10'
+      - series: 'windows_hyperv_hypervisor_virtual_processor_run_time_seconds_total{job="a", instance="h1:9182", vm="DB", core="0"}'
+        values: '0+120x10'
+    promql_expr_test:
+      - expr: 'count(max by (vm_id) (windows_hyperv_vm_processors{job="a"}))'
+        eval_time: 10m
+        exp_samples:
+          - {labels: '{}', value: 3}
+      - expr: 'count by (instance) (max by (instance, vm_id) (windows_hyperv_vm_processors{job="a"}))'
+        eval_time: 10m
+        exp_samples:
+          - {labels: '{instance="h1:9182"}', value: 3}
+      - expr: 'sum((rate(windows_hyperv_hypervisor_virtual_processor_run_time_seconds_total{job="a"}[5m]) and on (instance, vm) windows_hyperv_vm_processors{job="a", vm_id="11111111-0000-0000-0000-000000000001"} and on (instance, vm) (count by (instance, vm) (windows_hyperv_vm_processors{job="a"}) == 1))) / max(windows_hyperv_vm_processors{job="a", vm_id="11111111-0000-0000-0000-000000000001"})'
+        eval_time: 10m
+        exp_samples: []
+      - expr: 'sum((rate(windows_hyperv_hypervisor_virtual_processor_run_time_seconds_total{job="a"}[5m]) and on (instance, vm) windows_hyperv_vm_processors{job="a", vm_id="22222222-0000-0000-0000-000000000002"} and on (instance, vm) (count by (instance, vm) (windows_hyperv_vm_processors{job="a"}) == 1))) / max(windows_hyperv_vm_processors{job="a", vm_id="22222222-0000-0000-0000-000000000002"})'
+        eval_time: 10m
+        exp_samples: []
+      - expr: 'sum((rate(windows_hyperv_hypervisor_virtual_processor_run_time_seconds_total{job="a"}[5m]) and on (instance, vm) windows_hyperv_vm_processors{job="a", vm_id="33333333-0000-0000-0000-000000000003"} and on (instance, vm) (count by (instance, vm) (windows_hyperv_vm_processors{job="a"}) == 1))) / max(windows_hyperv_vm_processors{job="a", vm_id="33333333-0000-0000-0000-000000000003"})'
+        eval_time: 10m
+        exp_samples:
+          - {labels: '{}', value: 0.5}
+      - expr: 'max(count by (instance, vm) (windows_hyperv_vm_processors{job="a"}) and on (instance, vm) windows_hyperv_vm_processors{job="a", vm_id="11111111-0000-0000-0000-000000000001"})'
+        eval_time: 10m
+        exp_samples:
+          - {labels: '{}', value: 2}
+      - expr: 'max(count by (instance, vm) (windows_hyperv_vm_processors{job="a"}) and on (instance, vm) windows_hyperv_vm_processors{job="a", vm_id="33333333-0000-0000-0000-000000000003"})'
+        eval_time: 10m
+        exp_samples:
+          - {labels: '{}', value: 1}
+
+  - name: A VM that both hosts report during a live migration counts once
+    interval: 1m
+    input_series:
+      - series: 'windows_hyperv_vm_processors{job="a", instance="h1:9182", vm="Web", vm_id="11111111-0000-0000-0000-000000000001"}'
+        values: '4x10'
+      - series: 'windows_hyperv_vm_processors{job="a", instance="h2:9182", vm="Web", vm_id="11111111-0000-0000-0000-000000000001"}'
+        values: '4x10'
+      - series: 'windows_hyperv_hypervisor_virtual_processor_run_time_seconds_total{job="a", instance="h1:9182", vm="Web", core="0"}'
+        values: '0+120x10'
+      - series: 'windows_hyperv_hypervisor_virtual_processor_run_time_seconds_total{job="a", instance="h2:9182", vm="Web", core="0"}'
+        values: '0+0x10'
+    promql_expr_test:
+      - expr: 'count(max by (vm_id) (windows_hyperv_vm_processors{job="a"}))'
+        eval_time: 10m
+        exp_samples:
+          - {labels: '{}', value: 1}
+      - expr: 'count by (instance) (max by (instance, vm_id) (windows_hyperv_vm_processors{job="a"}))'
+        eval_time: 10m
+        exp_samples:
+          - {labels: '{instance="h1:9182"}', value: 1}
+          - {labels: '{instance="h2:9182"}', value: 1}
+      - expr: 'sum((rate(windows_hyperv_hypervisor_virtual_processor_run_time_seconds_total{job="a"}[5m]) and on (instance, vm) windows_hyperv_vm_processors{job="a", vm_id="11111111-0000-0000-0000-000000000001"} and on (instance, vm) (count by (instance, vm) (windows_hyperv_vm_processors{job="a"}) == 1))) / max(windows_hyperv_vm_processors{job="a", vm_id="11111111-0000-0000-0000-000000000001"})'
+        eval_time: 10m
+        exp_samples:
+          - {labels: '{}', value: 0.5}
+      - expr: 'max(count by (instance, vm) (windows_hyperv_vm_processors{job="a"}) and on (instance, vm) windows_hyperv_vm_processors{job="a", vm_id="11111111-0000-0000-0000-000000000001"})'
+        eval_time: 10m
+        exp_samples:
+          - {labels: '{}', value: 1}
+
+  - name: The CPU usage per VM of a host uses the virtual processors of each VM
+    interval: 1m
+    input_series:
+      - series: 'windows_hyperv_vm_processors{instance="h1:9182", vm="Web", vm_id="11111111-0000-0000-0000-000000000001"}'
+        values: '1x10'
+      - series: 'windows_hyperv_vm_processors{instance="h1:9182", vm="Web", vm_id="22222222-0000-0000-0000-000000000002"}'
+        values: '2x10'
+      - series: 'windows_hyperv_hypervisor_virtual_processor_run_time_seconds_total{instance="h1:9182", vm="Web", core="0"}'
+        values: '0+60x10'
+      - series: 'windows_hyperv_hypervisor_virtual_processor_run_time_seconds_total{instance="h1:9182", vm="Web#1", core="0"}'
+        values: '0+30x10'
+      - series: 'windows_hyperv_hypervisor_virtual_processor_run_time_seconds_total{instance="h1:9182", vm="Web#1", core="1"}'
+        values: '0+0x10'
+    promql_expr_test:
+      - expr: 'sum by (vm) (rate(windows_hyperv_hypervisor_virtual_processor_run_time_seconds_total{instance="h1:9182"}[5m])) / count by (vm) (windows_hyperv_hypervisor_virtual_processor_run_time_seconds_total{instance="h1:9182"})'
+        eval_time: 10m
+        exp_samples:
+          - {labels: '{vm="Web"}', value: 1}
+          - {labels: '{vm="Web#1"}', value: 0.25}
