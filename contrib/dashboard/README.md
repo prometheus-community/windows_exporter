@@ -77,7 +77,7 @@ The Hyper-V Cluster dashboard shows the Hyper-V hosts of one failover cluster. I
 the `memory` collector for the memory shares and the `storage_spaces` collector for the Storage Spaces Direct row.
 The **Cluster** variable lists the clusters by the `cluster` label of the mscluster metrics, and the dashboard shows the instances that report that cluster.
 If your scrape configuration sets its own `cluster` target label, Prometheus renames the exporter's label to `exported_cluster` unless `honor_labels` is set; the variable then lists your label values instead.
-**Host** selects the host of the Host tab and **VM** the virtual machine of the VM tab, on whichever node runs it.
+**Host** selects the host of the Host tab and **VM** the virtual machine of the VM tab, on whichever node runs it. VMs are listed by name and the first block of their GUID; links have to pass the full GUID (`var-vm=<vm_id>`).
 
 | Tab      | Content |
 |----------|---------|
