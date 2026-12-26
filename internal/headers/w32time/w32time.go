@@ -14,6 +14,7 @@
 package w32time
 
 import (
+	"encoding/binary"
 	"errors"
 	"fmt"
 	"syscall"
@@ -103,6 +104,10 @@ const (
 type Status struct {
 	LeapIndicator uint32
 	Stratum       uint32
+	// ReferenceID identifies the time source in network byte order: four ASCII
+	// characters for stratum 1, a value derived from the address of the time
+	// server above.
+	ReferenceID [4]byte
 	// PollInterval is the time between two synchronizations.
 	PollInterval   time.Duration
 	RootDelay      time.Duration
@@ -114,6 +119,24 @@ type Status struct {
 	LastSyncResult SyncResult
 	// LastSuccessfulSync is zero when the service has not synchronized yet.
 	LastSuccessfulSync time.Time
+}
+
+// referenceIDLocal is the reference ID of the local CMOS clock.
+//
+//nolint:gochecknoglobals
+var referenceIDLocal = [4]byte{'L', 'O', 'C', 'L'}
+
+// LocalClock reports whether the service runs on the clock of the host instead
+// of a time source. Source tells the same, but Windows localizes that text.
+func (s Status) LocalClock() bool {
+	switch s.Stratum {
+	case 0: // Unspecified: the service has no time source.
+		return true
+	case 1: // Above stratum 1, the same bytes can be an IPv4 address.
+		return s.ReferenceID == referenceIDLocal
+	default:
+		return false
+	}
 }
 
 // QueryStatus returns the status of the local Windows Time service. It needs
@@ -157,6 +180,9 @@ func parseStatus(info *statusInfo) (Status, error) {
 		State:          State(info.ulLcState),
 		LastSyncResult: SyncResult(info.eLastSyncResult),
 	}
+
+	// The field holds the bytes in network order.
+	binary.NativeEndian.PutUint32(status.ReferenceID[:], info.refidSource)
 
 	if info.wszSource != nil {
 		status.Source = windows.UTF16PtrToString(info.wszSource)

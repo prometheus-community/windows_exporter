@@ -153,3 +153,50 @@ func TestPublishConfig(t *testing.T) {
 	samples = gather(t, func(ch chan<- prometheus.Metric) { c.publishConfig(ch, config) })
 	require.ElementsMatch(t, withoutSpecial, samples)
 }
+
+func TestPublishSyncStatusLocalClock(t *testing.T) {
+	t.Parallel()
+
+	c := newTestCollector(t)
+
+	for _, tc := range []struct {
+		name     string
+		status   w32time.Status
+		expected float64
+	}{
+		{
+			name:     "local clock on Windows with another display language",
+			status:   w32time.Status{Stratum: 1, ReferenceID: [4]byte{'L', 'O', 'C', 'L'}, Source: "localized name"},
+			expected: 1,
+		},
+		{
+			name:     "time server",
+			status:   w32time.Status{Stratum: 3, ReferenceID: [4]byte{192, 0, 2, 1}, Source: "dc.example.com"},
+			expected: 0,
+		},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			t.Parallel()
+
+			ch := make(chan prometheus.Metric, 128)
+			c.publishSyncStatus(ch, tc.status)
+			close(ch)
+
+			var values []float64
+
+			for metric := range ch {
+				if metric.Desc() != c.syncLocalClock {
+					continue
+				}
+
+				var m dto.Metric
+				require.NoError(t, metric.Write(&m))
+				require.Empty(t, m.GetLabel())
+
+				values = append(values, m.GetGauge().GetValue())
+			}
+
+			require.Equal(t, []float64{tc.expected}, values)
+		})
+	}
+}

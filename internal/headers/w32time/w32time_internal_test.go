@@ -54,6 +54,7 @@ func TestParseStatus(t *testing.T) {
 	require.Equal(t, Status{
 		LeapIndicator:  0,
 		Stratum:        1,
+		ReferenceID:    [4]byte{'V', 'M', 'T', 'P'},
 		PollInterval:   64 * time.Second,
 		RootDelay:      176500 * time.Nanosecond,
 		RootDispersion: 10000200 * time.Nanosecond,
@@ -63,6 +64,29 @@ func TestParseStatus(t *testing.T) {
 		State:          StateSync,
 		LastSyncResult: SyncResultSuccess,
 	}, status)
+}
+
+func TestStatusLocalClock(t *testing.T) {
+	t.Parallel()
+
+	for _, tc := range []struct {
+		name     string
+		stratum  uint32
+		refID    [4]byte
+		expected bool
+	}{
+		{name: "local clock", stratum: 1, refID: [4]byte{'L', 'O', 'C', 'L'}, expected: true},
+		{name: "no time source", stratum: 0, expected: true},
+		{name: "Hyper-V host", stratum: 1, refID: [4]byte{'V', 'M', 'T', 'P'}},
+		{name: "time server", stratum: 2, refID: [4]byte{192, 0, 2, 1}},
+		{name: "time server 76.79.67.76", stratum: 2, refID: [4]byte{'L', 'O', 'C', 'L'}},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			t.Parallel()
+
+			require.Equal(t, tc.expected, Status{Stratum: tc.stratum, ReferenceID: tc.refID}.LocalClock())
+		})
+	}
 }
 
 func TestParseStatusRejectsShortStructure(t *testing.T) {
