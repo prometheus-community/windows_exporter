@@ -62,20 +62,36 @@ rate(windows_net_bytes_sent_total{instance="localhost"}[2m])
 ```
 
 ## Useful queries
-Get total utilisation of network interface as a percentage
+Get the utilisation of a network interface as a percentage, per direction. A full-duplex link carries its bandwidth in each
+direction at the same time, so do not compare `windows_net_bytes_total` with the bandwidth: 60% received and 60% sent traffic
+would show as 120%. The `> 0` drops interfaces that report no bandwidth.
 ```
-rate(windows_net_bytes_total{instance="localhost", nic="Microsoft Hyper-V Network Adapter _2"}[2m]) / windows_net_current_bandwidth_bytes{instance="localhost", nic="Microsoft Hyper-V Network Adapter _2"} * 100
+rate(windows_net_bytes_received_total{instance="localhost", nic="Microsoft Hyper-V Network Adapter _2"}[2m]) / (windows_net_current_bandwidth_bytes{instance="localhost", nic="Microsoft Hyper-V Network Adapter _2"} > 0) * 100
+rate(windows_net_bytes_sent_total{instance="localhost", nic="Microsoft Hyper-V Network Adapter _2"}[2m]) / (windows_net_current_bandwidth_bytes{instance="localhost", nic="Microsoft Hyper-V Network Adapter _2"} > 0) * 100
+```
+
+## Known limitations
+Windows itself can report a lower value for `windows_net_bytes_received_total` and `windows_net_packets_received_total` than
+before, without a restart. This was seen under load on network adapters that are bound to a Hyper-V virtual switch
+([#2783](https://github.com/prometheus-community/windows_exporter/issues/2783)); `Get-NetAdapterStatistics` shows the same drop.
+Prometheus treats every decrease as a counter reset, so `rate()` and `increase()` then show traffic far above the bandwidth
+of the interface. This query lists the affected interfaces; a restart of Windows counts as a reset too:
+```
+resets(windows_net_bytes_received_total[1h]) > 0
 ```
 
 ## Alerting examples
 **prometheus.rules**
 ```yaml
 - alert: NetInterfaceUsage
-  expr: rate(windows_net_bytes_total[2m]) / windows_net_current_bandwidth_bytes * 100 > 95
+  expr: |
+    (rate(windows_net_bytes_received_total[2m]) / (windows_net_current_bandwidth_bytes > 0) * 100 > 95)
+    or
+    (rate(windows_net_bytes_sent_total[2m]) / (windows_net_current_bandwidth_bytes > 0) * 100 > 95)
   for: 10m
   labels:
     severity: high
   annotations:
     summary: "Network Interface Usage (instance {{ $labels.instance }})"
-    description: "Network traffic usage is greater than 95% for interface {{ $labels.nic }}\n  VALUE = {{ $value }}\n  LABELS: {{ $labels }}"
+    description: "Network traffic usage is greater than 95% in at least one direction for interface {{ $labels.nic }}\n  VALUE = {{ $value }}\n  LABELS: {{ $labels }}"
 ```

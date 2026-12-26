@@ -21,21 +21,32 @@ If given, a disk needs to *not* match the exclude regular expression in order fo
 
 ## Metrics
 
-| Name                                                   | Description                                                                                             | Type    | Labels |
-|--------------------------------------------------------|---------------------------------------------------------------------------------------------------------|---------|--------|
-| windows_physical_disk_requests_queued                  | The number of requests queued to the disk (PhysicalDisk.CurrentDiskQueueLength)                         | Gauge   | disk   |
-| windows_physical_disk_read_bytes_total                 | The number of bytes transferred from the disk during read operations (PhysicalDisk.DiskReadBytesPerSec) | Counter | disk   |
-| windows_physical_disk_reads_total                      | The number of read operations on the disk (PhysicalDisk.DiskReadsPerSec)                                | Counter | disk   |
-| windows_physical_disk_write_bytes_total                | The number of bytes transferred to the disk during write operations (PhysicalDisk.DiskWriteBytesPerSec) | Counter | disk   |
-| windows_physical_disk_writes_total                     | The number of write operations on the disk (PhysicalDisk.DiskWritesPerSec)                              | Counter | disk   |
-| windows_physical_disk_read_seconds_total               | Seconds that the disk was busy servicing read requests (PhysicalDisk.PercentDiskReadTime)               | Counter | disk   |
-| windows_physical_disk_write_seconds_total              | Seconds that the disk was busy servicing write requests (PhysicalDisk.PercentDiskWriteTime)             | Counter | disk   |
-| windows_physical_disk_idle_seconds_total               | Seconds that the disk was idle (PhysicalDisk.PercentIdleTime)                                           | Counter | disk   |
-| windows_physical_disk_split_ios_total                  | The number of I/Os to the disk that were split into multiple I/Os (PhysicalDisk.SplitIOPerSec)          | Counter | disk   |
-| windows_physical_disk_read_latency_seconds_total       | The average time, in seconds, of a read operation from the disk (PhysicalDisk.AvgDiskSecPerRead)        | Counter | disk   |
-| windows_physical_disk_write_latency_seconds_total      | The average time, in seconds, of a write operation to the disk (PhysicalDisk.AvgDiskSecPerWrite)        | Counter | disk   |
-| windows_physical_disk_read_write_latency_seconds_total | The time, in seconds, of the average disk transfer (PhysicalDisk.AvgDiskSecPerTransfer)                 | Counter | disk   |
+| Name                                                   | Description                                                                                                    | Type    | Labels |
+|--------------------------------------------------------|----------------------------------------------------------------------------------------------------------------|---------|--------|
+| windows_physical_disk_requests_queued                  | The number of requests queued to the disk (PhysicalDisk.CurrentDiskQueueLength)                                | Gauge   | disk   |
+| windows_physical_disk_read_bytes_total                 | The number of bytes transferred from the disk during read operations (PhysicalDisk.DiskReadBytesPerSec)        | Counter | disk   |
+| windows_physical_disk_reads_total                      | The number of read operations on the disk (PhysicalDisk.DiskReadsPerSec)                                       | Counter | disk   |
+| windows_physical_disk_write_bytes_total                | The number of bytes transferred to the disk during write operations (PhysicalDisk.DiskWriteBytesPerSec)        | Counter | disk   |
+| windows_physical_disk_writes_total                     | The number of write operations on the disk (PhysicalDisk.DiskWritesPerSec)                                     | Counter | disk   |
+| windows_physical_disk_read_seconds_total               | Seconds that the disk was busy servicing read requests (PhysicalDisk.PercentDiskReadTime)                      | Counter | disk   |
+| windows_physical_disk_write_seconds_total              | Seconds that the disk was busy servicing write requests (PhysicalDisk.PercentDiskWriteTime)                    | Counter | disk   |
+| windows_physical_disk_idle_seconds_total               | Seconds that the disk was idle (PhysicalDisk.PercentIdleTime)                                                  | Counter | disk   |
+| windows_physical_disk_split_ios_total                  | The number of I/Os to the disk that were split into multiple I/Os (PhysicalDisk.SplitIOPerSec)                 | Counter | disk   |
+| windows_physical_disk_read_latency_seconds_total       | Cumulative time, in seconds, of all read operations from the disk (PhysicalDisk.AvgDiskSecPerRead)             | Counter | disk   |
+| windows_physical_disk_write_latency_seconds_total      | Cumulative time, in seconds, of all write operations to the disk (PhysicalDisk.AvgDiskSecPerWrite)             | Counter | disk   |
+| windows_physical_disk_read_write_latency_seconds_total | Cumulative time, in seconds, of all read and write operations on the disk (PhysicalDisk.AvgDiskSecPerTransfer) | Counter | disk   |
 
+
+### Average latency
+The `*_latency_seconds_total` metrics are counters, although their Windows counter names start with `Avg.`: they hold the time
+of all operations since the start of Windows, not the latency of one operation.
+Divide their rate by the rate of the operations for the average latency:
+```
+rate(windows_physical_disk_read_latency_seconds_total[5m]) / (rate(windows_physical_disk_reads_total[5m]) > 0)
+rate(windows_physical_disk_write_latency_seconds_total[5m]) / (rate(windows_physical_disk_writes_total[5m]) > 0)
+rate(windows_physical_disk_read_write_latency_seconds_total[5m]) / ((rate(windows_physical_disk_reads_total[5m]) + rate(windows_physical_disk_writes_total[5m])) > 0)
+```
+The `> 0` drops idle disks, which have no latency.
 
 ### Idle time
 `windows_physical_disk_idle_seconds_total` is the `% Idle Time` counter, converted to seconds: the cumulative idle time of the disk.
