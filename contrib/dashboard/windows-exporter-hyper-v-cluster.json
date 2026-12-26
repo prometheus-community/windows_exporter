@@ -262,7 +262,7 @@
                                             "kind": "DataQuery",
                                             "spec": {
                                                 "editorMode": "code",
-                                                "expr": "max by (vm) (windows_hyperv_vm_processors{job=~\"$job\", instance=\"$instance\"})",
+                                                "expr": "count by (vm) (windows_hyperv_hypervisor_virtual_processor_run_time_seconds_total{job=~\"$job\", instance=\"$instance\"})",
                                                 "format": "table",
                                                 "instant": true,
                                                 "legendFormat": "__auto",
@@ -354,7 +354,7 @@
                                             "kind": "DataQuery",
                                             "spec": {
                                                 "editorMode": "code",
-                                                "expr": "sum by (vm) (rate(windows_hyperv_hypervisor_virtual_processor_run_time_seconds_total{job=~\"$job\", instance=\"$instance\"}[$__rate_interval])) / max by (vm) (windows_hyperv_vm_processors{job=~\"$job\", instance=\"$instance\"})",
+                                                "expr": "sum by (vm) (rate(windows_hyperv_hypervisor_virtual_processor_run_time_seconds_total{job=~\"$job\", instance=\"$instance\"}[$__rate_interval])) / count by (vm) (windows_hyperv_hypervisor_virtual_processor_run_time_seconds_total{job=~\"$job\", instance=\"$instance\"})",
                                                 "format": "table",
                                                 "instant": true,
                                                 "legendFormat": "__auto",
@@ -679,7 +679,7 @@
                                             "kind": "DataQuery",
                                             "spec": {
                                                 "editorMode": "code",
-                                                "expr": "topk(10, sum by (vm) (rate(windows_hyperv_hypervisor_virtual_processor_run_time_seconds_total{job=~\"$job\", instance=\"$instance\"}[$__rate_interval])) / max by (vm) (windows_hyperv_vm_processors{job=~\"$job\", instance=\"$instance\"}))",
+                                                "expr": "topk(10, sum by (vm) (rate(windows_hyperv_hypervisor_virtual_processor_run_time_seconds_total{job=~\"$job\", instance=\"$instance\"}[$__rate_interval])) / count by (vm) (windows_hyperv_hypervisor_virtual_processor_run_time_seconds_total{job=~\"$job\", instance=\"$instance\"}))",
                                                 "instant": false,
                                                 "legendFormat": "{{vm}}",
                                                 "range": true
@@ -1481,7 +1481,7 @@
                                             "kind": "DataQuery",
                                             "spec": {
                                                 "editorMode": "code",
-                                                "expr": "max by (instance) (windows_hyperv_vm_processors{job=~\"$job\", instance=~\"$cluster_instance\", vm=\"$vm\"})",
+                                                "expr": "max by (instance) (windows_hyperv_vm_processors{job=~\"$job\", instance=~\"$cluster_instance\", vm_id=\"$vm\"})",
                                                 "instant": true,
                                                 "legendFormat": "{{instance}}",
                                                 "range": false
@@ -1564,7 +1564,7 @@
                                             "kind": "DataQuery",
                                             "spec": {
                                                 "editorMode": "code",
-                                                "expr": "max(windows_hyperv_vm_processors{job=~\"$job\", instance=~\"$cluster_instance\", vm=\"$vm\"})",
+                                                "expr": "max(windows_hyperv_vm_processors{job=~\"$job\", instance=~\"$cluster_instance\", vm_id=\"$vm\"})",
                                                 "instant": false,
                                                 "legendFormat": "__auto",
                                                 "range": true
@@ -1649,7 +1649,7 @@
                                             "kind": "DataQuery",
                                             "spec": {
                                                 "editorMode": "code",
-                                                "expr": "max(windows_hyperv_dynamic_memory_vm_physical_bytes{job=~\"$job\", instance=~\"$cluster_instance\", vm=\"$vm\"})",
+                                                "expr": "max((windows_hyperv_dynamic_memory_vm_physical_bytes{job=~\"$job\", instance=~\"$cluster_instance\"} and on (instance, vm) windows_hyperv_vm_processors{job=~\"$job\", instance=~\"$cluster_instance\", vm_id=\"$vm\"} and on (instance, vm) (count by (instance, vm) (windows_hyperv_vm_processors{job=~\"$job\", instance=~\"$cluster_instance\"}) == 1)))",
                                                 "instant": false,
                                                 "legendFormat": "__auto",
                                                 "range": true
@@ -1734,7 +1734,7 @@
                                             "kind": "DataQuery",
                                             "spec": {
                                                 "editorMode": "code",
-                                                "expr": "1 - max(windows_hyperv_dynamic_memory_vm_guest_available_bytes{job=~\"$job\", instance=~\"$cluster_instance\", vm=\"$vm\"}) / max(windows_hyperv_dynamic_memory_vm_guest_visible_physical_memory_bytes{job=~\"$job\", instance=~\"$cluster_instance\", vm=\"$vm\"})",
+                                                "expr": "1 - max((windows_hyperv_dynamic_memory_vm_guest_available_bytes{job=~\"$job\", instance=~\"$cluster_instance\"} and on (instance, vm) windows_hyperv_vm_processors{job=~\"$job\", instance=~\"$cluster_instance\", vm_id=\"$vm\"} and on (instance, vm) (count by (instance, vm) (windows_hyperv_vm_processors{job=~\"$job\", instance=~\"$cluster_instance\"}) == 1))) / max((windows_hyperv_dynamic_memory_vm_guest_visible_physical_memory_bytes{job=~\"$job\", instance=~\"$cluster_instance\"} and on (instance, vm) windows_hyperv_vm_processors{job=~\"$job\", instance=~\"$cluster_instance\", vm_id=\"$vm\"} and on (instance, vm) (count by (instance, vm) (windows_hyperv_vm_processors{job=~\"$job\", instance=~\"$cluster_instance\"}) == 1)))",
                                                 "instant": false,
                                                 "legendFormat": "__auto",
                                                 "range": true
@@ -1826,7 +1826,7 @@
                                             "kind": "DataQuery",
                                             "spec": {
                                                 "editorMode": "code",
-                                                "expr": "max(windows_hyperv_dynamic_memory_vm_pressure_current_ratio{job=~\"$job\", instance=~\"$cluster_instance\", vm=\"$vm\"})",
+                                                "expr": "max((windows_hyperv_dynamic_memory_vm_pressure_current_ratio{job=~\"$job\", instance=~\"$cluster_instance\"} and on (instance, vm) windows_hyperv_vm_processors{job=~\"$job\", instance=~\"$cluster_instance\", vm_id=\"$vm\"} and on (instance, vm) (count by (instance, vm) (windows_hyperv_vm_processors{job=~\"$job\", instance=~\"$cluster_instance\"}) == 1)))",
                                                 "instant": false,
                                                 "legendFormat": "__auto",
                                                 "range": true
@@ -1918,7 +1918,7 @@
                                             "kind": "DataQuery",
                                             "spec": {
                                                 "editorMode": "code",
-                                                "expr": "sum(rate(windows_hyperv_hypervisor_virtual_processor_run_time_seconds_total{job=~\"$job\", instance=~\"$cluster_instance\", vm=\"$vm\"}[$__rate_interval])) / max(windows_hyperv_vm_processors{job=~\"$job\", instance=~\"$cluster_instance\", vm=\"$vm\"})",
+                                                "expr": "sum((rate(windows_hyperv_hypervisor_virtual_processor_run_time_seconds_total{job=~\"$job\", instance=~\"$cluster_instance\"}[$__rate_interval]) and on (instance, vm) windows_hyperv_vm_processors{job=~\"$job\", instance=~\"$cluster_instance\", vm_id=\"$vm\"} and on (instance, vm) (count by (instance, vm) (windows_hyperv_vm_processors{job=~\"$job\", instance=~\"$cluster_instance\"}) == 1))) / max(windows_hyperv_vm_processors{job=~\"$job\", instance=~\"$cluster_instance\", vm_id=\"$vm\"})",
                                                 "instant": false,
                                                 "legendFormat": "__auto",
                                                 "range": true
@@ -2010,7 +2010,7 @@
                                             "kind": "DataQuery",
                                             "spec": {
                                                 "editorMode": "code",
-                                                "expr": "sum by (state) (rate(windows_hyperv_hypervisor_virtual_processor_mode_time_seconds_total{job=~\"$job\", instance=~\"$cluster_instance\", vm=\"$vm\"}[$__rate_interval])) / scalar(max(windows_hyperv_vm_processors{job=~\"$job\", instance=~\"$cluster_instance\", vm=\"$vm\"}))",
+                                                "expr": "sum by (state) ((rate(windows_hyperv_hypervisor_virtual_processor_mode_time_seconds_total{job=~\"$job\", instance=~\"$cluster_instance\"}[$__rate_interval]) and on (instance, vm) windows_hyperv_vm_processors{job=~\"$job\", instance=~\"$cluster_instance\", vm_id=\"$vm\"} and on (instance, vm) (count by (instance, vm) (windows_hyperv_vm_processors{job=~\"$job\", instance=~\"$cluster_instance\"}) == 1))) / scalar(max(windows_hyperv_vm_processors{job=~\"$job\", instance=~\"$cluster_instance\", vm_id=\"$vm\"}))",
                                                 "instant": false,
                                                 "legendFormat": "{{state}}",
                                                 "range": true
@@ -2125,7 +2125,7 @@
                                             "kind": "DataQuery",
                                             "spec": {
                                                 "editorMode": "code",
-                                                "expr": "sum by (core) (rate(windows_hyperv_hypervisor_virtual_processor_run_time_seconds_total{job=~\"$job\", instance=~\"$cluster_instance\", vm=\"$vm\"}[$__rate_interval]))",
+                                                "expr": "sum by (core) ((rate(windows_hyperv_hypervisor_virtual_processor_run_time_seconds_total{job=~\"$job\", instance=~\"$cluster_instance\"}[$__rate_interval]) and on (instance, vm) windows_hyperv_vm_processors{job=~\"$job\", instance=~\"$cluster_instance\", vm_id=\"$vm\"} and on (instance, vm) (count by (instance, vm) (windows_hyperv_vm_processors{job=~\"$job\", instance=~\"$cluster_instance\"}) == 1)))",
                                                 "instant": false,
                                                 "legendFormat": "vCPU {{core}}",
                                                 "range": true
@@ -2241,7 +2241,7 @@
                                             "kind": "DataQuery",
                                             "spec": {
                                                 "editorMode": "code",
-                                                "expr": "max(windows_hyperv_dynamic_memory_vm_guest_visible_physical_memory_bytes{job=~\"$job\", instance=~\"$cluster_instance\", vm=\"$vm\"}) - max(windows_hyperv_dynamic_memory_vm_guest_available_bytes{job=~\"$job\", instance=~\"$cluster_instance\", vm=\"$vm\"})",
+                                                "expr": "max((windows_hyperv_dynamic_memory_vm_guest_visible_physical_memory_bytes{job=~\"$job\", instance=~\"$cluster_instance\"} and on (instance, vm) windows_hyperv_vm_processors{job=~\"$job\", instance=~\"$cluster_instance\", vm_id=\"$vm\"} and on (instance, vm) (count by (instance, vm) (windows_hyperv_vm_processors{job=~\"$job\", instance=~\"$cluster_instance\"}) == 1))) - max((windows_hyperv_dynamic_memory_vm_guest_available_bytes{job=~\"$job\", instance=~\"$cluster_instance\"} and on (instance, vm) windows_hyperv_vm_processors{job=~\"$job\", instance=~\"$cluster_instance\", vm_id=\"$vm\"} and on (instance, vm) (count by (instance, vm) (windows_hyperv_vm_processors{job=~\"$job\", instance=~\"$cluster_instance\"}) == 1)))",
                                                 "instant": false,
                                                 "legendFormat": "in use",
                                                 "range": true
@@ -2263,7 +2263,7 @@
                                             "kind": "DataQuery",
                                             "spec": {
                                                 "editorMode": "code",
-                                                "expr": "max(windows_hyperv_dynamic_memory_vm_physical_bytes{job=~\"$job\", instance=~\"$cluster_instance\", vm=\"$vm\"})",
+                                                "expr": "max((windows_hyperv_dynamic_memory_vm_physical_bytes{job=~\"$job\", instance=~\"$cluster_instance\"} and on (instance, vm) windows_hyperv_vm_processors{job=~\"$job\", instance=~\"$cluster_instance\", vm_id=\"$vm\"} and on (instance, vm) (count by (instance, vm) (windows_hyperv_vm_processors{job=~\"$job\", instance=~\"$cluster_instance\"}) == 1)))",
                                                 "instant": false,
                                                 "legendFormat": "assigned",
                                                 "range": true
@@ -2285,7 +2285,7 @@
                                             "kind": "DataQuery",
                                             "spec": {
                                                 "editorMode": "code",
-                                                "expr": "max(windows_hyperv_dynamic_memory_vm_guest_visible_physical_memory_bytes{job=~\"$job\", instance=~\"$cluster_instance\", vm=\"$vm\"})",
+                                                "expr": "max((windows_hyperv_dynamic_memory_vm_guest_visible_physical_memory_bytes{job=~\"$job\", instance=~\"$cluster_instance\"} and on (instance, vm) windows_hyperv_vm_processors{job=~\"$job\", instance=~\"$cluster_instance\", vm_id=\"$vm\"} and on (instance, vm) (count by (instance, vm) (windows_hyperv_vm_processors{job=~\"$job\", instance=~\"$cluster_instance\"}) == 1)))",
                                                 "instant": false,
                                                 "legendFormat": "visible",
                                                 "range": true
@@ -2400,7 +2400,7 @@
                                             "kind": "DataQuery",
                                             "spec": {
                                                 "editorMode": "code",
-                                                "expr": "max(windows_hyperv_dynamic_memory_vm_pressure_current_ratio{job=~\"$job\", instance=~\"$cluster_instance\", vm=\"$vm\"})",
+                                                "expr": "max((windows_hyperv_dynamic_memory_vm_pressure_current_ratio{job=~\"$job\", instance=~\"$cluster_instance\"} and on (instance, vm) windows_hyperv_vm_processors{job=~\"$job\", instance=~\"$cluster_instance\", vm_id=\"$vm\"} and on (instance, vm) (count by (instance, vm) (windows_hyperv_vm_processors{job=~\"$job\", instance=~\"$cluster_instance\"}) == 1)))",
                                                 "instant": false,
                                                 "legendFormat": "committed / RAM",
                                                 "range": true
@@ -2523,7 +2523,7 @@
                                             "kind": "DataQuery",
                                             "spec": {
                                                 "editorMode": "code",
-                                                "expr": "sum(rate(windows_hyperv_dynamic_memory_vm_added_total{job=~\"$job\", instance=~\"$cluster_instance\", vm=\"$vm\"}[$__rate_interval]))",
+                                                "expr": "sum((rate(windows_hyperv_dynamic_memory_vm_added_total{job=~\"$job\", instance=~\"$cluster_instance\"}[$__rate_interval]) and on (instance, vm) windows_hyperv_vm_processors{job=~\"$job\", instance=~\"$cluster_instance\", vm_id=\"$vm\"} and on (instance, vm) (count by (instance, vm) (windows_hyperv_vm_processors{job=~\"$job\", instance=~\"$cluster_instance\"}) == 1)))",
                                                 "instant": false,
                                                 "legendFormat": "added",
                                                 "range": true
@@ -2545,7 +2545,7 @@
                                             "kind": "DataQuery",
                                             "spec": {
                                                 "editorMode": "code",
-                                                "expr": "sum(rate(windows_hyperv_dynamic_memory_vm_removed_bytes_total{job=~\"$job\", instance=~\"$cluster_instance\", vm=\"$vm\"}[$__rate_interval]))",
+                                                "expr": "sum((rate(windows_hyperv_dynamic_memory_vm_removed_bytes_total{job=~\"$job\", instance=~\"$cluster_instance\"}[$__rate_interval]) and on (instance, vm) windows_hyperv_vm_processors{job=~\"$job\", instance=~\"$cluster_instance\", vm_id=\"$vm\"} and on (instance, vm) (count by (instance, vm) (windows_hyperv_vm_processors{job=~\"$job\", instance=~\"$cluster_instance\"}) == 1)))",
                                                 "instant": false,
                                                 "legendFormat": "removed",
                                                 "range": true
@@ -2672,7 +2672,7 @@
                                             "kind": "DataQuery",
                                             "spec": {
                                                 "editorMode": "code",
-                                                "expr": "sum(max by (path) (windows_hyperv_virtual_hard_disk_size_bytes{job=~\"$job\", instance=~\"$cluster_instance\", vm=\"$vm\"}))",
+                                                "expr": "sum(max by (path) (windows_hyperv_virtual_hard_disk_size_bytes{job=~\"$job\", instance=~\"$cluster_instance\", vm_id=\"$vm\"}))",
                                                 "instant": false,
                                                 "legendFormat": "__auto",
                                                 "range": true
@@ -2757,7 +2757,7 @@
                                             "kind": "DataQuery",
                                             "spec": {
                                                 "editorMode": "code",
-                                                "expr": "sum(max by (path) (windows_hyperv_virtual_hard_disk_file_size_bytes{job=~\"$job\", instance=~\"$cluster_instance\", vm=\"$vm\"}))",
+                                                "expr": "sum(max by (path) (windows_hyperv_virtual_hard_disk_file_size_bytes{job=~\"$job\", instance=~\"$cluster_instance\", vm_id=\"$vm\"}))",
                                                 "instant": false,
                                                 "legendFormat": "__auto",
                                                 "range": true
@@ -2842,7 +2842,7 @@
                                             "kind": "DataQuery",
                                             "spec": {
                                                 "editorMode": "code",
-                                                "expr": "sum(clamp_min(max by (path) (windows_hyperv_virtual_hard_disk_size_bytes{job=~\"$job\", instance=~\"$cluster_instance\", vm=\"$vm\", type=\"dynamic\"}) - max by (path) (windows_hyperv_virtual_hard_disk_file_size_bytes{job=~\"$job\", instance=~\"$cluster_instance\", vm=\"$vm\"}), 0))",
+                                                "expr": "sum(clamp_min(max by (path) (windows_hyperv_virtual_hard_disk_size_bytes{job=~\"$job\", instance=~\"$cluster_instance\", vm_id=\"$vm\", type=\"dynamic\"}) - max by (path) (windows_hyperv_virtual_hard_disk_file_size_bytes{job=~\"$job\", instance=~\"$cluster_instance\", vm_id=\"$vm\"}), 0))",
                                                 "instant": false,
                                                 "legendFormat": "__auto",
                                                 "range": true
@@ -2927,7 +2927,7 @@
                                             "kind": "DataQuery",
                                             "spec": {
                                                 "editorMode": "code",
-                                                "expr": "sum(max by (path) (windows_hyperv_virtual_hard_disk_file_size_bytes{job=~\"$job\", instance=~\"$cluster_instance\", vm=\"$vm\"})) / sum(max by (path) (windows_hyperv_virtual_hard_disk_size_bytes{job=~\"$job\", instance=~\"$cluster_instance\", vm=\"$vm\"}))",
+                                                "expr": "sum(max by (path) (windows_hyperv_virtual_hard_disk_file_size_bytes{job=~\"$job\", instance=~\"$cluster_instance\", vm_id=\"$vm\"})) / sum(max by (path) (windows_hyperv_virtual_hard_disk_size_bytes{job=~\"$job\", instance=~\"$cluster_instance\", vm_id=\"$vm\"}))",
                                                 "instant": false,
                                                 "legendFormat": "__auto",
                                                 "range": true
@@ -3012,7 +3012,7 @@
                                             "kind": "DataQuery",
                                             "spec": {
                                                 "editorMode": "code",
-                                                "expr": "max by (path, type) (windows_hyperv_virtual_hard_disk_size_bytes{job=~\"$job\", instance=~\"$cluster_instance\", vm=\"$vm\"})",
+                                                "expr": "max by (path, type) (windows_hyperv_virtual_hard_disk_size_bytes{job=~\"$job\", instance=~\"$cluster_instance\", vm_id=\"$vm\"})",
                                                 "format": "table",
                                                 "instant": true,
                                                 "legendFormat": "__auto",
@@ -3035,7 +3035,7 @@
                                             "kind": "DataQuery",
                                             "spec": {
                                                 "editorMode": "code",
-                                                "expr": "max by (path) (windows_hyperv_virtual_hard_disk_file_size_bytes{job=~\"$job\", instance=~\"$cluster_instance\", vm=\"$vm\"})",
+                                                "expr": "max by (path) (windows_hyperv_virtual_hard_disk_file_size_bytes{job=~\"$job\", instance=~\"$cluster_instance\", vm_id=\"$vm\"})",
                                                 "format": "table",
                                                 "instant": true,
                                                 "legendFormat": "__auto",
@@ -3058,7 +3058,7 @@
                                             "kind": "DataQuery",
                                             "spec": {
                                                 "editorMode": "code",
-                                                "expr": "max by (path) (windows_hyperv_virtual_hard_disk_file_size_bytes{job=~\"$job\", instance=~\"$cluster_instance\", vm=\"$vm\"}) / max by (path) (windows_hyperv_virtual_hard_disk_size_bytes{job=~\"$job\", instance=~\"$cluster_instance\", vm=\"$vm\"})",
+                                                "expr": "max by (path) (windows_hyperv_virtual_hard_disk_file_size_bytes{job=~\"$job\", instance=~\"$cluster_instance\", vm_id=\"$vm\"}) / max by (path) (windows_hyperv_virtual_hard_disk_size_bytes{job=~\"$job\", instance=~\"$cluster_instance\", vm_id=\"$vm\"})",
                                                 "format": "table",
                                                 "instant": true,
                                                 "legendFormat": "__auto",
@@ -3081,7 +3081,7 @@
                                             "kind": "DataQuery",
                                             "spec": {
                                                 "editorMode": "code",
-                                                "expr": "clamp_min(max by (path) (windows_hyperv_virtual_hard_disk_size_bytes{job=~\"$job\", instance=~\"$cluster_instance\", vm=\"$vm\", type=\"dynamic\"}) - max by (path) (windows_hyperv_virtual_hard_disk_file_size_bytes{job=~\"$job\", instance=~\"$cluster_instance\", vm=\"$vm\"}), 0)",
+                                                "expr": "clamp_min(max by (path) (windows_hyperv_virtual_hard_disk_size_bytes{job=~\"$job\", instance=~\"$cluster_instance\", vm_id=\"$vm\", type=\"dynamic\"}) - max by (path) (windows_hyperv_virtual_hard_disk_file_size_bytes{job=~\"$job\", instance=~\"$cluster_instance\", vm_id=\"$vm\"}), 0)",
                                                 "format": "table",
                                                 "instant": true,
                                                 "legendFormat": "__auto",
@@ -3243,7 +3243,7 @@
                                             "kind": "DataQuery",
                                             "spec": {
                                                 "editorMode": "code",
-                                                "expr": "label_replace(sum by (path) (rate(windows_hyperv_virtual_storage_device_operations_written_total{job=~\"$job\", instance=~\"$cluster_instance\"}[$__rate_interval]) * on (instance, device) group_left (vm, path) (0 * topk by (instance, device) (1, max by (instance, device, vm, path) (windows_hyperv_virtual_hard_disk_size_bytes{job=~\"$job\", instance=~\"$cluster_instance\", vm=\"$vm\", device!=\"\"})) + 1)), \"disk\", \"$1\", \"path\", \".*[\\\\\\\\/]([^\\\\\\\\/]+)$\")",
+                                                "expr": "label_replace(sum by (path) (rate(windows_hyperv_virtual_storage_device_operations_written_total{job=~\"$job\", instance=~\"$cluster_instance\"}[$__rate_interval]) * on (instance, device) group_left (vm, path) (0 * topk by (instance, device) (1, max by (instance, device, vm, path) (windows_hyperv_virtual_hard_disk_size_bytes{job=~\"$job\", instance=~\"$cluster_instance\", vm_id=\"$vm\", device!=\"\"})) + 1)), \"disk\", \"$1\", \"path\", \".*[\\\\\\\\/]([^\\\\\\\\/]+)$\")",
                                                 "instant": false,
                                                 "legendFormat": "{{disk}} write",
                                                 "range": true
@@ -3265,7 +3265,7 @@
                                             "kind": "DataQuery",
                                             "spec": {
                                                 "editorMode": "code",
-                                                "expr": "label_replace(sum by (path) (rate(windows_hyperv_virtual_storage_device_operations_read_total{job=~\"$job\", instance=~\"$cluster_instance\"}[$__rate_interval]) * on (instance, device) group_left (vm, path) (0 * topk by (instance, device) (1, max by (instance, device, vm, path) (windows_hyperv_virtual_hard_disk_size_bytes{job=~\"$job\", instance=~\"$cluster_instance\", vm=\"$vm\", device!=\"\"})) + 1)), \"disk\", \"$1\", \"path\", \".*[\\\\\\\\/]([^\\\\\\\\/]+)$\")",
+                                                "expr": "label_replace(sum by (path) (rate(windows_hyperv_virtual_storage_device_operations_read_total{job=~\"$job\", instance=~\"$cluster_instance\"}[$__rate_interval]) * on (instance, device) group_left (vm, path) (0 * topk by (instance, device) (1, max by (instance, device, vm, path) (windows_hyperv_virtual_hard_disk_size_bytes{job=~\"$job\", instance=~\"$cluster_instance\", vm_id=\"$vm\", device!=\"\"})) + 1)), \"disk\", \"$1\", \"path\", \".*[\\\\\\\\/]([^\\\\\\\\/]+)$\")",
                                                 "instant": false,
                                                 "legendFormat": "{{disk}} read",
                                                 "range": true
@@ -3392,7 +3392,7 @@
                                             "kind": "DataQuery",
                                             "spec": {
                                                 "editorMode": "code",
-                                                "expr": "label_replace(sum by (path) (rate(windows_hyperv_virtual_storage_device_written_bytes_total{job=~\"$job\", instance=~\"$cluster_instance\"}[$__rate_interval]) * on (instance, device) group_left (vm, path) (0 * topk by (instance, device) (1, max by (instance, device, vm, path) (windows_hyperv_virtual_hard_disk_size_bytes{job=~\"$job\", instance=~\"$cluster_instance\", vm=\"$vm\", device!=\"\"})) + 1)), \"disk\", \"$1\", \"path\", \".*[\\\\\\\\/]([^\\\\\\\\/]+)$\")",
+                                                "expr": "label_replace(sum by (path) (rate(windows_hyperv_virtual_storage_device_written_bytes_total{job=~\"$job\", instance=~\"$cluster_instance\"}[$__rate_interval]) * on (instance, device) group_left (vm, path) (0 * topk by (instance, device) (1, max by (instance, device, vm, path) (windows_hyperv_virtual_hard_disk_size_bytes{job=~\"$job\", instance=~\"$cluster_instance\", vm_id=\"$vm\", device!=\"\"})) + 1)), \"disk\", \"$1\", \"path\", \".*[\\\\\\\\/]([^\\\\\\\\/]+)$\")",
                                                 "instant": false,
                                                 "legendFormat": "{{disk}} write",
                                                 "range": true
@@ -3414,7 +3414,7 @@
                                             "kind": "DataQuery",
                                             "spec": {
                                                 "editorMode": "code",
-                                                "expr": "label_replace(sum by (path) (rate(windows_hyperv_virtual_storage_device_read_bytes_total{job=~\"$job\", instance=~\"$cluster_instance\"}[$__rate_interval]) * on (instance, device) group_left (vm, path) (0 * topk by (instance, device) (1, max by (instance, device, vm, path) (windows_hyperv_virtual_hard_disk_size_bytes{job=~\"$job\", instance=~\"$cluster_instance\", vm=\"$vm\", device!=\"\"})) + 1)), \"disk\", \"$1\", \"path\", \".*[\\\\\\\\/]([^\\\\\\\\/]+)$\")",
+                                                "expr": "label_replace(sum by (path) (rate(windows_hyperv_virtual_storage_device_read_bytes_total{job=~\"$job\", instance=~\"$cluster_instance\"}[$__rate_interval]) * on (instance, device) group_left (vm, path) (0 * topk by (instance, device) (1, max by (instance, device, vm, path) (windows_hyperv_virtual_hard_disk_size_bytes{job=~\"$job\", instance=~\"$cluster_instance\", vm_id=\"$vm\", device!=\"\"})) + 1)), \"disk\", \"$1\", \"path\", \".*[\\\\\\\\/]([^\\\\\\\\/]+)$\")",
                                                 "instant": false,
                                                 "legendFormat": "{{disk}} read",
                                                 "range": true
@@ -3541,7 +3541,7 @@
                                             "kind": "DataQuery",
                                             "spec": {
                                                 "editorMode": "code",
-                                                "expr": "label_replace(sum by (path) (rate(windows_hyperv_virtual_storage_device_io_latency_seconds_total{job=~\"$job\", instance=~\"$cluster_instance\"}[$__rate_interval]) * on (instance, device) group_left (vm, path) (0 * topk by (instance, device) (1, max by (instance, device, vm, path) (windows_hyperv_virtual_hard_disk_size_bytes{job=~\"$job\", instance=~\"$cluster_instance\", vm=\"$vm\", device!=\"\"})) + 1)) / (sum by (path) (rate(windows_hyperv_virtual_storage_device_throughput_total{job=~\"$job\", instance=~\"$cluster_instance\"}[$__rate_interval]) * on (instance, device) group_left (vm, path) (0 * topk by (instance, device) (1, max by (instance, device, vm, path) (windows_hyperv_virtual_hard_disk_size_bytes{job=~\"$job\", instance=~\"$cluster_instance\", vm=\"$vm\", device!=\"\"})) + 1)) > 0), \"disk\", \"$1\", \"path\", \".*[\\\\\\\\/]([^\\\\\\\\/]+)$\")",
+                                                "expr": "label_replace(sum by (path) (rate(windows_hyperv_virtual_storage_device_io_latency_seconds_total{job=~\"$job\", instance=~\"$cluster_instance\"}[$__rate_interval]) * on (instance, device) group_left (vm, path) (0 * topk by (instance, device) (1, max by (instance, device, vm, path) (windows_hyperv_virtual_hard_disk_size_bytes{job=~\"$job\", instance=~\"$cluster_instance\", vm_id=\"$vm\", device!=\"\"})) + 1)) / (sum by (path) (rate(windows_hyperv_virtual_storage_device_throughput_total{job=~\"$job\", instance=~\"$cluster_instance\"}[$__rate_interval]) * on (instance, device) group_left (vm, path) (0 * topk by (instance, device) (1, max by (instance, device, vm, path) (windows_hyperv_virtual_hard_disk_size_bytes{job=~\"$job\", instance=~\"$cluster_instance\", vm_id=\"$vm\", device!=\"\"})) + 1)) > 0), \"disk\", \"$1\", \"path\", \".*[\\\\\\\\/]([^\\\\\\\\/]+)$\")",
                                                 "instant": false,
                                                 "legendFormat": "{{disk}}",
                                                 "range": true
@@ -3660,7 +3660,7 @@
                                             "kind": "DataQuery",
                                             "spec": {
                                                 "editorMode": "code",
-                                                "expr": "label_replace(sum by (adapter) (label_replace(rate(windows_hyperv_virtual_network_adapter_sent_bytes_total{job=~\"$job\", instance=~\"$cluster_instance\"}[$__rate_interval]), \"vm_id\", \"$1\", \"adapter\", \".*_([0-9A-Fa-f]{8}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{12})--.*\") * on (instance, vm_id) group_left (vm) (0 * max by (instance, vm_id, vm) (windows_hyperv_vm_processors{job=~\"$job\", instance=~\"$cluster_instance\", vm=\"$vm\"}) + 1)) * 8, \"nic\", \"$1\", \"adapter\", \"[^_]*_(.*)_[0-9A-Fa-f]{8}-.*\")",
+                                                "expr": "label_replace(sum by (adapter) (label_replace(rate(windows_hyperv_virtual_network_adapter_sent_bytes_total{job=~\"$job\", instance=~\"$cluster_instance\"}[$__rate_interval]), \"vm_id\", \"$1\", \"adapter\", \".*_([0-9A-Fa-f]{8}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{12})--.*\") * on (instance, vm_id) group_left (vm) (0 * max by (instance, vm_id, vm) (windows_hyperv_vm_processors{job=~\"$job\", instance=~\"$cluster_instance\", vm_id=\"$vm\"}) + 1)) * 8, \"nic\", \"$1\", \"adapter\", \"[^_]*_(.*)_[0-9A-Fa-f]{8}-.*\")",
                                                 "instant": false,
                                                 "legendFormat": "{{nic}} sent",
                                                 "range": true
@@ -3682,7 +3682,7 @@
                                             "kind": "DataQuery",
                                             "spec": {
                                                 "editorMode": "code",
-                                                "expr": "label_replace(sum by (adapter) (label_replace(rate(windows_hyperv_virtual_network_adapter_received_bytes_total{job=~\"$job\", instance=~\"$cluster_instance\"}[$__rate_interval]), \"vm_id\", \"$1\", \"adapter\", \".*_([0-9A-Fa-f]{8}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{12})--.*\") * on (instance, vm_id) group_left (vm) (0 * max by (instance, vm_id, vm) (windows_hyperv_vm_processors{job=~\"$job\", instance=~\"$cluster_instance\", vm=\"$vm\"}) + 1)) * 8, \"nic\", \"$1\", \"adapter\", \"[^_]*_(.*)_[0-9A-Fa-f]{8}-.*\")",
+                                                "expr": "label_replace(sum by (adapter) (label_replace(rate(windows_hyperv_virtual_network_adapter_received_bytes_total{job=~\"$job\", instance=~\"$cluster_instance\"}[$__rate_interval]), \"vm_id\", \"$1\", \"adapter\", \".*_([0-9A-Fa-f]{8}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{12})--.*\") * on (instance, vm_id) group_left (vm) (0 * max by (instance, vm_id, vm) (windows_hyperv_vm_processors{job=~\"$job\", instance=~\"$cluster_instance\", vm_id=\"$vm\"}) + 1)) * 8, \"nic\", \"$1\", \"adapter\", \"[^_]*_(.*)_[0-9A-Fa-f]{8}-.*\")",
                                                 "instant": false,
                                                 "legendFormat": "{{nic}} received",
                                                 "range": true
@@ -3809,7 +3809,7 @@
                                             "kind": "DataQuery",
                                             "spec": {
                                                 "editorMode": "code",
-                                                "expr": "label_replace(sum by (adapter) (label_replace(rate(windows_hyperv_virtual_network_adapter_outgoing_dropped_packets_total{job=~\"$job\", instance=~\"$cluster_instance\"}[$__rate_interval]), \"vm_id\", \"$1\", \"adapter\", \".*_([0-9A-Fa-f]{8}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{12})--.*\") * on (instance, vm_id) group_left (vm) (0 * max by (instance, vm_id, vm) (windows_hyperv_vm_processors{job=~\"$job\", instance=~\"$cluster_instance\", vm=\"$vm\"}) + 1)), \"nic\", \"$1\", \"adapter\", \"[^_]*_(.*)_[0-9A-Fa-f]{8}-.*\")",
+                                                "expr": "label_replace(sum by (adapter) (label_replace(rate(windows_hyperv_virtual_network_adapter_outgoing_dropped_packets_total{job=~\"$job\", instance=~\"$cluster_instance\"}[$__rate_interval]), \"vm_id\", \"$1\", \"adapter\", \".*_([0-9A-Fa-f]{8}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{12})--.*\") * on (instance, vm_id) group_left (vm) (0 * max by (instance, vm_id, vm) (windows_hyperv_vm_processors{job=~\"$job\", instance=~\"$cluster_instance\", vm_id=\"$vm\"}) + 1)), \"nic\", \"$1\", \"adapter\", \"[^_]*_(.*)_[0-9A-Fa-f]{8}-.*\")",
                                                 "instant": false,
                                                 "legendFormat": "{{nic}} outgoing",
                                                 "range": true
@@ -3831,7 +3831,7 @@
                                             "kind": "DataQuery",
                                             "spec": {
                                                 "editorMode": "code",
-                                                "expr": "label_replace(sum by (adapter) (label_replace(rate(windows_hyperv_virtual_network_adapter_incoming_dropped_packets_total{job=~\"$job\", instance=~\"$cluster_instance\"}[$__rate_interval]), \"vm_id\", \"$1\", \"adapter\", \".*_([0-9A-Fa-f]{8}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{12})--.*\") * on (instance, vm_id) group_left (vm) (0 * max by (instance, vm_id, vm) (windows_hyperv_vm_processors{job=~\"$job\", instance=~\"$cluster_instance\", vm=\"$vm\"}) + 1)), \"nic\", \"$1\", \"adapter\", \"[^_]*_(.*)_[0-9A-Fa-f]{8}-.*\")",
+                                                "expr": "label_replace(sum by (adapter) (label_replace(rate(windows_hyperv_virtual_network_adapter_incoming_dropped_packets_total{job=~\"$job\", instance=~\"$cluster_instance\"}[$__rate_interval]), \"vm_id\", \"$1\", \"adapter\", \".*_([0-9A-Fa-f]{8}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{12})--.*\") * on (instance, vm_id) group_left (vm) (0 * max by (instance, vm_id, vm) (windows_hyperv_vm_processors{job=~\"$job\", instance=~\"$cluster_instance\", vm_id=\"$vm\"}) + 1)), \"nic\", \"$1\", \"adapter\", \"[^_]*_(.*)_[0-9A-Fa-f]{8}-.*\")",
                                                 "instant": false,
                                                 "legendFormat": "{{nic}} incoming",
                                                 "range": true
@@ -3933,6 +3933,94 @@
                                     "mode": "multi",
                                     "sort": "desc"
                                 }
+                            }
+                        },
+                        "version": ""
+                    }
+                }
+            },
+            "panel-321": {
+                "kind": "Panel",
+                "spec": {
+                    "data": {
+                        "kind": "QueryGroup",
+                        "spec": {
+                            "queries": [
+                                {
+                                    "kind": "PanelQuery",
+                                    "spec": {
+                                        "hidden": false,
+                                        "query": {
+                                            "datasource": {
+                                                "name": "${datasource}"
+                                            },
+                                            "group": "prometheus",
+                                            "kind": "DataQuery",
+                                            "spec": {
+                                                "editorMode": "code",
+                                                "expr": "max(count by (instance, vm) (windows_hyperv_vm_processors{job=~\"$job\", instance=~\"$cluster_instance\"}) and on (instance, vm) windows_hyperv_vm_processors{job=~\"$job\", instance=~\"$cluster_instance\", vm_id=\"$vm\"})",
+                                                "instant": false,
+                                                "legendFormat": "__auto",
+                                                "range": true
+                                            },
+                                            "version": "v0"
+                                        },
+                                        "refId": "A"
+                                    }
+                                }
+                            ],
+                            "queryOptions": {
+                                "maxDataPoints": 100
+                            },
+                            "transformations": []
+                        }
+                    },
+                    "description": "Running VMs with the name of this VM on its host. Hyper-V reports CPU and memory counters by name only, so with more than one VM of the name they cannot be assigned to a VM, and the CPU and memory panels stay empty. Rename the VMs to see them.",
+                    "id": 321,
+                    "links": [],
+                    "title": "VMs with this name",
+                    "vizConfig": {
+                        "group": "stat",
+                        "kind": "VizConfig",
+                        "spec": {
+                            "fieldConfig": {
+                                "defaults": {
+                                    "color": {
+                                        "mode": "thresholds"
+                                    },
+                                    "thresholds": {
+                                        "mode": "absolute",
+                                        "steps": [
+                                            {
+                                                "color": "green",
+                                                "value": null
+                                            },
+                                            {
+                                                "color": "orange",
+                                                "value": 2
+                                            }
+                                        ]
+                                    },
+                                    "unit": "short"
+                                },
+                                "overrides": []
+                            },
+                            "options": {
+                                "colorMode": "value",
+                                "graphMode": "area",
+                                "justifyMode": "auto",
+                                "orientation": "auto",
+                                "percentChangeColorMode": "standard",
+                                "reduceOptions": {
+                                    "calcs": [
+                                        "lastNotNull"
+                                    ],
+                                    "fields": "",
+                                    "values": false
+                                },
+                                "showPercentChange": false,
+                                "textMode": "auto",
+                                "wideLayout": true
                             }
                         },
                         "version": ""
@@ -5958,7 +6046,7 @@
                                             "kind": "DataQuery",
                                             "spec": {
                                                 "editorMode": "code",
-                                                "expr": "sum(count by (instance) (max by (instance, vm) (windows_hyperv_vm_processors{job=~\"$job\", instance=~\"$cluster_instance\"})))",
+                                                "expr": "count(max by (vm_id) (windows_hyperv_vm_processors{job=~\"$job\", instance=~\"$cluster_instance\"}))",
                                                 "instant": false,
                                                 "legendFormat": "__auto",
                                                 "range": true
@@ -6585,7 +6673,7 @@
                                             "kind": "DataQuery",
                                             "spec": {
                                                 "editorMode": "code",
-                                                "expr": "count by (instance) (max by (instance, vm) (windows_hyperv_vm_processors{job=~\"$job\", instance=~\"$cluster_instance\"}))",
+                                                "expr": "count by (instance) (max by (instance, vm_id) (windows_hyperv_vm_processors{job=~\"$job\", instance=~\"$cluster_instance\"}))",
                                                 "format": "table",
                                                 "instant": true,
                                                 "legendFormat": "__auto",
@@ -6972,7 +7060,7 @@
                                             "kind": "DataQuery",
                                             "spec": {
                                                 "editorMode": "code",
-                                                "expr": "count by (instance) (max by (instance, vm) (windows_hyperv_vm_processors{job=~\"$job\", instance=~\"$cluster_instance\"}))",
+                                                "expr": "count by (instance) (max by (instance, vm_id) (windows_hyperv_vm_processors{job=~\"$job\", instance=~\"$cluster_instance\"}))",
                                                 "instant": false,
                                                 "legendFormat": "{{instance}}",
                                                 "range": true
@@ -13741,7 +13829,7 @@
                                                                 "spec": {
                                                                     "element": {
                                                                         "kind": "ElementReference",
-                                                                        "name": "panel-301"
+                                                                        "name": "panel-321"
                                                                     },
                                                                     "height": 4,
                                                                     "width": 4,
@@ -13754,7 +13842,7 @@
                                                                 "spec": {
                                                                     "element": {
                                                                         "kind": "ElementReference",
-                                                                        "name": "panel-302"
+                                                                        "name": "panel-301"
                                                                     },
                                                                     "height": 4,
                                                                     "width": 4,
@@ -13767,11 +13855,24 @@
                                                                 "spec": {
                                                                     "element": {
                                                                         "kind": "ElementReference",
+                                                                        "name": "panel-302"
+                                                                    },
+                                                                    "height": 4,
+                                                                    "width": 3,
+                                                                    "x": 12,
+                                                                    "y": 0
+                                                                }
+                                                            },
+                                                            {
+                                                                "kind": "GridLayoutItem",
+                                                                "spec": {
+                                                                    "element": {
+                                                                        "kind": "ElementReference",
                                                                         "name": "panel-303"
                                                                     },
                                                                     "height": 4,
-                                                                    "width": 4,
-                                                                    "x": 12,
+                                                                    "width": 3,
+                                                                    "x": 15,
                                                                     "y": 0
                                                                 }
                                                             },
@@ -13783,8 +13884,8 @@
                                                                         "name": "panel-304"
                                                                     },
                                                                     "height": 4,
-                                                                    "width": 4,
-                                                                    "x": 16,
+                                                                    "width": 3,
+                                                                    "x": 18,
                                                                     "y": 0
                                                                 }
                                                             },
@@ -13796,8 +13897,8 @@
                                                                         "name": "panel-305"
                                                                     },
                                                                     "height": 4,
-                                                                    "width": 4,
-                                                                    "x": 20,
+                                                                    "width": 3,
+                                                                    "x": 21,
                                                                     "y": 0
                                                                 }
                                                             }
@@ -14733,7 +14834,7 @@
                         "text": "",
                         "value": ""
                     },
-                    "definition": "label_values(windows_hyperv_vm_processors{job=~\"$job\", instance=~\"$cluster_instance\"}, vm)",
+                    "definition": "query_result(label_join(label_replace(max by (vm, vm_id) (windows_hyperv_vm_processors{job=~\"$job\", instance=~\"$cluster_instance\"}), \"short_id\", \"($1)\", \"vm_id\", \"([^-]*).*\"), \"display\", \" \", \"vm\", \"short_id\"))",
                     "hide": "dontHide",
                     "includeAll": false,
                     "label": "VM",
@@ -14747,14 +14848,14 @@
                         "group": "prometheus",
                         "kind": "DataQuery",
                         "spec": {
-                            "qryType": 1,
-                            "query": "label_values(windows_hyperv_vm_processors{job=~\"$job\", instance=~\"$cluster_instance\"}, vm)",
+                            "qryType": 3,
+                            "query": "query_result(label_join(label_replace(max by (vm, vm_id) (windows_hyperv_vm_processors{job=~\"$job\", instance=~\"$cluster_instance\"}), \"short_id\", \"($1)\", \"vm_id\", \"([^-]*).*\"), \"display\", \" \", \"vm\", \"short_id\"))",
                             "refId": "PrometheusVariableQueryEditor-VariableQuery"
                         },
                         "version": "v0"
                     },
                     "refresh": "onTimeRangeChanged",
-                    "regex": "",
+                    "regex": "/display=\"(?<text>[^\"]+)\".*vm_id=\"(?<value>[^\"]+)\"/",
                     "skipUrlSync": false,
                     "sort": "alphabeticalAsc"
                 }

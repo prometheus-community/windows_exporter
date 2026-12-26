@@ -1,6 +1,30 @@
 // PromQL building blocks shared by the Hyper-V tabs. Selectors are label
 // matchers without braces; every function returns a PromQL string.
 {
+  // Running VMs. VM names are not unique, so VMs are counted by GUID. During a
+  // live migration both hosts report the VM: the total counts it once.
+  runningVms(hosts): 'count(max by (vm_id) (windows_hyperv_vm_processors{%s}))' % hosts,
+  runningVmsPerHost(hosts): 'count by (instance) (max by (instance, vm_id) (windows_hyperv_vm_processors{%s}))' % hosts,
+
+  // Running VMs on the same host with the name of the selected VM, itself included.
+  vmsWithSameName(hosts, vmSelector):
+    'max(count by (instance, vm) (windows_hyperv_vm_processors{%s}) and on (instance, vm) windows_hyperv_vm_processors{%s})' % [hosts, vmSelector],
+
+  // expr, a series of a performance counter that only knows the VM by name, for
+  // the VM that vmSelector selects by GUID. It is limited to the hosts that run
+  // the VM. If the host runs several VMs of that name, nothing is returned: the
+  // #N suffixes don't tell which of the series belongs to the VM.
+  ofVm(expr, hosts, vmSelector):
+    '(%s and on (instance, vm) windows_hyperv_vm_processors{%s} and on (instance, vm) (count by (instance, vm) (windows_hyperv_vm_processors{%s}) == 1))' % [expr, vmSelector, hosts],
+
+  // CPU usage of each VM of one host as a share of its own virtual processors.
+  // They are counted from the counter itself, one series each: of VMs with the
+  // same name, the counters call the second one name#1, which
+  // windows_hyperv_vm_processors doesn't.
+  cpuPerVm(host):
+    local runTime = 'windows_hyperv_hypervisor_virtual_processor_run_time_seconds_total{%s}' % host;
+    'sum by (vm) (rate(%s[$__rate_interval])) / count by (vm) (%s)' % [runTime, runTime],
+
   // Right-hand side of a join that adds vm and path to series of
   // windows_hyperv_virtual_storage_device_*. The virtual_hard_disk metrics carry
   // the counter instance name of each running disk in device. Several disks can
