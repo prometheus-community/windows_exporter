@@ -85,6 +85,7 @@ type Collector struct {
 	syncLastResult         *prometheus.Desc
 	syncLastSuccessfulSync *prometheus.Desc
 	syncSource             *prometheus.Desc
+	syncLocalClock         *prometheus.Desc
 
 	ntpPeerStratum            *prometheus.Desc
 	ntpPeerReachability       *prometheus.Desc
@@ -290,6 +291,13 @@ func (c *Collector) Build(logger *slog.Logger, _ *mi.Session) error {
 		prometheus.BuildFQName(types.Namespace, Name, "sync_source_info"),
 		"Time source that W32Time synchronizes with. The value is always 1.",
 		[]string{"source"},
+		nil,
+	)
+
+	c.syncLocalClock = prometheus.NewDesc(
+		prometheus.BuildFQName(types.Namespace, Name, "sync_local_clock"),
+		"1 if W32Time runs on the local clock of the host, 0 if it synchronizes with a time source.",
+		nil,
 		nil,
 	)
 
@@ -551,6 +559,12 @@ func (c *Collector) collectSyncStatus(ch chan<- prometheus.Metric) error {
 		return err
 	}
 
+	c.publishSyncStatus(ch, status)
+
+	return nil
+}
+
+func (c *Collector) publishSyncStatus(ch chan<- prometheus.Metric, status w32time.Status) {
 	for _, m := range []struct {
 		desc  *prometheus.Desc
 		value float64
@@ -561,6 +575,7 @@ func (c *Collector) collectSyncStatus(ch chan<- prometheus.Metric) error {
 		{c.syncPollInterval, status.PollInterval.Seconds()},
 		{c.syncRootDelay, status.RootDelay.Seconds()},
 		{c.syncRootDispersion, status.RootDispersion.Seconds()},
+		{c.syncLocalClock, utils.BoolToFloat(status.LocalClock())},
 	} {
 		ch <- prometheus.MustNewConstMetric(m.desc, prometheus.GaugeValue, m.value)
 	}
@@ -584,8 +599,6 @@ func (c *Collector) collectSyncStatus(ch chan<- prometheus.Metric) error {
 	if status.Source != "" {
 		ch <- prometheus.MustNewConstMetric(c.syncSource, prometheus.GaugeValue, 1, status.Source)
 	}
-
-	return nil
 }
 
 // collectNTPPeers publishes the peers that w32tm /query /peers shows.
