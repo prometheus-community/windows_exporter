@@ -171,21 +171,21 @@ func (c *Collector) Build(logger *slog.Logger, _ *mi.Session) error {
 
 	c.readLatency = prometheus.NewDesc(
 		prometheus.BuildFQName(types.Namespace, Name, "read_latency_seconds_total"),
-		"Shows the average time, in seconds, of a read operation from the disk (PhysicalDisk.AvgDiskSecPerRead)",
+		"Cumulative time, in seconds, of all read operations from the disk. Divide its rate by the rate of reads_total for the average latency (PhysicalDisk.AvgDiskSecPerRead)",
 		[]string{"disk"},
 		nil,
 	)
 
 	c.writeLatency = prometheus.NewDesc(
 		prometheus.BuildFQName(types.Namespace, Name, "write_latency_seconds_total"),
-		"Shows the average time, in seconds, of a write operation to the disk (PhysicalDisk.AvgDiskSecPerWrite)",
+		"Cumulative time, in seconds, of all write operations to the disk. Divide its rate by the rate of writes_total for the average latency (PhysicalDisk.AvgDiskSecPerWrite)",
 		[]string{"disk"},
 		nil,
 	)
 
 	c.readWriteLatency = prometheus.NewDesc(
 		prometheus.BuildFQName(types.Namespace, Name, "read_write_latency_seconds_total"),
-		"Shows the time, in seconds, of the average disk transfer (PhysicalDisk.AvgDiskSecPerTransfer)",
+		"Cumulative time, in seconds, of all read and write operations on the disk. Divide its rate by the summed rates of reads_total and writes_total for the average latency (PhysicalDisk.AvgDiskSecPerTransfer)",
 		[]string{"disk"},
 		nil,
 	)

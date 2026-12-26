@@ -258,6 +258,80 @@ func TestOwnerMetricsNodeNamesTimeout(t *testing.T) {
 	})
 }
 
+// The same holds for the full node query of the node sub-collector.
+func TestOwnerMetricsNodeQueryTimeout(t *testing.T) {
+	synctest.Test(t, func(t *testing.T) {
+		nodes := &objectFixtureSource{started: make(chan struct{}), release: make(chan struct{})}
+		defer close(nodes.release)
+
+		families, err := gatherWithNodeSource(t, nodes, 10*time.Second)
+		if !errors.Is(err, context.DeadlineExceeded) {
+			t.Errorf("a hanging node query must be reported as timeout: %v", err)
+		}
+
+		for _, name := range []string{"windows_mscluster_resource_state", "windows_mscluster_resourcegroup_state"} {
+			if _, ok := families[name]; !ok {
+				t.Errorf("%s is missing", name)
+			}
+		}
+	})
+}
+
+// A node query that is slow but within the budget keeps its own metrics; only
+// owner_node, which can't wait that long, is missing and reported.
+func TestOwnerMetricsSlowNodeQuery(t *testing.T) {
+	synctest.Test(t, func(t *testing.T) {
+		nodes := &objectFixtureSource{
+			objects: []clusapi.Object{nodeFixture("nodeA"), nodeFixture("nodeB")},
+			started: make(chan struct{}),
+			release: make(chan struct{}),
+		}
+
+		time.AfterFunc(8*time.Second, func() { close(nodes.release) })
+
+		families, err := gatherWithNodeSource(t, nodes, 10*time.Second)
+		if !errors.Is(err, context.DeadlineExceeded) {
+			t.Errorf("the missing owner_node must be reported: %v", err)
+		}
+
+		for _, name := range []string{"windows_mscluster_node_state", "windows_mscluster_resource_state", "windows_mscluster_resourcegroup_state"} {
+			if _, ok := families[name]; !ok {
+				t.Errorf("%s is missing", name)
+			}
+		}
+
+		for _, name := range []string{"windows_mscluster_resource_owner_node", "windows_mscluster_resourcegroup_owner_node"} {
+			if _, ok := families[name]; ok {
+				t.Errorf("%s published without node names", name)
+			}
+		}
+	})
+}
+
+func gatherWithNodeSource(t *testing.T, nodes nodeSource, budget time.Duration) (map[string]*dto.MetricFamily, error) {
+	t.Helper()
+
+	c := New(&Config{CollectorsEnabled: []string{subCollectorNode, subCollectorResource, subCollectorResourceGroup}})
+	c.nodeSource = nodes
+	c.resourceSource = &resourceFixtureSource{resources: []clusapi.Resource{resourceFixture()}}
+	c.resourceGroupSource = &objectFixtureSource{objects: []clusapi.Object{resourceGroupFixture()}}
+	c.buildNodeDescriptors()
+	c.buildResourceDescriptors()
+	c.buildResourceGroupDescriptors()
+
+	start := time.Now()
+
+	families, err := gatherPublished(t, func(ch chan<- prometheus.Metric) error {
+		return c.Collect(ch, budget)
+	})
+
+	if elapsed := time.Since(start); elapsed > budget {
+		t.Errorf("collection took %s of %s", elapsed, budget)
+	}
+
+	return families, err
+}
+
 func TestOwnerMetricsNodeNamesFailure(t *testing.T) {
 	cause := errors.New("enumeration failed")
 	c := New(&Config{CollectorsEnabled: []string{subCollectorResourceGroup}})
