@@ -297,11 +297,11 @@ windows_exporter_collector_timeout{collector="udp"} 0
 # TYPE windows_physical_disk_idle_seconds_total counter
 # HELP windows_physical_disk_read_bytes_total The number of bytes transferred from the disk during read operations (PhysicalDisk.DiskReadBytesPerSec)
 # TYPE windows_physical_disk_read_bytes_total counter
-# HELP windows_physical_disk_read_latency_seconds_total Shows the average time, in seconds, of a read operation from the disk (PhysicalDisk.AvgDiskSecPerRead)
+# HELP windows_physical_disk_read_latency_seconds_total Cumulative time, in seconds, of all read operations from the disk. Divide its rate by the rate of reads_total for the average latency (PhysicalDisk.AvgDiskSecPerRead)
 # TYPE windows_physical_disk_read_latency_seconds_total counter
 # HELP windows_physical_disk_read_seconds_total Seconds that the disk was busy servicing read requests (PhysicalDisk.PercentDiskReadTime)
 # TYPE windows_physical_disk_read_seconds_total counter
-# HELP windows_physical_disk_read_write_latency_seconds_total Shows the time, in seconds, of the average disk transfer (PhysicalDisk.AvgDiskSecPerTransfer)
+# HELP windows_physical_disk_read_write_latency_seconds_total Cumulative time, in seconds, of all read and write operations on the disk. Divide its rate by the summed rates of reads_total and writes_total for the average latency (PhysicalDisk.AvgDiskSecPerTransfer)
 # TYPE windows_physical_disk_read_write_latency_seconds_total counter
 # HELP windows_physical_disk_reads_total The number of read operations on the disk (PhysicalDisk.DiskReadsPerSec)
 # TYPE windows_physical_disk_reads_total counter
@@ -311,7 +311,7 @@ windows_exporter_collector_timeout{collector="udp"} 0
 # TYPE windows_physical_disk_split_ios_total counter
 # HELP windows_physical_disk_write_bytes_total The number of bytes transferred to the disk during write operations (PhysicalDisk.DiskWriteBytesPerSec)
 # TYPE windows_physical_disk_write_bytes_total counter
-# HELP windows_physical_disk_write_latency_seconds_total Shows the average time, in seconds, of a write operation to the disk (PhysicalDisk.AvgDiskSecPerWrite)
+# HELP windows_physical_disk_write_latency_seconds_total Cumulative time, in seconds, of all write operations to the disk. Divide its rate by the rate of writes_total for the average latency (PhysicalDisk.AvgDiskSecPerWrite)
 # TYPE windows_physical_disk_write_latency_seconds_total counter
 # HELP windows_physical_disk_write_seconds_total Seconds that the disk was busy servicing write requests (PhysicalDisk.PercentDiskWriteTime)
 # TYPE windows_physical_disk_write_seconds_total counter
