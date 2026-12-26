@@ -18,8 +18,14 @@
       },
       {
         alert: 'WindowsCollectorFailed',
+        // A scrape that timed out in the queue reports every collector as
+        // failed, which WindowsScrapeQueueTimeout covers. Only a target whose
+        // scrapes all timed out is excluded: one queue timeout must not reset
+        // the timer of a collector that fails in the other scrapes. The range
+        // is as long as the for duration of both alerts.
         expr: |||
           windows_exporter_collector_success{%(windowsExporterSelector)s} == 0
+          unless ignoring (collector) (min_over_time(windows_exporter_scrape_queue_timeout{%(windowsExporterSelector)s}[5m]) == 1)
         ||| % c,
         'for': '5m',
         labels: { severity: 'warning' },
@@ -47,11 +53,11 @@
         expr: |||
           windows_exporter_scrape_queue_timeout{%(windowsExporterSelector)s} == 1
         ||| % c,
-        'for': '10m',
+        'for': '5m',
         labels: { severity: 'warning' },
         annotations: {
           summary: 'Windows exporter scrapes time out in the queue',
-          description: 'Scrapes of {{ $labels.instance }} have timed out waiting for an earlier scrape to finish for 10 minutes.',
+          description: 'Scrapes of {{ $labels.instance }} have timed out waiting for an earlier scrape to finish for 5 minutes.',
         },
         state:: true,
       },
