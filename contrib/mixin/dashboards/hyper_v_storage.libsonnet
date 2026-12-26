@@ -1,3 +1,4 @@
+local m = import '../lib/mscluster.libsonnet';
 local b = import 'builders.libsonnet';
 local csv = import 'cluster_shared_volumes.libsonnet';
 
@@ -6,7 +7,7 @@ local csv = import 'cluster_shared_volumes.libsonnet';
 // and pools of the whole cluster, so the queries keep one series per object.
 function(on)
   local hosts = 'job=~"$job", instance=~"$cluster_instance"';
-  local volume(name) = 'max by (shared_volume) (windows_mscluster_shared_volumes_%s{%s})' % [name, hosts];
+  local volume(name) = m.sharedVolume(name, hosts);
   // A literal backslash in a PromQL regex inside a Jsonnet string.
   local bs = '\\\\\\\\';
   // Adds folder, the folder below C:\ClusterStorage that holds the disk.

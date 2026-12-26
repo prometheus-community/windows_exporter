@@ -113,6 +113,7 @@ depends = ["lint", "check-rules", "check-runbooks", "vendor"]
 run = [
   "jsonnet tests/runbooks.test.jsonnet",
   "jsonnet tests/hyperv.test.jsonnet > /dev/null",
+  "jsonnet tests/mscluster.test.jsonnet > /dev/null",
   "jsonnet tests/alerts.test.jsonnet",
   "jsonnet -J vendor tests/dashboard.test.jsonnet > /dev/null",
   "promtool test rules tests/*.test.yaml",

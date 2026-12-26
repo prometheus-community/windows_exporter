@@ -9024,7 +9024,7 @@
                                             "kind": "DataQuery",
                                             "spec": {
                                                 "editorMode": "code",
-                                                "expr": "sum(max by (shared_volume) (windows_mscluster_shared_volumes_total_bytes{job=~\"$job\", instance=~\"$cluster_instance\"}))",
+                                                "expr": "sum(max by (volume_guid, shared_volume) (windows_mscluster_shared_volumes_total_bytes{job=~\"$job\", instance=~\"$cluster_instance\"}))",
                                                 "instant": false,
                                                 "legendFormat": "__auto",
                                                 "range": true
@@ -9109,7 +9109,7 @@
                                             "kind": "DataQuery",
                                             "spec": {
                                                 "editorMode": "code",
-                                                "expr": "sum(max by (shared_volume) (windows_mscluster_shared_volumes_free_bytes{job=~\"$job\", instance=~\"$cluster_instance\"}))",
+                                                "expr": "sum(max by (volume_guid, shared_volume) (windows_mscluster_shared_volumes_free_bytes{job=~\"$job\", instance=~\"$cluster_instance\"}))",
                                                 "instant": false,
                                                 "legendFormat": "__auto",
                                                 "range": true
@@ -9194,7 +9194,7 @@
                                             "kind": "DataQuery",
                                             "spec": {
                                                 "editorMode": "code",
-                                                "expr": "sum(max by (shared_volume) (windows_mscluster_shared_volumes_free_bytes{job=~\"$job\", instance=~\"$cluster_instance\"})) - sum(clamp_min(max by (path) (windows_hyperv_virtual_hard_disk_size_bytes{job=~\"$job\", instance=~\"$cluster_instance\", path=~\"(?i).:\\\\\\\\ClusterStorage\\\\\\\\.*\", type=\"dynamic\"}) - max by (path) (windows_hyperv_virtual_hard_disk_file_size_bytes{job=~\"$job\", instance=~\"$cluster_instance\", path=~\"(?i).:\\\\\\\\ClusterStorage\\\\\\\\.*\"}), 0))",
+                                                "expr": "sum(max by (volume_guid, shared_volume) (windows_mscluster_shared_volumes_free_bytes{job=~\"$job\", instance=~\"$cluster_instance\"})) - sum(clamp_min(max by (path) (windows_hyperv_virtual_hard_disk_size_bytes{job=~\"$job\", instance=~\"$cluster_instance\", path=~\"(?i).:\\\\\\\\ClusterStorage\\\\\\\\.*\", type=\"dynamic\"}) - max by (path) (windows_hyperv_virtual_hard_disk_file_size_bytes{job=~\"$job\", instance=~\"$cluster_instance\", path=~\"(?i).:\\\\\\\\ClusterStorage\\\\\\\\.*\"}), 0))",
                                                 "instant": false,
                                                 "legendFormat": "__auto",
                                                 "range": true
@@ -9458,7 +9458,7 @@
                                             "kind": "DataQuery",
                                             "spec": {
                                                 "editorMode": "code",
-                                                "expr": "max by (shared_volume) (windows_mscluster_shared_volumes_total_bytes{job=~\"$job\", instance=~\"$cluster_instance\"})",
+                                                "expr": "max by (volume_guid, shared_volume) (windows_mscluster_shared_volumes_total_bytes{job=~\"$job\", instance=~\"$cluster_instance\"})",
                                                 "format": "table",
                                                 "instant": true,
                                                 "legendFormat": "__auto",
@@ -9481,7 +9481,7 @@
                                             "kind": "DataQuery",
                                             "spec": {
                                                 "editorMode": "code",
-                                                "expr": "max by (shared_volume) (windows_mscluster_shared_volumes_free_bytes{job=~\"$job\", instance=~\"$cluster_instance\"})",
+                                                "expr": "max by (volume_guid) (windows_mscluster_shared_volumes_free_bytes{job=~\"$job\", instance=~\"$cluster_instance\"})",
                                                 "format": "table",
                                                 "instant": true,
                                                 "legendFormat": "__auto",
@@ -9504,7 +9504,7 @@
                                             "kind": "DataQuery",
                                             "spec": {
                                                 "editorMode": "code",
-                                                "expr": "1 - max by (shared_volume) (windows_mscluster_shared_volumes_free_bytes{job=~\"$job\", instance=~\"$cluster_instance\"}) / max by (shared_volume) (windows_mscluster_shared_volumes_total_bytes{job=~\"$job\", instance=~\"$cluster_instance\"})",
+                                                "expr": "1 - max by (volume_guid) (windows_mscluster_shared_volumes_free_bytes{job=~\"$job\", instance=~\"$cluster_instance\"}) / max by (volume_guid) (windows_mscluster_shared_volumes_total_bytes{job=~\"$job\", instance=~\"$cluster_instance\"})",
                                                 "format": "table",
                                                 "instant": true,
                                                 "legendFormat": "__auto",
@@ -9523,7 +9523,7 @@
                                     "kind": "Transformation",
                                     "spec": {
                                         "options": {
-                                            "byField": "shared_volume",
+                                            "byField": "volume_guid",
                                             "mode": "outer"
                                         }
                                     }
@@ -9544,13 +9544,15 @@
                                                 "Value #A": 1,
                                                 "Value #B": 2,
                                                 "Value #C": 3,
-                                                "shared_volume": 0
+                                                "shared_volume": 0,
+                                                "volume_guid": 4
                                             },
                                             "renameByName": {
                                                 "Value #A": "Size",
                                                 "Value #B": "Free",
                                                 "Value #C": "Used",
-                                                "shared_volume": "Volume"
+                                                "shared_volume": "Volume",
+                                                "volume_guid": "Volume GUID"
                                             }
                                         }
                                     }
@@ -9558,7 +9560,7 @@
                             ]
                         }
                     },
-                    "description": "Size, free space and used share of each Cluster Shared Volume. Requires the mscluster collector.",
+                    "description": "Size, free space and used share of each Cluster Shared Volume. Volumes with the same name differ in their GUID. Requires the mscluster collector.",
                     "id": 405,
                     "links": [],
                     "title": "Cluster Shared Volumes",
@@ -9707,9 +9709,9 @@
                                             "kind": "DataQuery",
                                             "spec": {
                                                 "editorMode": "code",
-                                                "expr": "1 - max by (shared_volume) (windows_mscluster_shared_volumes_free_bytes{job=~\"$job\", instance=~\"$cluster_instance\"}) / max by (shared_volume) (windows_mscluster_shared_volumes_total_bytes{job=~\"$job\", instance=~\"$cluster_instance\"})",
+                                                "expr": "label_replace(1 - max by (volume_guid, shared_volume) (windows_mscluster_shared_volumes_free_bytes{job=~\"$job\", instance=~\"$cluster_instance\"}) / max by (volume_guid, shared_volume) (windows_mscluster_shared_volumes_total_bytes{job=~\"$job\", instance=~\"$cluster_instance\"}), \"volume_id\", \"$1\", \"volume_guid\", \"([^-]*).*\")",
                                                 "instant": false,
-                                                "legendFormat": "{{shared_volume}}",
+                                                "legendFormat": "{{shared_volume}} ({{volume_id}})",
                                                 "range": true
                                             },
                                             "version": "v0"

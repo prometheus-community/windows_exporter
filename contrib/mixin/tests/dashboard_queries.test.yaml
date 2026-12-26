@@ -1,0 +1,51 @@
+# Evaluates dashboard queries. mscluster.test.jsonnet checks that the helpers in
+# lib/ build these expressions.
+evaluation_interval: 1m
+
+tests:
+  - name: Cluster Shared Volumes with the same or no name stay apart, and nodes are not counted twice
+    interval: 1m
+    input_series:
+      - series: 'windows_mscluster_shared_volumes_total_bytes{job="a", instance="node1:9182", volume_guid="aaaaaaaa-0000-0000-0000-000000000001", shared_volume="Data"}'
+        values: '107374182400'
+      - series: 'windows_mscluster_shared_volumes_free_bytes{job="a", instance="node1:9182", volume_guid="aaaaaaaa-0000-0000-0000-000000000001", shared_volume="Data"}'
+        values: '96636764160'
+      - series: 'windows_mscluster_shared_volumes_total_bytes{job="a", instance="node1:9182", volume_guid="bbbbbbbb-0000-0000-0000-000000000002", shared_volume="Data"}'
+        values: '214748364800'
+      - series: 'windows_mscluster_shared_volumes_free_bytes{job="a", instance="node1:9182", volume_guid="bbbbbbbb-0000-0000-0000-000000000002", shared_volume="Data"}'
+        values: '10737418240'
+      - series: 'windows_mscluster_shared_volumes_total_bytes{job="a", instance="node1:9182", volume_guid="cccccccc-0000-0000-0000-000000000003"}'
+        values: '53687091200'
+      - series: 'windows_mscluster_shared_volumes_free_bytes{job="a", instance="node1:9182", volume_guid="cccccccc-0000-0000-0000-000000000003"}'
+        values: '26843545600'
+      - series: 'windows_mscluster_shared_volumes_total_bytes{job="a", instance="node2:9182", volume_guid="aaaaaaaa-0000-0000-0000-000000000001", shared_volume="Data"}'
+        values: '107374182400'
+      - series: 'windows_mscluster_shared_volumes_free_bytes{job="a", instance="node2:9182", volume_guid="aaaaaaaa-0000-0000-0000-000000000001", shared_volume="Data"}'
+        values: '96636764160'
+      - series: 'windows_mscluster_shared_volumes_total_bytes{job="a", instance="node2:9182", volume_guid="bbbbbbbb-0000-0000-0000-000000000002", shared_volume="Data"}'
+        values: '214748364800'
+      - series: 'windows_mscluster_shared_volumes_free_bytes{job="a", instance="node2:9182", volume_guid="bbbbbbbb-0000-0000-0000-000000000002", shared_volume="Data"}'
+        values: '10737418240'
+      - series: 'windows_mscluster_shared_volumes_total_bytes{job="a", instance="node2:9182", volume_guid="cccccccc-0000-0000-0000-000000000003"}'
+        values: '53687091200'
+      - series: 'windows_mscluster_shared_volumes_free_bytes{job="a", instance="node2:9182", volume_guid="cccccccc-0000-0000-0000-000000000003"}'
+        values: '26843545600'
+    promql_expr_test:
+      - expr: 'sum(max by (volume_guid, shared_volume) (windows_mscluster_shared_volumes_total_bytes{job="a"}))'
+        eval_time: 0m
+        exp_samples: [{value: 375809638400}]
+      - expr: 'sum(max by (volume_guid, shared_volume) (windows_mscluster_shared_volumes_free_bytes{job="a"}))'
+        eval_time: 0m
+        exp_samples: [{value: 134217728000}]
+      - expr: '1 - max by (volume_guid) (windows_mscluster_shared_volumes_free_bytes{job="a"}) / max by (volume_guid) (windows_mscluster_shared_volumes_total_bytes{job="a"})'
+        eval_time: 0m
+        exp_samples:
+          - {labels: '{volume_guid="aaaaaaaa-0000-0000-0000-000000000001"}', value: 0.09999999999999998}
+          - {labels: '{volume_guid="bbbbbbbb-0000-0000-0000-000000000002"}', value: 0.95}
+          - {labels: '{volume_guid="cccccccc-0000-0000-0000-000000000003"}', value: 0.5}
+      - expr: 'label_replace(1 - max by (volume_guid, shared_volume) (windows_mscluster_shared_volumes_free_bytes{job="a"}) / max by (volume_guid, shared_volume) (windows_mscluster_shared_volumes_total_bytes{job="a"}), "volume_id", "$1", "volume_guid", "([^-]*).*")'
+        eval_time: 0m
+        exp_samples:
+          - {labels: '{volume_guid="aaaaaaaa-0000-0000-0000-000000000001", volume_id="aaaaaaaa", shared_volume="Data"}', value: 0.09999999999999998}
+          - {labels: '{volume_guid="bbbbbbbb-0000-0000-0000-000000000002", volume_id="bbbbbbbb", shared_volume="Data"}', value: 0.95}
+          - {labels: '{volume_guid="cccccccc-0000-0000-0000-000000000003", volume_id="cccccccc"}', value: 0.5}
