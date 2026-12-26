@@ -149,6 +149,8 @@ func (r *virtualHardDiskRefresher) refresh(ctx context.Context) {
 		results[i].device = matcher.match(results[i].chain)
 	}
 
+	matcher.matchCheckpoints(results, disks)
+
 	r.mu.Lock()
 	r.snapshot = virtualHardDiskSnapshot{
 		results:    results,
