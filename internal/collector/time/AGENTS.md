@@ -32,6 +32,15 @@ Server 2025 (Hyper-V guest, stratum 1 from the VM IC provider):
   ticks. `tpTimeLastGoodSync` is a duration in 100 ns since that sync, not a
   FILETIME; the collector publishes the timestamp only.
 - `refidSource` is in network byte order: w32tm prints it byte-swapped.
+- Windows localizes the source name of the local clock, so `sync_local_clock`
+  uses the numbers: stratum 1 with reference ID `LOCL` (0x4C4F434C in w32tm),
+  or stratum 0 with reference ID 0 when there is no source. `w32tm /query
+  /status` outputs on Microsoft Q&A show both `Local CMOS Clock` and
+  `Free-running System Clock` with `LOCL`, and the latter also with stratum 0.
+  A VM with NTP configured that had never synchronized showed `Local CMOS Clock`
+  with stratum 0, reference ID 0 and leap indicator 3.
+  Above stratum 1 the reference ID is derived from the server address, and
+  `LOCL` is also 76.79.67.76.
 - The source string lives in the same buffer; free only the outer buffer with
   `W32TimeBufferFree`.
 - With W32Time stopped the call fails with `RPC_S_SERVER_UNAVAILABLE` (1722).

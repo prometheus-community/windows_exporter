@@ -30,15 +30,23 @@
       },
       {
         alert: 'WindowsClockSourceLocal',
-        // Covers domain members (NT5DS) too, which the NTP source count misses.
+        // The local clock in use, or a configuration without synchronization. Covers
+        // domain members (NT5DS) too, which the NTP source count misses.
+        // windows_time_clock_sync_source is the configured mode and does not
+        // change when Windows falls back to the local clock. Without the type
+        // label, a host that changes between both keeps its alert.
         expr: |||
-          windows_time_clock_sync_source{%(windowsExporterSelector)s, type=~"Local CMOS Clock|NoSync"} == 1
+          max without (type) (
+            windows_time_sync_local_clock{%(windowsExporterSelector)s} == 1
+            or
+            windows_time_clock_sync_source{%(windowsExporterSelector)s, type="NoSync"} == 1
+          )
         ||| % c,
         'for': '10m',
         labels: { severity: 'warning' },
         annotations: {
           summary: 'Windows clock has no external time source',
-          description: 'Windows Time on {{ $labels.instance }} has used {{ $labels.type }} as its clock source for 10 minutes.',
+          description: 'Windows Time on {{ $labels.instance }} has used the local clock or been configured not to synchronize for 10 minutes.',
         },
         state:: true,
       },

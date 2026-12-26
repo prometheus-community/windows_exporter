@@ -187,7 +187,7 @@ percentages except where noted.
 | `windows-active-directory` | `ad` | `WindowsADReplicationPartnerFailing` | Inbound replication of a naming context from a partner failed at least once in a row (`replication_partners` sub-collector) | 1h | Warning |
 | `windows-time` | `time` | `WindowsClockNotSynchronising` | No active NTP time sources | 10m | Warning |
 | `windows-time` | `time` | `WindowsClockSkewDetected` | Absolute reported time offset above `clockOffsetThresholdSeconds` (0.05 seconds) | 10m | Warning |
-| `windows-time` | `time` | `WindowsClockSourceLocal` | Clock source is `Local CMOS Clock` or `NoSync` | 10m | Warning |
+| `windows-time` | `time` | `WindowsClockSourceLocal` | Windows Time runs on the local clock (`Local CMOS Clock` or `Free-running System Clock`), or is configured with `NoSync` | 10m | Warning |
 | `windows-time` | `time` | `WindowsClockSyncFailing` | Last synchronization attempt did not succeed | 1h | Warning |
 | `windows-pagefile` | `pagefile` | `WindowsPagefileAlmostFull` | Page file usage above `pagefileUsageThreshold` (80%) | 15m | Warning |
 | `windows-diskdrive` | `diskdrive` | `WindowsDiskDriveNotOK` | Drive status other than `OK` or `Unknown` | 5m | Critical |
@@ -238,7 +238,9 @@ Active Directory alerts need `collectors.ad`, clock alerts `collectors.time`;
 both are off by default. A zero NTP
 source count may be expected on hosts using another time provider;
 `WindowsClockSourceLocal` covers domain members, whose source is `NT5DS`, and
-fires only for the local clock or no synchronization. The offset compares the
+fires only for the local clock or no synchronization. The local clock is detected
+with `windows_time_sync_local_clock`, which windows_exporter 0.32.2 and older do
+not have; for these versions the alert only covers `NoSync`. The offset compares the
 host to its chosen source and does not independently verify that source.
 
 The other opt-in alerts follow `_config.collectors`: enable `pagefile`,
