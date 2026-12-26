@@ -5,7 +5,9 @@ title: WindowsCollectorFailed
 ## Meaning
 
 The collector identified by the `collector` label has reported
-`windows_exporter_collector_success == 0` for five minutes.
+`windows_exporter_collector_success == 0` for five minutes. Targets whose
+scrapes all timed out in the queue are excluded; `WindowsScrapeQueueTimeout`
+covers them.
 
 ## Impact
 
@@ -30,7 +32,7 @@ metrics may stop evaluating even though the exporter remains reachable.
    `windows_exporter_collector_timeout == 1` means the collector ran out of
    time, or its call from an earlier scrape is still running. Test the relevant performance counters locally with Windows Performance
    Monitor.
-5. If every collector of the host fails at the same time, check
+5. If every collector of the host fails at the same time in some scrapes, check
    `windows_exporter_scrape_queue_timeout`. A value of `1` means the scrape
    ended while it waited for an earlier scrape, so no collector ran. Several
    Prometheus servers or jobs that scrape the same exporter, or a scrape that

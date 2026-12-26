@@ -4,7 +4,7 @@ title: WindowsScrapeQueueTimeout
 
 ## Meaning
 
-`windows_exporter_scrape_queue_timeout == 1` for ten minutes. Scrapes run one
+`windows_exporter_scrape_queue_timeout == 1` for five minutes. Scrapes run one
 at a time; a scrape whose timeout ends while it waits for an earlier scrape to
 finish runs no collector and reports this metric as `1`. On such a scrape
 `windows_exporter_collector_success` is `0` for every collector.
@@ -12,8 +12,9 @@ finish runs no collector and reports this metric as `1`. On such a scrape
 ## Impact
 
 The affected scrapes return no collector metrics, so the host has gaps in all
-of its series and `WindowsCollectorFailed` can fire for every collector at
-once. The exporter itself is reachable.
+of its series. The exporter itself is reachable. `WindowsCollectorFailed` does
+not fire while every scrape times out in the queue, so a collector that also
+fails on its own is only reported once scrapes run again.
 
 ## Diagnosis
 
