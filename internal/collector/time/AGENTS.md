@@ -37,6 +37,8 @@ Server 2025 (Hyper-V guest, stratum 1 from the VM IC provider):
   or stratum 0 with reference ID 0 when there is no source. `w32tm /query
   /status` outputs on Microsoft Q&A show both `Local CMOS Clock` and
   `Free-running System Clock` with `LOCL`, and the latter also with stratum 0.
+  A VM with NTP configured that had never synchronized showed `Local CMOS Clock`
+  with stratum 0, reference ID 0 and leap indicator 3.
   Above stratum 1 the reference ID is derived from the server address, and
   `LOCL` is also 76.79.67.76.
 - The source string lives in the same buffer; free only the outer buffer with
