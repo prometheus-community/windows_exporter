@@ -5,16 +5,16 @@ title: WindowsClockSourceLocal
 ## Meaning
 
 For ten minutes, Windows Time has either used the local clock as its source or
-been configured not to synchronize. In the first case, the alert carries the
-source in use in its `source` label (`Local CMOS Clock` or
-`Free-running System Clock`), from the `sync_status` subcollector of the `time`
-collector. In the second case, it carries the configured mode `NoSync` in its
-`type` label, from the `clock_source` subcollector. A host for which both apply
-raises only the first one. Windows localizes the source: on hosts with another
-display language, add its text to `clockLocalSourceRegex` of the mixin. The
-alert covers domain members too, whose configured mode stays `NT5DS` when they
-fall back to the local clock; the NTP source count of `WindowsClockNotSynchronising` does
-not see those hosts. A host that is meant to be the free-running reference of
+been configured not to synchronize. `windows_time_sync_source_info` (the
+`sync_status` subcollector of the `time` collector) shows the source in use:
+`Local CMOS Clock` or `Free-running System Clock` is the local clock.
+`windows_time_clock_sync_source` (the `clock_source` subcollector) shows the
+configured mode: `NoSync` means no synchronization. A host raises one alert,
+whichever of the two applies. Windows localizes the source: on hosts with
+another display language, add its text to `clockLocalSourceRegex` of the mixin.
+The alert covers domain members too, whose configured mode stays `NT5DS` when
+they fall back to the local clock; the NTP source count of
+`WindowsClockNotSynchronising` does not see those hosts. A host that is meant to be the free-running reference of
 an isolated network reports the local clock by design; exclude it with
 `alerts+: { WindowsClockSourceLocal: false }` on that configuration.
 

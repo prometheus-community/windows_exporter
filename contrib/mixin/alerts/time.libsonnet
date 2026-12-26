@@ -30,33 +30,23 @@
       },
       {
         alert: 'WindowsClockSourceLocal',
-        // The source in use. Covers domain members (NT5DS) too, which the NTP
-        // source count misses. windows_time_clock_sync_source is the configured
-        // mode and does not change when Windows falls back to the local clock.
+        // The source in use, or a configuration without synchronization. Covers
+        // domain members (NT5DS) too, which the NTP source count misses.
+        // windows_time_clock_sync_source is the configured mode and does not
+        // change when Windows falls back to the local clock. Without the source
+        // and type labels, a host that changes between both keeps its alert.
         expr: |||
-          windows_time_sync_source_info{%(windowsExporterSelector)s, source=~"%(clockLocalSourceRegex)s"} == 1
+          max without (source, type) (
+            windows_time_sync_source_info{%(windowsExporterSelector)s, source=~"%(clockLocalSourceRegex)s"} == 1
+            or
+            windows_time_clock_sync_source{%(windowsExporterSelector)s, type="NoSync"} == 1
+          )
         ||| % c,
         'for': '10m',
         labels: { severity: 'warning' },
         annotations: {
           summary: 'Windows clock has no external time source',
-          description: 'Windows Time on {{ $labels.instance }} has used {{ $labels.source }} as its clock source for 10 minutes.',
-        },
-        state:: true,
-      },
-      {
-        alert: 'WindowsClockSourceLocal',
-        // Configured not to synchronize. The rule above already reports the
-        // host if it also runs on the local clock.
-        expr: |||
-          windows_time_clock_sync_source{%(windowsExporterSelector)s, type="NoSync"} == 1
-          unless ignoring (type, source) windows_time_sync_source_info{%(windowsExporterSelector)s, source=~"%(clockLocalSourceRegex)s"} == 1
-        ||| % c,
-        'for': '10m',
-        labels: { severity: 'warning' },
-        annotations: {
-          summary: 'Windows clock has no external time source',
-          description: 'Windows Time on {{ $labels.instance }} has been configured not to synchronize ({{ $labels.type }}) for 10 minutes.',
+          description: 'Windows Time on {{ $labels.instance }} has used the local clock or been configured not to synchronize for 10 minutes.',
         },
         state:: true,
       },

@@ -137,34 +137,96 @@ tests:
       - alertname: WindowsClockSourceLocal
         eval_time: 10m
         exp_alerts:
-          - exp_labels: {job: windows-custom, instance: 'member:9182', cluster: test, source: Local CMOS Clock, severity: warning}
+          - exp_labels: {job: windows-custom, instance: 'member:9182', cluster: test, severity: warning}
             exp_annotations:
               runbook_url: https://runbooks.example.com/windows/windowsclocksourcelocal/
               summary: Windows clock has no external time source
-              description: 'Windows Time on member:9182 has used Local CMOS Clock as its clock source for 10 minutes.'
-          - exp_labels: {job: windows-custom, instance: 'both:9182', cluster: test, source: Free-running System Clock, severity: warning}
+              description: 'Windows Time on member:9182 has used the local clock or been configured not to synchronize for 10 minutes.'
+          - exp_labels: {job: windows-custom, instance: 'both:9182', cluster: test, severity: warning}
             exp_annotations:
               runbook_url: https://runbooks.example.com/windows/windowsclocksourcelocal/
               summary: Windows clock has no external time source
-              description: 'Windows Time on both:9182 has used Free-running System Clock as its clock source for 10 minutes.'
-          - exp_labels: {job: windows-custom, instance: 'nosync:9182', cluster: test, type: NoSync, severity: warning}
+              description: 'Windows Time on both:9182 has used the local clock or been configured not to synchronize for 10 minutes.'
+          - exp_labels: {job: windows-custom, instance: 'nosync:9182', cluster: test, severity: warning}
             exp_annotations:
               runbook_url: https://runbooks.example.com/windows/windowsclocksourcelocal/
               summary: Windows clock has no external time source
-              description: 'Windows Time on nosync:9182 has been configured not to synchronize (NoSync) for 10 minutes.'
+              description: 'Windows Time on nosync:9182 has used the local clock or been configured not to synchronize for 10 minutes.'
       - alertname: WindowsClockSourceLocal
         eval_time: 14m
         exp_alerts:
-          - exp_labels: {job: windows-custom, instance: 'both:9182', cluster: test, source: Free-running System Clock, severity: warning}
+          - exp_labels: {job: windows-custom, instance: 'both:9182', cluster: test, severity: warning}
             exp_annotations:
               runbook_url: https://runbooks.example.com/windows/windowsclocksourcelocal/
               summary: Windows clock has no external time source
-              description: 'Windows Time on both:9182 has used Free-running System Clock as its clock source for 10 minutes.'
-          - exp_labels: {job: windows-custom, instance: 'nosync:9182', cluster: test, type: NoSync, severity: warning}
+              description: 'Windows Time on both:9182 has used the local clock or been configured not to synchronize for 10 minutes.'
+          - exp_labels: {job: windows-custom, instance: 'nosync:9182', cluster: test, severity: warning}
             exp_annotations:
               runbook_url: https://runbooks.example.com/windows/windowsclocksourcelocal/
               summary: Windows clock has no external time source
-              description: 'Windows Time on nosync:9182 has been configured not to synchronize (NoSync) for 10 minutes.'
+              description: 'Windows Time on nosync:9182 has used the local clock or been configured not to synchronize for 10 minutes.'
+
+  - name: Clock source alert keeps firing when the host changes between NoSync and the local clock
+    interval: 1m
+    input_series:
+      # NoSync with another provider, then the local clock, then NoSync again.
+      - series: 'windows_time_clock_sync_source{job="windows-custom", instance="host:9182", cluster="test", type="NoSync"}'
+        values: '1x14 0x9 1x10'
+      - series: 'windows_time_clock_sync_source{job="windows-custom", instance="host:9182", cluster="test", type="NTP"}'
+        values: '0x14 1x9 0x10'
+      - series: 'windows_time_sync_source_info{job="windows-custom", instance="host:9182", cluster="test", source="VM IC Time Synchronization Provider"}'
+        values: '1x14 stale _x9 1x10'
+      - series: 'windows_time_sync_source_info{job="windows-custom", instance="host:9182", cluster="test", source="Local CMOS Clock"}'
+        values: '_x15 1x9 stale'
+    alert_rule_test:
+      - alertname: WindowsClockSourceLocal
+        eval_time: 14m
+        exp_alerts:
+          - exp_labels: {job: windows-custom, instance: 'host:9182', cluster: test, severity: warning}
+            exp_annotations:
+              runbook_url: https://runbooks.example.com/windows/windowsclocksourcelocal/
+              summary: Windows clock has no external time source
+              description: 'Windows Time on host:9182 has used the local clock or been configured not to synchronize for 10 minutes.'
+      - alertname: WindowsClockSourceLocal
+        eval_time: 15m
+        exp_alerts:
+          - exp_labels: {job: windows-custom, instance: 'host:9182', cluster: test, severity: warning}
+            exp_annotations:
+              runbook_url: https://runbooks.example.com/windows/windowsclocksourcelocal/
+              summary: Windows clock has no external time source
+              description: 'Windows Time on host:9182 has used the local clock or been configured not to synchronize for 10 minutes.'
+      - alertname: WindowsClockSourceLocal
+        eval_time: 16m
+        exp_alerts:
+          - exp_labels: {job: windows-custom, instance: 'host:9182', cluster: test, severity: warning}
+            exp_annotations:
+              runbook_url: https://runbooks.example.com/windows/windowsclocksourcelocal/
+              summary: Windows clock has no external time source
+              description: 'Windows Time on host:9182 has used the local clock or been configured not to synchronize for 10 minutes.'
+      - alertname: WindowsClockSourceLocal
+        eval_time: 24m
+        exp_alerts:
+          - exp_labels: {job: windows-custom, instance: 'host:9182', cluster: test, severity: warning}
+            exp_annotations:
+              runbook_url: https://runbooks.example.com/windows/windowsclocksourcelocal/
+              summary: Windows clock has no external time source
+              description: 'Windows Time on host:9182 has used the local clock or been configured not to synchronize for 10 minutes.'
+      - alertname: WindowsClockSourceLocal
+        eval_time: 25m
+        exp_alerts:
+          - exp_labels: {job: windows-custom, instance: 'host:9182', cluster: test, severity: warning}
+            exp_annotations:
+              runbook_url: https://runbooks.example.com/windows/windowsclocksourcelocal/
+              summary: Windows clock has no external time source
+              description: 'Windows Time on host:9182 has used the local clock or been configured not to synchronize for 10 minutes.'
+      - alertname: WindowsClockSourceLocal
+        eval_time: 26m
+        exp_alerts:
+          - exp_labels: {job: windows-custom, instance: 'host:9182', cluster: test, severity: warning}
+            exp_annotations:
+              runbook_url: https://runbooks.example.com/windows/windowsclocksourcelocal/
+              summary: Windows clock has no external time source
+              description: 'Windows Time on host:9182 has used the local clock or been configured not to synchronize for 10 minutes.'
 
   - name: Clock sync alert fires while no attempt succeeds, also across changing failure results, and recovers
     interval: 1m
