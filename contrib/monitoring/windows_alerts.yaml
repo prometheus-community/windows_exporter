@@ -18,7 +18,10 @@ groups:
       summary: "Windows collector failed"
     expr: |
       windows_exporter_collector_success{job="windows_exporter"} == 0
-      unless ignoring (collector) (min_over_time(windows_exporter_scrape_queue_timeout{job="windows_exporter"}[5m]) == 1)
+      unless ignoring (collector) (
+        min_over_time(windows_exporter_scrape_queue_timeout{job="windows_exporter"}[5m]) == 1
+        and windows_exporter_scrape_queue_timeout{job="windows_exporter"} offset 5m == 1
+      )
     for: "5m"
     labels:
       severity: "warning"

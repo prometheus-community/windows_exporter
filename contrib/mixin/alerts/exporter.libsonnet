@@ -22,10 +22,14 @@
         // failed, which WindowsScrapeQueueTimeout covers. Only a target whose
         // scrapes all timed out is excluded: one queue timeout must not reset
         // the timer of a collector that fails in the other scrapes. The range
-        // is as long as the for duration of both alerts.
+        // and the offset are the for duration of WindowsScrapeQueueTimeout; the
+        // offset excludes the target only once that alert fires.
         expr: |||
           windows_exporter_collector_success{%(windowsExporterSelector)s} == 0
-          unless ignoring (collector) (min_over_time(windows_exporter_scrape_queue_timeout{%(windowsExporterSelector)s}[5m]) == 1)
+          unless ignoring (collector) (
+            min_over_time(windows_exporter_scrape_queue_timeout{%(windowsExporterSelector)s}[5m]) == 1
+            and windows_exporter_scrape_queue_timeout{%(windowsExporterSelector)s} offset 5m == 1
+          )
         ||| % c,
         'for': '5m',
         labels: { severity: 'warning' },

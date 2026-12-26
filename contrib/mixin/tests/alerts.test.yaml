@@ -414,6 +414,42 @@ tests:
               summary: Windows exporter scrapes time out in the queue
               description: 'Scrapes of queued:9182 have timed out waiting for an earlier scrape to finish for 5 minutes.'
 
+  - name: A firing collector alert is replaced by the queue alert without a gap
+    interval: 1m
+    input_series:
+      # Every scrape times out in the queue from minute 10 on.
+      - series: 'windows_exporter_scrape_queue_timeout{job="windows_exporter", instance="host:9182"}'
+        values: '0x9 1x10'
+      - series: 'windows_exporter_collector_success{job="windows_exporter", instance="host:9182", collector="cpu"}'
+        values: '0x20'
+    alert_rule_test:
+      - alertname: WindowsCollectorFailed
+        eval_time: 13m
+        exp_alerts:
+          - exp_labels: {job: windows_exporter, instance: 'host:9182', collector: cpu, severity: warning}
+            exp_annotations:
+              runbook_url: https://prometheus-community.github.io/windows_exporter/runbooks/windowscollectorfailed/
+              summary: Windows collector failed
+              description: 'Collector cpu on host:9182 has failed for at least 5 minutes.'
+      - alertname: WindowsCollectorFailed
+        eval_time: 14m
+        exp_alerts:
+          - exp_labels: {job: windows_exporter, instance: 'host:9182', collector: cpu, severity: warning}
+            exp_annotations:
+              runbook_url: https://prometheus-community.github.io/windows_exporter/runbooks/windowscollectorfailed/
+              summary: Windows collector failed
+              description: 'Collector cpu on host:9182 has failed for at least 5 minutes.'
+      - {alertname: WindowsScrapeQueueTimeout, eval_time: 14m, exp_alerts: []}
+      - {alertname: WindowsCollectorFailed, eval_time: 15m, exp_alerts: []}
+      - alertname: WindowsScrapeQueueTimeout
+        eval_time: 15m
+        exp_alerts:
+          - exp_labels: {job: windows_exporter, instance: 'host:9182', severity: warning}
+            exp_annotations:
+              runbook_url: https://prometheus-community.github.io/windows_exporter/runbooks/windowsscrapequeuetimeout/
+              summary: Windows exporter scrapes time out in the queue
+              description: 'Scrapes of host:9182 have timed out waiting for an earlier scrape to finish for 5 minutes.'
+
   - name: CPU saturation and paging use recordings, wait fifteen minutes and keep firing five
     interval: 1m
     input_series:
