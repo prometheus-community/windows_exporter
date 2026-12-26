@@ -7,6 +7,8 @@
 package mscluster
 
 import (
+	"context"
+	"fmt"
 	"slices"
 	"time"
 
@@ -170,7 +172,8 @@ func (c *Collector) buildNodeDescriptors() {
 
 // Collect sends the metric values for each metric
 // to the provided prometheus Metric channel. It returns the node names that
-// the resource and resource group subcollectors use for owner_node.
+// the resource and resource group subcollectors use for owner_node; they wait
+// for them with waitNodeNames.
 func (c *Collector) collectNode(ch chan<- prometheus.Metric, maxScrapeDuration time.Duration) ([]string, error) {
 	if c.nodeSource == nil {
 		return nil, errNotBuilt(subCollectorNode)
@@ -188,11 +191,35 @@ func (c *Collector) collectNodeNames(maxScrapeDuration time.Duration) ([]string,
 		return nil, errNotBuilt(subCollectorNode)
 	}
 
-	// The resource and resource group reads start after this one. A hanging
-	// enumeration costs owner_node, but must leave them enough time.
-	names, err := callSource(maxScrapeDuration/2, c.nodeSource.NodeNames)
+	names, err := callSource(nodeNamesBudget(maxScrapeDuration), c.nodeSource.NodeNames)
 
 	return slices.DeleteFunc(names, func(name string) bool { return name == "" }), err
+}
+
+// nodeNamesBudget returns how long the resource and resource group reads wait
+// for the node names. They start after it: a hanging node query costs
+// owner_node, but must leave them enough time. Zero means no limit.
+func nodeNamesBudget(maxScrapeDuration time.Duration) time.Duration {
+	return maxScrapeDuration / 2
+}
+
+// waitNodeNames returns the node names that collectNode sends to collected.
+// Only the wait is limited: a slow node query still publishes its own metrics.
+func waitNodeNames(collected <-chan []string, maxScrapeDuration time.Duration) ([]string, error) {
+	budget := nodeNamesBudget(maxScrapeDuration)
+	if budget <= 0 {
+		return <-collected, nil
+	}
+
+	timer := time.NewTimer(budget)
+	defer timer.Stop()
+
+	select {
+	case nodeNames := <-collected:
+		return nodeNames, nil
+	case <-timer.C:
+		return nil, fmt.Errorf("node query did not return within %s: %w", budget, context.DeadlineExceeded)
+	}
 }
 
 func (c *Collector) publishNodes(ch chan<- prometheus.Metric, nodes []clusapi.Object, build uint16, resultErr error) ([]string, error) {

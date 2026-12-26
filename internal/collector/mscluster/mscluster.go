@@ -231,12 +231,11 @@ func remainingBudget(maxScrapeDuration time.Duration, scrapeStarted time.Time) (
 	return budget, nil
 }
 
-// needsNodes reports whether an enabled sub-collector reads the cluster nodes.
-// The resource and resource group collectors publish owner_node for every node.
-func (c *Collector) needsNodes() bool {
-	return slices.ContainsFunc(c.config.CollectorsEnabled, func(name string) bool {
-		return name == subCollectorNode || name == subCollectorResource || name == subCollectorResourceGroup
-	})
+// needsNodeNames reports whether an enabled sub-collector publishes owner_node
+// for every node.
+func (c *Collector) needsNodeNames() bool {
+	return slices.Contains(c.config.CollectorsEnabled, subCollectorResource) ||
+		slices.Contains(c.config.CollectorsEnabled, subCollectorResourceGroup)
 }
 
 func (c *Collector) Build(logger *slog.Logger, miSession *mi.Session) error {
@@ -293,7 +292,7 @@ func (c *Collector) Build(logger *slog.Logger, miSession *mi.Session) error {
 		}
 	}
 
-	if c.needsNodes() {
+	if slices.Contains(c.config.CollectorsEnabled, subCollectorNode) || c.needsNodeNames() {
 		if err := c.buildNode(); err != nil {
 			errs = append(errs, fmt.Errorf("failed to build node collector: %w", err))
 		}
@@ -358,23 +357,39 @@ func (c *Collector) Collect(ch chan<- prometheus.Metric, maxScrapeDuration time.
 		})
 	}
 
+	readNodeNames := c.collectNodeNames
+
+	if slices.Contains(c.config.CollectorsEnabled, subCollectorNode) {
+		collected := make(chan []string, 1)
+
+		g.Go(func() error {
+			// Closing also releases the waiting collectors after a panic.
+			defer close(collected)
+
+			nodeNames, err := c.collectNode(ch, maxScrapeDuration)
+			collected <- nodeNames
+
+			if err != nil {
+				return fmt.Errorf("failed to collect node metrics: %w", err)
+			}
+
+			return nil
+		})
+
+		readNodeNames = func(maxScrapeDuration time.Duration) ([]string, error) {
+			return waitNodeNames(collected, maxScrapeDuration)
+		}
+	}
+
 	// The resource and resource group collectors need the node names for owner_node.
 	g.Go(func() error {
-		var (
-			nodeNames []string
-			err       error
-		)
+		if !c.needsNodeNames() {
+			return nil
+		}
 
-		if slices.Contains(c.config.CollectorsEnabled, subCollectorNode) {
-			nodeNames, err = c.collectNode(ch, maxScrapeDuration)
-			if err != nil {
-				err = fmt.Errorf("failed to collect node metrics: %w", err)
-			}
-		} else if c.needsNodes() {
-			nodeNames, err = c.collectNodeNames(maxScrapeDuration)
-			if err != nil {
-				err = fmt.Errorf("failed to collect node names: %w", err)
-			}
+		nodeNames, err := readNodeNames(maxScrapeDuration)
+		if err != nil {
+			err = fmt.Errorf("failed to collect node names: %w", err)
 		}
 
 		if slices.Contains(c.config.CollectorsEnabled, subCollectorResource) {
