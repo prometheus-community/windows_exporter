@@ -509,7 +509,10 @@ rate(windows_hyperv_virtual_storage_device_io_latency_seconds_total[5m])
 The instance names are read from the counter set on every refresh and matched to `path` (Hyper-V replaces `\` with
 `-` and `(…)` with `[…]`). `device` is empty when the disk has no instance, which is the case for virtual machines that
 aren't running. The instance of a VHD-format checkpoint (`.avhd`) is named after the base disk of its chain; `device` is
-then that name. VHDX checkpoints (`.avhdx`) have their own instance.
+then that name. VHDX checkpoints (`.avhdx`) have their own instance. Windows can keep the instance of a checkpoint
+(`<disk>_<GUID>.avhdx`) after its file is gone and the `.vhdx` is the current file of the disk again; `device` is then the
+name of that instance.
+If there are several such instances for a disk, `device` is empty.
 
 Space promised to thin provisioned disks but not yet allocated:
 

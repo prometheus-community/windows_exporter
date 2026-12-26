@@ -247,3 +247,99 @@ func TestVirtualHardDiskRefresherDevice(t *testing.T) {
 		})
 	}
 }
+
+// Hyper-V can keep the counter instance of a checkpoint file for a disk whose
+// current file is the .vhdx.
+func TestVirtualHardDiskRefresherCheckpointDevice(t *testing.T) {
+	t.Parallel()
+
+	const (
+		disk   = `C:\CSV01\VM01\Disk(1).vhdx`
+		first  = `Disk[1]_8C9A696D-1374-4DD6-B15C-B74E2CA47C29.avhdx`
+		second = `Disk[1]_0B1C2D3E-1374-4DD6-B15C-B74E2CA47C29.avhdx`
+		child  = `C:\CSV01\VM01\Disk(1)_8C9A696D-1374-4DD6-B15C-B74E2CA47C29.avhdx`
+	)
+
+	for name, tc := range map[string]struct {
+		disks      []string
+		unreadable string
+		instances  []string
+		want       map[string]string
+	}{
+		"checkpoint instance": {
+			disks:     []string{disk},
+			instances: []string{`C:-CSV01-VM01-` + first},
+			want:      map[string]string{disk: `C:-CSV01-VM01-` + first},
+		},
+		"case differs": {
+			disks:     []string{disk},
+			instances: []string{`c:-csv01-vm01-` + first},
+			want:      map[string]string{disk: `c:-csv01-vm01-` + first},
+		},
+		"own instance wins": {
+			disks:     []string{disk},
+			instances: []string{`C:-CSV01-VM01-` + first, `C:-CSV01-VM01-Disk[1].vhdx`},
+			want:      map[string]string{disk: `C:-CSV01-VM01-Disk[1].vhdx`},
+		},
+		"two instances are ambiguous": {
+			disks:     []string{disk},
+			instances: []string{`C:-CSV01-VM01-` + first, `C:-CSV01-VM01-` + second},
+			want:      map[string]string{disk: ""},
+		},
+		"instance of another disk": {
+			disks:     []string{disk, child},
+			instances: []string{`C:-CSV01-VM01-` + first},
+			want:      map[string]string{disk: "", child: `C:-CSV01-VM01-` + first},
+		},
+		"instance of an unreadable disk": {
+			disks:      []string{disk, child},
+			unreadable: child,
+			instances:  []string{`C:-CSV01-VM01-` + first},
+			want:       map[string]string{disk: ""},
+		},
+		"disk attached twice": {
+			disks:     []string{disk, disk},
+			instances: []string{`C:-CSV01-VM01-` + first},
+			want:      map[string]string{disk: `C:-CSV01-VM01-` + first},
+		},
+		"other directory": {
+			disks:     []string{disk},
+			instances: []string{`C:-CSV01-VM02-` + first},
+			want:      map[string]string{disk: ""},
+		},
+		"no checkpoint name": {
+			disks:     []string{disk},
+			instances: []string{`C:-CSV01-VM01-Disk[1]_old.avhdx`, `C:-CSV01-VM01-Disk[1]_8C9A696D-1374-4DD6-B15C-B74E2CA47C29.vhdx`},
+			want:      map[string]string{disk: ""},
+		},
+	} {
+		t.Run(name, func(t *testing.T) {
+			t.Parallel()
+
+			refresher := newVirtualHardDiskRefresher(slog.New(slog.DiscardHandler), time.Hour,
+				func() ([]attachedVirtualHardDisk, error) { return testDisks(tc.disks...), nil },
+				func() ([]string, error) { return tc.instances, nil },
+				virtualHardDiskReader{
+					getInfo: func(path string) (virtdisk.Info, error) {
+						if path == tc.unreadable {
+							return virtdisk.Info{}, errors.New("unreadable")
+						}
+
+						return virtdisk.Info{ProviderSubtype: virtdisk.ProviderSubtypeDynamic}, nil
+					},
+					parentLocations: noParents,
+				},
+			)
+
+			refresher.start(time.Second)
+			t.Cleanup(refresher.stop)
+
+			got := make(map[string]string)
+			for _, result := range refresher.get().results {
+				got[result.disk.Path] = result.device
+			}
+
+			require.Equal(t, tc.want, got)
+		})
+	}
+}
