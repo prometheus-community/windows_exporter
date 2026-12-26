@@ -113,24 +113,22 @@ tests:
         values: '1x20'
       - series: 'windows_time_clock_sync_source{job="windows-custom", instance="member:9182", cluster="test", type="NoSync"}'
         values: '0x20'
-      - series: 'windows_time_sync_source_info{job="windows-custom", instance="member:9182", cluster="test", source="Local CMOS Clock"}'
-        values: '1x12 stale'
-      - series: 'windows_time_sync_source_info{job="windows-custom", instance="member:9182", cluster="test", source="dc.example.com"}'
-        values: '_x12 1x8'
+      - series: 'windows_time_sync_local_clock{job="windows-custom", instance="member:9182", cluster="test"}'
+        values: '1x12 0x7'
       # A domain member that synchronizes from a domain controller.
       - series: 'windows_time_clock_sync_source{job="windows-custom", instance="synced:9182", cluster="test", type="NT5DS"}'
         values: '1x20'
-      - series: 'windows_time_sync_source_info{job="windows-custom", instance="synced:9182", cluster="test", source="dc.example.com"}'
-        values: '1x20'
+      - series: 'windows_time_sync_local_clock{job="windows-custom", instance="synced:9182", cluster="test"}'
+        values: '0x20'
       # Synchronization is disabled, and another provider sets the clock.
       - series: 'windows_time_clock_sync_source{job="windows-custom", instance="nosync:9182", cluster="test", type="NoSync"}'
         values: '1x20'
-      - series: 'windows_time_sync_source_info{job="windows-custom", instance="nosync:9182", cluster="test", source="VM IC Time Synchronization Provider"}'
-        values: '1x20'
+      - series: 'windows_time_sync_local_clock{job="windows-custom", instance="nosync:9182", cluster="test"}'
+        values: '0x20'
       # Synchronization is disabled, and the host runs on its own clock.
       - series: 'windows_time_clock_sync_source{job="windows-custom", instance="both:9182", cluster="test", type="NoSync"}'
         values: '1x20'
-      - series: 'windows_time_sync_source_info{job="windows-custom", instance="both:9182", cluster="test", source="Free-running System Clock"}'
+      - series: 'windows_time_sync_local_clock{job="windows-custom", instance="both:9182", cluster="test"}'
         values: '1x20'
     alert_rule_test:
       - {alertname: WindowsClockSourceLocal, eval_time: 9m, exp_alerts: []}
@@ -174,10 +172,8 @@ tests:
         values: '1x14 0x9 1x10'
       - series: 'windows_time_clock_sync_source{job="windows-custom", instance="host:9182", cluster="test", type="NTP"}'
         values: '0x14 1x9 0x10'
-      - series: 'windows_time_sync_source_info{job="windows-custom", instance="host:9182", cluster="test", source="VM IC Time Synchronization Provider"}'
-        values: '1x14 stale _x9 1x10'
-      - series: 'windows_time_sync_source_info{job="windows-custom", instance="host:9182", cluster="test", source="Local CMOS Clock"}'
-        values: '_x15 1x9 stale'
+      - series: 'windows_time_sync_local_clock{job="windows-custom", instance="host:9182", cluster="test"}'
+        values: '0x14 1x9 0x10'
     alert_rule_test:
       - alertname: WindowsClockSourceLocal
         eval_time: 14m

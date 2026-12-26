@@ -5,13 +5,14 @@ title: WindowsClockSourceLocal
 ## Meaning
 
 For ten minutes, Windows Time has either used the local clock as its source or
-been configured not to synchronize. `windows_time_sync_source_info` (the
-`sync_status` subcollector of the `time` collector) shows the source in use:
-`Local CMOS Clock` or `Free-running System Clock` is the local clock.
+been configured not to synchronize. `windows_time_sync_local_clock` (the
+`sync_status` subcollector of the `time` collector) is 1 while Windows Time runs
+on the local clock. `windows_time_sync_source_info` names the source in use,
+for the local clock `Local CMOS Clock` or `Free-running System Clock`, in the
+display language of the host.
 `windows_time_clock_sync_source` (the `clock_source` subcollector) shows the
 configured mode: `NoSync` means no synchronization. A host raises one alert,
-whichever of the two applies. Windows localizes the source: on hosts with
-another display language, add its text to `clockLocalSourceRegex` of the mixin.
+whichever of the two applies.
 The alert covers domain members too, whose configured mode stays `NT5DS` when
 they fall back to the local clock; the NTP source count of
 `WindowsClockNotSynchronising` does not see those hosts. A host that is meant to be the free-running reference of
@@ -26,7 +27,8 @@ work, log correlation and distributed systems that depend on time order.
 
 ## Diagnosis
 
-1. Inspect `windows_time_sync_source_info` (the source in use) and
+1. Inspect `windows_time_sync_local_clock`,
+   `windows_time_sync_source_info` (the source in use) and
    `windows_time_clock_sync_source` (the configured mode) for the host, and
    `windows_time_computed_time_offset_seconds` to see how far the clock has
    already drifted.

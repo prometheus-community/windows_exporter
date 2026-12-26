@@ -143,10 +143,6 @@
     // Percent of the interface bandwidth, in either direction.
     networkUtilizationThreshold: 90,
     clockOffsetThresholdSeconds: 0.05,
-    // Values of the source label of windows_time_sync_source_info that mean the
-    // host runs on its own clock. Windows localizes them; add the text that
-    // `w32tm /query /source` shows on hosts with another display language.
-    clockLocalSourceRegex: 'Local CMOS Clock|Free-running System Clock',
     diskFreeWarningThreshold: 10,
     diskFreeCriticalThreshold: 5,
     diskPredictionWindow: '6h',
