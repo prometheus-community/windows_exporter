@@ -53,6 +53,10 @@ memory) on a host with 12 logical processors.
   `C:-ProgramData-Microsoft-Windows-Virtual Hard Disks-ubuntu.vhdx`; a `\\?\`
   prefix becomes `--?-` (the `.vmgs` guest state file). A DVD drive shows up
   as `ISO`. Only running VMs have instances.
+  - On a cluster host, 6 of 86 disks had no instance for their current `.vhdx`
+    but exactly one named `<disk>_<GUID>.avhdx`, with increasing counters. No
+    disk of the host used an `.avhdx` file, and the six files no longer
+    existed. `matchCheckpoints` handles this.
   - `Latency`, `Lower Latency`, `Queue Length` and `Lower Queue Length` all
     had the same raw value (56686): the sum of IO latencies in 100 ns ticks.
     The base of `Latency` (10) equals the raw `Throughput` and

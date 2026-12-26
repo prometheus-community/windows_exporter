@@ -162,9 +162,9 @@ percentages except where noted.
 | Group | Collectors | Alert | Default condition | Duration | Severity |
 | --- | --- | --- | --- | --- | --- |
 | `windows-exporter` | | `WindowsExporterDown` | Scrape target `up == 0` | 5m | Critical |
-| `windows-exporter` | | `WindowsCollectorFailed` | `windows_exporter_collector_success == 0` | 5m | Warning |
+| `windows-exporter` | | `WindowsCollectorFailed` | `windows_exporter_collector_success == 0`, unless every scrape of the last 5 minutes timed out in the queue | 5m | Warning |
 | `windows-exporter` | | `WindowsCollectorTimeout` | `windows_exporter_collector_timeout == 1` | 10m | Warning |
-| `windows-exporter` | | `WindowsScrapeQueueTimeout` | `windows_exporter_scrape_queue_timeout == 1` | 10m | Warning |
+| `windows-exporter` | | `WindowsScrapeQueueTimeout` | `windows_exporter_scrape_queue_timeout == 1` | 5m | Warning |
 | `windows-cpu` | `cpu` | `WindowsCPUHighUsage` | CPU usage above `cpuHighUsageThreshold` (90%) | 15m | Warning |
 | `windows-cpu` | `cpu`, `system` | `WindowsCPUSaturation` | Waiting threads per logical processor above `cpuQueuePerCoreThreshold` (2) | 15m | Warning |
 | `windows-memory` | `memory` | `WindowsMemoryHighUsage` | Memory usage above `memoryHighUsageThreshold` (90%) | 15m | Warning |
