@@ -30,14 +30,14 @@
       },
       {
         alert: 'WindowsClockSourceLocal',
-        // The source in use, or a configuration without synchronization. Covers
+        // The local clock in use, or a configuration without synchronization. Covers
         // domain members (NT5DS) too, which the NTP source count misses.
         // windows_time_clock_sync_source is the configured mode and does not
-        // change when Windows falls back to the local clock. Without the source
-        // and type labels, a host that changes between both keeps its alert.
+        // change when Windows falls back to the local clock. Without the type
+        // label, a host that changes between both keeps its alert.
         expr: |||
-          max without (source, type) (
-            windows_time_sync_source_info{%(windowsExporterSelector)s, source=~"%(clockLocalSourceRegex)s"} == 1
+          max without (type) (
+            windows_time_sync_local_clock{%(windowsExporterSelector)s} == 1
             or
             windows_time_clock_sync_source{%(windowsExporterSelector)s, type="NoSync"} == 1
           )
