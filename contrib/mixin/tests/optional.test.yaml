@@ -105,27 +105,66 @@ tests:
               summary: Windows license is not genuine
               description: 'Windows on host:9182 has reported license status invalid_license for 1 hour.'
 
-  - name: Clock source alert names the local source and ignores NTP and domain sources
+  - name: Clock source alert reports the local clock in use and disabled synchronization once per host
     interval: 1m
     input_series:
-      - series: 'windows_time_clock_sync_source{job="windows-custom", instance="host:9182", cluster="test", type="Local CMOS Clock"}'
-        values: '1x10'
-      - series: 'windows_time_clock_sync_source{job="windows-custom", instance="host:9182", cluster="test", type="NTP"}'
-        values: '0x10'
-      - series: 'windows_time_clock_sync_source{job="windows-custom", instance="dc:9182", cluster="test", type="NT5DS"}'
-        values: '1x10'
-      - series: 'windows_time_clock_sync_source{job="windows-custom", instance="dc:9182", cluster="test", type="NoSync"}'
-        values: '0x10'
+      # A domain member that falls back to the local clock and recovers.
+      - series: 'windows_time_clock_sync_source{job="windows-custom", instance="member:9182", cluster="test", type="NT5DS"}'
+        values: '1x20'
+      - series: 'windows_time_clock_sync_source{job="windows-custom", instance="member:9182", cluster="test", type="NoSync"}'
+        values: '0x20'
+      - series: 'windows_time_sync_source_info{job="windows-custom", instance="member:9182", cluster="test", source="Local CMOS Clock"}'
+        values: '1x12 stale'
+      - series: 'windows_time_sync_source_info{job="windows-custom", instance="member:9182", cluster="test", source="dc.example.com"}'
+        values: '_x12 1x8'
+      # A domain member that synchronizes from a domain controller.
+      - series: 'windows_time_clock_sync_source{job="windows-custom", instance="synced:9182", cluster="test", type="NT5DS"}'
+        values: '1x20'
+      - series: 'windows_time_sync_source_info{job="windows-custom", instance="synced:9182", cluster="test", source="dc.example.com"}'
+        values: '1x20'
+      # Synchronization is disabled, and another provider sets the clock.
+      - series: 'windows_time_clock_sync_source{job="windows-custom", instance="nosync:9182", cluster="test", type="NoSync"}'
+        values: '1x20'
+      - series: 'windows_time_sync_source_info{job="windows-custom", instance="nosync:9182", cluster="test", source="VM IC Time Synchronization Provider"}'
+        values: '1x20'
+      # Synchronization is disabled, and the host runs on its own clock.
+      - series: 'windows_time_clock_sync_source{job="windows-custom", instance="both:9182", cluster="test", type="NoSync"}'
+        values: '1x20'
+      - series: 'windows_time_sync_source_info{job="windows-custom", instance="both:9182", cluster="test", source="Free-running System Clock"}'
+        values: '1x20'
     alert_rule_test:
       - {alertname: WindowsClockSourceLocal, eval_time: 9m, exp_alerts: []}
       - alertname: WindowsClockSourceLocal
         eval_time: 10m
         exp_alerts:
-          - exp_labels: {job: windows-custom, instance: 'host:9182', cluster: test, type: Local CMOS Clock, severity: warning}
+          - exp_labels: {job: windows-custom, instance: 'member:9182', cluster: test, source: Local CMOS Clock, severity: warning}
             exp_annotations:
               runbook_url: https://runbooks.example.com/windows/windowsclocksourcelocal/
               summary: Windows clock has no external time source
-              description: 'Windows Time on host:9182 has used Local CMOS Clock as its clock source for 10 minutes.'
+              description: 'Windows Time on member:9182 has used Local CMOS Clock as its clock source for 10 minutes.'
+          - exp_labels: {job: windows-custom, instance: 'both:9182', cluster: test, source: Free-running System Clock, severity: warning}
+            exp_annotations:
+              runbook_url: https://runbooks.example.com/windows/windowsclocksourcelocal/
+              summary: Windows clock has no external time source
+              description: 'Windows Time on both:9182 has used Free-running System Clock as its clock source for 10 minutes.'
+          - exp_labels: {job: windows-custom, instance: 'nosync:9182', cluster: test, type: NoSync, severity: warning}
+            exp_annotations:
+              runbook_url: https://runbooks.example.com/windows/windowsclocksourcelocal/
+              summary: Windows clock has no external time source
+              description: 'Windows Time on nosync:9182 has been configured not to synchronize (NoSync) for 10 minutes.'
+      - alertname: WindowsClockSourceLocal
+        eval_time: 14m
+        exp_alerts:
+          - exp_labels: {job: windows-custom, instance: 'both:9182', cluster: test, source: Free-running System Clock, severity: warning}
+            exp_annotations:
+              runbook_url: https://runbooks.example.com/windows/windowsclocksourcelocal/
+              summary: Windows clock has no external time source
+              description: 'Windows Time on both:9182 has used Free-running System Clock as its clock source for 10 minutes.'
+          - exp_labels: {job: windows-custom, instance: 'nosync:9182', cluster: test, type: NoSync, severity: warning}
+            exp_annotations:
+              runbook_url: https://runbooks.example.com/windows/windowsclocksourcelocal/
+              summary: Windows clock has no external time source
+              description: 'Windows Time on nosync:9182 has been configured not to synchronize (NoSync) for 10 minutes.'
 
   - name: Clock sync alert fires while no attempt succeeds, also across changing failure results, and recovers
     interval: 1m
