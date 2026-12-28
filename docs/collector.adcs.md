@@ -32,6 +32,9 @@ Name | Description | Type | Labels
 `windows_adcs_signed_certificate_timestamp_lists_total` | Total Signed Certificate Timestamp Lists processed | counter | `cert_template`
 `windows_adcs_signed_certificate_timestamp_list_processing_time_seconds` | Last time elapsed for Signed Certificate Timestamp List | gauge | `cert_template`
 
+The label `cert_template` is the name of the certificate template. `_Total` is published only if there are no templates,
+as on a standalone CA. Otherwise, sum the counters over `cert_template`.
+
 ### Example metric
 ```
 windows_adcs_issued_requests_total{cert_template="Administrator"} 0
@@ -45,7 +48,6 @@ windows_adcs_issued_requests_total{cert_template="Machine"} 0
 windows_adcs_issued_requests_total{cert_template="SubCA"} 0
 windows_adcs_issued_requests_total{cert_template="User"} 0
 windows_adcs_issued_requests_total{cert_template="WebServer"} 0
-windows_adcs_issued_requests_total{cert_template="_Total"} 1
 ```
 
 ## Useful queries

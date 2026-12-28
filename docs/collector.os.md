@@ -48,7 +48,7 @@ and fails the collector's scrape
 # HELP windows_os_hostname Labelled system hostname information as provided by ComputerSystem.DNSHostName and ComputerSystem.Domain
 # TYPE windows_os_hostname gauge
 windows_os_hostname{domain="",fqdn="PC",hostname="PC"} 1
-# HELP windows_os_info Contains full product name & version in labels. Note that the "major_version" for Windows 11 is \\\"10\\\"; a build number greater than 22000 represents Windows 11.
+# HELP windows_os_info Contains full product name & version in labels. Note that the "major_version" for Windows 11 is "10"; a build number greater than 22000 represents Windows 11.
 # TYPE windows_os_info gauge
 windows_os_info{build_number="19045",installation_type="Client",major_version="10",minor_version="0",product="Windows 10 Pro",revision="4842",version="10.0.19045"} 1
 # HELP windows_os_install_time_timestamp_seconds Unix timestamp of OS installation time

@@ -22,6 +22,7 @@ import (
 	"time"
 
 	"github.com/alecthomas/kingpin/v2"
+	"github.com/prometheus-community/windows_exporter/internal/headers/win32"
 	"github.com/prometheus-community/windows_exporter/internal/mi"
 	"github.com/prometheus-community/windows_exporter/internal/types"
 	"github.com/prometheus/client_golang/prometheus"
@@ -341,9 +342,24 @@ func (c *Collector) Collect(ch chan<- prometheus.Metric, _ time.Duration) error 
 
 	// Iterate over files and accumulate their metrics.
 	for _, directory := range c.config.TextFileDirectories {
-		err := filepath.WalkDir(directory, func(path string, dirEntry os.DirEntry, err error) error {
+		// WalkDir does not follow a link as root, such as a junction or a mounted
+		// folder, unless the path ends with a separator.
+		root := directory
+		if isDirectoryLink(directory) {
+			root += string(filepath.Separator)
+		}
+
+		err := filepath.WalkDir(root, func(path string, dirEntry os.DirEntry, err error) error {
 			if err != nil {
-				return fmt.Errorf("error reading directory: %w", err)
+				// Without an entry, the configured directory itself is not available.
+				if dirEntry == nil {
+					return fmt.Errorf("error reading directory: %w", err)
+				}
+
+				// Go on with the files that can be read.
+				errs = append(errs, fmt.Errorf("error reading directory %q: %w", path, err))
+
+				return nil
 			}
 
 			if dirEntry.IsDir() || !strings.HasSuffix(dirEntry.Name(), ".prom") {
@@ -366,7 +382,9 @@ func (c *Collector) Collect(ch chan<- prometheus.Metric, _ time.Duration) error 
 				return nil
 			}
 
-			if _, hasName := mTimes[fileInfo.Name()]; hasName {
+			fileName := win32.ValidString(fileInfo.Name())
+
+			if _, hasName := mTimes[fileName]; hasName {
 				errs = append(errs, fmt.Errorf("duplicate filename detected: %q", path))
 
 				return nil
@@ -429,7 +447,7 @@ func (c *Collector) Collect(ch chan<- prometheus.Metric, _ time.Duration) error 
 			}
 
 			if !fileHasErrors {
-				mTimes[fileInfo.Name()] = fileInfo.ModTime()
+				mTimes[fileName] = fileInfo.ModTime()
 			}
 
 			return nil
@@ -464,6 +482,19 @@ func (c *Collector) Collect(ch chan<- prometheus.Metric, _ time.Duration) error 
 	}
 
 	return errors.Join(errs...)
+}
+
+// isDirectoryLink reports whether path itself is a link to a directory or to a
+// target that is not available, so that reading it returns an error.
+func isDirectoryLink(path string) bool {
+	entry, err := os.Lstat(path)
+	if err != nil || entry.IsDir() {
+		return false
+	}
+
+	target, err := os.Stat(path)
+
+	return err != nil || target.IsDir()
 }
 
 // convertedFamily is a metric family of one file and its converted metrics.

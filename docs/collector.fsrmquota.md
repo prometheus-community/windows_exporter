@@ -30,9 +30,9 @@ Name | Description | Type | Labels
 
 
 ### Example metric
-Show rate of Quotas usage:
+Show the change of the quota usage within a day:
 ```
-rate(windows_fsrmquota_usage_bytes)[1d]
+delta(windows_fsrmquota_usage_bytes[1d])
 ```
 
 ## Useful queries
@@ -41,7 +41,7 @@ rate(windows_fsrmquota_usage_bytes)[1d]
 **prometheus.rules**
 ```yaml
   - alert: "HighQuotasUsage"
-    expr: "windows_fsrmquota_usage_bytes{instance="SERVER1.COM:9182"} / windows_fsrmquota_size_bytes{instance="SERVER1.COM:9182"} >0.85"
+    expr: 'windows_fsrmquota_usage_bytes{instance="SERVER1.COM:9182"} / windows_fsrmquota_size_bytes{instance="SERVER1.COM:9182"} > 0.85'
     for: "10m"
     labels:
       severity: "high"

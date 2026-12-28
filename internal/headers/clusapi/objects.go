@@ -14,6 +14,7 @@ import (
 	"time"
 	"unsafe"
 
+	"github.com/prometheus-community/windows_exporter/internal/headers/lazyproc"
 	"golang.org/x/sys/windows"
 )
 
@@ -144,10 +145,8 @@ func (c *Cluster) Nodes(deadline time.Time) ([]Object, error) {
 // NodeNames enumerates the names of the cluster nodes without opening them, so
 // it is much cheaper than Nodes; see Resources for the deadline contract.
 func (c *Cluster) NodeNames(deadline time.Time) (_ []string, resultErr error) {
-	for _, proc := range []*windows.LazyProc{openCluster, openEnum, nextEnum, closeEnum} {
-		if err := proc.Find(); err != nil {
-			return nil, fmt.Errorf("load ClusAPI: %w: %w", errors.ErrUnsupported, err)
-		}
+	if err := lazyproc.Find(dll, openCluster, openEnum, nextEnum, closeEnum); err != nil {
+		return nil, fmt.Errorf("load ClusAPI: %w", err)
 	}
 
 	if err := c.begin(deadline); err != nil {
@@ -177,10 +176,8 @@ func (c *Cluster) Groups(deadline time.Time) ([]Object, error) {
 }
 
 func (c *Cluster) objects(api *objectAPI, deadline time.Time) (_ []Object, resultErr error) {
-	for _, proc := range []*windows.LazyProc{openCluster, openEnum, nextEnum, closeEnum, api.open, api.close, api.control} {
-		if err := proc.Find(); err != nil {
-			return nil, fmt.Errorf("load ClusAPI: %w: %w", errors.ErrUnsupported, err)
-		}
+	if err := lazyproc.Find(dll, openCluster, openEnum, nextEnum, closeEnum, api.open, api.close, api.control); err != nil {
+		return nil, fmt.Errorf("load ClusAPI: %w", err)
 	}
 
 	if err := c.begin(deadline); err != nil {

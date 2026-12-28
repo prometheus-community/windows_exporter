@@ -14,7 +14,7 @@ import (
 	"time"
 	"unsafe"
 
-	"golang.org/x/sys/windows"
+	"github.com/prometheus-community/windows_exporter/internal/headers/win32"
 )
 
 type ValueType uint32
@@ -142,7 +142,7 @@ func (e *Element) String() (string, error) {
 			return "", nil
 		}
 
-		return windows.UTF16PtrToString((*uint16)(unsafe.Pointer(e.value))), nil
+		return win32.UTF16PtrToString((*uint16)(unsafe.Pointer(e.value))), nil
 	case ValueTypeBOOLEAN:
 		return strconv.FormatBool(e.bool()), nil
 	case ValueTypeUINT8:
@@ -274,7 +274,7 @@ func (e *Element) GetValue() (any, error) {
 		}
 
 		// Convert the UTF-16 string to a Go string
-		return windows.UTF16PtrToString((*uint16)(unsafe.Pointer(e.value))), nil
+		return win32.UTF16PtrToString((*uint16)(unsafe.Pointer(e.value))), nil
 	case ValueTypeSTRINGA:
 		return e.getStringArray(), nil
 	case ValueTypeUINT16A:
@@ -311,7 +311,7 @@ func (e *Element) getStringArray() []string {
 
 	out := make([]string, e.arrayLen)
 	for i, ptr := range src {
-		out[i] = windows.UTF16PtrToString(ptr)
+		out[i] = win32.UTF16PtrToString(ptr)
 	}
 
 	return out

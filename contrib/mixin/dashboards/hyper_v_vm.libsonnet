@@ -53,10 +53,17 @@ function(on, config)
 
       b.stat(305, 'CPU usage', "Run time per second of all virtual processors, as a share of the VM's virtual processors: 100% means every virtual processor ran all the time. Near 100% the VM runs at its own limit. This is busy time on the host's physical processors as Hyper-V sees it, not the utilization Task Manager shows inside the VM: when a virtual processor waits for a physical processor, the guest counts that time as busy, the host doesn't.", 'sum(%s) / %s' % [namedRate('windows_hyperv_hypervisor_virtual_processor_run_time_seconds_total'), vcpus], 'percentunit', b.levels(0.8, 0.95)),
 
-      b.graph(306, 'CPU usage by state', "Run time per second of the VM's virtual processors, split into running guest code, the hypervisor working for the VM, and remote (on another NUMA node); 100% means every virtual processor ran all the time. This is busy time on the host's physical processors as Hyper-V sees it, not the utilization Task Manager shows inside the VM: when a virtual processor waits for a physical processor, the guest counts that time as busy, the host doesn't.", 'percentunit', [
+      b.graph(306, 'CPU usage by state', "Run time per second of the VM's virtual processors, split into running guest code and the hypervisor working for the VM; 100% means every virtual processor ran all the time. The remote line is the part of this time on another NUMA node. This is busy time on the host's physical processors as Hyper-V sees it, not the utilization Task Manager shows inside the VM: when a virtual processor waits for a physical processor, the guest counts that time as busy, the host doesn't.", 'percentunit', [
         ['sum by (state) (%s) / scalar(%s)' % [namedRate('windows_hyperv_hypervisor_virtual_processor_mode_time_seconds_total'), vcpus], '{{state}}'],
       ])
-      + b.panel.withDefaults({ custom: { fillOpacity: 40, stacking: { mode: 'normal' } } }),
+      + b.panel.withDefaults({ custom: { fillOpacity: 40, stacking: { mode: 'normal' } } })
+      + b.panel.withOverrides([{
+        matcher: { id: 'byName', options: 'remote' },
+        properties: [
+          { id: 'custom.stacking', value: { mode: 'none' } },
+          { id: 'custom.fillOpacity', value: 0 },
+        ],
+      }]),
 
       b.graph(307, 'CPU usage per virtual processor', "Share of time each virtual processor spent running: run time per second, so 100% means it ran all the time. One busy virtual processor while the others idle points to a single-threaded workload. This is busy time on the host's physical processors as Hyper-V sees it, not the utilization Task Manager shows inside the VM: when a virtual processor waits for a physical processor, the guest counts that time as busy, the host doesn't.", 'percentunit', [
         ['sum by (core) (%s)' % namedRate('windows_hyperv_hypervisor_virtual_processor_run_time_seconds_total'), 'vCPU {{core}}'],

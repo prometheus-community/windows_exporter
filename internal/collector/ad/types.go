@@ -7,6 +7,8 @@
 package ad
 
 type perfDataCounterValues struct {
+	Name string
+
 	AbANRPerSec                                                      float64 `perfdata:"AB ANR/sec"`
 	AbBrowsesPerSec                                                  float64 `perfdata:"AB Browses/sec"`
 	AbClientSessions                                                 float64 `perfdata:"AB Client Sessions"`

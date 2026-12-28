@@ -70,7 +70,7 @@ func (c *Collector) buildRpcClientAccess() error {
 	)
 	c.rpcOperationsPerSec = prometheus.NewDesc(
 		prometheus.BuildFQName(types.Namespace, Name, "rpc_operations_total"),
-		"The rate at which RPC operations occur",
+		"Number of RPC operations",
 		nil,
 		nil,
 	)

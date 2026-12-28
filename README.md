@@ -213,7 +213,7 @@ The windows_exporter can be run as a Docker container. The Docker image is avail
 
 ### Tags
 
-The Docker image is tagged with the version of the exporter. The `latest` tag is also available and points to the latest release.
+The Docker image is tagged with the version of the exporter. The `latest` tag is also available and points to the release with the highest version.
 
 ## Kubernetes Implementation
 

@@ -40,9 +40,12 @@ type Collector struct {
 
 	// gpuDeviceCache maps the LUID ("0x%08X_0x%08X") of each adapter to its device information.
 	// LUIDs change if a driver is updated or a device is restarted, so the cache is
-	// refreshed whenever a performance counter instance references an unknown LUID.
+	// refreshed whenever a performance counter instance references an unknown LUID
+	// or a cached adapter can no longer be opened.
 	gpuDeviceCache            map[string]gpuDevice
 	gpuDeviceCacheLastRefresh time.Time
+	// gpuDeviceCacheStale is set when a cached adapter could not be opened.
+	gpuDeviceCacheStale bool
 
 	// discoverGPUDevices enumerates the GPU adapters. If nil, gdi32.GetGPUDevices is used.
 	// It is replaced in tests to make the discovery deterministic.
@@ -293,6 +296,7 @@ func (c *Collector) Build(logger *slog.Logger, _ *mi.Session) error {
 // Problems with single adapters are logged and do not stop the discovery of the remaining adapters.
 func (c *Collector) refreshGPUDevices() {
 	c.gpuDeviceCacheLastRefresh = time.Now()
+	c.gpuDeviceCacheStale = false
 
 	discoverGPUDevices := c.discoverGPUDevices
 	if discoverGPUDevices == nil {
@@ -305,8 +309,9 @@ func (c *Collector) refreshGPUDevices() {
 			slog.Any("err", err),
 		)
 
-		// Keep the previous cache, if the discovery failed completely.
-		if len(gpus) == 0 {
+		// Keep the previous cache, if the discovery failed completely. Without
+		// any adapter left, the cached devices are gone.
+		if len(gpus) == 0 && !errors.Is(err, gdi32.ErrNoGPUDevices) {
 			return
 		}
 	}
@@ -404,8 +409,24 @@ func (c *Collector) getGPUDevice(luid string) (gpuDevice, bool) {
 	return device, ok && !device.skip
 }
 
+// refreshStaleGPUDevices refreshes the cache if an adapter could not be opened
+// in the previous scrape, e.g. because the device was removed or disabled. No
+// performance counter instance references an unknown LUID in that case. Like in
+// getGPUDevice, deviceCacheRefreshInterval limits the refreshes.
+func (c *Collector) refreshStaleGPUDevices() {
+	if !c.gpuDeviceCacheStale || time.Since(c.gpuDeviceCacheLastRefresh) < deviceCacheRefreshInterval {
+		return
+	}
+
+	c.logger.Debug("failed to open a cached GPU adapter, refreshing GPU device cache")
+
+	c.refreshGPUDevices()
+}
+
 func (c *Collector) Collect(ch chan<- prometheus.Metric, _ time.Duration) error {
 	errs := make([]error, 0)
+
+	c.refreshStaleGPUDevices()
 
 	scrape := c.labels.Scrape()
 

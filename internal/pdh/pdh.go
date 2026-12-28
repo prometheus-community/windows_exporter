@@ -506,11 +506,14 @@ func GetFormattedCounterValueDouble(hCounter pdhCounterHandle, lpdwType *uint32,
 //		}
 //	}
 //
+// Like [GetFormattedCounterValueDouble], it does not cap percentages at 100: a process that uses several cores has
+// more than 100 % Processor Time.
+//
 // Like [GetRawCounterArray], it uses syscall.SyscallN to keep the sizes on the stack.
 func GetFormattedCounterArrayDouble(hCounter pdhCounterHandle, lpdwBufferSize *uint32, lpdwBufferCount *uint32, itemBuffer *byte) uint32 {
 	ret, _, _ := syscall.SyscallN(pdhGetFormattedCounterArrayW.Addr(),
 		uintptr(hCounter),
-		uintptr(FmtDouble),
+		uintptr(FmtDouble|FmtNocap100),
 		uintptr(unsafe.Pointer(lpdwBufferSize)),
 		uintptr(unsafe.Pointer(lpdwBufferCount)),
 		uintptr(unsafe.Pointer(itemBuffer)))

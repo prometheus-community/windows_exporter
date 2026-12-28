@@ -7,6 +7,7 @@
 package iis
 
 import (
+	"regexp"
 	"testing"
 
 	"github.com/prometheus/client_golang/prometheus"
@@ -185,6 +186,48 @@ func TestW3SVCW3WPCurrentValuesAreGauges(t *testing.T) {
 	requireMetric(t, metrics, "windows_iis_worker_current_requests", dto.MetricType_GAUGE, 4, labels)
 	requireMetric(t, metrics, "windows_iis_worker_current_websocket_requests", dto.MetricType_GAUGE, 2, labels)
 	requireMetric(t, metrics, "windows_iis_worker_requests_total", dto.MetricType_COUNTER, 10, labels)
+}
+
+// The app filters match the application pool name, not the "<PID>_<NAME>"
+// instance name, in both worker process collectors.
+func TestW3SVCW3WPAppFilters(t *testing.T) {
+	t.Parallel()
+
+	for _, tc := range []struct {
+		name    string
+		include string
+		exclude string
+		want    bool
+	}{
+		{name: "included", include: "^(?:Example)$", exclude: "^$", want: true},
+		{name: "not included", include: "^(?:Other)$", exclude: "^$", want: false},
+		{name: "excluded", include: ".+", exclude: "^(?:Example)$", want: false},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			t.Parallel()
+
+			c := New(&Config{
+				AppInclude: regexp.MustCompile(tc.include),
+				AppExclude: regexp.MustCompile(tc.exclude),
+			})
+			c.buildW3SVCW3WPDescriptors()
+			c.w3SVCW3WPPerfDataCollector = cacheFixture[perfDataCounterValuesW3SVCW3WP]{}
+			c.w3SVCW3WPPerfDataCollectorV8 = cacheFixture[perfDataCounterValuesW3SVCW3WPV8]{}
+
+			v7 := gatherCollect(t, c.collectW3SVCW3WPv7)
+			v8 := gatherCollect(t, c.collectW3SVCW3WPv8)
+
+			if !tc.want {
+				require.Empty(t, v7)
+				require.Empty(t, v8)
+
+				return
+			}
+
+			require.Contains(t, v7, "windows_iis_worker_requests_total")
+			require.Contains(t, v8, "windows_iis_worker_responses_total")
+		})
+	}
 }
 
 func TestW3SVCW3WPResponsesTotalIsErrorDenominator(t *testing.T) {

@@ -7,7 +7,9 @@
 package time
 
 import (
+	"fmt"
 	"log/slog"
+	"os"
 	"regexp"
 	"testing"
 	"time"
@@ -16,6 +18,7 @@ import (
 	"github.com/prometheus/client_golang/prometheus"
 	dto "github.com/prometheus/client_model/go"
 	"github.com/stretchr/testify/require"
+	"golang.org/x/sys/windows/registry"
 )
 
 var fqNamePattern = regexp.MustCompile(`fqName: "([^"]+)"`)
@@ -199,4 +202,45 @@ func TestPublishSyncStatusLocalClock(t *testing.T) {
 			require.Equal(t, []float64{tc.expected}, values)
 		})
 	}
+}
+
+func TestReadClockSourceType(t *testing.T) {
+	t.Parallel()
+
+	base := fmt.Sprintf(`Software\windows_exporter_test_time_%d`, os.Getpid())
+	policy, service, noValue := base+`\policy`, base+`\service`, base+`\empty`
+
+	t.Cleanup(func() {
+		for _, path := range []string{policy, service, noValue, base} {
+			_ = registry.DeleteKey(registry.CURRENT_USER, path)
+		}
+	})
+
+	for path, value := range map[string]string{policy: "NTP", service: "NT5DS", noValue: ""} {
+		key, _, err := registry.CreateKey(registry.CURRENT_USER, path, registry.ALL_ACCESS)
+		require.NoError(t, err)
+
+		if value != "" {
+			require.NoError(t, key.SetStringValue("Type", value))
+		}
+
+		require.NoError(t, key.Close())
+	}
+
+	for _, tc := range []struct {
+		name     string
+		policy   string
+		expected string
+	}{
+		{name: "policy", policy: policy, expected: "NTP"},
+		{name: "policy without the value", policy: noValue, expected: "NT5DS"},
+		{name: "no policy", policy: base + `\missing`, expected: "NT5DS"},
+	} {
+		value, err := readClockSourceType(registry.CURRENT_USER, tc.policy, service)
+		require.NoError(t, err, tc.name)
+		require.Equal(t, tc.expected, value, tc.name)
+	}
+
+	_, err := readClockSourceType(registry.CURRENT_USER, noValue, base+`\missing`)
+	require.ErrorIs(t, err, registry.ErrNotExist)
 }

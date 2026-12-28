@@ -30,6 +30,8 @@ type collectionState struct {
 	collectors map[string]*collectorState
 	miApp      *mi.Application
 	miSession  *mi.Session
+	// closed is true once Collection.Close was called. No Build starts afterwards.
+	closed bool
 
 	// scrapeSlot admits one scrape at a time to the collection and its filtered views.
 	// Independent collections don't share collector instances, so they don't wait for each other.
@@ -87,6 +89,21 @@ func (s *collectionState) collector(name string) *collectorState {
 	return state
 }
 
+// markClosed makes later Build calls fail.
+func (s *collectionState) markClosed() {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+
+	s.closed = true
+}
+
+func (s *collectionState) isClosed() bool {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+
+	return s.closed
+}
+
 func (s *collectionState) session() *mi.Session {
 	s.mu.Lock()
 	defer s.mu.Unlock()
@@ -94,12 +111,19 @@ func (s *collectionState) session() *mi.Session {
 	return s.miSession
 }
 
-func (s *collectionState) setMI(app *mi.Application, session *mi.Session) {
+// setMI stores the MI application and session for closeMI. It returns false if Close was already called.
+func (s *collectionState) setMI(app *mi.Application, session *mi.Session) bool {
 	s.mu.Lock()
 	defer s.mu.Unlock()
 
+	if s.closed {
+		return false
+	}
+
 	s.miApp = app
 	s.miSession = session
+
+	return true
 }
 
 // closeMI closes the MI session and application. Later calls do nothing.
@@ -232,7 +256,8 @@ func (s *collectorState) build(ctx context.Context, logger *slog.Logger, miSessi
 
 	s.mu.Lock()
 	closing := s.closing
-	s.built = !closing
+	// An earlier Build may have succeeded, so a rejected one doesn't reset built.
+	s.built = s.built || !closing
 	s.mu.Unlock()
 
 	if closing {
@@ -267,10 +292,18 @@ func (s *collectorState) close(ctx context.Context, collector Collector) (err er
 
 	select {
 	case s.slot <- struct{}{}:
-		// The slot is never released, so no call starts after Close.
-	case <-ctx.Done():
-		return errCollectorBusy
+	default:
+		// Only a running collector depends on ctx. An idle one is also closed if another collector
+		// has used up the time.
+		select {
+		case s.slot <- struct{}{}:
+		case <-ctx.Done():
+			return errCollectorBusy
+		}
 	}
+
+	// A Build call that waits for the slot sees closing and returns.
+	defer func() { <-s.slot }()
 
 	s.mu.Lock()
 	s.closed = true

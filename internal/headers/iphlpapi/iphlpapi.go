@@ -7,12 +7,12 @@
 package iphlpapi
 
 import (
+	"errors"
 	"fmt"
 	"syscall"
 	"unsafe"
 
 	"github.com/prometheus-community/windows_exporter/internal/headers/lazyproc"
-	"github.com/prometheus-community/windows_exporter/internal/headers/win32"
 	"golang.org/x/sys/windows"
 )
 
@@ -154,69 +154,61 @@ func getExtendedTcpTable[T any](ulAf uint32, tableClass uint32) ([]T, error) {
 }
 
 // getExtendedTable calls GetExtendedTcpTable or GetExtendedUdpTable, which
-// share their signature. The table can grow between the size query and the
-// read, so the read is retried a few times with the new size.
+// share their signature.
 func getExtendedTable[T any](proc *windows.LazyProc, ulAf uint32, tableClass uint32) ([]T, error) {
-	var size uint32
-
-	ret, _, _ := syscall.SyscallN(
-		proc.Addr(),
-		0,
-		uintptr(unsafe.Pointer(&size)),
-		0,
-		uintptr(ulAf),
-		uintptr(tableClass),
-		0,
-	)
-
-	if ret != uintptr(windows.ERROR_INSUFFICIENT_BUFFER) {
-		return nil, fmt.Errorf("%s (size query) failed with code %d", proc.Name, ret)
-	}
-
-	for range 3 {
-		buf := make([]byte, size)
-
-		ret, _, _ = syscall.SyscallN(
+	rows, err := readTable[T](func(buf *byte, size *uint32) uintptr {
+		ret, _, _ := syscall.SyscallN(
 			proc.Addr(),
-			uintptr(unsafe.Pointer(unsafe.SliceData(buf))),
-			uintptr(unsafe.Pointer(&size)),
+			uintptr(unsafe.Pointer(buf)),
+			uintptr(unsafe.Pointer(size)),
 			0,
 			uintptr(ulAf),
 			uintptr(tableClass),
 			0,
 		)
 
-		switch ret {
-		case 0:
-			rows, err := tableRows[T](buf)
-			if err != nil {
-				return nil, fmt.Errorf("%s: %w", proc.Name, err)
-			}
-
-			return rows, nil
-		case uintptr(windows.ERROR_INSUFFICIENT_BUFFER):
-			continue
-		default:
-			return nil, fmt.Errorf("%s (data query) failed with code %d", proc.Name, ret)
-		}
-	}
-
-	return nil, fmt.Errorf("%s (data query) failed: the table kept growing", proc.Name)
-}
-
-// tableRows returns the rows of a table that starts with the 32-bit number of rows.
-func tableRows[T any](buf []byte) ([]T, error) {
-	const headerSize = unsafe.Sizeof(uint32(0))
-
-	header, err := win32.SliceBuffer[uint32](buf, 0, 1)
+		return ret
+	})
 	if err != nil {
-		return nil, fmt.Errorf("table header: %w", err)
-	}
-
-	rows, err := win32.SliceBuffer[T](buf, headerSize, header[0])
-	if err != nil {
-		return nil, fmt.Errorf("table rows: %w", err)
+		return nil, fmt.Errorf("%s: %w", proc.Name, err)
 	}
 
 	return rows, nil
+}
+
+// readTable queries the size of a table and reads the table. query fills buf
+// or, if size is too small for the table, sets size to the needed one.
+//
+// The table can grow between two calls. On a host with many short connections
+// it often does, so each read has room for more rows than the last size, and
+// the room doubles with every retry.
+func readTable[T any](query func(buf *byte, size *uint32) uintptr) ([]T, error) {
+	const (
+		maxReads = 5
+		minRows  = 64
+	)
+
+	var size uint32
+
+	if ret := query(nil, &size); ret != uintptr(windows.ERROR_INSUFFICIENT_BUFFER) {
+		return nil, fmt.Errorf("size query failed with code %d", ret)
+	}
+
+	for try := range maxReads {
+		size += (size/8 + minRows*uint32(unsafe.Sizeof(*new(T)))) << try
+
+		buf := make([]byte, size)
+
+		switch ret := query(unsafe.SliceData(buf), &size); ret {
+		case 0:
+			// The room for more rows makes buf larger than the struct.
+			return (*mibTable[T])(unsafe.Pointer(unsafe.SliceData(buf))).rows(len(buf))
+		case uintptr(windows.ERROR_INSUFFICIENT_BUFFER):
+			continue
+		default:
+			return nil, fmt.Errorf("data query failed with code %d", ret)
+		}
+	}
+
+	return nil, errors.New("data query failed: the table kept growing")
 }

@@ -103,8 +103,10 @@ have a distinct `name`; duplicates are rejected at build time.
 #### key
 
 The full path of the registry key, including the hive. Both short and long hive
-names are accepted, case-insensitive, and forward slashes may be used instead of
-backslashes:
+names are accepted, case-insensitive. Forward slashes may be used instead of
+backslashes, but not mixed with them: in a path with a backslash, a forward slash
+is part of the key name, as in
+`HKLM\SYSTEM\CurrentControlSet\Control\SecurityProviders\SCHANNEL\Ciphers\RC4 128/128`.
 
 | Short | Long |
 | --- | --- |

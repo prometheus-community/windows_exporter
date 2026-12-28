@@ -12,9 +12,9 @@ import (
 	"strings"
 
 	"github.com/prometheus-community/windows_exporter/internal/headers/gdi32"
+	"github.com/prometheus-community/windows_exporter/internal/headers/win32"
 	"github.com/prometheus-community/windows_exporter/internal/types"
 	"github.com/prometheus/client_golang/prometheus"
-	"golang.org/x/sys/windows"
 )
 
 // maxNodes limits the probing of engine nodes. Probing stops at the first node ordinal the driver rejects.
@@ -58,16 +58,6 @@ type physicalAdapterSensors struct {
 
 	// nodes are the engine node ordinals that report a frequency.
 	nodes []uint32
-}
-
-func (s *gpuSensors) hasDynamicSensors() bool {
-	for _, physicalAdapter := range s.physicalAdapters {
-		if physicalAdapter.perfData || len(physicalAdapter.nodes) > 0 {
-			return true
-		}
-	}
-
-	return false
 }
 
 func newSensorMetrics() sensorMetrics {
@@ -196,7 +186,7 @@ func discoverSensors(logger *slog.Logger, device gdi32.GPUDevice) gpuSensors {
 			if version, err := gdi32.QueryGPUVersion(hAdapter, index); err != nil {
 				logger.Debug("GPU version not supported", slog.Any("err", err))
 			} else {
-				sensors.architecture = windows.UTF16ToString(version.GpuArchitecture[:])
+				sensors.architecture = win32.UTF16ToString(version.GpuArchitecture[:])
 			}
 		}
 
@@ -263,15 +253,14 @@ func (c *Collector) collectGpuSensorMetrics(ch chan<- prometheus.Metric) {
 			c.collectPhysicalAdapterCaps(ch, []string{luid, device.ID, physicalAdapter.phys}, physicalAdapter.caps)
 		}
 
-		if !device.sensors.hasDynamicSensors() {
-			continue
-		}
-
 		logger := c.logger.With(slog.String("luid", luid))
 
+		// Adapters without dynamic sensors are opened as well, to detect removed devices.
 		hAdapter, err := gdi32.OpenAdapterFromLUID(device.gdi32.LUID)
 		if err != nil {
 			logger.Debug("failed to open GPU adapter", slog.Any("err", err))
+
+			c.gpuDeviceCacheStale = true
 
 			continue
 		}
