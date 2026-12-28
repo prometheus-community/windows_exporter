@@ -338,6 +338,15 @@ func TestBuildInvalidConfig(t *testing.T) {
 			buildErr: "object processor: counters % Processor Time and % User Time produce identical series windows_processor_time",
 		},
 		{
+			name: "invalid counter type",
+			objects: []performancecounter.Object{
+				{Name: "memory", Object: "Memory", Counters: []performancecounter.Counter{
+					{Name: "Available Bytes", Type: "Counter"},
+				}},
+			},
+			buildErr: `object memory: counter Available Bytes has invalid type "Counter"`,
+		},
+		{
 			name: "invalid instance label",
 			objects: []performancecounter.Object{
 				{Name: "processor", Object: "Processor Information", Instances: pdh.InstancesAll, InstanceLabel: "__core", Counters: []performancecounter.Counter{

@@ -181,6 +181,12 @@ func (c *Collector) Build(logger *slog.Logger, _ *mi.Session) error {
 				continue
 			}
 
+			if !slices.Contains([]string{"", "counter", "gauge"}, counter.Type) {
+				errs = append(errs, fmt.Errorf("object %s: counter %s has invalid type %q, must be \"gauge\" or \"counter\"", object.Name, counter.Name, counter.Type))
+
+				continue
+			}
+
 			m, err := multiplier.New(counter.Multiplier)
 			if err != nil {
 				errs = append(errs, fmt.Errorf("object %s: counter %s: %w", object.Name, counter.Name, err))
