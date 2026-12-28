@@ -459,13 +459,16 @@ func (c *Collector) collectProcess(ch chan<- prometheus.Metric, scrape *labelcac
 		name, pid, strconv.FormatUint(uint64(process.parentPID), 10), strconv.FormatUint(uint64(info.processGroupID), 10), info.owner, info.cmdLine,
 	)
 
-	// Perflib reports whole seconds for the Elapsed Time counter of the Process counter set.
-	ch <- scrape.MustNewConstMetric(
-		c.startTime,
-		prometheus.GaugeValue,
-		float64((process.createTime-windowsEpoch)/ticksPerSecond),
-		name, pid,
-	)
+	// The Idle process has no creation time.
+	if process.createTime != 0 {
+		// Perflib reports whole seconds for the Elapsed Time counter of the Process counter set.
+		ch <- scrape.MustNewConstMetric(
+			c.startTime,
+			prometheus.GaugeValue,
+			float64((process.createTime-windowsEpoch)/ticksPerSecond),
+			name, pid,
+		)
+	}
 
 	ch <- scrape.MustNewConstMetric(
 		c.handleCount,
