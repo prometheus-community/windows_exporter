@@ -341,7 +341,14 @@ func (c *Collector) Collect(ch chan<- prometheus.Metric, _ time.Duration) error 
 
 	// Iterate over files and accumulate their metrics.
 	for _, directory := range c.config.TextFileDirectories {
-		err := filepath.WalkDir(directory, func(path string, dirEntry os.DirEntry, err error) error {
+		// WalkDir does not follow a link as root, such as a junction or a mounted
+		// folder, unless the path ends with a separator.
+		root := directory
+		if isDirectoryLink(directory) {
+			root += string(filepath.Separator)
+		}
+
+		err := filepath.WalkDir(root, func(path string, dirEntry os.DirEntry, err error) error {
 			if err != nil {
 				return fmt.Errorf("error reading directory: %w", err)
 			}
@@ -464,6 +471,19 @@ func (c *Collector) Collect(ch chan<- prometheus.Metric, _ time.Duration) error 
 	}
 
 	return errors.Join(errs...)
+}
+
+// isDirectoryLink reports whether path itself is a link to a directory or to a
+// target that is not available, so that reading it returns an error.
+func isDirectoryLink(path string) bool {
+	entry, err := os.Lstat(path)
+	if err != nil || entry.IsDir() {
+		return false
+	}
+
+	target, err := os.Stat(path)
+
+	return err != nil || target.IsDir()
 }
 
 // convertedFamily is a metric family of one file and its converted metrics.
