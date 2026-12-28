@@ -206,6 +206,7 @@ This key is optional.
 
 It indicates the type of the counter. The value can be `counter` or `gauge`, any other value is rejected.
 If not specified, the windows_exporter will try to determine the type based on the counter type.
+All counters that share a metric name must have the same type, otherwise the collector fails to start.
 
 This key is optional.
 

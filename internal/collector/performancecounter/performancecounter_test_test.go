@@ -363,6 +363,18 @@ func TestBuildInvalidConfig(t *testing.T) {
 			buildErr: "object processor_first: counter % Processor Time produces the same series",
 		},
 		{
+			name: "shared metric name with different types",
+			objects: []performancecounter.Object{
+				{Name: "memory", Object: "Memory", Counters: []performancecounter.Counter{
+					{Name: "Available Bytes", Metric: "windows_memory_bytes", Type: "gauge", Labels: map[string]string{"state": "available"}},
+				}},
+				{Name: "memory_committed", Object: "Memory", Counters: []performancecounter.Counter{
+					{Name: "Committed Bytes", Metric: "windows_memory_bytes", Type: "counter", Labels: map[string]string{"state": "committed"}},
+				}},
+			},
+			buildErr: "object memory_committed: counter Committed Bytes: metric windows_memory_bytes must have the same type",
+		},
+		{
 			name: "invalid instance label",
 			objects: []performancecounter.Object{
 				{Name: "processor", Object: "Processor Information", Instances: pdh.InstancesAll, InstanceLabel: "__core", Counters: []performancecounter.Counter{

@@ -134,6 +134,10 @@ func (c *Collector) Build(logger *slog.Logger, _ *mi.Session) error {
 		unavailable []error
 	)
 
+	// metricTypes maps each metric name to its type. The registry drops the
+	// series of a metric whose type differs from the first one.
+	metricTypes := make(map[string]prometheus.ValueType)
+
 	for i, object := range c.config.Objects {
 		if object.Name == "" {
 			return errors.New("object name is required")
@@ -241,6 +245,23 @@ func (c *Collector) Build(logger *slog.Logger, _ *mi.Session) error {
 
 		// Without a collector, the object reports a failure on every scrape.
 		object.collector = collector
+
+		// The types that PDH reports are only known with a collector.
+		if collector != nil {
+			for j, metricType := range counterMetricTypes(object) {
+				counter := object.Counters[j]
+
+				if other, ok := metricTypes[counter.Metric]; ok && other != metricType {
+					errs = append(errs, fmt.Errorf("object %s: counter %s: metric %s must have the same type as other counters sharing this metric name, set the type of the counter",
+						object.Name, counter.Name, counter.Metric,
+					))
+
+					continue
+				}
+
+				metricTypes[counter.Metric] = metricType
+			}
+		}
 
 		for _, other := range c.objects {
 			// An object that Windows doesn't provide publishes nothing, so it can
