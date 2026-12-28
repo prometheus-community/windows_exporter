@@ -11,6 +11,7 @@ import (
 	"fmt"
 	"testing"
 
+	"github.com/prometheus-community/windows_exporter/internal/headers/hcs"
 	"github.com/prometheus-community/windows_exporter/internal/headers/lazyproc"
 	"github.com/stretchr/testify/require"
 	"golang.org/x/sys/windows"
@@ -46,6 +47,14 @@ func TestExpectedBuildError_MissingNativeAPI(t *testing.T) {
 		"joined bindings": {
 			err:      fmt.Errorf("error build collector gpu: GPU APIs not available: %w", errors.Join(missingExport, missingLibrary)),
 			expected: true,
+		},
+		"native error as text": {
+			err:      fmt.Errorf("error build collector container: %w: %s", errors.ErrUnsupported, hcs.ErrServiceNotAvailable.Error()),
+			expected: true,
+		},
+		"native error as second cause": {
+			err:      fmt.Errorf("error build collector container: %w: %w", errors.ErrUnsupported, hcs.ErrServiceNotAvailable),
+			expected: false,
 		},
 		"hyperv sub-collectors": {
 			err: fmt.Errorf("error build collector hyperv: %w", errors.Join(
