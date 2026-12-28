@@ -62,10 +62,15 @@ type RecorderOption func(*Recorder)
 // the recording match those of the replay. The names are compared
 // case-insensitively.
 func KeepInstances(names ...string) RecorderOption {
+	return KeepInstancesFunc(func(instance string) bool {
+		return slices.ContainsFunc(names, func(name string) bool { return strings.EqualFold(name, instance) })
+	})
+}
+
+// KeepInstancesFunc is [KeepInstances] for the instances for which keep returns true.
+func KeepInstancesFunc(keep func(instance string) bool) RecorderOption {
 	return func(r *Recorder) {
-		r.keep = func(instance string) bool {
-			return slices.ContainsFunc(names, func(name string) bool { return strings.EqualFold(name, instance) })
-		}
+		r.keep = keep
 	}
 }
 

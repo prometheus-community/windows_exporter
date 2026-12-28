@@ -11,6 +11,7 @@ import (
 	"fmt"
 	"unsafe"
 
+	"github.com/prometheus-community/windows_exporter/internal/headers/apihook"
 	"github.com/prometheus-community/windows_exporter/internal/headers/lazyproc"
 	"golang.org/x/sys/windows"
 )
@@ -40,7 +41,7 @@ var (
 
 // Load checks that computecore.dll exports every function of this package.
 // Call it in Build: a missing export panics on the first call otherwise.
-func Load() error { return load() }
+func Load() error { return apihook.Do("hcs.Load", load) }
 
 // CreateOperation creates a new operation.
 //

@@ -8,12 +8,18 @@ package hyperv_test
 
 import (
 	"log/slog"
+	"regexp"
+	"slices"
 	"strings"
 	"testing"
 	"time"
 
 	"github.com/prometheus-community/windows_exporter/internal/collector/hyperv"
+	"github.com/prometheus-community/windows_exporter/internal/headers/apihook/apitest"
+	"github.com/prometheus-community/windows_exporter/internal/headers/hcs"
 	"github.com/prometheus-community/windows_exporter/internal/pdh"
+	"github.com/prometheus-community/windows_exporter/internal/pdh/pdhtest"
+	"github.com/prometheus-community/windows_exporter/internal/testfixture"
 	"github.com/prometheus-community/windows_exporter/internal/utils/testutils"
 	"github.com/prometheus/client_golang/prometheus"
 	dto "github.com/prometheus/client_model/go"
@@ -54,6 +60,65 @@ func TestCollector(t *testing.T) {
 	// The health query reports failures as 0 instead of an error, so check the value.
 	if metric := testutils.RequireFixtureMetric(t, metrics, hyperv.Name, "windows_hyperv_wmi_health", nil); metric != nil {
 		require.InDelta(t, 1, metric.GetGauge().GetValue(), 0, "Hyper-V WMI health query failed")
+	}
+}
+
+// TestCollectorFixture checks the metrics of data recorded on a real host.
+// To record it again, set WINDOWS_EXPORTER_UPDATE_FIXTURES=1 and run this
+// test as administrator on a Hyper-V host. AGENTS.md describes the virtual
+// machines of the recording. The performance counters and the processor counts
+// are kept only for virtual machines whose name starts with "lab-", and only
+// for the first two processors, to keep the recording small.
+func TestCollectorFixture(t *testing.T) {
+	var options []testfixture.Option
+
+	if testfixture.Updating() {
+		options = labOnly(t)
+	}
+
+	testfixture.Run(t, "testdata", func(t *testing.T) {
+		t.Helper()
+
+		families := testutils.TestCollector(t, hyperv.New, nil)
+
+		// The time of the refresh is the only value that is not recorded.
+		const lastRefresh = "windows_hyperv_virtual_hard_disk_last_refresh_timestamp_seconds"
+
+		require.Contains(t, families, lastRefresh)
+		require.WithinDuration(t, time.Now(), time.Unix(int64(families[lastRefresh].GetMetric()[0].GetGauge().GetValue()), 0), time.Minute)
+		delete(families, lastRefresh)
+
+		testutils.RequireGolden(t, families)
+	}, options...)
+}
+
+// labOnly limits a recording as described at [TestCollectorFixture].
+func labOnly(t *testing.T) []testfixture.Option {
+	t.Helper()
+
+	isLab := func(vm hcs.Properties) bool { return strings.HasPrefix(vm.Name, "lab-") }
+
+	vms, err := hcs.GetVirtualMachines()
+	require.NoError(t, err)
+	require.True(t, slices.ContainsFunc(vms, isLab), "no running virtual machine whose name starts with lab-")
+
+	// Instance names contain the name or the ID of the virtual machine.
+	var skip []string
+
+	for _, vm := range vms {
+		if !isLab(vm) {
+			skip = append(skip, strings.ToLower(vm.Name), strings.ToLower(vm.ID))
+		}
+	}
+
+	otherProcessor := regexp.MustCompile(`(LP|VP) ([2-9]|\d{2,})$`)
+
+	return []testfixture.Option{
+		testfixture.PDH(pdhtest.KeepInstancesFunc(func(instance string) bool {
+			return !otherProcessor.MatchString(instance) &&
+				!slices.ContainsFunc(skip, func(s string) bool { return strings.Contains(strings.ToLower(instance), s) })
+		})),
+		testfixture.API(apitest.KeepElements("hcs.GetVirtualMachines", isLab)),
 	}
 }
 

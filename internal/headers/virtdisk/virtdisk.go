@@ -14,6 +14,7 @@ import (
 	"fmt"
 	"unsafe"
 
+	"github.com/prometheus-community/windows_exporter/internal/headers/apihook"
 	"golang.org/x/sys/windows"
 )
 
@@ -79,6 +80,10 @@ type Info struct {
 // Available reports whether virtdisk.dll and the functions used by GetInfo
 // can be loaded. LazyProc.Call panics if they can't, so check this first.
 func Available() error {
+	return apihook.Do("virtdisk.Available", available)
+}
+
+func available() error {
 	if err := procOpenVirtualDisk.Find(); err != nil {
 		return err
 	}
@@ -90,6 +95,10 @@ func Available() error {
 // and returns its size and provider subtype. It works on disks attached to
 // running virtual machines.
 func GetInfo(path string) (Info, error) {
+	return apihook.CallArg("virtdisk.GetInfo", path, func() (Info, error) { return readInfo(path) })
+}
+
+func readInfo(path string) (Info, error) {
 	handle, err := open(path)
 	if err != nil {
 		return Info{}, err
@@ -118,6 +127,10 @@ func GetInfo(path string) (Info, error) {
 // disk at path is stored, as recorded in the disk. Disks without a parent
 // return none.
 func ParentLocations(path string) ([]string, error) {
+	return apihook.CallArg("virtdisk.ParentLocations", path, func() ([]string, error) { return readParentLocations(path) })
+}
+
+func readParentLocations(path string) ([]string, error) {
 	handle, err := open(path)
 	if err != nil {
 		return nil, err

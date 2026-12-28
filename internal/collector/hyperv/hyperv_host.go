@@ -17,7 +17,6 @@ import (
 	"github.com/prometheus-community/windows_exporter/internal/pdh"
 	"github.com/prometheus-community/windows_exporter/internal/types"
 	"github.com/prometheus/client_golang/prometheus"
-	"golang.org/x/sys/windows"
 )
 
 // collectorHost Hyper-V Host metrics
@@ -28,7 +27,6 @@ type collectorHost struct {
 	vmProcessorCount          *prometheus.Desc
 	hostLogicalProcessorCount *prometheus.Desc
 	totalVMProcessorCount     *prometheus.Desc
-	memoryPropertyQuery       *uint16
 }
 
 type perfDataCounterValuesHost struct {
@@ -65,11 +63,6 @@ func (c *Collector) buildHost() error {
 	c.perfDataCollectorLogicalProcessor, err = pdh.NewCollector[perfDataCounterValuesHost](c.logger, pdh.CounterTypeRaw, "Hyper-V Hypervisor Logical Processor", pdh.InstancesAll)
 	if err != nil {
 		return fmt.Errorf("failed to create Hyper-V Hypervisor Logical Processor collector: %w", err)
-	}
-
-	c.memoryPropertyQuery, err = windows.UTF16PtrFromString(`{"PropertyTypes":["Memory"]}`)
-	if err != nil {
-		return fmt.Errorf("failed to create memory property query: %w", err)
 	}
 
 	c.buildHostDescriptors()
@@ -113,12 +106,12 @@ func (c *Collector) collectHost(ch chan<- prometheus.Metric, scrape *labelcache.
 		float64(len(c.perfDataObjectLogicalProcessor)),
 	)
 
-	systems, err := enumerateVMs()
+	systems, err := hcs.GetVirtualMachines()
 	if err != nil {
 		return fmt.Errorf("failed to get VM processor counts: %w", err)
 	}
 
-	return c.publishVMProcessors(ch, scrape, systems, c.getVMProcessorCount)
+	return c.publishVMProcessors(ch, scrape, systems, getVMProcessorCount)
 }
 
 // publishVMProcessors publishes the processor count of every running VM and
@@ -176,65 +169,13 @@ func (c *Collector) publishVMProcessors(ch chan<- prometheus.Metric, scrape *lab
 	return nil
 }
 
-// enumerateVMs lists the virtual machines that the Host Compute Service knows.
-func enumerateVMs() ([]hcs.Properties, error) {
-	vmQuery, err := windows.UTF16PtrFromString(`{"Types":["VirtualMachine"]}`)
+func getVMProcessorCount(vmID string) (int, error) {
+	document, err := hcs.GetMemoryProperties(vmID)
 	if err != nil {
-		return nil, fmt.Errorf("failed to create VM query: %w", err)
+		return 0, err
 	}
 
-	operation, err := hcs.CreateOperation()
-	if err != nil {
-		return nil, fmt.Errorf("failed to create operation: %w", err)
-	}
-	defer hcs.CloseOperation(operation)
-
-	if err := hcs.EnumerateComputeSystems(vmQuery, operation); err != nil {
-		return nil, fmt.Errorf("failed to enumerate compute systems: %w", err)
-	}
-
-	resultDocument, err := hcs.WaitForOperationResult(operation, 1000)
-	if err != nil {
-		return nil, fmt.Errorf("failed to wait for operation result: %w - %s", err, resultDocument)
-	} else if resultDocument == "" {
-		return nil, hcs.ErrEmptyResultDocument
-	}
-
-	var computeSystems []hcs.Properties
-	if err := json.Unmarshal([]byte(resultDocument), &computeSystems); err != nil {
-		return nil, fmt.Errorf("failed to unmarshal compute systems: %w", err)
-	}
-
-	return computeSystems, nil
-}
-
-func (c *Collector) getVMProcessorCount(vmID string) (int, error) {
-	computeSystem, err := hcs.OpenComputeSystem(vmID)
-	if err != nil {
-		return 0, fmt.Errorf("failed to open compute system: %w", err)
-	}
-
-	defer hcs.CloseComputeSystem(computeSystem)
-
-	operation, err := hcs.CreateOperation()
-	if err != nil {
-		return 0, fmt.Errorf("failed to create operation: %w", err)
-	}
-
-	defer hcs.CloseOperation(operation)
-
-	if err := hcs.GetComputeSystemProperties(computeSystem, operation, c.memoryPropertyQuery); err != nil {
-		return 0, fmt.Errorf("failed to get compute system properties: %w", err)
-	}
-
-	resultDocument, err := hcs.WaitForOperationResult(operation, 1000)
-	if err != nil {
-		return 0, fmt.Errorf("failed to wait for operation result: %w", err)
-	} else if resultDocument == "" {
-		return 0, hcs.ErrEmptyResultDocument
-	}
-
-	return parseVMProcessorCount(resultDocument)
+	return parseVMProcessorCount(document)
 }
 
 // parseVMProcessorCount returns the processor count of a "Memory" property

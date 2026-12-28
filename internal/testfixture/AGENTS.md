@@ -6,7 +6,8 @@
   instead of reading live values. MI queries through
   `mi.Session.Query` replay through `internal/mi/mitest`; the other query
   functions fail instead. Functions of `internal/headers`
-  replay if they use `apihook.Call`, so far `dhcpsapi` and `clusapi`; the other
+  replay if they use `apihook.Call`, so far `dhcpsapi`, `clusapi`, `virtdisk`, parts of `hcs` and
+  `sysinfoapi.GetComputerName`; the other
   bindings still read the host. Hook the exported function that returns Go
   values, not the DLL call, and hook the package's `Load` too, or the replay
   fails on a host without the DLL. Use `apihook.CallArg` for a function that is
@@ -34,6 +35,10 @@
   while recording and compares them otherwise; it fails outside `Run`. Files
   passed to `WriteWithFixture` are written with the fixture, after the record
   subtest passed, so a failed recording changes no file.
+- If two queries of a collector read the same counter, a recording keeps only
+  one of the two samples, and the replay that follows the recording fails on that
+  metric. Check that nothing else differs, then run the test once with
+  `WINDOWS_EXPORTER_UPDATE_FIXTURES=metrics`.
 - A recording has the build of its host as `osBuild`, and a replay reports it
   through `osversion.Build()`, so version-dependent metrics match. Older
   recordings lack it and replay with the build of the current host. Code that

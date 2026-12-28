@@ -561,3 +561,23 @@ Counters the collector reads:
 | `Physical Pages Allocated` | `PERF_COUNTER_LARGE_RAWCOUNT` | 526336 |  |
 | `Preferred NUMA Node Index` | `PERF_COUNTER_LARGE_RAWCOUNT` | 0 |  |
 | `Remote Physical Pages` | `PERF_COUNTER_LARGE_RAWCOUNT` | 0 |  |
+
+## Recording
+
+`TestCollectorFixture` replays `testdata/server2025.*`, recorded on a Windows
+Server 2025 host with these virtual machines:
+
+- `lab-vm1`: generation 2, dynamic memory, clustered, running.
+- `lab-vm2`: generation 1, a differencing disk, a synthetic and a legacy network
+  adapter, running.
+- `lab-vm3`: a fixed VHD, off.
+
+The disks are empty, so nothing boots in them. The counters and HCS calls of
+other virtual machines are left out, WMI and the disks are not. `host` and
+`hypervisor_logical_processor` read the same counter at the same time, so the
+replay right after a recording usually fails on
+`windows_hyperv_hypervisor_logical_processor_total_run_time_seconds_total`;
+`WINDOWS_EXPORTER_UPDATE_FIXTURES=metrics` fixes that.
+
+Hyper-V can't be installed in a virtual machine whose host doesn't expose the
+virtualization extensions of the processor.
