@@ -16,6 +16,7 @@ import (
 	"time"
 
 	"github.com/prometheus-community/windows_exporter/internal/headers/kernel32"
+	"github.com/prometheus-community/windows_exporter/internal/headers/win32"
 	"github.com/prometheus-community/windows_exporter/internal/utils"
 	"golang.org/x/sys/windows"
 )
@@ -210,8 +211,8 @@ func (r *volumeInfoReader) read(mountedVolumes map[string]string, name string, w
 		return info, errors.Join(errs...)
 	}
 
-	info.label = windows.UTF16ToString(r.label)
-	info.filesystem = windows.UTF16ToString(r.fsName)
+	info.label = win32.UTF16ToString(r.label)
+	info.filesystem = win32.UTF16ToString(r.fsName)
 	info.serialNumber = strings.ToUpper(strconv.FormatUint(uint64(serialNumber), 16))
 	info.readonly = utils.BoolToFloat(fsFlags&windows.FILE_READ_ONLY_VOLUME != 0)
 	info.hasReadonly = true

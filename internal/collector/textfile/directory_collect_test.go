@@ -103,3 +103,18 @@ func TestCollectMissingDirectory(t *testing.T) {
 	require.ErrorIs(t, err, fs.ErrNotExist)
 	require.Empty(t, files)
 }
+
+// TestCollectInvalidUTF16FileName checks that a file name with an unpaired
+// surrogate, which NTFS accepts, does not stop the collector.
+func TestCollectInvalidUTF16FileName(t *testing.T) {
+	t.Parallel()
+
+	directory := t.TempDir()
+	// An unpaired high surrogate, 0xD83D, as Go decodes it.
+	require.NoError(t, os.WriteFile(filepath.Join(directory, "a\xed\xa0\xbd.prom"), []byte("probe_a 1\n"), 0o600))
+	require.NoError(t, os.WriteFile(filepath.Join(directory, "b.prom"), []byte("probe_b 1\n"), 0o600))
+
+	files, err := collectProbes(t, directory)
+	require.NoError(t, err)
+	require.ElementsMatch(t, []string{"a\uFFFD.prom", "b.prom"}, files)
+}

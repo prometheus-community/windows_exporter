@@ -12,9 +12,9 @@ import (
 	"strings"
 
 	"github.com/prometheus-community/windows_exporter/internal/headers/gdi32"
+	"github.com/prometheus-community/windows_exporter/internal/headers/win32"
 	"github.com/prometheus-community/windows_exporter/internal/types"
 	"github.com/prometheus/client_golang/prometheus"
-	"golang.org/x/sys/windows"
 )
 
 // maxNodes limits the probing of engine nodes. Probing stops at the first node ordinal the driver rejects.
@@ -186,7 +186,7 @@ func discoverSensors(logger *slog.Logger, device gdi32.GPUDevice) gpuSensors {
 			if version, err := gdi32.QueryGPUVersion(hAdapter, index); err != nil {
 				logger.Debug("GPU version not supported", slog.Any("err", err))
 			} else {
-				sensors.architecture = windows.UTF16ToString(version.GpuArchitecture[:])
+				sensors.architecture = win32.UTF16ToString(version.GpuArchitecture[:])
 			}
 		}
 
