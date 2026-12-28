@@ -10,6 +10,7 @@ import (
 	"encoding/binary"
 	"errors"
 	"fmt"
+	"math"
 
 	"github.com/prometheus-community/windows_exporter/internal/headers/clusapi"
 	"github.com/prometheus-community/windows_exporter/internal/metriccache"
@@ -42,6 +43,9 @@ type objectField struct {
 	// Scale, if set, converts the raw value to the base unit of the metric,
 	// for example 1e-3 for milliseconds to seconds.
 	scale float64
+	// OmitMax leaves the series out for 0xFFFFFFFF, which stands for a default
+	// and is not a duration.
+	omitMax bool
 	// MinBuild is the first Windows build that has the property.
 	minBuild uint16
 	older    beforeMinBuild
@@ -60,6 +64,8 @@ func (field objectField) resolve(object clusapi.Object, build uint16) (uint32, b
 
 	switch {
 	case older && field.older == neverPublish:
+		return 0, false, false
+	case exists && field.omitMax && raw == math.MaxUint32:
 		return 0, false, false
 	case exists:
 		return raw, true, false

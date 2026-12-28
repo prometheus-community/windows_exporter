@@ -158,7 +158,7 @@ func (c *Collector) buildNodeDescriptors() {
 	)
 	c.nodeState = prometheus.NewDesc(
 		prometheus.BuildFQName(types.Namespace, nameNode, "state"),
-		"Returns the current state of a node. -1: Unknown; 0: Up; 1: Down; 2: Paused; 3: Joining",
+		"Returns the current state of a node. 4294967295: Unknown; 0: Up; 1: Down; 2: Paused; 3: Joining",
 		[]string{"node"},
 		nil,
 	)

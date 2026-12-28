@@ -14,44 +14,52 @@ import (
 )
 
 type mssqlInstance struct {
-	name            string
-	instanceName    string
+	// name is the instance name, as used in the names of the performance
+	// objects.
+	name string
+	// instanceID names the registry key of the instance, for example
+	// MSSQL16.SQLEXPRESS. The part after the dot defaults to the instance name,
+	// but setup accepts any other value.
+	instanceID      string
 	majorVersion    mssqlServerMajorVersion
 	edition         string
 	isFirstInstance bool
 }
 
-func newMssqlInstance(key, name string) (mssqlInstance, error) {
-	regKey := fmt.Sprintf(`Software\Microsoft\Microsoft SQL Server\%s\Setup`, name)
+func newMssqlInstance(name, instanceID string) (mssqlInstance, error) {
+	regKey := fmt.Sprintf(`Software\Microsoft\Microsoft SQL Server\%s\Setup`, instanceID)
 
 	k, err := registry.OpenKey(registry.LOCAL_MACHINE, regKey, registry.QUERY_VALUE)
 	if err != nil {
-		return mssqlInstance{}, fmt.Errorf("couldn't open registry Software\\Microsoft\\Microsoft SQL Server\\%s\\Setup: %w", name, err)
+		return mssqlInstance{}, fmt.Errorf("couldn't open registry Software\\Microsoft\\Microsoft SQL Server\\%s\\Setup: %w", instanceID, err)
 	}
 
 	defer func(key registry.Key) {
 		_ = key.Close()
 	}(k)
 
-	patchVersion, _, err := k.GetStringValue("PatchLevel")
+	return readMssqlInstance(k, name, instanceID)
+}
+
+// readMssqlInstance reads the version and edition of an instance from its
+// Setup registry key.
+func readMssqlInstance(setupKey registry.Key, name, instanceID string) (mssqlInstance, error) {
+	patchVersion, _, err := setupKey.GetStringValue("PatchLevel")
 	if err != nil {
 		return mssqlInstance{}, fmt.Errorf("couldn't get version from registry: %w", err)
 	}
 
-	edition, _, err := k.GetStringValue("Edition")
+	edition, _, err := setupKey.GetStringValue("Edition")
 	if err != nil {
 		return mssqlInstance{}, fmt.Errorf("couldn't get version from registry: %w", err)
 	}
-
-	instanceName := name
-	_, name, _ = strings.Cut(name, ".")
 
 	return mssqlInstance{
 		edition:         edition,
 		name:            name,
 		majorVersion:    newMajorVersion(patchVersion),
-		isFirstInstance: key == "MSSQLSERVER",
-		instanceName:    instanceName,
+		isFirstInstance: name == "MSSQLSERVER",
+		instanceID:      instanceID,
 	}, nil
 }
 

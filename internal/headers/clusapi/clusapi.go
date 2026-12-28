@@ -16,6 +16,7 @@ import (
 	"time"
 	"unsafe"
 
+	"github.com/prometheus-community/windows_exporter/internal/headers/lazyproc"
 	"golang.org/x/sys/windows"
 )
 
@@ -228,10 +229,8 @@ type Resource struct {
 // clusapi.dll or export reports errors.ErrUnsupported, like a node that is not
 // part of a cluster.
 func Open() (*Cluster, error) {
-	for _, proc := range []*windows.LazyProc{getClusterState, openCluster, closeCluster, openEnum, nextEnum, closeEnum, openResource, closeResource, resourceControl, resourceState} {
-		if err := proc.Find(); err != nil {
-			return nil, fmt.Errorf("load ClusAPI: %w: %w", errors.ErrUnsupported, err)
-		}
+	if err := lazyproc.Find(dll, getClusterState, openCluster, closeCluster, openEnum, nextEnum, closeEnum, openResource, closeResource, resourceControl, resourceState); err != nil {
+		return nil, fmt.Errorf("load ClusAPI: %w", err)
 	}
 
 	var state uint32

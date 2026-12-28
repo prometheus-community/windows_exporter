@@ -468,7 +468,7 @@ func (c *Collector) buildClusterDescriptors() {
 	)
 	c.clusterNetftIPSecEnabled = prometheus.NewDesc(
 		prometheus.BuildFQName(types.Namespace, nameCluster, "netft_ip_sec_enabled"),
-		"Whether IPSec is enabled for cluster internal traffic.cluster",
+		"Whether IPSec is enabled for cluster internal traffic.",
 		[]string{"cluster"},
 		nil,
 	)
@@ -516,7 +516,7 @@ func (c *Collector) buildClusterDescriptors() {
 	)
 	c.clusterQuorumTypeValue = prometheus.NewDesc(
 		prometheus.BuildFQName(types.Namespace, nameCluster, "quorum_type_value"),
-		"Get the current quorum type value. -1: Unknown; 1: Node; 2: FileShareWitness; 3: Storage; 4: None",
+		"Get the current quorum type value. 4294967295: Unknown; 1: Node; 2: FileShareWitness; 3: Storage; 4: None",
 		[]string{"cluster"},
 		nil,
 	)
@@ -648,7 +648,7 @@ func (c *Collector) buildClusterDescriptors() {
 	)
 	c.clusterWitnessRestartInterval = prometheus.NewDesc(
 		prometheus.BuildFQName(types.Namespace, nameCluster, "witness_restart_interval_seconds"),
-		"Controls the witness restart interval in seconds.",
+		"Controls the witness restart interval in seconds. Windows stores it in minutes.",
 		[]string{"cluster"},
 		nil,
 	)
@@ -752,7 +752,7 @@ func (c *Collector) publishCluster(ch chan<- prometheus.Metric, cluster clusapi.
 		{name: "UseClientAccessNetworksForSharedVolumes", desc: c.clusterUseClientAccessNetworksForSharedVolumes},
 		{name: "WitnessDatabaseWriteTimeout", desc: c.clusterWitnessDatabaseWriteTimeout},
 		{name: "WitnessDynamicWeight", desc: c.clusterWitnessDynamicWeight},
-		{name: "WitnessRestartInterval", desc: c.clusterWitnessRestartInterval},
+		{name: "WitnessRestartInterval", desc: c.clusterWitnessRestartInterval, scale: 60},
 		// These were published only on Windows Server 2022 and newer.
 		{name: "DetectManagedEvents", desc: c.clusterDetectManagedEvents, minBuild: ws2022, older: neverPublish},
 		{name: "DetectManagedEventsThreshold", desc: c.clusterDetectManagedEventsThreshold, minBuild: ws2022, older: neverPublish},

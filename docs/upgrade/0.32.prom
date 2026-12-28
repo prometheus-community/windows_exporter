@@ -471,7 +471,7 @@ groups:
       - record: windows_mscluster_cluster_witness_database_write_timeout
         expr: max without (cluster) (label_replace(windows_mscluster_cluster_witness_database_write_timeout_seconds, "name", "$1", "cluster", "(.+)"))
       - record: windows_mscluster_cluster_witness_restart_interval
-        expr: max without (cluster) (label_replace(windows_mscluster_cluster_witness_restart_interval_seconds, "name", "$1", "cluster", "(.+)"))
+        expr: max without (cluster) (label_replace(windows_mscluster_cluster_witness_restart_interval_seconds / 60, "name", "$1", "cluster", "(.+)"))
       - record: windows_mscluster_resourcegroup_resiliency_period
         expr: max without (resource_group, node) (label_replace(label_replace(windows_mscluster_resourcegroup_resiliency_period_seconds, "name", "$1", "resource_group", "(.+)"), "node_name", "$1", "node", "(.+)"))
   - name: windows_exporter-0.32-msmq

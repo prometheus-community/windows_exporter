@@ -35,7 +35,7 @@ func (c *Collector) buildAutoDiscover() error {
 
 	c.autoDiscoverRequestsPerSec = prometheus.NewDesc(
 		prometheus.BuildFQName(types.Namespace, Name, "autodiscover_requests_total"),
-		"Number of autodiscover service requests processed each second",
+		"Number of autodiscover service requests processed",
 		nil,
 		nil,
 	)

@@ -187,6 +187,21 @@ function Assert-ServiceFlags([String] $Operation, [String[]] $Expected, [String[
     }
 }
 
+function Assert-FirewallRule([String] $Operation, [Boolean] $Exists) {
+    $rules = @(Get-NetFirewallRule -DisplayName $serviceName -ErrorAction SilentlyContinue)
+    if (($rules.Count -gt 0) -ne $Exists) {
+        throw "found $($rules.Count) firewall rules named $serviceName after $Operation"
+    }
+}
+
+# Windows restarts the service also when it ends with an error code.
+function Assert-ServiceRecovery([String] $Operation) {
+    $flag = (Get-ItemProperty -Path "HKLM:\SYSTEM\CurrentControlSet\Services\$serviceName").PSObject.Properties['FailureActionsOnNonCrashFailures']
+    if ($null -eq $flag -or $flag.Value -ne 1) {
+        throw "the recovery flag of the service is not set after $Operation"
+    }
+}
+
 # Add/Remove Programs shows where the package is installed.
 function Assert-InstallLocation {
     $location = @(Get-ChildItem 'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall' |
@@ -346,8 +361,8 @@ try {
     # Each install remembers its settings, so later runs without the
     # properties keep them instead of falling back to the defaults.
     $settingsPort = 9183
-    $settingsFlags = @("--web.listen-address=`":$settingsPort`"", '--collectors.enabled os,service', '--log.level=debug')
-    Invoke-Msiexec -Name 'install-settings' -Arguments @('/i', "`"$Msi`"", "LISTEN_PORT=$settingsPort", 'ENABLED_COLLECTORS=os,service', 'EXTRA_FLAGS="--log.level=debug"')
+    $settingsFlags = @("--web.listen-address=`":$settingsPort`"", '--collectors.enabled os,service', '--collector.textfile.directories="C:\custom_metrics\\" --log.level=debug')
+    Invoke-Msiexec -Name 'install-settings' -Arguments @('/i', "`"$Msi`"", "LISTEN_PORT=$settingsPort", 'ENABLED_COLLECTORS=os,service', 'TEXTFILE_DIRS=C:\custom_metrics\', 'EXTRA_FLAGS="--log.level=debug"')
     Assert-ServiceRunning -Port $settingsPort | Out-Null
     Assert-ServiceFlags -Operation 'the install with settings' -Expected $settingsFlags
     $remembered = Get-ItemProperty -Path $settingsKey
@@ -367,6 +382,13 @@ try {
     Invoke-Msiexec -Name 'repair-settings' -Arguments @('/fa', "`"$Msi`"")
     Assert-ServiceRunning -Port $settingsPort | Out-Null
     Assert-ServiceFlags -Operation 'the repair' -Expected $settingsFlags
+    Write-Host '::endgroup::'
+
+    Write-Step 'Repair this build with a read-only config.yaml'
+    Set-ItemProperty -Path $configFile -Name IsReadOnly -Value $true
+    Invoke-Msiexec -Name 'repair-read-only' -Arguments @('/fa', "`"$Msi`"")
+    Assert-ServiceRunning -Port $settingsPort | Out-Null
+    Set-ItemProperty -Path $configFile -Name IsReadOnly -Value $false
     Write-Host '::endgroup::'
 
     # A major upgrade removes the service of $Msi and creates it again.
@@ -395,12 +417,12 @@ try {
     Invoke-Msiexec -Name 'reset-settings' -Arguments @('/i', "`"$HigherMsi`"", 'RESET_SETTINGS=1')
     Assert-ServiceRunning | Out-Null
     Assert-ServiceFlags -Operation 'the reset' -Expected @('--config.file=') `
-        -Unexpected @('--web.listen-address', '--collectors.enabled', '--log.level')
+        -Unexpected @('--web.listen-address', '--collectors.enabled', '--collector.textfile.directories', '--log.level')
 
     # The reset must also forget the earlier values, or the next run without
     # properties would bring them back.
     $remembered = Get-ItemProperty -Path $settingsKey
-    foreach ($name in 'ENABLED_COLLECTORS', 'EXTRA_FLAGS') {
+    foreach ($name in 'ENABLED_COLLECTORS', 'EXTRA_FLAGS', 'TEXTFILE_DIRS') {
         $value = $remembered.PSObject.Properties[$name]
         if ($null -ne $value -and $value.Value) {
             throw "$settingsKey still remembers $name=$($value.Value) after the reset"
@@ -414,7 +436,7 @@ try {
     Invoke-Msiexec -Name 'rerun-reset' -Arguments @('/i', "`"$HigherMsi`"")
     Assert-ServiceRunning | Out-Null
     Assert-ServiceFlags -Operation 'the run after the reset' -Expected @('--config.file=') `
-        -Unexpected @('--web.listen-address', '--collectors.enabled', '--log.level')
+        -Unexpected @('--web.listen-address', '--collectors.enabled', '--collector.textfile.directories', '--log.level')
     Write-Host '::endgroup::'
 
     Write-Step 'Uninstall the install with settings'
@@ -426,6 +448,51 @@ try {
     }
 
     Assert-ForeignAlive -Operation 'uninstall of the install with settings'
+    Write-Host '::endgroup::'
+
+    Write-Step 'Remove the firewall exception and change a setting'
+    # REMOVE=FirewallException is not an uninstall: the other properties of the
+    # run apply, and the service is configured as in any other run.
+    Invoke-Msiexec -Name 'install-firewall' -Arguments @('/i', "`"$Msi`"", 'ADDLOCAL=FirewallException', "LISTEN_PORT=$settingsPort")
+    Assert-ServiceRunning -Port $settingsPort | Out-Null
+    Assert-FirewallRule -Operation 'the install with the firewall exception' -Exists $true
+
+    Invoke-Msiexec -Name 'remove-firewall' -Arguments @('/i', "`"$Msi`"", 'REMOVE=FirewallException', "LISTEN_PORT=$changedPort")
+    Assert-ServiceRunning -Port $changedPort | Out-Null
+    Assert-ServiceFlags -Operation 'the removal of the firewall exception' `
+        -Expected @("--web.listen-address=`":$changedPort`"") -Unexpected @(":$settingsPort")
+    Assert-FirewallRule -Operation 'the removal of the firewall exception' -Exists $false
+    Assert-ServiceRecovery -Operation 'the removal of the firewall exception'
+
+    Invoke-Msiexec -Name 'upgrade-remove-firewall' -Arguments @('/i', "`"$HigherMsi`"", 'REMOVE=FirewallException')
+    Assert-ServiceRunning -Port $changedPort | Out-Null
+    Assert-FirewallRule -Operation 'the upgrade without the firewall exception' -Exists $false
+    Assert-ServiceRecovery -Operation 'the upgrade without the firewall exception'
+
+    Invoke-Msiexec -Name 'uninstall-firewall' -Arguments @('/x', "`"$HigherMsi`"")
+    Assert-ServiceRemoved
+    Assert-InstallDirRemoved
+    Assert-ForeignAlive -Operation 'the removal of the firewall exception'
+    Write-Host '::endgroup::'
+
+    Write-Step 'Upgrade over an executable with a higher file version'
+    # Stands for a release that is replaced by its beta, whose executable has a
+    # lower file version. Any Windows binary has a higher one than the exporter.
+    Invoke-Msiexec -Name 'install-higher-file' -Arguments @('/i', "`"$Msi`"")
+    Assert-ServiceRunning | Out-Null
+    $servicePid = (Get-CimInstance -ClassName Win32_Service -Filter "Name='$serviceName'").ProcessId
+    Stop-Service -Name $serviceName
+    Wait-Process -Id $servicePid -Timeout 30 -ErrorAction SilentlyContinue
+    Copy-Item -Force (Join-Path $env:SystemRoot 'System32\where.exe') $installedExe
+
+    Invoke-Msiexec -Name 'upgrade-higher-file' -Arguments @('/i', "`"$HigherMsi`"")
+    Assert-ServiceRunning | Out-Null
+    Assert-InstalledExecutable
+
+    Invoke-Msiexec -Name 'uninstall-higher-file' -Arguments @('/x', "`"$HigherMsi`"")
+    Assert-ServiceRemoved
+    Assert-InstallDirRemoved
+    Assert-ForeignAlive -Operation 'the upgrade over a higher file version'
     Write-Host '::endgroup::'
 
     Write-Step 'Upgrade an install in another folder without settings'

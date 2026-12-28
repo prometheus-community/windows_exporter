@@ -117,6 +117,21 @@ func metricLabels(metric *dto.Metric) map[string]string {
 	return labels
 }
 
+// RetryPeriodOnFailure is 0xFFFFFFFF if there is no retry.
+func TestResourceWithoutRetryPeriod(t *testing.T) {
+	resource := resourceFixture()
+	resource.Values["RetryPeriodOnFailure"] = ^uint32(0)
+
+	families, err := gatherResources(t, []clusapi.Resource{resource}, nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	if _, exists := families["windows_mscluster_resource_retry_period_on_failure_seconds"]; exists {
+		t.Fatal("published 0xFFFFFFFF as a duration")
+	}
+}
+
 func TestResourceNativeMetricContract(t *testing.T) {
 	families, err := gatherResources(t, []clusapi.Resource{resourceFixture()}, nil)
 	if err != nil {

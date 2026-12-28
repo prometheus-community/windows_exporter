@@ -17,7 +17,7 @@ function(on)
       + b.panel.withDefaults({ decimals: 1, max: 1, min: 0 }),
       b.stat(161, 'User', 'CPU time spent in user mode, as a share of all logical processors.', mode('user'), 'percentunit')
       + b.panel.withDefaults({ decimals: 1, min: 0 }),
-      b.stat(162, 'Privileged', 'CPU time spent in kernel mode, excluding interrupts and DPCs, as a share of all logical processors.', mode('privileged'), 'percentunit')
+      b.stat(162, 'Privileged', 'CPU time spent in kernel mode, including interrupts and DPCs, as a share of all logical processors.', mode('privileged'), 'percentunit')
       + b.panel.withDefaults({ decimals: 1, min: 0 }),
       b.stat(163, 'Queue per CPU', 'Threads waiting for a CPU per logical processor. A sustained value above 2 indicates CPU contention.', 'windows_system_processor_queue_length' + host + ' / ' + cores, 'short', steps=b.levels(1, 2))
       + b.panel.withDefaults({ decimals: 2, min: 0 }),
@@ -25,10 +25,12 @@ function(on)
       b.stat(165, 'Frequency', 'Average effective frequency across logical processors. Values above the nominal frequency mean turbo boost.', 'avg(1e-2 * windows_cpu_core_frequency_hertz' + host + ' * rate(windows_cpu_processor_performance_total' + host + '[$__rate_interval]) / rate(windows_cpu_processor_mperf_total' + host + '[$__rate_interval]))', 'hertz'),
 
       b.panel.new(24, 'CPU utilization by mode', 'timeseries')
-      + b.panel.withDescription('Share of total CPU time across all logical processors.')
+      + b.panel.withDescription('Share of total CPU time across all logical processors. Privileged is shown without interrupts and DPCs, which Windows counts as privileged time too.')
       + b.panel.withQueries([
-        b.query.new('sum by (mode) (rate(windows_cpu_time_seconds_total{job=~"$job", instance="$instance", mode!="idle"}[$__rate_interval])) / scalar(count(windows_cpu_time_seconds_total{job=~"$job", instance="$instance", mode="idle"}))', 'A')
-        + b.query.withLegendFormat('{{mode}}'),
+        b.query.new(mode('user'), 'A') + b.query.withLegendFormat('user'),
+        b.query.new('clamp_min(%s - %s - %s, 0)' % [mode('privileged'), mode('interrupt'), mode('dpc')], 'B') + b.query.withLegendFormat('privileged'),
+        b.query.new(mode('interrupt'), 'C') + b.query.withLegendFormat('interrupt'),
+        b.query.new(mode('dpc'), 'D') + b.query.withLegendFormat('dpc'),
       ])
       + b.panel.withDefaults({
         custom: {

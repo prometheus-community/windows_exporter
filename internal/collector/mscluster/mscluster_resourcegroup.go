@@ -154,13 +154,13 @@ func (c *Collector) buildResourceGroupDescriptors() {
 	)
 	c.resourceGroupResiliencyPeriod = prometheus.NewDesc(
 		prometheus.BuildFQName(types.Namespace, nameResourceGroup, "resiliency_period_seconds"),
-		"The resiliency period for this group, in seconds.",
+		"The resiliency period for this group, in seconds. The series is omitted while the group uses the ResiliencyDefaultPeriod of the cluster (0xFFFFFFFF).",
 		[]string{"resource_group"},
 		nil,
 	)
 	c.resourceGroupState = prometheus.NewDesc(
 		prometheus.BuildFQName(types.Namespace, nameResourceGroup, "state"),
-		"The current state of the resource group. -1: Unknown; 0: Online; 1: Offline; 2: Failed; 3: Partial Online; 4: Pending",
+		"The current state of the resource group. 4294967295: Unknown; 0: Online; 1: Offline; 2: Failed; 3: Partial Online; 4: Pending",
 		[]string{"resource_group"},
 		nil,
 	)
@@ -191,7 +191,7 @@ func (c *Collector) publishResourceGroups(ch chan<- prometheus.Metric, groups []
 		{name: "Flags", desc: c.resourceGroupFlags},
 		{name: "GroupType", desc: c.resourceGroupGroupType},
 		{name: "Priority", desc: c.resourceGroupPriority},
-		{name: "ResiliencyPeriod", desc: c.resourceGroupResiliencyPeriod, minBuild: osversion.LTSC2016},
+		{name: "ResiliencyPeriod", desc: c.resourceGroupResiliencyPeriod, minBuild: osversion.LTSC2016, omitMax: true},
 		{name: "State", desc: c.resourceGroupState},
 	}
 

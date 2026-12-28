@@ -18,6 +18,7 @@ import (
 	"unsafe"
 
 	"github.com/prometheus-community/windows_exporter/internal/headers/lazyproc"
+	"github.com/prometheus-community/windows_exporter/internal/headers/win32"
 	"golang.org/x/sys/windows"
 )
 
@@ -181,9 +182,9 @@ func parseNeighbors(info *replNeighbors) ([]Neighbor, error) {
 		entry := &entries[i]
 
 		neighbors = append(neighbors, Neighbor{
-			NamingContext:           windows.UTF16PtrToString(entry.pszNamingContext),
-			SourceDsaDN:             windows.UTF16PtrToString(entry.pszSourceDsaDN),
-			SourceDsaAddress:        windows.UTF16PtrToString(entry.pszSourceDsaAddress),
+			NamingContext:           win32.UTF16PtrToString(entry.pszNamingContext),
+			SourceDsaDN:             win32.UTF16PtrToString(entry.pszSourceDsaDN),
+			SourceDsaAddress:        win32.UTF16PtrToString(entry.pszSourceDsaAddress),
 			ReplicaFlags:            entry.dwReplicaFlags,
 			LastSyncSuccess:         filetimeToTime(entry.ftimeLastSyncSuccess),
 			LastSyncAttempt:         filetimeToTime(entry.ftimeLastSyncAttempt),

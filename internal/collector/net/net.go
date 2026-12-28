@@ -18,6 +18,7 @@ import (
 	"unsafe"
 
 	"github.com/alecthomas/kingpin/v2"
+	"github.com/prometheus-community/windows_exporter/internal/headers/win32"
 	"github.com/prometheus-community/windows_exporter/internal/labelcache"
 	"github.com/prometheus-community/windows_exporter/internal/metriccache"
 	"github.com/prometheus-community/windows_exporter/internal/mi"
@@ -453,8 +454,8 @@ func (c *Collector) collectNICInfo(ch chan<- prometheus.Metric) error {
 	var addresses []byte
 
 	for nicAdapter := nicAdapters; nicAdapter != nil; nicAdapter = nicAdapter.Next {
-		friendlyName := windows.UTF16PtrToString(nicAdapter.FriendlyName)
-		nicName := nicNameReplacer.Replace(windows.UTF16PtrToString(nicAdapter.Description))
+		friendlyName := win32.UTF16PtrToString(nicAdapter.FriendlyName)
+		nicName := nicNameReplacer.Replace(win32.UTF16PtrToString(nicAdapter.Description))
 
 		if c.config.NicExclude.MatchString(nicName) ||
 			!c.config.NicInclude.MatchString(nicName) {

@@ -16,6 +16,7 @@ import (
 	"time"
 
 	"github.com/prometheus-community/windows_exporter/internal/headers/kernel32"
+	"github.com/prometheus-community/windows_exporter/internal/headers/win32"
 	"github.com/prometheus-community/windows_exporter/internal/utils"
 	"golang.org/x/sys/windows"
 )
@@ -210,9 +211,9 @@ func (r *volumeInfoReader) read(mountedVolumes map[string]string, name string, w
 		return info, errors.Join(errs...)
 	}
 
-	info.label = windows.UTF16ToString(r.label)
-	info.filesystem = windows.UTF16ToString(r.fsName)
-	info.serialNumber = strings.ToUpper(strconv.FormatUint(uint64(serialNumber), 16))
+	info.label = win32.UTF16ToString(r.label)
+	info.filesystem = win32.UTF16ToString(r.fsName)
+	info.serialNumber = formatSerialNumber(serialNumber)
 	info.readonly = utils.BoolToFloat(fsFlags&windows.FILE_READ_ONLY_VOLUME != 0)
 	info.hasReadonly = true
 
@@ -224,6 +225,11 @@ func (r *volumeInfoReader) read(mountedVolumes map[string]string, name string, w
 	}
 
 	return info, errors.Join(errs...)
+}
+
+// formatSerialNumber returns the serial number of a volume with all 8 hexadecimal digits, like Windows shows it.
+func formatSerialNumber(serialNumber uint32) string {
+	return fmt.Sprintf("%08X", serialNumber)
 }
 
 // readSpace reads the free and total bytes of the volume with the root path rootPathPtr into info.

@@ -272,7 +272,7 @@ func (c *Collector) Build(logger *slog.Logger, miSession *mi.Session) error {
 	)
 	c.workingSet = prometheus.NewDesc(
 		prometheus.BuildFQName(types.Namespace, Name, "working_set_bytes"),
-		"Maximum number of bytes in the working set of this process at any point in time. The working set is the set of memory pages touched recently by the threads in the process.",
+		"Current number of bytes in the working set of this process. The working set is the set of memory pages touched recently by the threads in the process.",
 		[]string{"process", "process_id"},
 		nil,
 	)
@@ -459,13 +459,16 @@ func (c *Collector) collectProcess(ch chan<- prometheus.Metric, scrape *labelcac
 		name, pid, strconv.FormatUint(uint64(process.parentPID), 10), strconv.FormatUint(uint64(info.processGroupID), 10), info.owner, info.cmdLine,
 	)
 
-	// Perflib reports whole seconds for the Elapsed Time counter of the Process counter set.
-	ch <- scrape.MustNewConstMetric(
-		c.startTime,
-		prometheus.GaugeValue,
-		float64((process.createTime-windowsEpoch)/ticksPerSecond),
-		name, pid,
-	)
+	// The Idle process has no creation time.
+	if process.createTime != 0 {
+		// Perflib reports whole seconds for the Elapsed Time counter of the Process counter set.
+		ch <- scrape.MustNewConstMetric(
+			c.startTime,
+			prometheus.GaugeValue,
+			float64((process.createTime-windowsEpoch)/ticksPerSecond),
+			name, pid,
+		)
+	}
 
 	ch <- scrape.MustNewConstMetric(
 		c.handleCount,

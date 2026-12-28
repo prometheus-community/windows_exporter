@@ -66,7 +66,7 @@ func queryProcessCommandLine(pid uint32) (string, error) {
 }
 
 // unicodeStringHeader mirrors UNICODE_STRING. Buffer is kept as an address
-// because it points into the buffer returned by the kernel.
+// because it points into the buffer returned by the kernel or into another process.
 type unicodeStringHeader struct {
 	Length        uint16
 	MaximumLength uint16

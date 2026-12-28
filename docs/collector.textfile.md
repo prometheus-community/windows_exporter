@@ -20,6 +20,7 @@ Default value: the `textfile_inputs` directory next to the windows_exporter exec
 Required: No
 
 > **Note:**
+> - A configured directory can be a symbolic link, a junction or a mounted folder. Links to directories below it are not followed.
 > - If there are duplicated filenames among the directories, only the first one found will be read. For any other files with the same name, the `windows_exporter_collector_success{collector="textfile"}` metric will be 0 and an error message will be logged.
 > - Only files with the extension `.prom` are read. The `.prom` file must end with an empty line feed to work properly.
 > - Files larger than 32 MiB are not read.

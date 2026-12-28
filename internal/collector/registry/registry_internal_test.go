@@ -19,6 +19,7 @@ func TestParseKeyPathNormalization(t *testing.T) {
 		{"short hive lowercased", `HKLM\SOFTWARE\Foo`, `hklm\software\foo`},
 		{"long hive normalized to short", `HKEY_LOCAL_MACHINE\SOFTWARE\Foo`, `hklm\software\foo`},
 		{"forward slashes converted", `HKLM/SOFTWARE/Foo`, `hklm\software\foo`},
+		{"forward slash in key name", `HKLM\SYSTEM\Ciphers\RC4 128/128`, `hklm\system\ciphers\rc4 128/128`},
 		{"mixed case sub path lowercased", `hklm\SoFtWaRe\BAR`, `hklm\software\bar`},
 		{"surrounding slashes trimmed", `\HKLM\SOFTWARE\Foo\`, `hklm\software\foo`},
 		{"hive only", `HKCU`, `hkcu`},

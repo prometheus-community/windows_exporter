@@ -18,6 +18,7 @@ import (
 
 	"github.com/alecthomas/kingpin/v2"
 	"github.com/prometheus-community/windows_exporter/internal/headers/fveapi"
+	"github.com/prometheus-community/windows_exporter/internal/headers/win32"
 	"github.com/prometheus-community/windows_exporter/internal/mi"
 	"github.com/prometheus-community/windows_exporter/internal/pdh"
 	"github.com/prometheus-community/windows_exporter/internal/types"
@@ -614,7 +615,8 @@ func getVolumeMountPaths(volumeName *uint16, query func(*uint16, *uint16, uint32
 				return nil, errors.New("unterminated mount path")
 			}
 
-			paths = append(paths, windows.UTF16ToString(buf[:end]))
+			// Same decoding as the PDH instance names that are looked up here.
+			paths = append(paths, win32.UTF16ToString(buf[:end]))
 			buf = buf[end+1:]
 		}
 
