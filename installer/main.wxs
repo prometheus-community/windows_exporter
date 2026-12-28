@@ -66,6 +66,8 @@
 
         <Property Id="TEXTFILE_DIRS" Secure="yes" />
         <SetProperty Id="TextfileDirsFlag" After="InstallFiles" Sequence="execute" Value="--collector.textfile.directories=&quot;[TEXTFILE_DIRS]&quot;" Condition="TEXTFILE_DIRS" />
+        <!-- A trailing backslash would escape the closing quote and make the flags behind it part of the value. -->
+        <SetProperty Action="SetTextfileDirsFlagTrailingBackslash" Id="TextfileDirsFlag" After="SetTextfileDirsFlag" Sequence="execute" Value="--collector.textfile.directories=&quot;[TEXTFILE_DIRS]\&quot;" Condition="TEXTFILE_DIRS&gt;&gt;&quot;\&quot; AND NOT TEXTFILE_DIRS&gt;&gt;&quot;\\&quot;" />
 
         <!-- Account of the service, used by ServiceInstall in files.wxs. Empty installs the service as LocalSystem.
             The installer does not grant the account any rights, see docs/permissions.md. -->
