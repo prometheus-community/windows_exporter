@@ -26,7 +26,7 @@
 // rewrites the metrics files of all recordings from their data. It does not
 // read Windows, so it also updates recordings of other hosts.
 //
-// The file has one section per data source. While a fixture replays, a
+// The file has the Windows build of the host and one section per data source. While a fixture replays, a
 // supported source without a section has no data, so the test cannot read it
 // from the host by accident. Sources without support, e.g. most bindings in
 // internal/headers, still read the host. Supported sources:
@@ -143,6 +143,11 @@ func Active() bool {
 
 // file is the content of a fixture file.
 type file struct {
+	// OSBuild is the Windows build of the recorded host. A replay reports it as
+	// [osversion.Build], because some metrics exist only from a certain build on.
+	// Recordings without it replay with the build of their host.
+	OSBuild uint16 `json:"osBuild,omitempty"`
+
 	PDH json.RawMessage `json:"pdh,omitempty"`
 	MI  json.RawMessage `json:"mi,omitempty"`
 	API json.RawMessage `json:"api,omitempty"`
@@ -326,6 +331,11 @@ func replay(tb testing.TB, path string) {
 		}
 	}
 
+	restoreBuild := func() {}
+	if f.OSBuild != 0 {
+		restoreBuild = osversion.ReplaceBuild(f.OSBuild)
+	}
+
 	restorePDH := pdh.SetNativeAPI(pdhtest.NewFake(pdhData))
 	restoreMI := mi.SetQueryHook(mitest.NewReplay(miData))
 	apiReplay := apitest.NewReplay(apiData)
@@ -337,6 +347,7 @@ func replay(tb testing.TB, path string) {
 		restoreAPI()
 		restoreMI()
 		restorePDH()
+		restoreBuild()
 
 		if unused := apiReplay.Unused(); len(unused) > 0 && !tb.Failed() {
 			tb.Errorf("fixture %s: recorded functions were not called, maybe one lost its hook: %v", path, unused)
@@ -443,6 +454,9 @@ func write(path string, pdhData *pdhtest.Data, miData *mitest.Data, apiData *api
 		separator = ","
 	}
 
+	section("osBuild")
+	fmt.Fprint(&buf, osversion.Build())
+
 	if len(pdhData.Objects) > 0 {
 		section("pdh")
 		pdhData.AppendJSON(&buf, "    ")
@@ -462,10 +476,6 @@ func write(path string, pdhData *pdhtest.Data, miData *mitest.Data, apiData *api
 		if err := apiData.AppendJSON(&buf, "    "); err != nil {
 			return err
 		}
-	}
-
-	if buf.Len() == 0 {
-		buf.WriteString("{")
 	}
 
 	buf.WriteString("\n}\n")

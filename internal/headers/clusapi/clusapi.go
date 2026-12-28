@@ -16,6 +16,7 @@ import (
 	"time"
 	"unsafe"
 
+	"github.com/prometheus-community/windows_exporter/internal/headers/apihook"
 	"golang.org/x/sys/windows"
 )
 
@@ -228,9 +229,20 @@ type Resource struct {
 // clusapi.dll or export reports errors.ErrUnsupported, like a node that is not
 // part of a cluster.
 func Open() (*Cluster, error) {
+	if err := apihook.Do("clusapi.Open", checkNode); err != nil {
+		return nil, err
+	}
+
+	// Defer the potentially blocking RPC until collection. A transient service
+	// outage must not turn resource initialization into an exporter startup failure.
+	return &Cluster{api: &clusAPI}, nil
+}
+
+// checkNode checks that this node is a configured member of a cluster.
+func checkNode() error {
 	for _, proc := range []*windows.LazyProc{getClusterState, openCluster, closeCluster, openEnum, nextEnum, closeEnum, openResource, closeResource, resourceControl, resourceState} {
 		if err := proc.Find(); err != nil {
-			return nil, fmt.Errorf("load ClusAPI: %w: %w", errors.ErrUnsupported, err)
+			return fmt.Errorf("load ClusAPI: %w: %w", errors.ErrUnsupported, err)
 		}
 	}
 
@@ -238,17 +250,15 @@ func Open() (*Cluster, error) {
 
 	status, _, _ := getClusterState.Call(0, uintptr(unsafe.Pointer(&state)))
 	if status != 0 {
-		return nil, fmt.Errorf("GetNodeClusterState: %w", windows.Errno(status))
+		return fmt.Errorf("GetNodeClusterState: %w", windows.Errno(status))
 	}
 	// Installed and configured are separate flags. A configured but stopped
 	// service remains an operational failure rather than unsupported.
 	if state&3 != 3 {
-		return nil, fmt.Errorf("local failover cluster is not configured: %w", errors.ErrUnsupported)
+		return fmt.Errorf("local failover cluster is not configured: %w", errors.ErrUnsupported)
 	}
 
-	// Defer the potentially blocking RPC until collection. A transient service
-	// outage must not turn resource initialization into an exporter startup failure.
-	return &Cluster{api: &clusAPI}, nil
+	return nil
 }
 
 func (c *Cluster) native() *nativeAPI {
@@ -457,7 +467,11 @@ func (c *Cluster) enumerate(enumType uint32, kind string, deadline time.Time, vi
 // Windows ClusAPI RPCs cannot be cancelled. Deadline checks prevent starting
 // another RPC after the supplied budget; a call that still outlives it makes
 // later calls fail with ErrBusy until it returns.
-func (c *Cluster) Resources(deadline time.Time) (_ []Resource, resultErr error) {
+func (c *Cluster) Resources(deadline time.Time) ([]Resource, error) {
+	return apihook.Call("clusapi.Resources", func() ([]Resource, error) { return c.readResources(deadline) })
+}
+
+func (c *Cluster) readResources(deadline time.Time) (_ []Resource, resultErr error) {
 	if err := c.begin(deadline); err != nil {
 		return nil, err
 	}

@@ -6,7 +6,7 @@
   instead of reading live values. MI queries through
   `mi.Session.Query` replay through `internal/mi/mitest`; the other query
   functions fail instead. Functions of `internal/headers`
-  replay if they use `apihook.Call`, so far only `dhcpsapi`; the other
+  replay if they use `apihook.Call`, so far `dhcpsapi` and `clusapi`; the other
   bindings still read the host. Hook the exported function that returns Go
   values, not the DLL call, and hook the package's `Load` too, or the replay
   fails on a host without the DLL. Use `apihook.CallArg` for a function that is
@@ -34,8 +34,11 @@
   while recording and compares them otherwise; it fails outside `Run`. Files
   passed to `WriteWithFixture` are written with the fixture, after the record
   subtest passed, so a failed recording changes no file.
-- A replay still reads the host for `osversion.Build()` (`perfdata_min_build`)
-  and `QueryPerformanceFrequency`. The latter only for a `PERF_AVERAGE_TIMER`
+- A recording has the build of its host as `osBuild`, and a replay reports it
+  through `osversion.Build()`, so version-dependent metrics match. Older
+  recordings lack it and replay with the build of the current host. Code that
+  picks a structure layout by build must not run in a replay.
+- A replay still reads the host for `QueryPerformanceFrequency`, but only for a `PERF_AVERAGE_TIMER`
   counter whose time base the recording could not read, not even after the
   first collection. Keep such counters out of goldens or record them where the
   time base is available.

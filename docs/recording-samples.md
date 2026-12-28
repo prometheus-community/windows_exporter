@@ -14,14 +14,14 @@ Windows version of the host, e.g. `server2025`:
   performance counters, WMI and other Windows APIs, including the instance names.
 - `server2025.prom` holds the metrics that the collector built from those values.
 
-Performance counters, most WMI queries and the DHCP server API are recorded so
-far. Collectors that also read other Windows APIs still read those from the host
+Performance counters, most WMI queries, the DHCP server API and the failover
+cluster API are recorded so far. Collectors that also read other Windows APIs still read those from the host
 during a test.
 
 A collector can have several recordings, and its test replays all of them.
 
 You can record a collector that has a `TestCollectorFixture` test in
-`internal/collector/<name>`: `adcs`, `adfs`, `cache`, `cpu`, `dfsr`, `dhcp`, `dns`, `msmq`, `nps`,
+`internal/collector/<name>`: `adcs`, `adfs`, `cache`, `cpu`, `dfsr`, `dhcp`, `dns`, `mscluster`, `msmq`, `nps`,
 `smb` and `smbclient`. If the collector you run has no
 such test, open an issue that names the collector and the role. A maintainer
 adds the test, and you run it as shown below.

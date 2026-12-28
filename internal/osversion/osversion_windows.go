@@ -9,6 +9,7 @@ package osversion
 import (
 	"fmt"
 	"sync"
+	"sync/atomic"
 
 	"golang.org/x/sys/windows"
 )
@@ -38,7 +39,30 @@ var osv = sync.OnceValue(func() OSVersion {
 // Get gets the operating system version on Windows.
 // The calling application must be manifested to get the correct version information.
 func Get() OSVersion {
+	if version := replaced.Load(); version != nil {
+		return *version
+	}
+
 	return osv()
+}
+
+//nolint:gochecknoglobals
+var replaced atomic.Pointer[OSVersion]
+
+// ReplaceBuild makes [Get] and [Build] report build for the whole process. It
+// is meant for tests that replay data of another host. Do not call Windows
+// functions whose structures depend on the build meanwhile. The returned
+// function restores the previous version.
+func ReplaceBuild(build uint16) func() {
+	version := osv()
+	version.Build = build
+	version.Version = uint32(build)<<16 | version.Version&0xffff
+
+	previous := replaced.Swap(&version)
+
+	return func() {
+		replaced.Store(previous)
+	}
 }
 
 // Build gets the build-number on Windows

@@ -14,6 +14,7 @@ import (
 	"time"
 	"unsafe"
 
+	"github.com/prometheus-community/windows_exporter/internal/headers/apihook"
 	"golang.org/x/sys/windows"
 )
 
@@ -133,17 +134,29 @@ var networkAPI = objectAPI{
 
 // Networks reads every cluster network; see Groups for the result contract.
 func (c *Cluster) Networks(deadline time.Time) ([]Object, error) {
+	return apihook.Call("clusapi.Networks", func() ([]Object, error) { return c.networks(deadline) })
+}
+
+func (c *Cluster) networks(deadline time.Time) ([]Object, error) {
 	return c.objects(&networkAPI, deadline)
 }
 
 // Nodes reads every cluster node; see Groups for the result contract.
 func (c *Cluster) Nodes(deadline time.Time) ([]Object, error) {
+	return apihook.Call("clusapi.Nodes", func() ([]Object, error) { return c.nodes(deadline) })
+}
+
+func (c *Cluster) nodes(deadline time.Time) ([]Object, error) {
 	return c.objects(&nodeAPI, deadline)
 }
 
 // NodeNames enumerates the names of the cluster nodes without opening them, so
 // it is much cheaper than Nodes; see Resources for the deadline contract.
-func (c *Cluster) NodeNames(deadline time.Time) (_ []string, resultErr error) {
+func (c *Cluster) NodeNames(deadline time.Time) ([]string, error) {
+	return apihook.Call("clusapi.NodeNames", func() ([]string, error) { return c.nodeNames(deadline) })
+}
+
+func (c *Cluster) nodeNames(deadline time.Time) (_ []string, resultErr error) {
 	for _, proc := range []*windows.LazyProc{openCluster, openEnum, nextEnum, closeEnum} {
 		if err := proc.Find(); err != nil {
 			return nil, fmt.Errorf("load ClusAPI: %w: %w", errors.ErrUnsupported, err)
@@ -173,6 +186,10 @@ func (c *Cluster) NodeNames(deadline time.Time) (_ []string, resultErr error) {
 // Groups reads every cluster group. Successful groups and properties are
 // retained alongside joined failures; see Resources for the deadline contract.
 func (c *Cluster) Groups(deadline time.Time) ([]Object, error) {
+	return apihook.Call("clusapi.Groups", func() ([]Object, error) { return c.groups(deadline) })
+}
+
+func (c *Cluster) groups(deadline time.Time) ([]Object, error) {
 	return c.objects(&groupAPI, deadline)
 }
 

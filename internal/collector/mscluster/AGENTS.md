@@ -32,6 +32,10 @@
   result to `end`.
 - `closeSources` drops a source even when its `Close` fails, so `Build` can
   recreate it. Grafana Alloy calls `Build`/`Close` repeatedly.
+- `TestCollectorFixture` replays recordings of real clusters through `apihook`.
+  `server2025` is a single node with a file share witness, generic application
+  resources (one offline) and a clustered virtual machine, but without shared
+  storage, so the shared volume metrics are empty.
 - Every subcollector has a fixture test that checks gathered metric families
   and a parity test against its WMI class. The CI cluster (`setup-mscluster`
   in `.github/workflows/ci.yml`) is a single node without storage or
