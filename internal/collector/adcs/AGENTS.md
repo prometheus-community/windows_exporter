@@ -11,10 +11,6 @@ Server 2025 enterprise root CA so that changes can be checked without one.
   `DomainController`, `DomainControllerAuthentication`, `EFS`, `EFSRecovery`,
   `KerberosAuthentication`, `Machine`, `SubCA`, `User` and `WebServer`. The
   collector publishes them as `cert_template` and drops `_Total`.
-- A standalone CA has no templates, so `_Total` is its only instance and the
-  collector fails with "no data" (seen on Windows Server 2019). Record on an
-  enterprise CA. After its installation, restart `CertSvc` if the object has no
-  template instances yet.
 - All 13 counters exist on every instance:
   - `Requests/sec`, `Retrievals/sec`, `Failed Requests/sec`,
     `Issued Requests/sec`, `Pending Requests/sec`, `Challenge Responses/sec`
@@ -27,6 +23,8 @@ Server 2025 enterprise root CA so that changes can be checked without one.
 - The separate object `Certification Authority Connections` (instance
   `_Total`) has one counter, `Active connections` (`NumberOfItems32`). The
   collector does not read it.
+- After the installation of a CA, restart `CertSvc` if the object has no
+  instances yet. The recordings are from enterprise CAs.
 - A fresh CA reports 0 for every counter. Issuing a certificate changes the
   CA database, so do not request certificates on a shared machine just to get
   non-zero values.
