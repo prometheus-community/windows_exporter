@@ -2025,7 +2025,7 @@
                             "transformations": []
                         }
                     },
-                    "description": "Run time per second of the VM's virtual processors, split into running guest code, the hypervisor working for the VM, and remote (on another NUMA node); 100% means every virtual processor ran all the time. This is busy time on the host's physical processors as Hyper-V sees it, not the utilization Task Manager shows inside the VM: when a virtual processor waits for a physical processor, the guest counts that time as busy, the host doesn't.",
+                    "description": "Run time per second of the VM's virtual processors, split into running guest code and the hypervisor working for the VM; 100% means every virtual processor ran all the time. The remote line is the part of this time on another NUMA node. This is busy time on the host's physical processors as Hyper-V sees it, not the utilization Task Manager shows inside the VM: when a virtual processor waits for a physical processor, the guest counts that time as busy, the host doesn't.",
                     "id": 306,
                     "links": [],
                     "title": "CPU usage by state",
@@ -2082,7 +2082,26 @@
                                     },
                                     "unit": "percentunit"
                                 },
-                                "overrides": []
+                                "overrides": [
+                                    {
+                                        "matcher": {
+                                            "id": "byName",
+                                            "options": "remote"
+                                        },
+                                        "properties": [
+                                            {
+                                                "id": "custom.stacking",
+                                                "value": {
+                                                    "mode": "none"
+                                                }
+                                            },
+                                            {
+                                                "id": "custom.fillOpacity",
+                                                "value": 0
+                                            }
+                                        ]
+                                    }
+                                ]
                             },
                             "options": {
                                 "legend": {
