@@ -43,7 +43,7 @@
   through `osversion.Build()`, so version-dependent metrics match. Older
   recordings lack it and replay with the build of the current host. Code that
   picks a structure layout by build must not run in a replay.
-- A replay still reads the host for `QueryPerformanceFrequency`, but only for a `PERF_AVERAGE_TIMER`
-  counter whose time base the recording could not read, not even after the
-  first collection. Keep such counters out of goldens or record them where the
+- A replay still reads the host for `QueryPerformanceFrequency`, but only for a
+  `PERF_AVERAGE_TIMER` counter whose time base the recording could not read, not
+  even after the first collection. Keep such counters out of goldens or record them where the
   time base is available.
