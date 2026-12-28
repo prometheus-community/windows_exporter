@@ -106,7 +106,7 @@ func (c *Collector) buildResourceDescriptors() {
 	)
 	c.resourceEmbeddedFailureAction = prometheus.NewDesc(
 		prometheus.BuildFQName(types.Namespace, nameResource, "embedded_failure_action"),
-		"The time, in milliseconds, that a resource should remain in a failed state before the Cluster service attempts to restart it.",
+		"The action that the Cluster service takes when the resource has an embedded failure. 0: None; 1: Log only; 2: Recover",
 		[]string{"type", "resource_group", "resource"},
 		nil,
 	)
@@ -148,7 +148,7 @@ func (c *Collector) buildResourceDescriptors() {
 	)
 	c.resourceResourceClass = prometheus.NewDesc(
 		prometheus.BuildFQName(types.Namespace, nameResource, "resource_class"),
-		"Gets or sets the resource class of a resource. 0: Unknown; 1: Storage; 2: Network; 32768: Unknown ",
+		"The resource class of the resource. 0: Unknown; 1: Storage; 2: Network; 32768 and above: User-defined",
 		[]string{"type", "resource_group", "resource"},
 		nil,
 	)
@@ -184,13 +184,13 @@ func (c *Collector) buildResourceDescriptors() {
 	)
 	c.resourceState = prometheus.NewDesc(
 		prometheus.BuildFQName(types.Namespace, nameResource, "state"),
-		"The current state of the resource. -1: Unknown; 0: Inherited; 1: Initializing; 2: Online; 3: Offline; 4: Failed; 128: Pending; 129: Online Pending; 130: Offline Pending ",
+		"The current state of the resource. 4294967295: Unknown; 0: Inherited; 1: Initializing; 2: Online; 3: Offline; 4: Failed; 128: Pending; 129: Online Pending; 130: Offline Pending ",
 		[]string{"type", "resource_group", "resource"},
 		nil,
 	)
 	c.resourceSubClass = prometheus.NewDesc(
 		prometheus.BuildFQName(types.Namespace, nameResource, "subclass"),
-		"Provides the list of references to nodes that can be the owner of this resource.",
+		"The subclass of the resource. Always 0, because the WMI class that defines this metric never has a value for it.",
 		[]string{"type", "resource_group", "resource"},
 		nil,
 	)

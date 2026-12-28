@@ -160,7 +160,7 @@ func (c *Collector) buildResourceGroupDescriptors() {
 	)
 	c.resourceGroupState = prometheus.NewDesc(
 		prometheus.BuildFQName(types.Namespace, nameResourceGroup, "state"),
-		"The current state of the resource group. -1: Unknown; 0: Online; 1: Offline; 2: Failed; 3: Partial Online; 4: Pending",
+		"The current state of the resource group. 4294967295: Unknown; 0: Online; 1: Offline; 2: Failed; 3: Partial Online; 4: Pending",
 		[]string{"resource_group"},
 		nil,
 	)
