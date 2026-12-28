@@ -50,7 +50,12 @@ spec:
         - name: configure-firewall
           image: mcr.microsoft.com/windows/powershell:lts-nanoserver-1809
           command: ["powershell"]
-          args: ["New-NetFirewallRule", "-DisplayName", "'windows-exporter'", "-Direction", "inbound", "-Profile", "Any", "-Action", "Allow", "-LocalPort", "9182", "-Protocol", "TCP"]
+          args:
+            - -Command
+            - >-
+              if (-not (Get-NetFirewallRule -Name 'windows-exporter' -ErrorAction SilentlyContinue)) {
+              New-NetFirewallRule -Name 'windows-exporter' -DisplayName 'windows-exporter' -Direction Inbound -Profile Any -Action Allow -LocalPort 9182 -Protocol TCP
+              }
 ```
 
 ### Prometheus PodMonitor
