@@ -21,7 +21,7 @@ Set to `true` via `--collector.update.online` to search for updates online, whic
 Default: `false`
 
 ### `--collector.update.scrape-interval`
-Define the interval of scraping Windows Update information
+Define the interval of scraping Windows Update information. The interval must be positive.
 
 Default: `6h0m0s`
 
