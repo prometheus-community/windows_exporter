@@ -178,7 +178,7 @@ func (c *Collector) buildResourceDescriptors() {
 	)
 	c.resourceRetryPeriodOnFailure = prometheus.NewDesc(
 		prometheus.BuildFQName(types.Namespace, nameResource, "retry_period_on_failure_seconds"),
-		"Provides access to the resource's RetryPeriodOnFailure property, which is the interval of time (in seconds) that a resource should remain in a failed state before the Cluster service attempts to restart it.",
+		"Provides access to the resource's RetryPeriodOnFailure property, which is the interval of time (in seconds) that a resource should remain in a failed state before the Cluster service attempts to restart it. The series is omitted if the resource is not restarted after such a period (0xFFFFFFFF).",
 		[]string{"type", "resource_group", "resource"},
 		nil,
 	)
@@ -276,9 +276,19 @@ func (c *Collector) publishResources(ch chan<- prometheus.Metric, resources []cl
 		1,    // State
 	}
 	// The poll intervals are 0xFFFFFFFF when the resource uses the interval of its
-	// resource type. That is not a duration, so the series is left out.
-	useTypeDefault := func(index int, raw uint32) bool {
-		return raw == math.MaxUint32 && (fieldNames[index] == "IsAlivePollInterval" || fieldNames[index] == "LooksAlivePollInterval")
+	// resource type, and RetryPeriodOnFailure when there is no retry. That is not
+	// a duration, so the series is left out.
+	noDuration := func(index int, raw uint32) bool {
+		if raw != math.MaxUint32 {
+			return false
+		}
+
+		switch fieldNames[index] {
+		case "IsAlivePollInterval", "LooksAlivePollInterval", "RetryPeriodOnFailure":
+			return true
+		default:
+			return false
+		}
 	}
 
 	var nodeNamesKey []byte
@@ -325,7 +335,7 @@ func (c *Collector) publishResources(ch chan<- prometheus.Metric, resources []cl
 					continue
 				}
 
-				if useTypeDefault(index, raw) {
+				if noDuration(index, raw) {
 					continue
 				}
 
@@ -343,7 +353,7 @@ func (c *Collector) publishResources(ch chan<- prometheus.Metric, resources []cl
 			metrics := make([]prometheus.Metric, 0, resourceFieldCount+1+len(nodeNames))
 
 			for index, raw := range value.values {
-				if useTypeDefault(index, raw) {
+				if noDuration(index, raw) {
 					continue
 				}
 
