@@ -572,10 +572,13 @@ Server 2025 host with these virtual machines:
   adapter, running.
 - `lab-vm3`: a fixed VHD, off.
 
-The disks are empty, so nothing boots in them. The counters and HCS calls of
-other virtual machines are left out, WMI and the disks are not. `host` and
-`hypervisor_logical_processor` read the same counter at the same time, so the
-replay right after a recording usually fails on
+The disks are empty, so nothing boots in them. `ubuntu` also ran on the host. Its
+counters and HCS calls are left out, but WMI and the disks are not filtered. So
+the recording has its state and its disk, without a `device`, and no processors.
+Names and disk paths of all other virtual machines end up in a recording, too:
+check them before you share it. `host` and `hypervisor_logical_processor` read
+the same counter at the same time, so the replay right after a recording can
+fail on
 `windows_hyperv_hypervisor_logical_processor_total_run_time_seconds_total`;
 `WINDOWS_EXPORTER_UPDATE_FIXTURES=metrics` fixes that.
 
