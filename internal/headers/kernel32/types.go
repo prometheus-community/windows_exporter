@@ -49,7 +49,8 @@ type JobObjectBasicProcessIDList struct {
 }
 
 // ProcessIDs returns all process IDs of a list that was read into a buffer of
-// bufferSize bytes. The result shares the memory of the buffer.
+// bufferSize bytes, which must hold at least the struct. The result shares the
+// memory of the buffer.
 func (l *JobObjectBasicProcessIDList) ProcessIDs(bufferSize int) ([]uintptr, error) {
 	if err := win32.CheckBuffer(bufferSize, unsafe.Offsetof(l.ProcessIdList), unsafe.Sizeof(l.ProcessIdList[0]), l.NumberOfProcessIdsInList); err != nil {
 		return nil, err
