@@ -350,7 +350,15 @@ func (c *Collector) Collect(ch chan<- prometheus.Metric, _ time.Duration) error 
 
 		err := filepath.WalkDir(root, func(path string, dirEntry os.DirEntry, err error) error {
 			if err != nil {
-				return fmt.Errorf("error reading directory: %w", err)
+				// Without an entry, the configured directory itself is not available.
+				if dirEntry == nil {
+					return fmt.Errorf("error reading directory: %w", err)
+				}
+
+				// Go on with the files that can be read.
+				errs = append(errs, fmt.Errorf("error reading directory %q: %w", path, err))
+
+				return nil
 			}
 
 			if dirEntry.IsDir() || !strings.HasSuffix(dirEntry.Name(), ".prom") {
