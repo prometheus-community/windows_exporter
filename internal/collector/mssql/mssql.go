@@ -310,20 +310,16 @@ func (c *Collector) getMSSQLInstances() ([]mssqlInstance, error) {
 		return nil, fmt.Errorf("couldn't read subkey names: %w", err)
 	}
 
-	sqlInstances := make([]mssqlInstance, 0, len(instanceNames))
-
-	for _, instanceName := range instanceNames {
+	sqlInstances, err := c.readInstances(instanceNames, func(instanceName string) (mssqlInstance, error) {
 		instanceID, _, err := k.GetStringValue(instanceName)
 		if err != nil {
-			return nil, fmt.Errorf("couldn't get instance info: %w", err)
+			return mssqlInstance{}, fmt.Errorf("couldn't get instance info: %w", err)
 		}
 
-		instance, err := newMssqlInstance(instanceName, instanceID)
-		if err != nil {
-			return nil, err
-		}
-
-		sqlInstances = append(sqlInstances, instance)
+		return newMssqlInstance(instanceName, instanceID)
+	})
+	if err != nil {
+		return nil, err
 	}
 
 	c.logger.Debug("detected MSSQL instances",
@@ -407,4 +403,36 @@ func (c *Collector) collect[T any](
 	}
 
 	return errors.Join(errs...)
+}
+
+// readInstances reads every named instance. An instance that can't be read, for
+// example the leftover of a failed uninstall, is skipped with a warning. The
+// errors are only returned if no instance is left.
+func (c *Collector) readInstances(names []string, read func(name string) (mssqlInstance, error)) ([]mssqlInstance, error) {
+	var errs []error
+
+	instances := make([]mssqlInstance, 0, len(names))
+
+	for _, name := range names {
+		instance, err := read(name)
+		if err != nil {
+			errs = append(errs, fmt.Errorf("instance %s: %w", name, err))
+
+			continue
+		}
+
+		instances = append(instances, instance)
+	}
+
+	if len(instances) == 0 {
+		return nil, errors.Join(errs...)
+	}
+
+	for _, err := range errs {
+		c.logger.Warn("skipping SQL Server instance that can't be read",
+			slog.Any("err", err),
+		)
+	}
+
+	return instances, nil
 }

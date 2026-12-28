@@ -17,6 +17,8 @@ Edition (`PatchLevel` 16.0.1000.6), named instance `NONDEFAULT`.
   Do not take the name from the data: its part after the first dot is the
   instance ID, which only defaults to the instance name (setup option
   `/INSTANCEID`, SysPrep images).
+- An instance whose registry keys can't be read, such as the leftover of a
+  failed uninstall, is skipped with a warning.
 - Object names: the value name `MSSQLSERVER` (default instance) gives
   `SQLServer:<object>`; every other instance gives `MSSQL$<name>:<object>`,
   for example `MSSQL$NONDEFAULT:Buffer Manager`. The tables below write
