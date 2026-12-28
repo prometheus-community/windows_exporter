@@ -60,16 +60,6 @@ type physicalAdapterSensors struct {
 	nodes []uint32
 }
 
-func (s *gpuSensors) hasDynamicSensors() bool {
-	for _, physicalAdapter := range s.physicalAdapters {
-		if physicalAdapter.perfData || len(physicalAdapter.nodes) > 0 {
-			return true
-		}
-	}
-
-	return false
-}
-
 func newSensorMetrics() sensorMetrics {
 	labels := []string{"luid", "device_id", "phys"}
 
@@ -263,15 +253,14 @@ func (c *Collector) collectGpuSensorMetrics(ch chan<- prometheus.Metric) {
 			c.collectPhysicalAdapterCaps(ch, []string{luid, device.ID, physicalAdapter.phys}, physicalAdapter.caps)
 		}
 
-		if !device.sensors.hasDynamicSensors() {
-			continue
-		}
-
 		logger := c.logger.With(slog.String("luid", luid))
 
+		// Adapters without dynamic sensors are opened as well, to detect removed devices.
 		hAdapter, err := gdi32.OpenAdapterFromLUID(device.gdi32.LUID)
 		if err != nil {
 			logger.Debug("failed to open GPU adapter", slog.Any("err", err))
+
+			c.gpuDeviceCacheStale = true
 
 			continue
 		}
