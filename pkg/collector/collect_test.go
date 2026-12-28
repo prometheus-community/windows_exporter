@@ -549,6 +549,44 @@ func TestCollectionClose(t *testing.T) {
 			require.Equal(t, int32(0), hung.closedWhileActive.Load())
 		})
 	})
+
+	t.Run("closes idle collectors next to a hung one", func(t *testing.T) {
+		t.Parallel()
+
+		synctest.Test(t, func(t *testing.T) {
+			// Close uses a random order, so many idle collectors make sure that some follow the hung one.
+			idle := make([]*fakeCollector, 100)
+			collectors := collector.Map{"hung": &fakeCollector{name: "hung", delay: time.Minute}}
+
+			for i := range idle {
+				idle[i] = &fakeCollector{name: "idle" + strconv.Itoa(i)}
+				collectors[idle[i].name] = idle[i]
+			}
+
+			collection := collector.New(collectors)
+			require.NoError(t, collection.Build(t.Context(), slog.New(slog.DiscardHandler)))
+
+			handler, err := collection.NewHandler(100*time.Millisecond, slog.New(slog.DiscardHandler), nil)
+			require.NoError(t, err)
+
+			// The hung call must return before the bubble ends, also if an assertion fails.
+			defer func() {
+				time.Sleep(time.Minute)
+				synctest.Wait()
+				require.NoError(t, collection.Close())
+			}()
+
+			scrape(t, handler)
+
+			err = collection.Close()
+			require.ErrorContains(t, err, "error from close collector hung: collector is still running")
+			require.NotContains(t, err.Error(), "idle")
+
+			for _, c := range idle {
+				require.Equal(t, int32(1), c.closes.Load(), c.name)
+			}
+		})
+	})
 }
 
 // TestBuildCloseCyclesDoNotLeakGoroutines doesn't run in parallel, because it counts the goroutines of the process.
