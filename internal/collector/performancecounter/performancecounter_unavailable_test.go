@@ -111,6 +111,15 @@ func TestUnavailableObjectKeepsOtherObjects(t *testing.T) {
 		})
 	}
 
+	t.Run("alternative object for the same metric", func(t *testing.T) {
+		alternative := missingObject()
+		alternative.Counters = memory().Counters
+
+		collection, err := build(t, memory(), alternative)
+		require.NoError(t, err)
+		require.Contains(t, scrape(t, collection), "\ntest_available_bytes 1024\n")
+	})
+
 	t.Run("invalid configuration stays fatal", func(t *testing.T) {
 		_, err := build(t, memory(), missingObject(), performancecounter.Object{Name: "invalid"})
 		require.ErrorContains(t, err, "object is required")
