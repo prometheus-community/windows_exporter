@@ -1035,14 +1035,18 @@ func openJobObject(containerID string) (windows.Handle, error) {
 // isJobContainer reports whether a container has a job object.
 // Errors other than a missing job object are treated as job container.
 func isJobContainer(containerID string) bool {
-	jobObjectHandle, err := openJobObject(containerID)
-	if err != nil {
-		return !errors.Is(err, windows.ERROR_FILE_NOT_FOUND)
-	}
+	_, err := apihook.CallArg("container.isJobContainer", containerID, func() (bool, error) {
+		jobObjectHandle, err := openJobObject(containerID)
+		if err != nil {
+			return false, err
+		}
 
-	_ = windows.Close(jobObjectHandle)
+		_ = windows.Close(jobObjectHandle)
 
-	return true
+		return true, nil
+	})
+
+	return !errors.Is(err, windows.ERROR_FILE_NOT_FOUND)
 }
 
 // collectCRIStats collects the container stats of the CRI endpoint for the running Kubernetes containers:

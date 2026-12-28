@@ -6,9 +6,10 @@
   instead of reading live values. MI queries through
   `mi.Session.Query` replay through `internal/mi/mitest`; the other query
   functions fail instead. Functions of `internal/headers`
-  replay if they use `apihook.Call`, so far `dhcpsapi`, `clusapi`, `virtdisk`, parts of `hcs` and
-  `sysinfoapi.GetComputerName`; the other
-  bindings still read the host. Hook the exported function that returns Go
+  replay if they use `apihook.Call`, so far `clusapi`, `cri`, `dhcpsapi`, `hcn`,
+  `virtdisk`, parts of `hcs` and `sysinfoapi.GetComputerName`; the other
+  bindings still read the host. A collector that calls Windows itself can hook
+  its own function, as `container` does for job objects. Hook the exported function that returns Go
   values, not the DLL call, and hook the package's `Load` too, or the replay
   fails on a host without the DLL. Use `apihook.CallArg` for a function that is
   called for several paths or IDs, so the order of the calls does not matter.

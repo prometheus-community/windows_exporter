@@ -78,10 +78,11 @@ Names are recorded as Windows reports them. Results of WMI and other Windows
 APIs are recorded with every property that the collector reads and with the text
 of errors, also if that is not in the `.prom` file, so they can contain host and
 domain names, file paths and IDs. Depending on the collector, names can contain
-process, service, site, database, virtual machine, network adapter, volume,
-cluster, node or resource names, IP addresses, and usernames. The default name of
-a cluster IP address resource contains its address. Some tests keep only a few
-instances, but check both files before you share them.
+process, service, site, database, virtual machine, container, pod, namespace,
+network adapter, volume, cluster, node or resource names, IP addresses, and
+usernames. The default name of a cluster IP address resource contains its
+address. Some tests keep only a few instances, but check both files before you
+share them.
 
 To hide a name, replace it with a neutral one, such as `site1`, in both files,
 the same way everywhere. Then run the test once more without the environment
