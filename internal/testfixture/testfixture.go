@@ -22,6 +22,10 @@
 //
 // WINDOWS_EXPORTER_FIXTURE_NAME replaces the name, e.g. with exchange2019.
 //
+// After a change of a collector's metrics, WINDOWS_EXPORTER_UPDATE_FIXTURES=metrics
+// rewrites the metrics files of all recordings from their data. It does not
+// read Windows, so it also updates recordings of other hosts.
+//
 // The file has one section per data source. While a fixture replays, a
 // supported source without a section has no data, so the test cannot read it
 // from the host by accident. Sources without support, e.g. most bindings in
@@ -76,6 +80,12 @@ func Updating() bool {
 	update, _ := strconv.ParseBool(os.Getenv(UpdateEnv))
 
 	return update
+}
+
+// UpdatingMetrics reports whether [UpdateEnv] asks to rewrite the metrics
+// files from the existing recordings.
+func UpdatingMetrics() bool {
+	return os.Getenv(UpdateEnv) == "metrics"
 }
 
 // Replaying reports whether a test replays a fixture.
@@ -189,6 +199,17 @@ func Run(t *testing.T, dir string, body func(t *testing.T), opts ...Option) {
 	paths, err := filepath.Glob(filepath.Join(dir, "*.json"))
 	if err != nil {
 		t.Fatal(err)
+	}
+
+	goldens, err := filepath.Glob(filepath.Join(dir, "*.prom"))
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	for _, golden := range goldens {
+		if path := strings.TrimSuffix(golden, ".prom") + ".json"; !slices.Contains(paths, path) {
+			t.Errorf("%s has no recording %s", golden, path)
+		}
 	}
 
 	if len(paths) == 0 {
