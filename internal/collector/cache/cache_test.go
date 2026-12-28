@@ -26,10 +26,10 @@ func TestCollector(t *testing.T) {
 // To record it again, set WINDOWS_EXPORTER_UPDATE_FIXTURES=1 and run this
 // test on Windows.
 func TestCollectorFixture(t *testing.T) {
-	testfixture.Run(t, "testdata/fixture.json", func(t *testing.T) {
+	testfixture.Run(t, "testdata", func(t *testing.T) {
 		t.Helper()
 
 		families := testutils.TestCollector(t, cache.New, nil)
-		testutils.RequireGolden(t, families, "testdata/metrics.prom")
+		testutils.RequireGolden(t, families)
 	})
 }

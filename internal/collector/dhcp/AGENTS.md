@@ -68,7 +68,8 @@ The scope metrics come from the DHCP Server Management API in
 ## Recorded fixture
 
 `TestCollectorFixture` replays data of a DHCP server in two failover
-relationships. It records only scopes whose name starts with `lab-`. To record
+relationships. `server2025` is the first server below, `server2019` its partner. It
+records only scopes whose name starts with `lab-`. To record
 it again, authorize two DHCP servers in the same domain and create on the first:
 
 - `lab-failover-lb`, `10.250.1.0/24`, range `.10` to `.200`, with one

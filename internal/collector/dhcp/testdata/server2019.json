@@ -1,0 +1,438 @@
+{
+    "pdh": {
+        "objects": [
+            {
+                "name": "DHCP Server",
+                "counters": [
+                    {
+                        "name": "Acks/sec",
+                        "instance": "------",
+                        "type": 272696320,
+                        "raw": [
+                            [
+                                {"name":"","second":11996922933,"multiCount":1}
+                            ],
+                            [
+                                {"name":"","second":12006927799,"multiCount":1}
+                            ],
+                            [
+                                {"name":"","second":12007037841,"multiCount":1}
+                            ]
+                        ]
+                    },
+                    {
+                        "name": "Active Queue Length",
+                        "instance": "------",
+                        "type": 65536,
+                        "raw": [
+                            [
+                                {"name":"","multiCount":1}
+                            ],
+                            [
+                                {"name":"","multiCount":1}
+                            ],
+                            [
+                                {"name":"","multiCount":1}
+                            ]
+                        ]
+                    },
+                    {
+                        "name": "Conflict Check Queue Length",
+                        "instance": "------",
+                        "type": 65536,
+                        "raw": [
+                            [
+                                {"name":"","multiCount":1}
+                            ],
+                            [
+                                {"name":"","multiCount":1}
+                            ],
+                            [
+                                {"name":"","multiCount":1}
+                            ]
+                        ]
+                    },
+                    {
+                        "name": "Declines/sec",
+                        "instance": "------",
+                        "type": 272696320,
+                        "raw": [
+                            [
+                                {"name":"","second":11996922933,"multiCount":1}
+                            ],
+                            [
+                                {"name":"","second":12006927799,"multiCount":1}
+                            ],
+                            [
+                                {"name":"","second":12007037841,"multiCount":1}
+                            ]
+                        ]
+                    },
+                    {
+                        "name": "Denied due to match.",
+                        "instance": "------",
+                        "type": 65536,
+                        "raw": [
+                            [
+                                {"name":"","multiCount":1}
+                            ],
+                            [
+                                {"name":"","multiCount":1}
+                            ],
+                            [
+                                {"name":"","multiCount":1}
+                            ]
+                        ]
+                    },
+                    {
+                        "name": "Denied due to nonmatch.",
+                        "instance": "------",
+                        "type": 65536,
+                        "raw": [
+                            [
+                                {"name":"","multiCount":1}
+                            ],
+                            [
+                                {"name":"","multiCount":1}
+                            ],
+                            [
+                                {"name":"","multiCount":1}
+                            ]
+                        ]
+                    },
+                    {
+                        "name": "Discovers/sec",
+                        "instance": "------",
+                        "type": 272696320,
+                        "raw": [
+                            [
+                                {"name":"","second":11996922933,"multiCount":1}
+                            ],
+                            [
+                                {"name":"","second":12006927799,"multiCount":1}
+                            ],
+                            [
+                                {"name":"","second":12007037841,"multiCount":1}
+                            ]
+                        ]
+                    },
+                    {
+                        "name": "Duplicates Dropped/sec",
+                        "instance": "------",
+                        "type": 272696320,
+                        "raw": [
+                            [
+                                {"name":"","second":11996922933,"multiCount":1}
+                            ],
+                            [
+                                {"name":"","second":12006927799,"multiCount":1}
+                            ],
+                            [
+                                {"name":"","second":12007037841,"multiCount":1}
+                            ]
+                        ]
+                    },
+                    {
+                        "name": "Failover: BndAck received/sec.",
+                        "instance": "------",
+                        "type": 272696320,
+                        "raw": [
+                            [
+                                {"name":"","second":11996922933,"multiCount":1}
+                            ],
+                            [
+                                {"name":"","second":12006927799,"multiCount":1}
+                            ],
+                            [
+                                {"name":"","second":12007037841,"multiCount":1}
+                            ]
+                        ]
+                    },
+                    {
+                        "name": "Failover: BndAck sent/sec.",
+                        "instance": "------",
+                        "type": 272696320,
+                        "raw": [
+                            [
+                                {"name":"","first":22,"second":11996922933,"multiCount":1}
+                            ],
+                            [
+                                {"name":"","first":22,"second":12006927799,"multiCount":1}
+                            ],
+                            [
+                                {"name":"","first":22,"second":12007037841,"multiCount":1}
+                            ]
+                        ]
+                    },
+                    {
+                        "name": "Failover: BndUpd Dropped.",
+                        "instance": "------",
+                        "type": 65536,
+                        "raw": [
+                            [
+                                {"name":"","multiCount":1}
+                            ],
+                            [
+                                {"name":"","multiCount":1}
+                            ],
+                            [
+                                {"name":"","multiCount":1}
+                            ]
+                        ]
+                    },
+                    {
+                        "name": "Failover: BndUpd pending in outbound queue.",
+                        "instance": "------",
+                        "type": 65536,
+                        "raw": [
+                            [
+                                {"name":"","multiCount":1}
+                            ],
+                            [
+                                {"name":"","multiCount":1}
+                            ],
+                            [
+                                {"name":"","multiCount":1}
+                            ]
+                        ]
+                    },
+                    {
+                        "name": "Failover: BndUpd received/sec.",
+                        "instance": "------",
+                        "type": 272696320,
+                        "raw": [
+                            [
+                                {"name":"","first":22,"second":11996922933,"multiCount":1}
+                            ],
+                            [
+                                {"name":"","first":22,"second":12006927799,"multiCount":1}
+                            ],
+                            [
+                                {"name":"","first":22,"second":12007037841,"multiCount":1}
+                            ]
+                        ]
+                    },
+                    {
+                        "name": "Failover: BndUpd sent/sec.",
+                        "instance": "------",
+                        "type": 272696320,
+                        "raw": [
+                            [
+                                {"name":"","second":11996922933,"multiCount":1}
+                            ],
+                            [
+                                {"name":"","second":12006927799,"multiCount":1}
+                            ],
+                            [
+                                {"name":"","second":12007037841,"multiCount":1}
+                            ]
+                        ]
+                    },
+                    {
+                        "name": "Failover: Transitions to COMMUNICATION-INTERRUPTED state.",
+                        "instance": "------",
+                        "type": 65536,
+                        "raw": [
+                            [
+                                {"name":"","multiCount":1}
+                            ],
+                            [
+                                {"name":"","multiCount":1}
+                            ],
+                            [
+                                {"name":"","multiCount":1}
+                            ]
+                        ]
+                    },
+                    {
+                        "name": "Failover: Transitions to PARTNER-DOWN state.",
+                        "instance": "------",
+                        "type": 65536,
+                        "raw": [
+                            [
+                                {"name":"","multiCount":1}
+                            ],
+                            [
+                                {"name":"","multiCount":1}
+                            ],
+                            [
+                                {"name":"","multiCount":1}
+                            ]
+                        ]
+                    },
+                    {
+                        "name": "Failover: Transitions to RECOVER state.",
+                        "instance": "------",
+                        "type": 65536,
+                        "raw": [
+                            [
+                                {"name":"","first":2,"multiCount":1}
+                            ],
+                            [
+                                {"name":"","first":2,"multiCount":1}
+                            ],
+                            [
+                                {"name":"","first":2,"multiCount":1}
+                            ]
+                        ]
+                    },
+                    {
+                        "name": "Informs/sec",
+                        "instance": "------",
+                        "type": 272696320,
+                        "raw": [
+                            [
+                                {"name":"","second":11996922933,"multiCount":1}
+                            ],
+                            [
+                                {"name":"","second":12006927799,"multiCount":1}
+                            ],
+                            [
+                                {"name":"","second":12007037841,"multiCount":1}
+                            ]
+                        ]
+                    },
+                    {
+                        "name": "Nacks/sec",
+                        "instance": "------",
+                        "type": 272696320,
+                        "raw": [
+                            [
+                                {"name":"","second":11996922933,"multiCount":1}
+                            ],
+                            [
+                                {"name":"","second":12006927799,"multiCount":1}
+                            ],
+                            [
+                                {"name":"","second":12007037841,"multiCount":1}
+                            ]
+                        ]
+                    },
+                    {
+                        "name": "Offer Queue Length",
+                        "instance": "------",
+                        "type": 65536,
+                        "raw": [
+                            [
+                                {"name":"","multiCount":1}
+                            ],
+                            [
+                                {"name":"","multiCount":1}
+                            ],
+                            [
+                                {"name":"","multiCount":1}
+                            ]
+                        ]
+                    },
+                    {
+                        "name": "Offers/sec",
+                        "instance": "------",
+                        "type": 272696320,
+                        "raw": [
+                            [
+                                {"name":"","second":11996922933,"multiCount":1}
+                            ],
+                            [
+                                {"name":"","second":12006927799,"multiCount":1}
+                            ],
+                            [
+                                {"name":"","second":12007037841,"multiCount":1}
+                            ]
+                        ]
+                    },
+                    {
+                        "name": "Packets Expired/sec",
+                        "instance": "------",
+                        "type": 272696320,
+                        "raw": [
+                            [
+                                {"name":"","second":11996922933,"multiCount":1}
+                            ],
+                            [
+                                {"name":"","second":12006927799,"multiCount":1}
+                            ],
+                            [
+                                {"name":"","second":12007037841,"multiCount":1}
+                            ]
+                        ]
+                    },
+                    {
+                        "name": "Packets Received/sec",
+                        "instance": "------",
+                        "type": 272696320,
+                        "raw": [
+                            [
+                                {"name":"","second":11996922933,"multiCount":1}
+                            ],
+                            [
+                                {"name":"","second":12006927799,"multiCount":1}
+                            ],
+                            [
+                                {"name":"","second":12007037841,"multiCount":1}
+                            ]
+                        ]
+                    },
+                    {
+                        "name": "Releases/sec",
+                        "instance": "------",
+                        "type": 272696320,
+                        "raw": [
+                            [
+                                {"name":"","second":11996922933,"multiCount":1}
+                            ],
+                            [
+                                {"name":"","second":12006927799,"multiCount":1}
+                            ],
+                            [
+                                {"name":"","second":12007037841,"multiCount":1}
+                            ]
+                        ]
+                    },
+                    {
+                        "name": "Requests/sec",
+                        "instance": "------",
+                        "type": 272696320,
+                        "raw": [
+                            [
+                                {"name":"","second":11996922933,"multiCount":1}
+                            ],
+                            [
+                                {"name":"","second":12006927799,"multiCount":1}
+                            ],
+                            [
+                                {"name":"","second":12007037841,"multiCount":1}
+                            ]
+                        ]
+                    }
+                ]
+            }
+        ]
+    },
+    "api": {
+        "functions": [
+            {
+                "name": "dhcpsapi.GetDHCPV4ScopeStatistics",
+                "results": [
+                    {
+                        "value": [
+                            {"Name":"lab-failover-lb","State":0,"SuperScopeName":"","SuperScopeNumber":0,"ScopeIPAddress":{"IP":"10.250.1.0","Mask":"////AA=="},"AddressesFree":190,"AddressesFreeOnPartnerServer":114,"AddressesFreeOnThisServer":76,"AddressesInUse":1,"AddressesInUseOnPartnerServer":1,"AddressesInUseOnThisServer":0,"PendingOffers":0,"ReservedAddress":1},
+                            {"Name":"lab-failover-hs","State":0,"SuperScopeName":"","SuperScopeNumber":0,"ScopeIPAddress":{"IP":"10.250.2.0","Mask":"////AA=="},"AddressesFree":191,"AddressesFreeOnPartnerServer":172,"AddressesFreeOnThisServer":19,"AddressesInUse":0,"AddressesInUseOnPartnerServer":0,"AddressesInUseOnThisServer":0,"PendingOffers":0,"ReservedAddress":0}
+                        ]
+                    },
+                    {
+                        "value": [
+                            {"Name":"lab-failover-lb","State":0,"SuperScopeName":"","SuperScopeNumber":0,"ScopeIPAddress":{"IP":"10.250.1.0","Mask":"////AA=="},"AddressesFree":190,"AddressesFreeOnPartnerServer":114,"AddressesFreeOnThisServer":76,"AddressesInUse":1,"AddressesInUseOnPartnerServer":1,"AddressesInUseOnThisServer":0,"PendingOffers":0,"ReservedAddress":1},
+                            {"Name":"lab-failover-hs","State":0,"SuperScopeName":"","SuperScopeNumber":0,"ScopeIPAddress":{"IP":"10.250.2.0","Mask":"////AA=="},"AddressesFree":191,"AddressesFreeOnPartnerServer":172,"AddressesFreeOnThisServer":19,"AddressesInUse":0,"AddressesInUseOnPartnerServer":0,"AddressesInUseOnThisServer":0,"PendingOffers":0,"ReservedAddress":0}
+                        ]
+                    }
+                ]
+            },
+            {
+                "name": "dhcpsapi.Load",
+                "results": [
+                    {}
+                ]
+            }
+        ]
+    }
+}

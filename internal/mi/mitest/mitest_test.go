@@ -90,6 +90,17 @@ func TestRecorderRejectsOtherErrors(t *testing.T) {
 	require.ErrorIs(t, err, errOther)
 }
 
+func TestRecorderRejectsTimeout(t *testing.T) {
+	recorder := mitest.NewRecorder()
+
+	var dst []row
+
+	require.Error(t, recorder.Query("root/Test", query, &dst, func() error { return mi.MI_RESULT_INVALID_OPERATION_TIMEOUT }))
+
+	_, err := recorder.Data()
+	require.ErrorIs(t, err, mi.MI_RESULT_INVALID_OPERATION_TIMEOUT)
+}
+
 func TestParseRejectsDuplicateQuery(t *testing.T) {
 	_, err := mitest.Parse([]byte(`{"queries":[{"namespace":"a","query":"q","results":[]},{"namespace":"A","query":"Q","results":[]}]}`))
 	require.ErrorContains(t, err, "recorded twice")
@@ -106,8 +117,6 @@ func TestSessionUsesHook(t *testing.T) {
 	require.NoError(t, err)
 	t.Cleanup(func() { require.NoError(t, session.Close()) })
 
-	t.Cleanup(mi.SetQueryHook(mitest.NewReplay(&mitest.Data{})))
-
 	type operatingSystem struct {
 		Version string `mi:"Version"`
 	}
@@ -117,8 +126,25 @@ func TestSessionUsesHook(t *testing.T) {
 	wql, err := mi.NewQuery("SELECT Version FROM Win32_OperatingSystem")
 	require.NoError(t, err)
 
+	// Restoring a nested hook brings back the outer one.
+	restore := mi.SetQueryHook(mitest.NewReplay(&mitest.Data{}))
+	restoreNested := mi.SetQueryHook(mitest.NewRecorder())
+
+	require.NoError(t, session.Query(&dst, mi.NamespaceRootCIMv2, wql, time.Minute))
+	require.Len(t, dst, 1)
+	restoreNested()
+
+	dst = nil
+
 	require.ErrorIs(t, session.Query(&dst, mi.NamespaceRootCIMv2, wql, time.Minute), mitest.ErrNoData)
 	require.ErrorIs(t, session.QueryUnmarshal(&dst, mi.OperationFlagsStandardRTTI, nil, mi.NamespaceRootCIMv2, mi.QueryDialectWQL, wql), mi.ErrQueryNotSupported)
 	require.ErrorIs(t, session.QueryFunc(mi.NamespaceRootCIMv2, wql, time.Minute, func(*mi.Instance) error { return nil }), mi.ErrQueryNotSupported)
+
+	_, err = session.QueryInstances(mi.OperationFlagsStandardRTTI, nil, mi.NamespaceRootCIMv2, mi.QueryDialectWQL, "SELECT Version FROM Win32_OperatingSystem")
+	require.ErrorIs(t, err, mi.ErrQueryNotSupported)
 	require.Empty(t, dst)
+
+	restore()
+	require.NoError(t, session.Query(&dst, mi.NamespaceRootCIMv2, wql, time.Minute))
+	require.Len(t, dst, 1)
 }

@@ -30,10 +30,10 @@ func TestCollector(t *testing.T) {
 // test runs, because Windows does not count earlier traffic. The recording has
 // every share the host is connected to, so disconnect the others first.
 func TestCollectorFixture(t *testing.T) {
-	testfixture.Run(t, "testdata/fixture.json", func(t *testing.T) {
+	testfixture.Run(t, "testdata", func(t *testing.T) {
 		t.Helper()
 
 		families := testutils.TestCollector(t, smbclient.New, nil)
-		testutils.RequireGolden(t, families, "testdata/metrics.prom")
+		testutils.RequireGolden(t, families)
 	})
 }

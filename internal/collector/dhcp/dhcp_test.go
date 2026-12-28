@@ -41,10 +41,10 @@ func TestCollectorFixture(t *testing.T) {
 		return strings.HasPrefix(scope.Name, "lab-")
 	})
 
-	testfixture.Run(t, "testdata/fixture.json", func(t *testing.T) {
+	testfixture.Run(t, "testdata", func(t *testing.T) {
 		t.Helper()
 
 		families := testutils.TestCollector(t, dhcp.New, nil)
-		testutils.RequireGolden(t, families, "testdata/metrics.prom")
+		testutils.RequireGolden(t, families)
 	}, testfixture.API(labScopes))
 }

@@ -1,0 +1,475 @@
+{
+    "pdh": {
+        "objects": [
+            {
+                "name": "Cache",
+                "counters": [
+                    {
+                        "name": "Async Copy Reads/sec",
+                        "instance": "*",
+                        "type": 272696320,
+                        "raw": [
+                            [
+                                {"name":"*","first":147,"second":9376959994,"multiCount":1}
+                            ],
+                            [
+                                {"name":"*","first":147,"second":9386967548,"multiCount":1}
+                            ],
+                            [
+                                {"name":"*","first":147,"second":9386972479,"multiCount":1}
+                            ]
+                        ]
+                    },
+                    {
+                        "name": "Async Data Maps/sec",
+                        "instance": "*",
+                        "type": 272696320,
+                        "raw": [
+                            [
+                                {"name":"*","first":2,"second":9376959994,"multiCount":1}
+                            ],
+                            [
+                                {"name":"*","first":2,"second":9386967548,"multiCount":1}
+                            ],
+                            [
+                                {"name":"*","first":2,"second":9386972479,"multiCount":1}
+                            ]
+                        ]
+                    },
+                    {
+                        "name": "Async Fast Reads/sec",
+                        "instance": "*",
+                        "type": 272696320,
+                        "raw": [
+                            [
+                                {"name":"*","second":9376959994,"multiCount":1}
+                            ],
+                            [
+                                {"name":"*","second":9386967548,"multiCount":1}
+                            ],
+                            [
+                                {"name":"*","second":9386972479,"multiCount":1}
+                            ]
+                        ]
+                    },
+                    {
+                        "name": "Async MDL Reads/sec",
+                        "instance": "*",
+                        "type": 272696320,
+                        "raw": [
+                            [
+                                {"name":"*","second":9376959994,"multiCount":1}
+                            ],
+                            [
+                                {"name":"*","second":9386967548,"multiCount":1}
+                            ],
+                            [
+                                {"name":"*","second":9386972479,"multiCount":1}
+                            ]
+                        ]
+                    },
+                    {
+                        "name": "Async Pin Reads/sec",
+                        "instance": "*",
+                        "type": 272696320,
+                        "raw": [
+                            [
+                                {"name":"*","second":9376959994,"multiCount":1}
+                            ],
+                            [
+                                {"name":"*","second":9386967548,"multiCount":1}
+                            ],
+                            [
+                                {"name":"*","second":9386972479,"multiCount":1}
+                            ]
+                        ]
+                    },
+                    {
+                        "name": "Copy Read Hits %",
+                        "instance": "*",
+                        "type": 549585920,
+                        "raw": [
+                            [
+                                {"name":"*","first":220604,"second":224769,"multiCount":1}
+                            ],
+                            [
+                                {"name":"*","first":222571,"second":226736,"multiCount":1}
+                            ],
+                            [
+                                {"name":"*","first":222571,"second":226736,"multiCount":1}
+                            ]
+                        ]
+                    },
+                    {
+                        "name": "Copy Reads/sec",
+                        "instance": "*",
+                        "type": 272696320,
+                        "raw": [
+                            [
+                                {"name":"*","first":224769,"second":9376959994,"multiCount":1}
+                            ],
+                            [
+                                {"name":"*","first":226736,"second":9386967548,"multiCount":1}
+                            ],
+                            [
+                                {"name":"*","first":226736,"second":9386972479,"multiCount":1}
+                            ]
+                        ]
+                    },
+                    {
+                        "name": "Data Flush Pages/sec",
+                        "instance": "*",
+                        "type": 272696320,
+                        "raw": [
+                            [
+                                {"name":"*","first":244484,"second":9376959994,"multiCount":1}
+                            ],
+                            [
+                                {"name":"*","first":246707,"second":9386967548,"multiCount":1}
+                            ],
+                            [
+                                {"name":"*","first":246707,"second":9386972479,"multiCount":1}
+                            ]
+                        ]
+                    },
+                    {
+                        "name": "Data Flushes/sec",
+                        "instance": "*",
+                        "type": 272696320,
+                        "raw": [
+                            [
+                                {"name":"*","first":6123,"second":9376959994,"multiCount":1}
+                            ],
+                            [
+                                {"name":"*","first":6156,"second":9386967548,"multiCount":1}
+                            ],
+                            [
+                                {"name":"*","first":6156,"second":9386972479,"multiCount":1}
+                            ]
+                        ]
+                    },
+                    {
+                        "name": "Data Map Hits %",
+                        "instance": "*",
+                        "type": 549585920,
+                        "raw": [
+                            [
+                                {"name":"*","first":652087,"second":657879,"multiCount":1}
+                            ],
+                            [
+                                {"name":"*","first":659505,"second":665298,"multiCount":1}
+                            ],
+                            [
+                                {"name":"*","first":659505,"second":665298,"multiCount":1}
+                            ]
+                        ]
+                    },
+                    {
+                        "name": "Data Map Pins/sec",
+                        "instance": "*",
+                        "type": 549585920,
+                        "raw": [
+                            [
+                                {"name":"*","first":99348,"second":657879,"multiCount":1}
+                            ],
+                            [
+                                {"name":"*","first":99989,"second":665298,"multiCount":1}
+                            ],
+                            [
+                                {"name":"*","first":99989,"second":665298,"multiCount":1}
+                            ]
+                        ]
+                    },
+                    {
+                        "name": "Data Maps/sec",
+                        "instance": "*",
+                        "type": 272696320,
+                        "raw": [
+                            [
+                                {"name":"*","first":657879,"second":9376959994,"multiCount":1}
+                            ],
+                            [
+                                {"name":"*","first":665298,"second":9386967548,"multiCount":1}
+                            ],
+                            [
+                                {"name":"*","first":665298,"second":9386972479,"multiCount":1}
+                            ]
+                        ]
+                    },
+                    {
+                        "name": "Dirty Page Threshold",
+                        "instance": "*",
+                        "type": 65792,
+                        "raw": [
+                            [
+                                {"name":"*","first":93770,"multiCount":1}
+                            ],
+                            [
+                                {"name":"*","first":93074,"multiCount":1}
+                            ],
+                            [
+                                {"name":"*","first":93074,"multiCount":1}
+                            ]
+                        ]
+                    },
+                    {
+                        "name": "Dirty Pages",
+                        "instance": "*",
+                        "type": 65792,
+                        "raw": [
+                            [
+                                {"name":"*","first":2353,"multiCount":1}
+                            ],
+                            [
+                                {"name":"*","first":722,"multiCount":1}
+                            ],
+                            [
+                                {"name":"*","first":722,"multiCount":1}
+                            ]
+                        ]
+                    },
+                    {
+                        "name": "Fast Read Not Possibles/sec",
+                        "instance": "*",
+                        "type": 272696320,
+                        "raw": [
+                            [
+                                {"name":"*","first":9,"second":9376959994,"multiCount":1}
+                            ],
+                            [
+                                {"name":"*","first":9,"second":9386967548,"multiCount":1}
+                            ],
+                            [
+                                {"name":"*","first":9,"second":9386972479,"multiCount":1}
+                            ]
+                        ]
+                    },
+                    {
+                        "name": "Fast Read Resource Misses/sec",
+                        "instance": "*",
+                        "type": 272696320,
+                        "raw": [
+                            [
+                                {"name":"*","second":9376959994,"multiCount":1}
+                            ],
+                            [
+                                {"name":"*","second":9386967548,"multiCount":1}
+                            ],
+                            [
+                                {"name":"*","second":9386972479,"multiCount":1}
+                            ]
+                        ]
+                    },
+                    {
+                        "name": "Fast Reads/sec",
+                        "instance": "*",
+                        "type": 272696320,
+                        "raw": [
+                            [
+                                {"name":"*","first":199547,"second":9376959994,"multiCount":1}
+                            ],
+                            [
+                                {"name":"*","first":201239,"second":9386967548,"multiCount":1}
+                            ],
+                            [
+                                {"name":"*","first":201239,"second":9386972479,"multiCount":1}
+                            ]
+                        ]
+                    },
+                    {
+                        "name": "Lazy Write Flushes/sec",
+                        "instance": "*",
+                        "type": 272696320,
+                        "raw": [
+                            [
+                                {"name":"*","first":2766,"second":9376959994,"multiCount":1}
+                            ],
+                            [
+                                {"name":"*","first":2791,"second":9386967548,"multiCount":1}
+                            ],
+                            [
+                                {"name":"*","first":2791,"second":9386972479,"multiCount":1}
+                            ]
+                        ]
+                    },
+                    {
+                        "name": "Lazy Write Pages/sec",
+                        "instance": "*",
+                        "type": 272696320,
+                        "raw": [
+                            [
+                                {"name":"*","first":121022,"second":9376959994,"multiCount":1}
+                            ],
+                            [
+                                {"name":"*","first":123183,"second":9386967548,"multiCount":1}
+                            ],
+                            [
+                                {"name":"*","first":123183,"second":9386972479,"multiCount":1}
+                            ]
+                        ]
+                    },
+                    {
+                        "name": "MDL Read Hits %",
+                        "instance": "*",
+                        "type": 549585920,
+                        "raw": [
+                            [
+                                {"name":"*","first":439,"second":439,"multiCount":1}
+                            ],
+                            [
+                                {"name":"*","first":442,"second":442,"multiCount":1}
+                            ],
+                            [
+                                {"name":"*","first":442,"second":442,"multiCount":1}
+                            ]
+                        ]
+                    },
+                    {
+                        "name": "MDL Reads/sec",
+                        "instance": "*",
+                        "type": 272696320,
+                        "raw": [
+                            [
+                                {"name":"*","first":439,"second":9376959994,"multiCount":1}
+                            ],
+                            [
+                                {"name":"*","first":442,"second":9386967548,"multiCount":1}
+                            ],
+                            [
+                                {"name":"*","first":442,"second":9386972479,"multiCount":1}
+                            ]
+                        ]
+                    },
+                    {
+                        "name": "Pin Read Hits %",
+                        "instance": "*",
+                        "type": 549585920,
+                        "raw": [
+                            [
+                                {"name":"*","first":43688,"second":71411,"multiCount":1}
+                            ],
+                            [
+                                {"name":"*","first":43953,"second":71679,"multiCount":1}
+                            ],
+                            [
+                                {"name":"*","first":43953,"second":71679,"multiCount":1}
+                            ]
+                        ]
+                    },
+                    {
+                        "name": "Pin Reads/sec",
+                        "instance": "*",
+                        "type": 272696320,
+                        "raw": [
+                            [
+                                {"name":"*","first":71411,"second":9376959994,"multiCount":1}
+                            ],
+                            [
+                                {"name":"*","first":71679,"second":9386967548,"multiCount":1}
+                            ],
+                            [
+                                {"name":"*","first":71679,"second":9386972479,"multiCount":1}
+                            ]
+                        ]
+                    },
+                    {
+                        "name": "Read Aheads/sec",
+                        "instance": "*",
+                        "type": 272696320,
+                        "raw": [
+                            [
+                                {"name":"*","first":33065,"second":9376959994,"multiCount":1}
+                            ],
+                            [
+                                {"name":"*","first":33065,"second":9386967548,"multiCount":1}
+                            ],
+                            [
+                                {"name":"*","first":33065,"second":9386972479,"multiCount":1}
+                            ]
+                        ]
+                    },
+                    {
+                        "name": "Sync Copy Reads/sec",
+                        "instance": "*",
+                        "type": 272696320,
+                        "raw": [
+                            [
+                                {"name":"*","first":224622,"second":9376959994,"multiCount":1}
+                            ],
+                            [
+                                {"name":"*","first":226589,"second":9386967548,"multiCount":1}
+                            ],
+                            [
+                                {"name":"*","first":226589,"second":9386972479,"multiCount":1}
+                            ]
+                        ]
+                    },
+                    {
+                        "name": "Sync Data Maps/sec",
+                        "instance": "*",
+                        "type": 272696320,
+                        "raw": [
+                            [
+                                {"name":"*","first":657877,"second":9376959994,"multiCount":1}
+                            ],
+                            [
+                                {"name":"*","first":665296,"second":9386967548,"multiCount":1}
+                            ],
+                            [
+                                {"name":"*","first":665296,"second":9386972479,"multiCount":1}
+                            ]
+                        ]
+                    },
+                    {
+                        "name": "Sync Fast Reads/sec",
+                        "instance": "*",
+                        "type": 272696320,
+                        "raw": [
+                            [
+                                {"name":"*","first":199547,"second":9376959994,"multiCount":1}
+                            ],
+                            [
+                                {"name":"*","first":201239,"second":9386967548,"multiCount":1}
+                            ],
+                            [
+                                {"name":"*","first":201239,"second":9386972479,"multiCount":1}
+                            ]
+                        ]
+                    },
+                    {
+                        "name": "Sync MDL Reads/sec",
+                        "instance": "*",
+                        "type": 272696320,
+                        "raw": [
+                            [
+                                {"name":"*","first":439,"second":9376959994,"multiCount":1}
+                            ],
+                            [
+                                {"name":"*","first":442,"second":9386967548,"multiCount":1}
+                            ],
+                            [
+                                {"name":"*","first":442,"second":9386972479,"multiCount":1}
+                            ]
+                        ]
+                    },
+                    {
+                        "name": "Sync Pin Reads/sec",
+                        "instance": "*",
+                        "type": 272696320,
+                        "raw": [
+                            [
+                                {"name":"*","first":71411,"second":9376959994,"multiCount":1}
+                            ],
+                            [
+                                {"name":"*","first":71679,"second":9386967548,"multiCount":1}
+                            ],
+                            [
+                                {"name":"*","first":71679,"second":9386972479,"multiCount":1}
+                            ]
+                        ]
+                    }
+                ]
+            }
+        ]
+    }
+}
