@@ -27,7 +27,8 @@ func TestCollector(t *testing.T) {
 // TestCollectorFixture checks the metrics of data recorded on a real host.
 // To record it again, set WINDOWS_EXPORTER_UPDATE_FIXTURES=1 and run this
 // test on Windows. Read and write files on a share of another host while the
-// test runs, because Windows does not count earlier traffic.
+// test runs, because Windows does not count earlier traffic. The recording has
+// every share the host is connected to, so disconnect the others first.
 func TestCollectorFixture(t *testing.T) {
 	testfixture.Run(t, "testdata/fixture.json", func(t *testing.T) {
 		t.Helper()

@@ -22,6 +22,7 @@
   passed to `WriteWithFixture` are written with the fixture, after the record
   subtest passed, so a failed recording changes no file.
 - A replay still reads the host for `osversion.Build()` (`perfdata_min_build`)
-  and, for a `PERF_AVERAGE_TIMER` counter whose time base the recording could
-  not read, not even after the first collection, `QueryPerformanceFrequency`. Keep such counters out of goldens or
-  record them where the time base is available.
+  and `QueryPerformanceFrequency`. The latter only for a `PERF_AVERAGE_TIMER`
+  counter whose time base the recording could not read, not even after the
+  first collection. Keep such counters out of goldens or record them where the
+  time base is available.
