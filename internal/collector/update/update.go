@@ -78,6 +78,10 @@ func New(config *Config) *Collector {
 		config = &ConfigDefaults
 	}
 
+	if config.ScrapeInterval == 0 {
+		config.ScrapeInterval = ConfigDefaults.ScrapeInterval
+	}
+
 	c := &Collector{
 		config: *config,
 	}
@@ -140,6 +144,11 @@ func (c *Collector) Close() error {
 }
 
 func (c *Collector) Build(logger *slog.Logger, _ *mi.Session) error {
+	// The worker would search without a pause otherwise.
+	if c.config.ScrapeInterval <= 0 {
+		return fmt.Errorf("collector.update.scrape-interval must be positive, got %s", c.config.ScrapeInterval)
+	}
+
 	// A Build without a Close in between stops the worker of the earlier
 	// Build, which would otherwise keep searching until the process exits.
 	if c.ctxCancelFn != nil {
