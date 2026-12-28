@@ -19,10 +19,11 @@
 //
 // The file has one section per data source. While a fixture replays, a
 // supported source without a section has no data, so the test cannot read it
-// from the host by accident. Sources without support, e.g. MI for now, still
-// read the host. Supported sources:
+// from the host by accident. Sources without support, e.g. the bindings in
+// internal/headers, still read the host. Supported sources:
 //
 //   - pdh: performance counters, see the package pdhtest.
+//   - mi: WMI queries through mi.Session.Query, see the package mitest.
 //
 // Run changes the data sources for the whole test binary, so a test that
 // calls it cannot call t.Parallel.
@@ -41,6 +42,8 @@ import (
 	"sync/atomic"
 	"testing"
 
+	"github.com/prometheus-community/windows_exporter/internal/mi"
+	"github.com/prometheus-community/windows_exporter/internal/mi/mitest"
 	"github.com/prometheus-community/windows_exporter/internal/pdh"
 	"github.com/prometheus-community/windows_exporter/internal/pdh/pdhtest"
 )
@@ -102,6 +105,7 @@ func Active() bool {
 // file is the content of a fixture file.
 type file struct {
 	PDH json.RawMessage `json:"pdh,omitempty"`
+	MI  json.RawMessage `json:"mi,omitempty"`
 }
 
 type options struct {
@@ -179,11 +183,21 @@ func replay(tb testing.TB, path string) {
 		}
 	}
 
+	miData := &mitest.Data{}
+
+	if f.MI != nil {
+		if miData, err = mitest.Parse(f.MI); err != nil {
+			tb.Fatalf("fixture %s: %v", path, err)
+		}
+	}
+
 	restorePDH := pdh.SetNativeAPI(pdhtest.NewFake(pdhData))
+	restoreMI := mi.SetQueryHook(mitest.NewReplay(miData))
 
 	replaying.Add(1)
 	tb.Cleanup(func() {
 		replaying.Add(-1)
+		restoreMI()
 		restorePDH()
 	})
 }
@@ -199,6 +213,9 @@ func record(tb testing.TB, path string, opts []Option) {
 	pdhRecorder := pdhtest.NewRecorder(pdh.DefaultNativeAPI(), o.pdh...)
 	restorePDH := pdh.SetNativeAPI(pdhRecorder)
 
+	miRecorder := mitest.NewRecorder()
+	restoreMI := mi.SetQueryHook(miRecorder)
+
 	recording.Add(1)
 
 	pending.mu.Lock()
@@ -209,6 +226,7 @@ func record(tb testing.TB, path string, opts []Option) {
 	// closed before the recording is written.
 	tb.Cleanup(func() {
 		recording.Add(-1)
+		restoreMI()
 		restorePDH()
 
 		pending.mu.Lock()
@@ -228,7 +246,14 @@ func record(tb testing.TB, path string, opts []Option) {
 			return
 		}
 
-		if err := write(path, pdhRecorder.Data()); err != nil {
+		miData, err := miRecorder.Data()
+		if err != nil {
+			tb.Errorf("failed to record MI data: %v", err)
+
+			return
+		}
+
+		if err := write(path, pdhRecorder.Data(), miData); err != nil {
 			tb.Error(err)
 
 			return
@@ -254,7 +279,7 @@ func writeFile(path string, b []byte) error {
 	return nil
 }
 
-func write(path string, pdhData *pdhtest.Data) error {
+func write(path string, pdhData *pdhtest.Data, miData *mitest.Data) error {
 	var buf bytes.Buffer
 
 	buf.WriteString("{")
@@ -262,6 +287,18 @@ func write(path string, pdhData *pdhtest.Data) error {
 	if len(pdhData.Objects) > 0 {
 		buf.WriteString("\n    \"pdh\": ")
 		pdhData.AppendJSON(&buf, "    ")
+	}
+
+	if len(miData.Queries) > 0 {
+		if len(pdhData.Objects) > 0 {
+			buf.WriteByte(',')
+		}
+
+		buf.WriteString("\n    \"mi\": ")
+
+		if err := miData.AppendJSON(&buf, "    "); err != nil {
+			return err
+		}
 	}
 
 	buf.WriteString("\n}\n")

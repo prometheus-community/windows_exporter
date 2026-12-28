@@ -463,6 +463,10 @@ func (s *Session) QueryUnmarshal[T any](dst *[]T,
 		return err
 	}
 
+	if queryHook.Load() != nil {
+		return ErrQueryNotSupported
+	}
+
 	return s.query(flags, operationOptions, namespaceName, queryDialect, queryExpression, func(instance *Instance) error {
 		return appendInstance(dst, instance, fields, true)
 	})
@@ -502,11 +506,19 @@ func (s *Session) QueryContext[T any](ctx context.Context, dst *[]T, namespaceNa
 		return context.Cause(ctx)
 	}
 
-	query := newAsyncQuery(func(instance *Instance) error {
-		return appendInstance(dst, instance, fields, true)
-	})
+	run := func() error {
+		query := newAsyncQuery(func(instance *Instance) error {
+			return appendInstance(dst, instance, fields, true)
+		})
 
-	return s.runQuery(ctx, query, OperationFlagsStandardRTTI, nil, queryTimeout, namespaceName, QueryDialectWQL, queryExpression)
+		return s.runQuery(ctx, query, OperationFlagsStandardRTTI, nil, queryTimeout, namespaceName, QueryDialectWQL, queryExpression)
+	}
+
+	if hooked, err := hookQuery(namespaceName, queryExpression, dst, run); hooked {
+		return err
+	}
+
+	return run()
 }
 
 // QueryFunc runs a WQL query and calls fn for every returned instance. It is
@@ -543,6 +555,10 @@ func (s *Session) QueryFuncContext(ctx context.Context, namespaceName Namespace,
 
 	if ctx.Err() != nil {
 		return context.Cause(ctx)
+	}
+
+	if queryHook.Load() != nil {
+		return ErrQueryNotSupported
 	}
 
 	return s.runQuery(ctx, newCopyQuery(fn), OperationFlagsStandardRTTI, nil, queryTimeout, namespaceName, QueryDialectWQL, queryExpression)

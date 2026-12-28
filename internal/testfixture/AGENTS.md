@@ -3,8 +3,10 @@
 - `Run` records or replays every data source of a collector test in one JSON
   file with a section per source. Replay must never read from the host: a
   supported source without a section replays no data, so the test fails
-  instead of reading live values. Sources without a seam yet (MI, header
-  bindings) still read the host.
+  instead of reading live values. MI queries through
+  `mi.Session.Query` replay through `internal/mi/mitest`; `QueryFunc` and
+  `QueryUnmarshal` fail instead. Sources without a seam yet (header bindings)
+  still read the host.
 - `Run` swaps process-wide implementations and calls `t.Setenv`, so a test
   that calls `t.Parallel` panics. While a fixture replays or records,
   `testutils.TestCollector` treats the collector as required, so missing
