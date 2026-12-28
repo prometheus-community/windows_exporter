@@ -7,20 +7,25 @@
 package file
 
 import (
+	"errors"
 	"fmt"
 	"io/fs"
 	"log/slog"
 	"os"
 	"path/filepath"
+	"slices"
 	"strings"
 	"time"
+	"unicode/utf8"
 
 	"github.com/alecthomas/kingpin/v2"
 	"github.com/bmatcuk/doublestar/v4"
+	"github.com/prometheus-community/windows_exporter/internal/headers/win32"
 	"github.com/prometheus-community/windows_exporter/internal/mi"
 	"github.com/prometheus-community/windows_exporter/internal/types"
 	"github.com/prometheus-community/windows_exporter/internal/utils/recovery"
 	"github.com/prometheus/client_golang/prometheus"
+	"golang.org/x/sys/windows"
 )
 
 const Name = "file"
@@ -37,6 +42,9 @@ var ConfigDefaults = Config{
 // A Collector is a Prometheus Collector for collecting file times.
 type Collector struct {
 	config Config
+
+	// filePatterns are the configured patterns without repetitions.
+	filePatterns []string
 
 	logger    *slog.Logger
 	fileMTime *prometheus.Desc
@@ -111,14 +119,18 @@ func (c *Collector) Build(logger *slog.Logger, _ *mi.Session) error {
 		nil,
 	)
 
+	c.filePatterns = make([]string, 0, len(c.config.FilePatterns))
+
 	for _, filePattern := range c.config.FilePatterns {
-		if filePattern == "" {
+		if filePattern == "" || slices.Contains(c.filePatterns, filePattern) {
 			continue
 		}
 
 		if !doublestar.ValidatePattern(filepath.ToSlash(filePattern)) {
 			return fmt.Errorf("invalid glob pattern: %s", filePattern)
 		}
+
+		c.filePatterns = append(c.filePatterns, filePattern)
 	}
 
 	return nil
@@ -129,7 +141,7 @@ func (c *Collector) Build(logger *slog.Logger, _ *mi.Session) error {
 func (c *Collector) Collect(ch chan<- prometheus.Metric, _ time.Duration) error {
 	var g recovery.Group
 
-	for _, filePattern := range c.config.FilePatterns {
+	for _, filePattern := range c.filePatterns {
 		g.Go(func() error {
 			if err := c.collectGlobFilePath(ch, filePattern); err != nil {
 				return fmt.Errorf("failed collecting metrics for file pattern %s: %w", filePattern, err)
@@ -144,13 +156,48 @@ func (c *Collector) Collect(ch chan<- prometheus.Metric, _ time.Duration) error 
 
 func (c *Collector) collectGlobFilePath(ch chan<- prometheus.Metric, filePattern string) error {
 	basePath, pattern := doublestar.SplitPattern(filepath.ToSlash(filePattern))
-	basePathFS := os.DirFS(basePath)
+
+	// SplitPattern returns "C:" for C:\*.log. Joined with a file name, that is
+	// a path relative to the current directory of the drive, not to its root.
+	if strings.HasSuffix(basePath, ":") && filepath.VolumeName(basePath) == basePath {
+		basePath += "/"
+	}
+
+	basePathFS := dirFS{FS: os.DirFS(basePath), root: basePath, logger: c.logger}
+
+	// GlobWalk visits a file once for every way the pattern matches it, which
+	// can be more than one with several `**` or overlapping alternatives.
+	seen := make(map[string]string)
+
+	options := []doublestar.GlobOption{doublestar.WithFilesOnly(), doublestar.WithCaseInsensitive(), doublestar.WithFailOnIOErrors()}
+
+	// A link can point to a directory above it, so a recursive walk that follows
+	// links can visit the same files again and again. Windows itself has such
+	// junctions, for example C:\ProgramData\Application Data, and denies to list
+	// them. Links before the first wildcard are still followed.
+	if strings.Contains(pattern, "**") {
+		options = append(options, doublestar.WithNoFollow())
+	}
 
 	// WithFailOnIOErrors reports unreadable directories instead of silently
 	// skipping them, so the collector is marked as failed. Paths that do not
 	// exist still count as patterns without matches.
 	err := doublestar.GlobWalk(basePathFS, pattern, func(path string, d fs.DirEntry) error {
 		filePath := filepath.Join(basePath, path)
+
+		fileLabel := win32.ValidString(filePath)
+
+		if seenPath, ok := seen[fileLabel]; ok {
+			if seenPath != filePath {
+				c.logger.Warn("skipping file, its name can't be told apart from another file",
+					slog.String("file", fileLabel),
+				)
+			}
+
+			return nil
+		}
+
+		seen[fileLabel] = filePath
 
 		fileInfo, err := os.Stat(filePath)
 		if err != nil {
@@ -162,11 +209,16 @@ func (c *Collector) collectGlobFilePath(ch chan<- prometheus.Metric, filePattern
 			return nil
 		}
 
+		// With WithNoFollow, WithFilesOnly doesn't leave out links to directories.
+		if fileInfo.IsDir() {
+			return nil
+		}
+
 		ch <- prometheus.MustNewConstMetric(
 			c.fileMTime,
 			prometheus.GaugeValue,
 			float64(fileInfo.ModTime().UTC().UnixMicro())/1e6,
-			filePath,
+			fileLabel,
 			filePattern,
 		)
 
@@ -174,15 +226,113 @@ func (c *Collector) collectGlobFilePath(ch chan<- prometheus.Metric, filePattern
 			c.fileSize,
 			prometheus.GaugeValue,
 			float64(fileInfo.Size()),
-			filePath,
+			fileLabel,
 			filePattern,
 		)
 
 		return nil
-	}, doublestar.WithFilesOnly(), doublestar.WithCaseInsensitive(), doublestar.WithFailOnIOErrors())
+	}, options...)
 	if err != nil {
 		return fmt.Errorf("failed to glob: %w", err)
 	}
 
 	return nil
+}
+
+// dirFS is [os.DirFS] that also reads directories and files whose name is not
+// valid UTF-8, see [win32.ValidString]. The io/fs functions reject such paths,
+// which would end the walk at the first of them.
+//
+// Links that deny access are skipped. Windows denies to list its compatibility
+// junctions, for example C:\Users\Default User.
+type dirFS struct {
+	fs.FS
+
+	root   string
+	logger *slog.Logger
+}
+
+func (d dirFS) ReadDir(name string) ([]fs.DirEntry, error) {
+	var (
+		entries []fs.DirEntry
+		err     error
+	)
+
+	path := filepath.Join(d.root, name)
+
+	if utf8.ValidString(name) {
+		entries, err = fs.ReadDir(d.FS, name)
+	} else {
+		entries, err = os.ReadDir(path)
+	}
+
+	if d.isDeniedLink(name, err) {
+		return nil, nil
+	}
+
+	return entries, err
+}
+
+// isLink reports whether path is a symbolic link, a junction or a mounted folder.
+// It reads the entry of the parent directory, because os.Lstat opens the link,
+// which can be denied as well.
+func isLink(path string) bool {
+	// Set in the reparse tag if the file stands for another one, see
+	// IsReparseTagNameSurrogate.
+	const nameSurrogate = 0x20000000
+
+	pathPtr, err := windows.UTF16PtrFromString(path)
+	if err != nil {
+		return false
+	}
+
+	var data windows.Win32finddata
+
+	handle, err := windows.FindFirstFile(pathPtr, &data)
+	if err != nil {
+		return false
+	}
+
+	_ = windows.FindClose(handle)
+
+	return data.FileAttributes&windows.FILE_ATTRIBUTE_REPARSE_POINT != 0 && data.Reserved0&nameSurrogate != 0
+}
+
+func (d dirFS) Stat(name string) (fs.FileInfo, error) {
+	var (
+		info fs.FileInfo
+		err  error
+	)
+
+	if utf8.ValidString(name) {
+		info, err = fs.Stat(d.FS, name)
+	} else {
+		info, err = os.Stat(filepath.Join(d.root, name))
+	}
+
+	if d.isDeniedLink(name, err) {
+		return nil, &fs.PathError{Op: "stat", Path: name, Err: fs.ErrNotExist}
+	}
+
+	return info, err
+}
+
+// isDeniedLink reports whether err is a denied access to a link. The directory
+// that the pattern starts with is named by the user, so its error is kept.
+func (d dirFS) isDeniedLink(name string, err error) bool {
+	if name == "." || !errors.Is(err, fs.ErrPermission) {
+		return false
+	}
+
+	path := filepath.Join(d.root, name)
+	if !isLink(path) {
+		return false
+	}
+
+	d.logger.Debug("skipping link, access denied",
+		slog.String("path", win32.ValidString(path)),
+		slog.Any("err", err),
+	)
+
+	return true
 }

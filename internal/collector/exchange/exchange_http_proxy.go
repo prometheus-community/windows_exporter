@@ -66,7 +66,7 @@ func (c *Collector) buildHTTPProxy() error {
 	)
 	c.proxyRequestsPerSec = prometheus.NewDesc(
 		prometheus.BuildFQName(types.Namespace, Name, "http_proxy_requests_total"),
-		"Number of proxy requests processed each second",
+		"Number of proxy requests processed",
 		[]string{"protocol"},
 		nil,
 	)

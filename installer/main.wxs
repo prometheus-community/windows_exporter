@@ -66,6 +66,8 @@
 
         <Property Id="TEXTFILE_DIRS" Secure="yes" />
         <SetProperty Id="TextfileDirsFlag" After="InstallFiles" Sequence="execute" Value="--collector.textfile.directories=&quot;[TEXTFILE_DIRS]&quot;" Condition="TEXTFILE_DIRS" />
+        <!-- A trailing backslash would escape the closing quote and make the flags behind it part of the value. -->
+        <SetProperty Action="SetTextfileDirsFlagTrailingBackslash" Id="TextfileDirsFlag" After="SetTextfileDirsFlag" Sequence="execute" Value="--collector.textfile.directories=&quot;[TEXTFILE_DIRS]\&quot;" Condition="TEXTFILE_DIRS&gt;&gt;&quot;\&quot; AND NOT TEXTFILE_DIRS&gt;&gt;&quot;\\&quot;" />
 
         <!-- Account of the service, used by ServiceInstall in files.wxs. Empty installs the service as LocalSystem.
             The installer does not grant the account any rights, see docs/permissions.md. -->
@@ -148,21 +150,37 @@
         <CustomAction Id="CheckExtraFlags"
             Error="The parameter '--config.file' must not be included in EXTRA_FLAGS. Use CONFIG_FILE instead. Please remove it and try again." />
 
+        <!-- Install the executable also over one with a higher file version. Packages with the same first three
+            version fields replace each other in both directions, for example a release and its beta. By default,
+            Windows Installer then skips the executable, and the removal of the old product deletes the old one. -->
+        <Property Id="REINSTALLMODE" Value="amus" />
+
         <CustomAction Id="set_maintenance" Property="MAINTENANCE" Value="true" />
 
         <!-- Set to reinstall all features. -->
         <CustomAction Id="set_reinstall_all_property"
             Property="REINSTALL"
             Value="ALL" />
+        <!-- Set to reinstall the exporter while the firewall feature is removed. Windows Installer evaluates
+            REINSTALL after REMOVE, so ALL would bring the firewall feature back. -->
+        <CustomAction Id="set_reinstall_default_property"
+            Property="REINSTALL"
+            Value="DefaultFeature" />
+        <!-- On a new installation or an upgrade, REMOVE alone selects no feature to install. ADDLOCAL is evaluated
+            before REMOVE, so the firewall feature stays out. -->
+        <CustomAction Id="set_addlocal_default_property"
+            Property="ADDLOCAL"
+            Value="DefaultFeature" />
         <!-- "amus" will force reinstall all files.
             See https://docs.microsoft.com/en-us/windows/desktop/Msi/reinstallmode -->
         <CustomAction Id="set_reinstallmode_property"
             Property="REINSTALLMODE"
             Value="amus" />
         <!-- START CUSTOM ACTION FOR CONFIG FILE CREATION -->
+        <!-- An existing file is not opened, because it can be read-only. -->
         <SetProperty
             Id="CreateConfigFile"
-            Value="&quot;[WindowsFolder]System32\cmd.exe&quot; /c TYPE NUL >>&quot;[ConfigFile_NonDefault][ConfigFile_Default]&quot;"
+            Value="&quot;[WindowsFolder]System32\cmd.exe&quot; /c if not exist &quot;[ConfigFile_NonDefault][ConfigFile_Default]&quot; TYPE NUL >&quot;[ConfigFile_NonDefault][ConfigFile_Default]&quot;"
             Before="CreateConfigFile"
             Sequence="execute"
         />
@@ -255,13 +273,17 @@
 
         <InstallExecuteSequence>
             <!-- Set REINSTALL=all and REINSTALLMODE=amus if the user reruns the
-                MSI, which will force reinstalling all files and services.  -->
+                MSI, which will force reinstalling all files and services. REMOVE is
+                not always an uninstall: it can hold only the firewall feature. -->
             <Custom Action="set_maintenance" Before="set_reinstall_all_property"
-                    Condition="Installed AND (NOT REMOVE) AND (NOT UPGRADINGPRODUCTCODE)"/>
-            <Custom Action="set_reinstall_all_property" Before="set_reinstallmode_property" Condition="MAINTENANCE"/>
+                    Condition="Installed AND (NOT REMOVE OR REMOVE~=&quot;FirewallException&quot;) AND (NOT UPGRADINGPRODUCTCODE)"/>
+            <Custom Action="set_reinstall_all_property" Before="set_reinstall_default_property" Condition="MAINTENANCE AND NOT REMOVE"/>
+            <Custom Action="set_reinstall_default_property" Before="set_reinstallmode_property" Condition="MAINTENANCE AND REMOVE"/>
             <Custom Action="set_reinstallmode_property" Before="LaunchConditions" Condition="MAINTENANCE"/>
+            <Custom Action="set_addlocal_default_property" Before="LaunchConditions"
+                    Condition="NOT Installed AND REMOVE~=&quot;FirewallException&quot; AND NOT ADDLOCAL"/>
             <Custom Action="CreateConfigFile" Before="InstallServices" Condition="ConfigFile_Default AND NOT REMOVE~=&quot;ALL&quot;" />
-            <Custom Action="ConfigureServiceRecovery" After="InstallServices" Condition="NOT REMOVE" />
+            <Custom Action="ConfigureServiceRecovery" After="InstallServices" Condition="NOT (REMOVE~=&quot;ALL&quot;)" />
             <Custom Action="KillProcess" After="StopServices" />
             <Custom Action="RestoreEmptyConfigFile" Before="RemoveEmptyConfigFile" Condition="REMOVE~=&quot;ALL&quot; AND NOT UPGRADINGPRODUCTCODE" />
             <Custom Action="RemoveEmptyConfigFile" Before="RemoveFiles" Condition="REMOVE~=&quot;ALL&quot; AND NOT UPGRADINGPRODUCTCODE" />

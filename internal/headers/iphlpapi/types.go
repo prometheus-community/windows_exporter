@@ -9,7 +9,9 @@ package iphlpapi
 import (
 	"encoding/binary"
 	"fmt"
+	"unsafe"
 
+	"github.com/prometheus-community/windows_exporter/internal/headers/win32"
 	"golang.org/x/sys/windows"
 )
 
@@ -68,6 +70,26 @@ type MIB_UDP6ROW_OWNER_PID struct {
 	dwLocalScopeId uint32
 	dwLocalPort    BigEndianUint32
 	dwOwningPid    uint32
+}
+
+// mibTable is the layout that MIB_TCPTABLE_OWNER_PID, MIB_TCP6TABLE_OWNER_PID,
+// MIB_UDPTABLE_OWNER_PID and MIB_UDP6TABLE_OWNER_PID share.
+// https://learn.microsoft.com/en-us/windows/win32/api/tcpmib/ns-tcpmib-mib_tcptable_owner_pid
+type mibTable[T any] struct {
+	dwNumEntries uint32
+	// The first of dwNumEntries rows.
+	table [1]T
+}
+
+// rows returns all rows of a table that was read into a buffer of bufferSize
+// bytes, which must hold at least the struct. The result shares the memory of
+// the buffer.
+func (t *mibTable[T]) rows(bufferSize int) ([]T, error) {
+	if err := win32.CheckBuffer(bufferSize, unsafe.Offsetof(t.table), unsafe.Sizeof(t.table[0]), t.dwNumEntries); err != nil {
+		return nil, fmt.Errorf("table rows: %w", err)
+	}
+
+	return unsafe.Slice(&t.table[0], t.dwNumEntries), nil
 }
 
 type MIB_TCP_STATE uint32

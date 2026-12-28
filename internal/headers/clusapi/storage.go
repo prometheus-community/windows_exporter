@@ -13,6 +13,7 @@ import (
 	"strings"
 	"time"
 
+	"github.com/prometheus-community/windows_exporter/internal/headers/lazyproc"
 	"golang.org/x/sys/windows"
 )
 
@@ -72,10 +73,8 @@ func (c *Cluster) SharedVolumeStates(deadline time.Time) (SharedVolumeStates, er
 }
 
 func (c *Cluster) readStorage(deadline time.Time, withStates bool) (_ []Partition, _ SharedVolumeStates, resultErr error) {
-	for _, proc := range []*windows.LazyProc{openCluster, openEnum, nextEnum, closeEnum, openResource, closeResource, resourceControl} {
-		if err := proc.Find(); err != nil {
-			return nil, SharedVolumeStates{}, fmt.Errorf("load ClusAPI: %w: %w", errors.ErrUnsupported, err)
-		}
+	if err := lazyproc.Find(dll, openCluster, openEnum, nextEnum, closeEnum, openResource, closeResource, resourceControl); err != nil {
+		return nil, SharedVolumeStates{}, fmt.Errorf("load ClusAPI: %w", err)
 	}
 
 	if err := c.begin(deadline); err != nil {

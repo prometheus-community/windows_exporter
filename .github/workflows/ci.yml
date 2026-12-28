@@ -582,6 +582,18 @@ jobs:
           username: ${{ github.repository_owner }}
           password: ${{ secrets.GITHUB_TOKEN }}
 
+      # A patch release from an older branch must not move the image tag latest
+      # back to the older version.
+      - name: Check for the highest release version
+        id: highest
+        run: |
+          releases="$(git tag --list 'v*' --sort=-v:refname | grep -E '^v[0-9]+\.[0-9]+\.[0-9]+$' || true)"
+          if [[ "$GITHUB_REF_TYPE" == "tag" && "$GITHUB_REF_NAME" == "${releases%%$'\n'*}" ]]; then
+            echo "latest=true" | tee -a "$GITHUB_OUTPUT"
+          else
+            echo "latest=false" | tee -a "$GITHUB_OUTPUT"
+          fi
+
       - name: Docker meta
         id: meta
         uses: docker/metadata-action@dc802804100637a589fabce1cb79ff13a1411302 # v6.2.0
@@ -590,8 +602,11 @@ jobs:
             ghcr.io/prometheus-community/windows-exporter
             docker.io/prometheuscommunity/windows-exporter
             quay.io/prometheuscommunity/windows-exporter
+          flavor: |
+            latest=false
           tags: |
             type=semver,pattern={{version}}
+            type=raw,value=latest,enable=${{ steps.highest.outputs.latest }}
             type=ref,event=branch
             type=ref,event=pr
           labels: |

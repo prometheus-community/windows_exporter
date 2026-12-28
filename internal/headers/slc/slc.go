@@ -7,7 +7,7 @@
 package slc
 
 import (
-	"errors"
+	"fmt"
 	"unsafe"
 
 	"github.com/prometheus-community/windows_exporter/internal/headers/lazyproc"
@@ -43,11 +43,14 @@ const (
 func SLIsWindowsGenuineLocal() (SL_GENUINE_STATE, error) {
 	var genuineState SL_GENUINE_STATE
 
-	_, _, err := procSLIsWindowsGenuineLocal.Call(
+	// The function returns an HRESULT and does not document a last error. Only
+	// the sign bit indicates failure. The state must not be used then: its zero
+	// value means genuine.
+	hr, _, _ := procSLIsWindowsGenuineLocal.Call(
 		uintptr(unsafe.Pointer(&genuineState)),
 	)
-	if !errors.Is(err, windows.NTE_OP_OK) {
-		return 0, err
+	if int32(hr) < 0 {
+		return 0, fmt.Errorf("SLIsWindowsGenuineLocal failed: HRESULT 0x%08X", uint32(hr))
 	}
 
 	return genuineState, nil

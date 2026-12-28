@@ -134,6 +134,10 @@ func (c *Collector) Build(logger *slog.Logger, _ *mi.Session) error {
 		unavailable []error
 	)
 
+	// metricTypes maps each metric name to its type. The registry drops the
+	// series of a metric whose type differs from the first one.
+	metricTypes := make(map[string]prometheus.ValueType)
+
 	for i, object := range c.config.Objects {
 		if object.Name == "" {
 			return errors.New("object name is required")
@@ -177,6 +181,12 @@ func (c *Collector) Build(logger *slog.Logger, _ *mi.Session) error {
 
 			if counter.Name == "" {
 				errs = append(errs, fmt.Errorf("object %s: counter name is required", object.Name))
+
+				continue
+			}
+
+			if !slices.Contains([]string{"", "counter", "gauge"}, counter.Type) {
+				errs = append(errs, fmt.Errorf("object %s: counter %s has invalid type %q, must be \"gauge\" or \"counter\"", object.Name, counter.Name, counter.Type))
 
 				continue
 			}
@@ -235,6 +245,35 @@ func (c *Collector) Build(logger *slog.Logger, _ *mi.Session) error {
 
 		// Without a collector, the object reports a failure on every scrape.
 		object.collector = collector
+
+		// The types that PDH reports are only known with a collector.
+		if collector != nil {
+			for j, metricType := range counterMetricTypes(object) {
+				counter := object.Counters[j]
+
+				if other, ok := metricTypes[counter.Metric]; ok && other != metricType {
+					errs = append(errs, fmt.Errorf("object %s: counter %s: metric %s must have the same type as other counters sharing this metric name, set the type of the counter",
+						object.Name, counter.Name, counter.Metric,
+					))
+
+					continue
+				}
+
+				metricTypes[counter.Metric] = metricType
+			}
+		}
+
+		for _, other := range c.objects {
+			// An object that Windows doesn't provide publishes nothing, so it can
+			// share its series with an alternative one.
+			if collector == nil || other.collector == nil {
+				continue
+			}
+
+			if err := object.checkDuplicateSeries(&other); err != nil {
+				errs = append(errs, err)
+			}
+		}
 
 		c.objects = append(c.objects, object)
 	}
@@ -397,6 +436,60 @@ func (o *Object) buildDescs(counter *Counter) error {
 	counter.instanceDesc = prometheus.NewDesc(counter.Metric, help, []string{o.InstanceLabel}, counter.Labels)
 
 	return counter.instanceDesc.Err()
+}
+
+// checkDuplicateSeries returns an error if both objects certainly publish the
+// same series. Objects that only might do so, because it depends on the
+// instances that Windows reports, are accepted.
+func (o *Object) checkDuplicateSeries(other *Object) error {
+	if !o.sharesInstances(other) {
+		return nil
+	}
+
+	for _, counter := range o.Counters {
+		for _, otherCounter := range other.Counters {
+			if counter.Metric == otherCounter.Metric && maps.Equal(counter.Labels, otherCounter.Labels) {
+				return fmt.Errorf("object %s: counter %s produces the same series %s as counter %s of object %s, set a different metric name or labels",
+					o.Name, counter.Name, counter.Metric, otherCounter.Name, other.Name,
+				)
+			}
+		}
+	}
+
+	return nil
+}
+
+// sharesInstances reports whether both objects publish the same instance.
+func (o *Object) sharesInstances(other *Object) bool {
+	if len(o.Instances) == 0 || len(other.Instances) == 0 {
+		return len(o.Instances) == len(other.Instances)
+	}
+
+	if o.InstanceLabel != other.InstanceLabel || !strings.EqualFold(o.Object, other.Object) {
+		return false
+	}
+
+	// Broader than [pdh.IsTotalInstance], which depends on the letter case that
+	// Windows reports, to not reject an overlap that is not certain.
+	isTotal := func(instance string) bool {
+		return strings.HasSuffix(strings.ToLower(instance), "_total")
+	}
+
+	return slices.ContainsFunc(o.Instances, func(instance string) bool {
+		return slices.ContainsFunc(other.Instances, func(otherInstance string) bool {
+			switch {
+			case strings.EqualFold(instance, otherInstance):
+				return true
+			// The wildcard leaves out the aggregate instances.
+			case instance == "*":
+				return !isTotal(otherInstance)
+			case otherInstance == "*":
+				return !isTotal(instance)
+			default:
+				return false
+			}
+		})
+	})
 }
 
 // validLabelName reports whether prometheus accepts name as label name.

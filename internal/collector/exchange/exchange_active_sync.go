@@ -45,7 +45,7 @@ func (c *Collector) buildActiveSync() error {
 	)
 	c.syncCommandsPerSec = prometheus.NewDesc(
 		prometheus.BuildFQName(types.Namespace, Name, "activesync_sync_cmds_total"),
-		"Number of sync commands processed per second. Clients use this command to synchronize items within a folder",
+		"Number of sync commands processed. Clients use this command to synchronize items within a folder",
 		nil,
 		nil,
 	)

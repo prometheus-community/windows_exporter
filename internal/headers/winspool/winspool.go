@@ -58,15 +58,11 @@ func EnumPrinters(flags uint32) ([]Printer, error) {
 		return nil, fmt.Errorf("EnumPrintersW: %w", err)
 	}
 
-	if count == 0 {
-		return []Printer{}, nil
-	}
-
-	if err := win32.CheckBuffer(len(buf), 0, unsafe.Sizeof(printerInfo2{}), count); err != nil {
+	infos, err := win32.SliceBuffer[printerInfo2](buf, count)
+	if err != nil {
 		return nil, fmt.Errorf("EnumPrintersW: %w", err)
 	}
 
-	infos := unsafe.Slice((*printerInfo2)(unsafe.Pointer(&buf[0])), count)
 	printers := make([]Printer, 0, count)
 
 	for _, info := range infos {
@@ -133,23 +129,19 @@ func EnumJobs(handle windows.Handle) ([]Job, error) {
 		return nil, fmt.Errorf("EnumJobsW: %w", err)
 	}
 
-	if count == 0 {
-		return []Job{}, nil
-	}
-
-	if err := win32.CheckBuffer(len(buf), 0, unsafe.Sizeof(jobInfo1{}), count); err != nil {
+	infos, err := win32.SliceBuffer[jobInfo1](buf, count)
+	if err != nil {
 		return nil, fmt.Errorf("EnumJobsW: %w", err)
 	}
 
-	infos := unsafe.Slice((*jobInfo1)(unsafe.Pointer(&buf[0])), count)
 	jobs := make([]Job, 0, count)
 
 	for _, info := range infos {
 		jobs = append(jobs, Job{
 			ID:          info.JobId,
-			PrinterName: windows.UTF16PtrToString(info.pPrinterName),
+			PrinterName: win32.UTF16PtrToString(info.pPrinterName),
 			Status:      info.Status,
-			StatusText:  windows.UTF16PtrToString(info.pStatus),
+			StatusText:  win32.UTF16PtrToString(info.pStatus),
 		})
 	}
 

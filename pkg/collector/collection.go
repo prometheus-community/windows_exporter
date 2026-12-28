@@ -130,6 +130,10 @@ func (c *Collection) Build(ctx context.Context, logger *slog.Logger) error {
 		return fmt.Errorf("collector initialization aborted: %w", context.Cause(ctx))
 	}
 
+	if c.state.isClosed() {
+		return errCollectionClosed
+	}
+
 	miSession, err := c.initMI()
 	if err != nil {
 		return fmt.Errorf("error from initialize MI: %w", err)
@@ -203,7 +207,8 @@ func (c *Collection) Build(ctx context.Context, logger *slog.Logger) error {
 // Collection owns the shared collectors and MI resources and must be closed.
 //
 // Close is safe to call after a failed or partial Build and more than once.
-// Collectors that were never built are not closed. A closed collector is never built or collected again.
+// Collectors that were never built are not closed. A closed collector is never built or collected again,
+// and Build returns an error after Close.
 func (c *Collection) Close() error {
 	if c.isView {
 		return nil
@@ -211,6 +216,8 @@ func (c *Collection) Close() error {
 
 	c.state.closeMu.Lock()
 	defer c.state.closeMu.Unlock()
+
+	c.state.markClosed()
 
 	ctx, cancel := context.WithTimeout(context.Background(), closeTimeout)
 	defer cancel()
@@ -262,7 +269,12 @@ func (c *Collection) initMI() (*mi.Session, error) {
 		return nil, err
 	}
 
-	c.state.setMI(app, session)
+	if !c.state.setMI(app, session) {
+		_ = session.Close()
+		_ = app.Close()
+
+		return nil, errCollectionClosed
+	}
 
 	return session, nil
 }

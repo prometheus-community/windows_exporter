@@ -278,6 +278,11 @@ func (c *Collector) Build(logger *slog.Logger, _ *mi.Session) error {
 				nil,
 				value.Labels,
 			)
+			if err := value.desc.Err(); err != nil {
+				errs = append(errs, fmt.Errorf("value %q of key %s: %w", value.Name, label, err))
+
+				continue
+			}
 
 			values = append(values, value)
 		}
@@ -377,13 +382,19 @@ func (c *Collector) collectKey(ch chan<- prometheus.Metric, key Key) error {
 
 // parseKeyPath splits a full registry key path into its hive and sub path,
 // accepting short (HKLM) and long (HKEY_LOCAL_MACHINE) hive names as well as
-// forward slashes as separators. The returned label is the normalized path
+// forward slashes as separators if the path has no backslash. The returned label is the normalized path
 // with the short hive name and backslashes, lowercased so that the same key
 // produces an identical label regardless of how it is cased in the registry or
 // the configuration. The registry matches keys case-insensitively, so
 // lowercasing the label can never collide with a distinct key.
 func parseKeyPath(path string) (winregistry.Key, string, string, error) {
-	normalized := strings.Trim(strings.ReplaceAll(path, "/", `\`), `\`)
+	// A key name can contain a forward slash, such as RC4 128/128, so it is a
+	// separator only in a path without any backslash.
+	if !strings.Contains(path, `\`) {
+		path = strings.ReplaceAll(path, "/", `\`)
+	}
+
+	normalized := strings.Trim(path, `\`)
 
 	hiveName, subPath, _ := strings.Cut(normalized, `\`)
 

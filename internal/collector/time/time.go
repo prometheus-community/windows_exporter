@@ -17,13 +17,13 @@ import (
 	"github.com/alecthomas/kingpin/v2"
 	"github.com/prometheus-community/windows_exporter/internal/headers/kernel32"
 	"github.com/prometheus-community/windows_exporter/internal/headers/w32time"
+	"github.com/prometheus-community/windows_exporter/internal/headers/win32"
 	"github.com/prometheus-community/windows_exporter/internal/mi"
 	"github.com/prometheus-community/windows_exporter/internal/osversion"
 	"github.com/prometheus-community/windows_exporter/internal/pdh"
 	"github.com/prometheus-community/windows_exporter/internal/types"
 	"github.com/prometheus-community/windows_exporter/internal/utils"
 	"github.com/prometheus/client_golang/prometheus"
-	"golang.org/x/sys/windows"
 	"golang.org/x/sys/windows/registry"
 )
 
@@ -36,6 +36,13 @@ const (
 	collectorSyncStatus  = "sync_status"
 	collectorNTPPeers    = "ntp_peers"
 	collectorConfig      = "config"
+)
+
+const (
+	// policyParametersKey holds the values of the "Configure Windows NTP Client"
+	// policy. The Windows Time service prefers them to the local ones.
+	policyParametersKey  = `SOFTWARE\Policies\Microsoft\W32Time\Parameters`
+	serviceParametersKey = `SYSTEM\CurrentControlSet\Services\W32Time\Parameters`
 )
 
 type Config struct {
@@ -430,7 +437,7 @@ func (c *Collector) collectTime(ch chan<- prometheus.Metric) error {
 	}
 
 	// timeZoneKeyName contains the english name of the timezone.
-	timezoneName := windows.UTF16ToString(timeZoneInfo.TimeZoneKeyName[:])
+	timezoneName := win32.UTF16ToString(timeZoneInfo.TimeZoneKeyName[:])
 
 	ch <- prometheus.MustNewConstMetric(
 		c.timezone,
@@ -443,18 +450,9 @@ func (c *Collector) collectTime(ch chan<- prometheus.Metric) error {
 }
 
 func (c *Collector) collectClockSource(ch chan<- prometheus.Metric) error {
-	keyPath := `SYSTEM\CurrentControlSet\Services\W32Time\Parameters`
-
-	key, err := registry.OpenKey(registry.LOCAL_MACHINE, keyPath, registry.READ)
+	val, err := readClockSourceType(registry.LOCAL_MACHINE, policyParametersKey, serviceParametersKey)
 	if err != nil {
-		return fmt.Errorf("failed to open registry key: %w", err)
-	}
-
-	defer key.Close()
-
-	val, _, err := key.GetStringValue("Type")
-	if err != nil {
-		return fmt.Errorf("failed to read 'Type' value: %w", err)
+		return err
 	}
 
 	for _, validType := range []string{"NTP", "NT5DS", "AllSync", "NoSync", "Local CMOS Clock"} {
@@ -472,6 +470,41 @@ func (c *Collector) collectClockSource(ch chan<- prometheus.Metric) error {
 	}
 
 	return nil
+}
+
+// readClockSourceType returns the Type value of the first key below root that has one.
+func readClockSourceType(root registry.Key, paths ...string) (string, error) {
+	var err error
+
+	for _, path := range paths {
+		var val string
+
+		if val, err = readStringValue(root, path, "Type"); err == nil {
+			return val, nil
+		}
+
+		if !errors.Is(err, registry.ErrNotExist) {
+			break
+		}
+	}
+
+	return "", err
+}
+
+func readStringValue(root registry.Key, path, name string) (string, error) {
+	key, err := registry.OpenKey(root, path, registry.QUERY_VALUE)
+	if err != nil {
+		return "", fmt.Errorf("failed to open registry key %s: %w", path, err)
+	}
+
+	defer key.Close()
+
+	val, _, err := key.GetStringValue(name)
+	if err != nil {
+		return "", fmt.Errorf("failed to read '%s' value of registry key %s: %w", name, path, err)
+	}
+
+	return val, nil
 }
 
 func (c *Collector) collectNTP(ch chan<- prometheus.Metric) error {

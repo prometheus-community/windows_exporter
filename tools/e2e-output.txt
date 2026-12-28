@@ -189,7 +189,7 @@ windows_exporter_collector_timeout{collector="udp"} 0
 # TYPE windows_memory_free_and_zero_page_list_bytes gauge
 # HELP windows_memory_modified_page_list_bytes The amount of physical memory, in bytes, that is assigned to the modified page list. This memory contains cached data and code that is not actively in use by processes, the system and the system cache (ModifiedPageListBytes)
 # TYPE windows_memory_modified_page_list_bytes gauge
-# HELP windows_memory_page_faults_total Overall rate at which faulted pages are handled by the processor (Page Faults/sec)
+# HELP windows_memory_page_faults_total Number of faulted pages handled by the processor (Page Faults/sec)
 # TYPE windows_memory_page_faults_total counter
 # HELP windows_memory_physical_free_bytes The amount of physical memory currently available, in bytes. This is the amount of physical memory that can be immediately reused without having to write its contents to disk first. It is the sum of the size of the standby, free, and zero lists.
 # TYPE windows_memory_physical_free_bytes gauge
@@ -235,9 +235,9 @@ windows_exporter_collector_timeout{collector="udp"} 0
 # TYPE windows_memory_system_driver_resident_bytes gauge
 # HELP windows_memory_system_driver_total_bytes The size, in bytes, of the pageable virtual memory currently being used by device drivers. Pageable memory can be written to disk when it is not being used (SystemDriverTotalBytes)
 # TYPE windows_memory_system_driver_total_bytes gauge
-# HELP windows_memory_transition_faults_total Number of faults rate at which page faults are resolved by recovering pages that were being used by another process sharing the page, or were on the modified page list or the standby list, or were being written to disk at the time of the page fault (TransitionFaultsPerSec)
+# HELP windows_memory_transition_faults_total Number of page faults resolved by recovering pages that were being used by another process sharing the page, or were on the modified page list or the standby list, or were being written to disk at the time of the page fault (TransitionFaultsPerSec)
 # TYPE windows_memory_transition_faults_total counter
-# HELP windows_memory_transition_pages_repurposed_total Transition Pages RePurposed is the rate at which the number of transition cache pages were reused for a different purpose (TransitionPagesRePurposedPerSec)
+# HELP windows_memory_transition_pages_repurposed_total Number of transition cache pages reused for a different purpose (TransitionPagesRePurposedPerSec)
 # TYPE windows_memory_transition_pages_repurposed_total counter
 # HELP windows_memory_write_copies_total The number of page faults caused by attempting to write that were satisfied by copying the page from elsewhere in physical memory (WriteCopiesPerSec)
 # TYPE windows_memory_write_copies_total counter
@@ -275,7 +275,7 @@ windows_exporter_collector_timeout{collector="udp"} 0
 # TYPE windows_net_packets_total counter
 # HELP windows_os_hostname Labelled system hostname information as provided by ComputerSystem.DNSHostName and ComputerSystem.Domain
 # TYPE windows_os_hostname gauge
-# HELP windows_os_info Contains full product name & version in labels. Note that the "major_version" for Windows 11 is \\"10\\"; a build number greater than 22000 represents Windows 11.
+# HELP windows_os_info Contains full product name & version in labels. Note that the "major_version" for Windows 11 is "10"; a build number greater than 22000 represents Windows 11.
 # TYPE windows_os_info gauge
 # HELP windows_os_install_time_timestamp_seconds Unix timestamp of OS installation time
 # TYPE windows_os_install_time_timestamp_seconds gauge
