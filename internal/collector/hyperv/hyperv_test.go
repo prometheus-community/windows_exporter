@@ -8,6 +8,7 @@ package hyperv_test
 
 import (
 	"log/slog"
+	"maps"
 	"regexp"
 	"slices"
 	"strings"
@@ -88,6 +89,13 @@ func TestCollectorFixture(t *testing.T) {
 		require.WithinDuration(t, time.Now(), time.Unix(int64(families[lastRefresh].GetMetric()[0].GetGauge().GetValue()), 0), time.Minute)
 		delete(families, lastRefresh)
 
+		// The processors come from HCS and the pages from the performance counters.
+		vms := slices.Collect(maps.Keys(testutils.MetricValuesByLabel(families, "windows_hyperv_vm_processors", "vm")))
+		pages := testutils.MetricValuesByLabel(families, "windows_hyperv_vid_physical_pages_allocated", "vm")
+
+		require.NotEmpty(t, vms)
+		require.ElementsMatch(t, vms, slices.Collect(maps.Keys(pages)), "the counters and HCS list other virtual machines")
+
 		testutils.RequireGolden(t, families)
 	}, options...)
 }
@@ -96,29 +104,81 @@ func TestCollectorFixture(t *testing.T) {
 func labOnly(t *testing.T) []testfixture.Option {
 	t.Helper()
 
-	isLab := func(vm hcs.Properties) bool { return strings.HasPrefix(vm.Name, "lab-") }
-
 	vms, err := hcs.GetVirtualMachines()
 	require.NoError(t, err)
 	require.True(t, slices.ContainsFunc(vms, isLab), "no running virtual machine whose name starts with lab-")
 
-	// Instance names contain the name or the ID of the virtual machine.
-	var skip []string
+	return []testfixture.Option{
+		testfixture.PDH(pdhtest.KeepInstancesFunc(labInstances(vms))),
+		testfixture.API(apitest.KeepElements("hcs.GetVirtualMachines", isLab)),
+	}
+}
+
+// isLab reports whether a recording keeps the counters of a virtual machine.
+func isLab(vm hcs.Properties) bool { return strings.HasPrefix(vm.Name, "lab-") }
+
+// labInstances returns a filter that keeps the counter instances of the lab
+// virtual machines and of the host. The instance names contain the name or the
+// ID of the virtual machine. An instance that names a lab virtual machine is
+// always kept, e.g. if another one is called "vm1".
+func labInstances(vms []hcs.Properties) func(instance string) bool {
+	// Counter sets replace the characters that a counter path reserves.
+	replacer := strings.NewReplacer(`\`, "-", "(", "[", ")", "]")
+	lab := make([]*regexp.Regexp, 0)
+	other := make([]*regexp.Regexp, 0)
 
 	for _, vm := range vms {
-		if !isLab(vm) {
-			skip = append(skip, strings.ToLower(vm.Name), strings.ToLower(vm.ID))
+		for _, name := range []string{vm.Name, replacer.Replace(vm.Name), vm.ID} {
+			if name == "" {
+				continue
+			}
+
+			word := regexp.MustCompile(`(?i)(^|[^\pL\pN])` + regexp.QuoteMeta(name) + `($|[^\pL\pN])`)
+
+			if isLab(vm) {
+				lab = append(lab, word)
+			} else {
+				other = append(other, word)
+			}
 		}
 	}
 
 	otherProcessor := regexp.MustCompile(`(LP|VP) ([2-9]|\d{2,})$`)
 
-	return []testfixture.Option{
-		testfixture.PDH(pdhtest.KeepInstancesFunc(func(instance string) bool {
-			return !otherProcessor.MatchString(instance) &&
-				!slices.ContainsFunc(skip, func(s string) bool { return strings.Contains(strings.ToLower(instance), s) })
-		})),
-		testfixture.API(apitest.KeepElements("hcs.GetVirtualMachines", isLab)),
+	return func(instance string) bool {
+		matches := func(word *regexp.Regexp) bool { return word.MatchString(instance) }
+
+		return !otherProcessor.MatchString(instance) &&
+			(slices.ContainsFunc(lab, matches) || !slices.ContainsFunc(other, matches))
+	}
+}
+
+func TestLabInstances(t *testing.T) {
+	t.Parallel()
+
+	keep := labInstances([]hcs.Properties{
+		{ID: "09FF2E03-A2FC-4B82-A4BE-97C2B1FB4D3C", Name: "lab-vm1"},
+		{ID: "2F713ADB-4A60-4959-8986-949D88D9D6AC", Name: "vm1"},
+		{ID: "D50F6E7B-ED05-4C19-9A0C-7A610959F307", Name: "web (old)"},
+		{ID: "C2ED1692-8080-45F6-BC62-387FC29E8A28"},
+	})
+
+	for instance, want := range map[string]bool{
+		"lab-vm1":                                true,
+		"lab-vm1:Hv VP 0":                        true,
+		"lab-vm1:Hv VP 2":                        false,
+		"C:-LabVM-lab-vm1.vhdx":                  true,
+		"_Total":                                 true,
+		"Hv LP 1":                                true,
+		"Hv LP 10":                               false,
+		"vm1":                                    false,
+		"VM1:Hv VP 0":                            false,
+		"vm10 switch":                            true,
+		"web [old]_Network Adapter":              false,
+		"web (old)":                              false,
+		"x_c2ed1692-8080-45f6-bc62-387fc29e8a28": false,
+	} {
+		require.Equal(t, want, keep(instance), instance)
 	}
 }
 

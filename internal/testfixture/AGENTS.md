@@ -36,8 +36,8 @@
   passed to `WriteWithFixture` are written with the fixture, after the record
   subtest passed, so a failed recording changes no file.
 - If two queries of a collector read the same counter, a recording keeps only
-  one of the two samples, and the replay that follows the recording fails on that
-  metric. Check that nothing else differs, then run the test once with
+  one of the two samples, and the replay that follows the recording can fail on
+  that metric. Check that nothing else differs, then run the test once with
   `WINDOWS_EXPORTER_UPDATE_FIXTURES=metrics`.
 - A recording has the build of its host as `osBuild`, and a replay reports it
   through `osversion.Build()`, so version-dependent metrics match. Older

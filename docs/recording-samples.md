@@ -27,7 +27,12 @@ collector you run has no such test, open an issue that names the collector and t
 maintainer adds the test, and you run it as shown below.
 
 Read the comment of the test before you record: some collectors need a certain
-setup or traffic during the recording, e.g. `dhcp`, `smb` and `smbclient`.
+setup or traffic during the recording, e.g. `dhcp`, `hyperv`, `smb` and
+`smbclient`. `hyperv` needs a running virtual machine whose name starts with
+`lab-`, and also records the names and disk paths of all other ones. If its test
+fails on `windows_hyperv_hypervisor_logical_processor_total_run_time_seconds_total`
+right after the recording, run it once more with
+`WINDOWS_EXPORTER_UPDATE_FIXTURES=metrics`.
 
 ## Requirements
 
