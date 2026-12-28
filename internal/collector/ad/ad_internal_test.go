@@ -160,3 +160,14 @@ func (c metricCollector) Describe(ch chan<- *prometheus.Desc) {
 func (c metricCollector) Collect(ch chan<- prometheus.Metric) {
 	c.collector.collectMetrics(ch, c.data)
 }
+
+func TestDomainServiceSample(t *testing.T) {
+	t.Parallel()
+
+	lds := perfDataCounterValues{Name: "ADAM_test"}
+	domain := perfDataCounterValues{Name: "NTDS"}
+
+	require.Equal(t, domain, domainServiceSample([]perfDataCounterValues{lds, domain}))
+	require.Equal(t, domain, domainServiceSample([]perfDataCounterValues{domain, lds}))
+	require.Equal(t, lds, domainServiceSample([]perfDataCounterValues{lds}))
+}

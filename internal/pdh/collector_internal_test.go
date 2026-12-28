@@ -687,3 +687,23 @@ func setPanicOnSetValue[T any](c *Collector[T]) func(row *T, field int, value fl
 
 	return setValue
 }
+
+// TestMetricTypeOfRawValues checks counter types whose raw value accumulates
+// although their formatted value is a rate, an average or a percentage.
+func TestMetricTypeOfRawValues(t *testing.T) {
+	t.Parallel()
+
+	for _, counterType := range []uint32{
+		PERF_AVERAGE_BULK,
+		PERF_COUNTER_LARGE_QUEUELEN_TYPE,
+		PERF_COUNTER_TIMER,
+		PERF_PRECISION_SYSTEM_TIMER,
+		PERF_SAMPLE_COUNTER,
+		PERF_SAMPLE_FRACTION,
+	} {
+		require.Equal(t, prometheus.CounterValue, metricType(CounterTypeRaw, counterType), "0x%08x", counterType)
+		require.Equal(t, prometheus.GaugeValue, metricType(CounterTypeFormatted, counterType), "0x%08x", counterType)
+	}
+
+	require.Equal(t, prometheus.GaugeValue, metricType(CounterTypeRaw, PERF_COUNTER_LARGE_RAWCOUNT))
+}

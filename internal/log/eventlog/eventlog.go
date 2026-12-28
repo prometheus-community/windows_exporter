@@ -13,14 +13,30 @@ import (
 	"regexp"
 	"strings"
 	"sync"
+	"unicode/utf16"
 
 	"golang.org/x/sys/windows/svc/eventlog"
+)
+
+const (
+	// maxMessageLength is the longest message in UTF-16 code units. Microsoft
+	// documents a limit of 31,839 for one string of ReportEventW, but the names
+	// of the log and of the source can count too, and Windows may drop a longer
+	// event without an error. The margin keeps clear of that.
+	maxMessageLength = 30000
+
+	truncatedSuffix = "... (truncated)"
 )
 
 // Interface guard.
 var _ io.WriteCloser = (*Writer)(nil)
 
-var reStripTimeAndLevel = regexp.MustCompile(`^time=\S+ level=\S+ `)
+var (
+	reStripTimeAndLevel = regexp.MustCompile(`^time=\S+ level=\S+ `)
+	// reLevel matches the level at the start of a logfmt or JSON line, so that
+	// a level inside the message is ignored.
+	reLevel = regexp.MustCompile(`^(?:time=\S+ level=|\{"time":"[^"]*","level":")([A-Z]+)`)
+)
 
 // Writer writes log lines to the Windows event log. It is safe for concurrent
 // use. After Close, Write returns os.ErrClosed.
@@ -57,18 +73,47 @@ func (w *Writer) Write(p []byte) (int, error) {
 	var err error
 
 	msg := strings.TrimSpace(string(p))
-	eventLogMsg := reStripTimeAndLevel.ReplaceAllString(msg, "")
+	eventLogMsg := truncate(reStripTimeAndLevel.ReplaceAllString(msg, ""))
 
-	switch {
-	case strings.Contains(msg, " level=ERROR") || strings.Contains(msg, `"level":"error"`):
+	var level string
+	if match := reLevel.FindStringSubmatch(msg); match != nil {
+		level = match[1]
+	}
+
+	switch level {
+	case "ERROR":
 		err = w.handle.Error(102, eventLogMsg)
-	case strings.Contains(msg, " level=WARN") || strings.Contains(msg, `"level":"warn"`):
+	case "WARN":
 		err = w.handle.Warning(101, eventLogMsg)
 	default:
 		err = w.handle.Info(100, eventLogMsg)
 	}
 
 	return len(p), err
+}
+
+// truncate shortens msg to maxMessageLength and marks it as shortened. It never
+// splits a character.
+func truncate(msg string) string {
+	// A string has at least as many bytes as UTF-16 code units.
+	if len(msg) <= maxMessageLength {
+		return msg
+	}
+
+	var length, end int
+
+	for i, r := range msg {
+		if length <= maxMessageLength-len(truncatedSuffix) {
+			end = i
+		}
+
+		length += utf16.RuneLen(r)
+		if length > maxMessageLength {
+			return msg[:end] + truncatedSuffix
+		}
+	}
+
+	return msg
 }
 
 // Close releases the event log handle. Later calls do nothing.

@@ -9,8 +9,10 @@ package kernel32_test
 import (
 	"os/exec"
 	"testing"
+	"unsafe"
 
 	"github.com/prometheus-community/windows_exporter/internal/headers/kernel32"
+	"github.com/prometheus-community/windows_exporter/internal/headers/win32"
 	"github.com/stretchr/testify/require"
 	"golang.org/x/sys/windows"
 )
@@ -66,6 +68,29 @@ func TestQueryJobObjectProcessIDs(t *testing.T) {
 	got, err := kernel32.QueryJobObjectProcessIDs(job)
 	require.NoError(t, err)
 	require.ElementsMatch(t, pids, got)
+}
+
+func TestJobObjectBasicProcessIDList(t *testing.T) {
+	t.Parallel()
+
+	// A buffer with room for the 8-byte header and two process IDs.
+	headerEntries := 8 / int(unsafe.Sizeof(uintptr(0)))
+	buf := make([]uintptr, headerEntries+2)
+	buf[headerEntries], buf[headerEntries+1] = 10, 20
+
+	list := (*kernel32.JobObjectBasicProcessIDList)(unsafe.Pointer(&buf[0]))
+	bufferSize := len(buf) * int(unsafe.Sizeof(buf[0]))
+
+	list.NumberOfProcessIdsInList = 2
+
+	ids, err := list.ProcessIDs(bufferSize)
+	require.NoError(t, err)
+	require.Equal(t, []uintptr{10, 20}, ids)
+
+	list.NumberOfProcessIdsInList = 3
+
+	_, err = list.ProcessIDs(bufferSize)
+	require.ErrorIs(t, err, win32.ErrBufferTooSmall)
 }
 
 // IsProcessInJob wrote the BOOL into the pointer variable instead of the result,

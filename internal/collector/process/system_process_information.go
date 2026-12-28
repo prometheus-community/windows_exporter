@@ -12,6 +12,7 @@ import (
 	"strings"
 	"unsafe"
 
+	"github.com/prometheus-community/windows_exporter/internal/headers/win32"
 	"golang.org/x/sys/windows"
 )
 
@@ -114,7 +115,7 @@ func parseSystemProcessInformation(dst []processSnapshot, buf []byte, length uin
 				return dst, fmt.Errorf("SystemProcessInformation image name at offset %d exceeds the buffer length %d", nameOffset, end)
 			}
 
-			imageName = entry.ImageName.String()
+			imageName = win32.ValidString(entry.ImageName.String())
 		}
 
 		dst = append(dst, processSnapshot{

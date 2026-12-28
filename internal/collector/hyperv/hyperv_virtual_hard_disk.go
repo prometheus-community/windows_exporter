@@ -90,7 +90,7 @@ func (c *Collector) buildVirtualHardDisk() error {
 	}
 
 	if err := virtdisk.Available(); err != nil {
-		return fmt.Errorf("%w: virtdisk.dll: %w", errors.ErrUnsupported, err)
+		return fmt.Errorf("virtual disk API not available: %w", err)
 	}
 
 	var err error

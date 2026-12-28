@@ -18,6 +18,11 @@ See https://github.com/bmatcuk/doublestar#patterns for an extended description o
 A pattern that matches nothing, including one whose directory does not exist, is not an error. If a directory
 cannot be read, for example because access is denied, the walk of that pattern stops and the collector is reported
 as failed (`windows_exporter_collector_success{collector="file"} 0`). Metrics of the other patterns are still exported.
+Symbolic links, junctions and mounted folders that match a wildcard are skipped if access to them is denied. Windows
+has such links itself, for example `C:\Users\Default User`.
+
+A pattern that contains `**` does not follow symbolic links, junctions and mounted folders to directories after its
+first wildcard, because they can form a loop. To read the files behind such a link, add a pattern that starts with its path.
 
 ## Metrics
 

@@ -24,7 +24,7 @@ Supported values are `ADAccessProcesses`, `TransportQueues`, `HttpProxy`, `Activ
 | `windows_exchange_rpc_requests`                                             | Number of client requests currently being processed by  the RPC Client Access service                       | gauge   | None   |
 | `windows_exchange_rpc_active_users`                                    | Number of unique users that have shown some kind of activity in the last 2 minutes                          | gauge   | None   |
 | `windows_exchange_rpc_connections`                                     | Total number of client connections maintained                                                               | gauge   | None   |
-| `windows_exchange_rpc_operations_total`                                     | The rate at which RPC operations occur                                                                      | counter | None   |
+| `windows_exchange_rpc_operations_total`                                     | Number of RPC operations                                                                                    | counter | None   |
 | `windows_exchange_rpc_users`                                           | Number of users                                                                                             | gauge   | None   |
 | `windows_exchange_ldap_read_time_seconds_total`                                       | Total time in seconds to send an LDAP read request and receive a response                                              | counter | `process` |
 | `windows_exchange_ldap_read_operations_total`                               | Total number of LDAP read operations                                                                        | counter | `process` |
@@ -56,11 +56,11 @@ Supported values are `ADAccessProcesses`, `TransportQueues`, `HttpProxy`, `Activ
 | `windows_exchange_http_proxy_mailbox_server_locator_avg_latency_seconds`        | Average latency in seconds of MailboxServerLocator web service calls                                             | gauge   | `protocol` |
 | `windows_exchange_http_proxy_avg_auth_latency_seconds`                              | Average time in seconds spent authenticating CAS requests over the last 200 samples                                    | gauge   | `protocol` |
 | `windows_exchange_http_proxy_outstanding_proxy_requests`                    | Number of concurrent outstanding proxy requests                                                             | gauge   | `protocol` |
-| `windows_exchange_http_proxy_requests_total`                                | Number of proxy requests processed each second                                                              | counter | `protocol` |
+| `windows_exchange_http_proxy_requests_total`                                | Number of proxy requests processed                                                                          | counter | `protocol` |
 | `windows_exchange_availability_service_requests_total`                    | Total number of requests serviced                                                                           | counter | None   |
 | `windows_exchange_owa_current_unique_users`                                 | Number of unique users currently logged on to Outlook Web App                                               | gauge   | None   |
-| `windows_exchange_owa_requests_total`                                       | Number of requests handled by Outlook Web App per second                                                    | counter | None   |
-| `windows_exchange_autodiscover_requests_total`                              | Number of autodiscover service requests processed each second                                               | counter | None   |
+| `windows_exchange_owa_requests_total`                                       | Number of requests handled by Outlook Web App                                                               | counter | None   |
+| `windows_exchange_autodiscover_requests_total`                              | Number of autodiscover service requests processed                                                           | counter | None   |
 | `windows_exchange_workload_active_tasks`                                    | Number of active tasks currently running in the background for workload management                          | gauge   | `workload` |
 | `windows_exchange_workload_completed_tasks_total`                                 | Number of workload management tasks that have been completed                                                | counter | `workload` |
 | `windows_exchange_workload_queued_tasks`                                    | Number of workload management tasks that are currently queued up waiting to be processed                    | gauge   | `workload` |
@@ -70,7 +70,7 @@ Supported values are `ADAccessProcesses`, `TransportQueues`, `HttpProxy`, `Activ
 | `windows_exchange_http_proxy_avg_cas_processing_latency_seconds`                | Average latency in seconds of CAS processing time over the last 200 reqs                                         | gauge   | `protocol` |
 | `windows_exchange_http_proxy_mailbox_proxy_failure_ratio`                    | Ratio (0-1) of failures between this CAS and MBX servers over the last 200 sample                                     | gauge   | `protocol` |
 | `windows_exchange_activesync_ping_cmds_pending`                             | Number of ping commands currently pending in the queue                                                      | gauge   | None   |
-| `windows_exchange_activesync_sync_cmds_total`                               | Number of sync commands processed per second. Clients use this command to synchronize items within a folder | counter | None   |
+| `windows_exchange_activesync_sync_cmds_total`                               | Number of sync commands processed. Clients use this command to synchronize items within a folder            | counter | None   |
 | `windows_exchange_mapihttp_emsmdb_active_users`                        | Number of unique outlook users that have shown some kind of activity in the last 2 minutes                  | gauge   | None   |
 
 ### Example metric

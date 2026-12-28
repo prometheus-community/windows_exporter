@@ -15,6 +15,7 @@ import (
 	"unsafe"
 
 	"github.com/prometheus-community/windows_exporter/internal/headers/apihook"
+	"github.com/prometheus-community/windows_exporter/internal/headers/lazyproc"
 	"golang.org/x/sys/windows"
 )
 
@@ -78,17 +79,14 @@ type Info struct {
 }
 
 // Available reports whether virtdisk.dll and the functions used by GetInfo
-// can be loaded. LazyProc.Call panics if they can't, so check this first.
+// can be loaded, with an error that matches errors.ErrUnsupported if they can't.
+// LazyProc.Call panics in this case, so check this first.
 func Available() error {
 	return apihook.Do("virtdisk.Available", available)
 }
 
 func available() error {
-	if err := procOpenVirtualDisk.Find(); err != nil {
-		return err
-	}
-
-	return procGetVirtualDiskInformation.Find()
+	return lazyproc.Find(modVirtdisk, procOpenVirtualDisk, procGetVirtualDiskInformation)
 }
 
 // GetInfo opens the virtual hard disk at path read-only, without its parents,

@@ -14,6 +14,7 @@ import (
 	"unsafe"
 
 	"github.com/prometheus-community/windows_exporter/internal/headers/apihook"
+	"github.com/prometheus-community/windows_exporter/internal/headers/lazyproc"
 	"golang.org/x/sys/windows"
 )
 
@@ -42,10 +43,8 @@ func (c *Cluster) Properties(deadline time.Time) (Object, error) {
 }
 
 func (c *Cluster) readProperties(deadline time.Time) (_ Object, resultErr error) {
-	for _, proc := range []*windows.LazyProc{openCluster, clusterInformation, clusterControl, quorumResource, openResource, closeResource, resourceControl} {
-		if err := proc.Find(); err != nil {
-			return Object{}, fmt.Errorf("load ClusAPI: %w: %w", errors.ErrUnsupported, err)
-		}
+	if err := lazyproc.Find(dll, openCluster, clusterInformation, clusterControl, quorumResource, openResource, closeResource, resourceControl); err != nil {
+		return Object{}, fmt.Errorf("load ClusAPI: %w", err)
 	}
 
 	if err := c.begin(deadline); err != nil {

@@ -49,37 +49,37 @@ func (c *Collector) buildVirtualNetworkAdapter() error {
 
 	c.virtualNetworkAdapterBytesReceived = prometheus.NewDesc(
 		prometheus.BuildFQName(types.Namespace, Name, "virtual_network_adapter_received_bytes_total"),
-		"Represents the total number of bytes received per second by the network adapter",
+		"Represents the total number of bytes received by the network adapter",
 		[]string{"adapter"},
 		nil,
 	)
 	c.virtualNetworkAdapterBytesSent = prometheus.NewDesc(
 		prometheus.BuildFQName(types.Namespace, Name, "virtual_network_adapter_sent_bytes_total"),
-		"Represents the total number of bytes sent per second by the network adapter",
+		"Represents the total number of bytes sent by the network adapter",
 		[]string{"adapter"},
 		nil,
 	)
 	c.virtualNetworkAdapterDroppedPacketsIncoming = prometheus.NewDesc(
 		prometheus.BuildFQName(types.Namespace, Name, "virtual_network_adapter_incoming_dropped_packets_total"),
-		"Represents the total number of dropped packets per second in the incoming direction of the network adapter",
+		"Represents the total number of dropped packets in the incoming direction of the network adapter",
 		[]string{"adapter"},
 		nil,
 	)
 	c.virtualNetworkAdapterDroppedPacketsOutgoing = prometheus.NewDesc(
 		prometheus.BuildFQName(types.Namespace, Name, "virtual_network_adapter_outgoing_dropped_packets_total"),
-		"Represents the total number of dropped packets per second in the outgoing direction of the network adapter",
+		"Represents the total number of dropped packets in the outgoing direction of the network adapter",
 		[]string{"adapter"},
 		nil,
 	)
 	c.virtualNetworkAdapterPacketsReceived = prometheus.NewDesc(
 		prometheus.BuildFQName(types.Namespace, Name, "virtual_network_adapter_received_packets_total"),
-		"Represents the total number of packets received per second by the network adapter",
+		"Represents the total number of packets received by the network adapter",
 		[]string{"adapter"},
 		nil,
 	)
 	c.virtualNetworkAdapterPacketsSent = prometheus.NewDesc(
 		prometheus.BuildFQName(types.Namespace, Name, "virtual_network_adapter_sent_packets_total"),
-		"Represents the total number of packets sent per second by the network adapter",
+		"Represents the total number of packets sent by the network adapter",
 		[]string{"adapter"},
 		nil,
 	)

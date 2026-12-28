@@ -17,6 +17,7 @@ import (
 	"unsafe"
 
 	"github.com/prometheus-community/windows_exporter/internal/headers/apihook"
+	"github.com/prometheus-community/windows_exporter/internal/headers/lazyproc"
 	"golang.org/x/sys/windows"
 )
 
@@ -240,10 +241,8 @@ func Open() (*Cluster, error) {
 
 // checkNode checks that this node is a configured member of a cluster.
 func checkNode() error {
-	for _, proc := range []*windows.LazyProc{getClusterState, openCluster, closeCluster, openEnum, nextEnum, closeEnum, openResource, closeResource, resourceControl, resourceState} {
-		if err := proc.Find(); err != nil {
-			return fmt.Errorf("load ClusAPI: %w: %w", errors.ErrUnsupported, err)
-		}
+	if err := lazyproc.Find(dll, getClusterState, openCluster, closeCluster, openEnum, nextEnum, closeEnum, openResource, closeResource, resourceControl, resourceState); err != nil {
+		return fmt.Errorf("load ClusAPI: %w", err)
 	}
 
 	var state uint32

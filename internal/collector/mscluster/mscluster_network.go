@@ -87,7 +87,7 @@ func (c *Collector) buildNetworkDescriptors() {
 	)
 	c.networkState = prometheus.NewDesc(
 		prometheus.BuildFQName(types.Namespace, nameNetwork, "state"),
-		"Provides the current state of the network. 1-1: Unknown; 0: Unavailable; 1: Down; 2: Partitioned; 3: Up",
+		"Provides the current state of the network. 4294967295: Unknown; 0: Unavailable; 1: Down; 2: Partitioned; 3: Up",
 		[]string{"network"},
 		nil,
 	)

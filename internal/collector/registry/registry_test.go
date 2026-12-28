@@ -121,6 +121,26 @@ func TestCollectorBuildErrors(t *testing.T) {
 			}},
 		},
 		{
+			name: "reserved label name",
+			config: registry.Config{Keys: []registry.Key{
+				{
+					Name:   "windows_nt",
+					Key:    `HKLM\SOFTWARE\Microsoft\Windows NT\CurrentVersion`,
+					Values: []registry.Value{{Name: "CurrentMajorVersionNumber", Labels: map[string]string{"__team": "x"}}},
+				},
+			}},
+		},
+		{
+			name: "empty label name",
+			config: registry.Config{Keys: []registry.Key{
+				{
+					Name:   "windows_nt",
+					Key:    `HKLM\SOFTWARE\Microsoft\Windows NT\CurrentVersion`,
+					Values: []registry.Value{{Name: "CurrentMajorVersionNumber", Labels: map[string]string{"": "x"}}},
+				},
+			}},
+		},
+		{
 			name: "shared metric name with inconsistent help text",
 			config: registry.Config{Keys: []registry.Key{
 				{
