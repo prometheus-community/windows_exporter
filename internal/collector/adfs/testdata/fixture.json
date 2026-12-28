@@ -40,6 +40,7 @@
                         "name": "Average Artifact Database Query Time",
                         "instance": "------",
                         "type": 805438464,
+                        "timeBase": 10000000,
                         "raw": [
                             [
                                 {"name":"","multiCount":1}
@@ -56,15 +57,16 @@
                         "name": "Average Config Database Query Time",
                         "instance": "------",
                         "type": 805438464,
+                        "timeBase": 10000000,
                         "raw": [
                             [
-                                {"name":"","first":13862495,"second":58,"multiCount":1}
+                                {"name":"","first":16796813,"second":79,"multiCount":1}
                             ],
                             [
-                                {"name":"","first":13862495,"second":58,"multiCount":1}
+                                {"name":"","first":16796813,"second":79,"multiCount":1}
                             ],
                             [
-                                {"name":"","first":13862495,"second":58,"multiCount":1}
+                                {"name":"","first":16796813,"second":79,"multiCount":1}
                             ]
                         ]
                     },

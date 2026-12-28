@@ -18,10 +18,10 @@ windows_adfs_db_artifact_query_time_seconds_total 0
 windows_adfs_db_config_failure_total 0
 # HELP windows_adfs_db_config_queries_total Total number of configuration database queries
 # TYPE windows_adfs_db_config_queries_total counter
-windows_adfs_db_config_queries_total 58
+windows_adfs_db_config_queries_total 79
 # HELP windows_adfs_db_config_query_time_seconds_total Total time spent on configuration database queries, in seconds
 # TYPE windows_adfs_db_config_query_time_seconds_total counter
-windows_adfs_db_config_query_time_seconds_total 1.3862495
+windows_adfs_db_config_query_time_seconds_total 1.6796813
 # HELP windows_adfs_device_authentications_total Total number of Device authentications
 # TYPE windows_adfs_device_authentications_total counter
 windows_adfs_device_authentications_total 0

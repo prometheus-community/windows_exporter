@@ -304,3 +304,52 @@ func TestRecorderRecordsStatus(t *testing.T) {
 	require.NoError(t, err)
 	require.Equal(t, data, got)
 }
+
+// lateTimeBase reports the time base 0 with success until the first
+// collection, as pdh.dll does for some objects, e.g. SMB Client Shares.
+type lateTimeBase struct {
+	pdh.NativeAPI
+
+	collected bool
+}
+
+func (l *lateTimeBase) CollectQueryData(query pdh.QueryHandle) uint32 {
+	l.collected = true
+
+	return l.NativeAPI.CollectQueryData(query)
+}
+
+func (l *lateTimeBase) GetCounterTimeBase(counter pdh.CounterHandle, timeBase *int64) uint32 {
+	if !l.collected {
+		*timeBase = 0
+
+		return pdh.ErrorSuccess
+	}
+
+	return l.NativeAPI.GetCounterTimeBase(counter, timeBase)
+}
+
+func TestRecorderRecordsLateTimeBase(t *testing.T) {
+	type row struct {
+		Name    string
+		Latency float64 `perfdata:"Latency"`
+	}
+
+	data := &pdhtest.Data{Objects: []pdhtest.Object{{
+		Name: "Test VM",
+		Counters: []pdhtest.Counter{{
+			Name: "Latency", Instance: "*", Type: pdh.PERF_AVERAGE_TIMER, TimeBase: 1000,
+			Raw: [][]pdhtest.Item{{{Name: "vm", First: 5}}},
+		}},
+	}}}
+
+	recorder := pdhtest.NewRecorder(&lateTimeBase{NativeAPI: pdhtest.NewFake(data)})
+	t.Cleanup(pdh.SetNativeAPI(recorder))
+
+	c, err := pdh.NewCollector[row](slog.New(slog.DiscardHandler), pdh.CounterTypeRaw, "Test VM", pdh.InstancesAll)
+	require.NoError(t, err)
+
+	t.Cleanup(c.Close)
+
+	require.Equal(t, data, recorder.Data())
+}
