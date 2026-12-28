@@ -204,7 +204,7 @@ This key is optional.
 
 ##### type
 
-It indicates the type of the counter. The value can be `counter` or `gauge`.
+It indicates the type of the counter. The value can be `counter` or `gauge`, any other value is rejected.
 If not specified, the windows_exporter will try to determine the type based on the counter type.
 
 This key is optional.
