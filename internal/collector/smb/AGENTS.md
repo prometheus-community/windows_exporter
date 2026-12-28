@@ -20,6 +20,11 @@ guest.
   `\\*\SYSVOL` while its open file count was 0.
 - `Received Bytes/sec` and `Sent Bytes/sec` are bytes and include SMB
   protocol data such as packet headers, per the help text.
+- Windows counts bytes and metadata requests only while a PDH query that
+  includes the object is open; `Files Opened/sec` also counts earlier opens. A
+  share had 26 opened files but 0 bytes and 0 metadata requests until files
+  were used during the test. The bytes in `testdata/fixture.json` don't
+  include the file contents, because the client was the server itself.
 - The sample instance `\\*\ADMIN$` had no traffic, so all its values are 0.
 
 ## Counter reference

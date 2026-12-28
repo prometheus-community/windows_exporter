@@ -26,7 +26,7 @@ host has connected to. These notes were recorded on a Windows Server 2025
 - `Data Bytes/sec`, `Read Bytes/sec` and `Write Bytes/sec` are bytes
   (`PERF_COUNTER_BULK_COUNT`).
 - Windows counts a share's I/O only while a PDH query that includes the
-  object is open: of 123 write and read loops within 15 s, only the 8 that ran
+  object is open: of 196 write and read loops within 25 s, only the 8 that ran
   while the test had its query open were counted. Traffic from before the
   exporter starts is missing, and a recording needs traffic while it runs.
   `testdata/fixture.json` was recorded that way against a share of a second

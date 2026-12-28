@@ -3,7 +3,7 @@
 windows_smbclient_data_bytes_total{server="SERVER2",share="Fixture"} 4.194304e+06
 # HELP windows_smbclient_data_queue_seconds_total Seconds requests waited on queue on this share
 # TYPE windows_smbclient_data_queue_seconds_total counter
-windows_smbclient_data_queue_seconds_total{server="SERVER2",share="Fixture"} 0.0327169
+windows_smbclient_data_queue_seconds_total{server="SERVER2",share="Fixture"} 0.0298279
 # HELP windows_smbclient_metadata_requests_total The metadata requests on this share
 # TYPE windows_smbclient_metadata_requests_total counter
 windows_smbclient_metadata_requests_total{server="SERVER2",share="Fixture"} 24
@@ -15,7 +15,7 @@ windows_smbclient_read_bytes_total{server="SERVER2",share="Fixture"} 2.097152e+0
 windows_smbclient_read_bytes_via_smbdirect_total{server="SERVER2",share="Fixture"} 0
 # HELP windows_smbclient_read_queue_seconds_total Seconds read requests waited on queue on this share
 # TYPE windows_smbclient_read_queue_seconds_total counter
-windows_smbclient_read_queue_seconds_total{server="SERVER2",share="Fixture"} 0.0138221
+windows_smbclient_read_queue_seconds_total{server="SERVER2",share="Fixture"} 0.0116114
 # HELP windows_smbclient_read_requests_total The read requests on this share
 # TYPE windows_smbclient_read_requests_total counter
 windows_smbclient_read_requests_total{server="SERVER2",share="Fixture"} 8
@@ -24,10 +24,10 @@ windows_smbclient_read_requests_total{server="SERVER2",share="Fixture"} 8
 windows_smbclient_read_requests_via_smbdirect_total{server="SERVER2",share="Fixture"} 0
 # HELP windows_smbclient_read_seconds_total Seconds waiting for read requests on this share
 # TYPE windows_smbclient_read_seconds_total counter
-windows_smbclient_read_seconds_total{server="SERVER2",share="Fixture"} 0.0138221
+windows_smbclient_read_seconds_total{server="SERVER2",share="Fixture"} 0.0116114
 # HELP windows_smbclient_request_seconds_total Seconds waiting for requests on this share
 # TYPE windows_smbclient_request_seconds_total counter
-windows_smbclient_request_seconds_total{server="SERVER2",share="Fixture"} 0.0327169
+windows_smbclient_request_seconds_total{server="SERVER2",share="Fixture"} 0.0298279
 # HELP windows_smbclient_requests_queued The point in time number of requests outstanding on this share
 # TYPE windows_smbclient_requests_queued gauge
 windows_smbclient_requests_queued{server="SERVER2",share="Fixture"} 0
@@ -51,7 +51,7 @@ windows_smbclient_write_bytes_total{server="SERVER2",share="Fixture"} 2.097152e+
 windows_smbclient_write_bytes_via_smbdirect_total{server="SERVER2",share="Fixture"} 0
 # HELP windows_smbclient_write_queue_seconds_total Seconds write requests waited on queue on this share
 # TYPE windows_smbclient_write_queue_seconds_total counter
-windows_smbclient_write_queue_seconds_total{server="SERVER2",share="Fixture"} 0.0188948
+windows_smbclient_write_queue_seconds_total{server="SERVER2",share="Fixture"} 0.0182165
 # HELP windows_smbclient_write_requests_total The write requests on this share
 # TYPE windows_smbclient_write_requests_total counter
 windows_smbclient_write_requests_total{server="SERVER2",share="Fixture"} 8
@@ -60,4 +60,4 @@ windows_smbclient_write_requests_total{server="SERVER2",share="Fixture"} 8
 windows_smbclient_write_requests_via_smbdirect_total{server="SERVER2",share="Fixture"} 0
 # HELP windows_smbclient_write_seconds_total Seconds waiting for write requests on this share
 # TYPE windows_smbclient_write_seconds_total counter
-windows_smbclient_write_seconds_total{server="SERVER2",share="Fixture"} 0.0188948
+windows_smbclient_write_seconds_total{server="SERVER2",share="Fixture"} 0.0182165

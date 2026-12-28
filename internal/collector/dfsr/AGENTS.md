@@ -29,6 +29,9 @@ provision DFSR. These notes were recorded on a single Windows Server 2025 DC.
   `Database Commits` 800998, `Database Lookups` 1058283,
   `USN Journal Records Accepted` 0, `USN Journal Unread Percentage` 0. All
   folder counters of SYSVOL were 0.
+- `testdata/fixture.json` was recorded on a DC with a replication partner after
+  five small files were replicated through SYSVOL, so it has a connection
+  instance and non-zero folder and connection counters.
 
 ## Counter reference
 

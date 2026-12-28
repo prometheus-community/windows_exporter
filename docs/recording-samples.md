@@ -22,6 +22,9 @@ You can record a collector that has a `TestCollectorFixture` test in
 such test, open an issue that names the collector and the role. A maintainer
 adds the test, and you run it as shown below.
 
+Read the comment of the test before you record: some collectors need a certain
+setup or traffic during the recording, e.g. `smb` and `smbclient`.
+
 ## Requirements
 
 - The Windows host that runs the role. Run PowerShell as administrator if the
