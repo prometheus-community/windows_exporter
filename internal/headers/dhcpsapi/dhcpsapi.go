@@ -13,6 +13,7 @@ import (
 	"syscall"
 	"unsafe"
 
+	"github.com/prometheus-community/windows_exporter/internal/headers/apihook"
 	"github.com/prometheus-community/windows_exporter/internal/headers/lazyproc"
 	"golang.org/x/sys/windows"
 )
@@ -39,13 +40,17 @@ var (
 
 // Load checks that dhcpsapi.dll exports every function of this package. Call
 // it in Build: a missing export panics on the first call otherwise.
-func Load() error { return load() }
+func Load() error { return apihook.Do("dhcpsapi.Load", load) }
 
 // GetDHCPV4ScopeStatistics returns the IPv4 scopes of the local DHCP server.
 // A scope that fails is skipped and its error joined to the result, so the
 // other scopes are still returned. A scope removed while the scopes are read
 // is skipped without an error.
 func GetDHCPV4ScopeStatistics() ([]DHCPV4Scope, error) {
+	return apihook.Call("dhcpsapi.GetDHCPV4ScopeStatistics", getDHCPV4ScopeStatistics)
+}
+
+func getDHCPV4ScopeStatistics() ([]DHCPV4Scope, error) {
 	var mibInfo *DHCP_MIB_INFO_V5
 
 	if err := dhcpGetMibInfoV5(&mibInfo); err != nil {

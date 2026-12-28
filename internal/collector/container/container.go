@@ -18,6 +18,7 @@ import (
 	"unsafe"
 
 	"github.com/alecthomas/kingpin/v2"
+	"github.com/prometheus-community/windows_exporter/internal/headers/apihook"
 	"github.com/prometheus-community/windows_exporter/internal/headers/cri"
 	"github.com/prometheus-community/windows_exporter/internal/headers/hcn"
 	"github.com/prometheus-community/windows_exporter/internal/headers/hcs"
@@ -831,42 +832,15 @@ func (c *Collector) collectJobContainers(ch chan<- prometheus.Metric, kubernetes
 // collectJobContainer collects the metrics of a job container.
 // It does nothing and returns false if the container has no job object, i.e. it is not a job container.
 func (c *Collector) collectJobContainer(ch chan<- prometheus.Metric, containerID string, containerInfo containerInfo) (bool, error) {
-	jobObjectHandle, err := openJobObject(containerID)
+	job, err := apihook.CallArg("container.readJobContainer", containerID, func() (jobContainer, error) {
+		return c.readJobContainer(containerID)
+	})
 	if err != nil {
 		if errors.Is(err, windows.ERROR_FILE_NOT_FOUND) {
 			return false, nil
 		}
 
-		return true, fmt.Errorf("error in opening job object: %w", err)
-	}
-
-	defer func(fd windows.Handle) {
-		_ = windows.Close(fd)
-	}(jobObjectHandle)
-
-	var jobInfo kernel32.JobObjectBasicAndIOAccountingInformation
-
-	if err = windows.QueryInformationJobObject(
-		jobObjectHandle,
-		windows.JobObjectBasicAndIoAccountingInformation,
-		uintptr(unsafe.Pointer(&jobInfo)),
-		uint32(unsafe.Sizeof(jobInfo)),
-		nil,
-	); err != nil {
-		return true, fmt.Errorf("error in querying job object information: %w", err)
-	}
-
-	var jobMemoryInfo kernel32.JobObjectMemoryUsageInformation
-
-	// https://github.com/microsoft/hcsshim/blob/bfb2a106798d3765666f6e39ec6cf0117275eab4/internal/jobobject/jobobject.go#L410
-	if err = windows.QueryInformationJobObject(
-		jobObjectHandle,
-		JobObjectMemoryUsageInformation,
-		uintptr(unsafe.Pointer(&jobMemoryInfo)),
-		uint32(unsafe.Sizeof(jobMemoryInfo)),
-		nil,
-	); err != nil {
-		return true, fmt.Errorf("error in querying job object memory usage information: %w", err)
+		return true, err
 	}
 
 	ch <- prometheus.MustNewConstMetric(
@@ -882,7 +856,7 @@ func (c *Collector) collectJobContainer(ch chan<- prometheus.Metric, containerID
 	ch <- prometheus.MustNewConstMetric(
 		c.processes,
 		prometheus.GaugeValue,
-		float64(jobInfo.BasicInfo.ActiveProcesses),
+		float64(job.Accounting.BasicInfo.ActiveProcesses),
 
 		containerInfo.id, containerInfo.namespace, containerInfo.pod, containerInfo.container,
 	)
@@ -890,7 +864,7 @@ func (c *Collector) collectJobContainer(ch chan<- prometheus.Metric, containerID
 	ch <- prometheus.MustNewConstMetric(
 		c.pageFaults,
 		prometheus.CounterValue,
-		float64(jobInfo.BasicInfo.TotalPageFaultCount),
+		float64(job.Accounting.BasicInfo.TotalPageFaultCount),
 
 		containerInfo.id, containerInfo.namespace, containerInfo.pod, containerInfo.container,
 	)
@@ -898,7 +872,7 @@ func (c *Collector) collectJobContainer(ch chan<- prometheus.Metric, containerID
 	ch <- prometheus.MustNewConstMetric(
 		c.usageCommitBytes,
 		prometheus.GaugeValue,
-		float64(jobMemoryInfo.JobMemory),
+		float64(job.Memory.JobMemory),
 
 		containerInfo.id, containerInfo.namespace, containerInfo.pod, containerInfo.container,
 	)
@@ -906,21 +880,16 @@ func (c *Collector) collectJobContainer(ch chan<- prometheus.Metric, containerID
 	ch <- prometheus.MustNewConstMetric(
 		c.usageCommitPeakBytes,
 		prometheus.GaugeValue,
-		float64(jobMemoryInfo.PeakJobMemoryUsed),
+		float64(job.Memory.PeakJobMemoryUsed),
 
 		containerInfo.id, containerInfo.namespace, containerInfo.pod, containerInfo.container,
 	)
 
-	if privateWorkingSetBytes, err := calculatePrivateWorkingSetBytes(jobObjectHandle); err != nil {
-		c.logger.Debug("error in calculating private working set bytes",
-			slog.String("container_id", containerID),
-			slog.Any("err", err),
-		)
-	} else {
+	if job.PrivateWorkingSetBytes != nil {
 		ch <- prometheus.MustNewConstMetric(
 			c.usagePrivateWorkingSetBytes,
 			prometheus.GaugeValue,
-			float64(privateWorkingSetBytes),
+			float64(*job.PrivateWorkingSetBytes),
 
 			containerInfo.id, containerInfo.namespace, containerInfo.pod, containerInfo.container,
 		)
@@ -930,7 +899,7 @@ func (c *Collector) collectJobContainer(ch chan<- prometheus.Metric, containerID
 	ch <- prometheus.MustNewConstMetric(
 		c.runtimeTotal,
 		prometheus.CounterValue,
-		(float64(jobInfo.BasicInfo.TotalKernelTime)+float64(jobInfo.BasicInfo.TotalUserTime))/pdh.TicksPerSecond,
+		(float64(job.Accounting.BasicInfo.TotalKernelTime)+float64(job.Accounting.BasicInfo.TotalUserTime))/pdh.TicksPerSecond,
 
 		containerInfo.id, containerInfo.namespace, containerInfo.pod, containerInfo.container,
 	)
@@ -938,7 +907,7 @@ func (c *Collector) collectJobContainer(ch chan<- prometheus.Metric, containerID
 	ch <- prometheus.MustNewConstMetric(
 		c.runtimeUser,
 		prometheus.CounterValue,
-		float64(jobInfo.BasicInfo.TotalUserTime)/pdh.TicksPerSecond,
+		float64(job.Accounting.BasicInfo.TotalUserTime)/pdh.TicksPerSecond,
 
 		containerInfo.id, containerInfo.namespace, containerInfo.pod, containerInfo.container,
 	)
@@ -946,7 +915,7 @@ func (c *Collector) collectJobContainer(ch chan<- prometheus.Metric, containerID
 	ch <- prometheus.MustNewConstMetric(
 		c.runtimeKernel,
 		prometheus.CounterValue,
-		float64(jobInfo.BasicInfo.TotalKernelTime)/pdh.TicksPerSecond,
+		float64(job.Accounting.BasicInfo.TotalKernelTime)/pdh.TicksPerSecond,
 
 		containerInfo.id, containerInfo.namespace, containerInfo.pod, containerInfo.container,
 	)
@@ -954,7 +923,7 @@ func (c *Collector) collectJobContainer(ch chan<- prometheus.Metric, containerID
 	ch <- prometheus.MustNewConstMetric(
 		c.readCountNormalized,
 		prometheus.CounterValue,
-		float64(jobInfo.IoInfo.ReadOperationCount),
+		float64(job.Accounting.IoInfo.ReadOperationCount),
 
 		containerInfo.id, containerInfo.namespace, containerInfo.pod, containerInfo.container,
 	)
@@ -962,7 +931,7 @@ func (c *Collector) collectJobContainer(ch chan<- prometheus.Metric, containerID
 	ch <- prometheus.MustNewConstMetric(
 		c.readSizeBytes,
 		prometheus.CounterValue,
-		float64(jobInfo.IoInfo.ReadTransferCount),
+		float64(job.Accounting.IoInfo.ReadTransferCount),
 
 		containerInfo.id, containerInfo.namespace, containerInfo.pod, containerInfo.container,
 	)
@@ -970,7 +939,7 @@ func (c *Collector) collectJobContainer(ch chan<- prometheus.Metric, containerID
 	ch <- prometheus.MustNewConstMetric(
 		c.writeCountNormalized,
 		prometheus.CounterValue,
-		float64(jobInfo.IoInfo.WriteOperationCount),
+		float64(job.Accounting.IoInfo.WriteOperationCount),
 
 		containerInfo.id, containerInfo.namespace, containerInfo.pod, containerInfo.container,
 	)
@@ -978,7 +947,7 @@ func (c *Collector) collectJobContainer(ch chan<- prometheus.Metric, containerID
 	ch <- prometheus.MustNewConstMetric(
 		c.writeSizeBytes,
 		prometheus.CounterValue,
-		float64(jobInfo.IoInfo.WriteTransferCount),
+		float64(job.Accounting.IoInfo.WriteTransferCount),
 
 		containerInfo.id, containerInfo.namespace, containerInfo.pod, containerInfo.container,
 	)
@@ -1002,6 +971,64 @@ func (c *Collector) collectCreationTime(ch chan<- prometheus.Metric, containerIn
 	)
 }
 
+// jobContainer holds the values of the job object of a job container.
+type jobContainer struct {
+	Accounting kernel32.JobObjectBasicAndIOAccountingInformation
+	Memory     kernel32.JobObjectMemoryUsageInformation
+	// PrivateWorkingSetBytes is nil if it could not be read.
+	PrivateWorkingSetBytes *uint64
+}
+
+// readJobContainer reads the job object of a container. It returns
+// ERROR_FILE_NOT_FOUND if the container has none.
+func (c *Collector) readJobContainer(containerID string) (jobContainer, error) {
+	jobObjectHandle, err := openJobObject(containerID)
+	if err != nil {
+		return jobContainer{}, fmt.Errorf("error in opening job object: %w", err)
+	}
+
+	defer func(fd windows.Handle) {
+		_ = windows.Close(fd)
+	}(jobObjectHandle)
+
+	var job jobContainer
+
+	if err = windows.QueryInformationJobObject(
+		jobObjectHandle,
+		windows.JobObjectBasicAndIoAccountingInformation,
+		uintptr(unsafe.Pointer(&job.Accounting)),
+		uint32(unsafe.Sizeof(job.Accounting)),
+		nil,
+	); err != nil {
+		return jobContainer{}, fmt.Errorf("error in querying job object information: %w", err)
+	}
+
+	// https://github.com/microsoft/hcsshim/blob/bfb2a106798d3765666f6e39ec6cf0117275eab4/internal/jobobject/jobobject.go#L410
+	if err = windows.QueryInformationJobObject(
+		jobObjectHandle,
+		JobObjectMemoryUsageInformation,
+		uintptr(unsafe.Pointer(&job.Memory)),
+		uint32(unsafe.Sizeof(job.Memory)),
+		nil,
+	); err != nil {
+		return jobContainer{}, fmt.Errorf("error in querying job object memory usage information: %w", err)
+	}
+
+	privateWorkingSetBytes, err := calculatePrivateWorkingSetBytes(jobObjectHandle)
+	if err != nil {
+		c.logger.Debug("error in calculating private working set bytes",
+			slog.String("container_id", containerID),
+			slog.Any("err", err),
+		)
+
+		return job, nil
+	}
+
+	job.PrivateWorkingSetBytes = &privateWorkingSetBytes
+
+	return job, nil
+}
+
 // openJobObject opens the job object of a job container, which hcsshim names after the container ID.
 func openJobObject(containerID string) (windows.Handle, error) {
 	return kernel32.OpenJobObject("Global\\JobContainer_" + containerID)
@@ -1010,14 +1037,18 @@ func openJobObject(containerID string) (windows.Handle, error) {
 // isJobContainer reports whether a container has a job object.
 // Errors other than a missing job object are treated as job container.
 func isJobContainer(containerID string) bool {
-	jobObjectHandle, err := openJobObject(containerID)
-	if err != nil {
-		return !errors.Is(err, windows.ERROR_FILE_NOT_FOUND)
-	}
+	_, err := apihook.CallArg("container.isJobContainer", containerID, func() (bool, error) {
+		jobObjectHandle, err := openJobObject(containerID)
+		if err != nil {
+			return false, err
+		}
 
-	_ = windows.Close(jobObjectHandle)
+		_ = windows.Close(jobObjectHandle)
 
-	return true
+		return true, nil
+	})
+
+	return !errors.Is(err, windows.ERROR_FILE_NOT_FOUND)
 }
 
 // collectCRIStats collects the container stats of the CRI endpoint for the running Kubernetes containers:

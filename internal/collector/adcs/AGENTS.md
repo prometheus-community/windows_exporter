@@ -25,6 +25,8 @@ Server 2025 enterprise root CA so that changes can be checked without one.
 - The separate object `Certification Authority Connections` (instance
   `_Total`) has one counter, `Active connections` (`NumberOfItems32`). The
   collector does not read it.
+- After the installation of a CA, restart `CertSvc` if the object has no
+  instances yet. The recordings are from enterprise CAs.
 - A fresh CA reports 0 for every counter. Issuing a certificate changes the
   CA database, so do not request certificates on a shared machine just to get
   non-zero values.

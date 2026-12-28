@@ -1,0 +1,129 @@
+{
+    "osBuild": 17763,
+    "api": {
+        "functions": [
+            {
+                "name": "container.readJobContainer",
+                "arg": "7e071675df5a04f5ee40a7c0892378128305551b5576dc134123690fe3fa1bd7",
+                "results": [
+                    {"value":{"Accounting":{"BasicInfo":{"TotalUserTime":0,"TotalKernelTime":156250,"ThisPeriodTotalUserTime":0,"ThisPeriodTotalKernelTime":156250,"TotalPageFaultCount":1978,"TotalProcesses":2,"ActiveProcesses":2,"TotalTerminatedProcesses":0},"IoInfo":{"ReadOperationCount":0,"WriteOperationCount":142,"OtherOperationCount":304,"ReadTransferCount":0,"WriteTransferCount":1808,"OtherTransferCount":2502}},"Memory":{"JobMemory":3203072,"PeakJobMemoryUsed":6422528},"PrivateWorkingSetBytes":1351680}},
+                    {"value":{"Accounting":{"BasicInfo":{"TotalUserTime":0,"TotalKernelTime":156250,"ThisPeriodTotalUserTime":0,"ThisPeriodTotalKernelTime":156250,"TotalPageFaultCount":1978,"TotalProcesses":2,"ActiveProcesses":2,"TotalTerminatedProcesses":0},"IoInfo":{"ReadOperationCount":0,"WriteOperationCount":142,"OtherOperationCount":304,"ReadTransferCount":0,"WriteTransferCount":1808,"OtherTransferCount":2502}},"Memory":{"JobMemory":3203072,"PeakJobMemoryUsed":6422528},"PrivateWorkingSetBytes":1351680}}
+                ]
+            },
+            {
+                "name": "cri.ListContainerStats",
+                "results": [
+                    {
+                        "value": [
+                            {"ID":"7e071675df5a04f5ee40a7c0892378128305551b5576dc134123690fe3fa1bd7","CPU":{"Timestamp":1798476113187361900,"UsageCoreNanoSeconds":15625000},"Memory":{"Timestamp":1798476113187361900,"WorkingSetBytes":1351680,"UsageBytes":null},"WritableLayer":{"Timestamp":1798476105304488500,"UsedBytes":37748736}}
+                        ]
+                    },
+                    {
+                        "value": [
+                            {"ID":"7e071675df5a04f5ee40a7c0892378128305551b5576dc134123690fe3fa1bd7","CPU":{"Timestamp":1798476113196639100,"UsageCoreNanoSeconds":15625000},"Memory":{"Timestamp":1798476113196639100,"WorkingSetBytes":1351680,"UsageBytes":null},"WritableLayer":{"Timestamp":1798476105304488500,"UsedBytes":37748736}}
+                        ]
+                    }
+                ]
+            },
+            {
+                "name": "cri.ListPodSandboxes",
+                "results": [
+                    {
+                        "value": [
+                            {"ID":"cbc6b2d0e5e1ea13203d456c1cc5f592809f3873c8b3a7ad13d9c0068ab7c3ff","Name":"lab-hostprocess","UID":"lab-hostprocess-uid","Namespace":"default","State":0}
+                        ]
+                    },
+                    {
+                        "value": [
+                            {"ID":"cbc6b2d0e5e1ea13203d456c1cc5f592809f3873c8b3a7ad13d9c0068ab7c3ff","Name":"lab-hostprocess","UID":"lab-hostprocess-uid","Namespace":"default","State":0}
+                        ]
+                    }
+                ]
+            },
+            {
+                "name": "cri.ListRunningContainers",
+                "results": [
+                    {
+                        "value": [
+                            {"ID":"7e071675df5a04f5ee40a7c0892378128305551b5576dc134123690fe3fa1bd7","PodSandboxID":"cbc6b2d0e5e1ea13203d456c1cc5f592809f3873c8b3a7ad13d9c0068ab7c3ff","Name":"hostprocess","State":1,"CreatedAt":"2026-12-28T17:41:17.8089654+01:00"}
+                        ]
+                    },
+                    {
+                        "value": [
+                            {"ID":"7e071675df5a04f5ee40a7c0892378128305551b5576dc134123690fe3fa1bd7","PodSandboxID":"cbc6b2d0e5e1ea13203d456c1cc5f592809f3873c8b3a7ad13d9c0068ab7c3ff","Name":"hostprocess","State":1,"CreatedAt":"2026-12-28T17:41:17.8089654+01:00"}
+                        ]
+                    }
+                ]
+            },
+            {
+                "name": "cri.Version",
+                "results": [
+                    {"value":{"RuntimeName":"containerd","RuntimeVersion":"v2.1.0","RuntimeAPIVersion":"v1"}}
+                ]
+            },
+            {
+                "name": "hcn.GetHNSEndpointStats",
+                "arg": "43DD0A25-D84C-4F3D-9F32-35B4EBAFF5D5",
+                "results": [
+                    {"value":{"BytesReceived":962,"BytesSent":2030,"DroppedPacketsIncoming":0,"DroppedPacketsOutgoing":0,"EndpointId":"43DD0A25-D84C-4F3D-9F32-35B4EBAFF5D5","InstanceId":"DC1553A5-F090-4F60-9590-D1EF23DD4454","PacketsReceived":9,"PacketsSent":27}},
+                    {"value":{"BytesReceived":962,"BytesSent":2030,"DroppedPacketsIncoming":0,"DroppedPacketsOutgoing":0,"EndpointId":"43DD0A25-D84C-4F3D-9F32-35B4EBAFF5D5","InstanceId":"58472BE8-36A0-4EC2-80E6-8D24F083B5DF","PacketsReceived":9,"PacketsSent":27}}
+                ]
+            },
+            {
+                "name": "hcn.ListEndpoints",
+                "results": [
+                    {
+                        "value": [
+                            {"ID":"43DD0A25-D84C-4F3D-9F32-35B4EBAFF5D5","State":2,"SharedContainers":["lab-nano"]}
+                        ]
+                    },
+                    {
+                        "value": [
+                            {"ID":"43DD0A25-D84C-4F3D-9F32-35B4EBAFF5D5","State":2,"SharedContainers":["lab-nano"]}
+                        ]
+                    }
+                ]
+            },
+            {
+                "name": "hcn.Load",
+                "results": [
+                    {}
+                ]
+            },
+            {
+                "name": "hcs.GetContainerStatistics",
+                "arg": "lab-nano",
+                "results": [
+                    {"value":{"Id":"lab-nano","SystemType":"Container","Owner":"containerd-shim-runhcs-v1.exe","State":"Running","Statistics":{"Timestamp":"2026-12-28T16:41:53.1764799Z","ContainerStartTime":"2026-12-28T16:41:17.0858118Z","Uptime100ns":360906681,"Processor":{"TotalRuntime100ns":28437500,"RuntimeUser100ns":12187500,"RuntimeKernel100ns":16250000},"Memory":{"MemoryUsageCommitBytes":42905600,"MemoryUsageCommitPeakBytes":51101696,"MemoryUsagePrivateWorkingSetBytes":28061696},"Storage":{"ReadCountNormalized":5425,"ReadSizeBytes":39511040,"WriteCountNormalized":2414,"WriteSizeBytes":16613376}},"ProcessList":[{"ProcessId":2904,"ImageName":"smss.exe","CreateTimestamp":"2026-12-28T16:41:15.5286659Z","KernelTime100ns":312500,"MemoryCommitBytes":585728,"MemoryWorkingSetPrivateBytes":286720,"MemoryWorkingSetSharedBytes":958464},{"ProcessId":4508,"ImageName":"csrss.exe","CreateTimestamp":"2026-12-28T16:41:15.5500123Z","KernelTime100ns":156250,"MemoryCommitBytes":1011712,"MemoryWorkingSetPrivateBytes":499712,"MemoryWorkingSetSharedBytes":1880064},{"ProcessId":3380,"ImageName":"wininit.exe","CreateTimestamp":"2026-12-28T16:41:15.5851373Z","UserTime100ns":156250,"MemoryCommitBytes":1327104,"MemoryWorkingSetPrivateBytes":770048,"MemoryWorkingSetSharedBytes":3686400},{"ProcessId":3308,"ImageName":"services.exe","CreateTimestamp":"2026-12-28T16:41:16.6180374Z","KernelTime100ns":781250,"MemoryCommitBytes":2011136,"MemoryWorkingSetPrivateBytes":1601536,"MemoryWorkingSetSharedBytes":4542464},{"ProcessId":3384,"ImageName":"lsass.exe","CreateTimestamp":"2026-12-28T16:41:16.6225306Z","UserTime100ns":625000,"KernelTime100ns":1250000,"MemoryCommitBytes":3039232,"MemoryWorkingSetPrivateBytes":2224128,"MemoryWorkingSetSharedBytes":8818688},{"ProcessId":4108,"ImageName":"svchost.exe","CreateTimestamp":"2026-12-28T16:41:16.9657435Z","KernelTime100ns":156250,"MemoryCommitBytes":2183168,"MemoryWorkingSetPrivateBytes":901120,"MemoryWorkingSetSharedBytes":5808128},{"ProcessId":2648,"ImageName":"svchost.exe","CreateTimestamp":"2026-12-28T16:41:16.988258Z","UserTime100ns":312500,"KernelTime100ns":468750,"MemoryCommitBytes":1933312,"MemoryWorkingSetPrivateBytes":884736,"MemoryWorkingSetSharedBytes":6168576},{"ProcessId":8076,"ImageName":"svchost.exe","CreateTimestamp":"2026-12-28T16:41:17.0148833Z","KernelTime100ns":781250,"MemoryCommitBytes":3309568,"MemoryWorkingSetPrivateBytes":1458176,"MemoryWorkingSetSharedBytes":9592832},{"ProcessId":3448,"ImageName":"svchost.exe","CreateTimestamp":"2026-12-28T16:41:17.055468Z","KernelTime100ns":156250,"MemoryCommitBytes":1675264,"MemoryWorkingSetPrivateBytes":872448,"MemoryWorkingSetSharedBytes":4292608},{"ProcessId":1388,"ImageName":"CExecSvc.exe","CreateTimestamp":"2026-12-28T16:41:17.0687534Z","MemoryCommitBytes":1187840,"MemoryWorkingSetPrivateBytes":843776,"MemoryWorkingSetSharedBytes":3837952},{"ProcessId":828,"ImageName":"svchost.exe","CreateTimestamp":"2026-12-28T16:41:17.1057765Z","UserTime100ns":2812500,"KernelTime100ns":4843750,"MemoryCommitBytes":5828608,"MemoryWorkingSetPrivateBytes":3428352,"MemoryWorkingSetSharedBytes":7794688},{"ProcessId":7840,"ImageName":"PING.EXE","CreateTimestamp":"2026-12-28T16:41:17.1328103Z","MemoryCommitBytes":798720,"MemoryWorkingSetPrivateBytes":507904,"MemoryWorkingSetSharedBytes":2596864},{"ProcessId":5324,"ImageName":"svchost.exe","CreateTimestamp":"2026-12-28T16:41:17.1366786Z","UserTime100ns":3593750,"KernelTime100ns":5625000,"MemoryCommitBytes":6950912,"MemoryWorkingSetPrivateBytes":4210688,"MemoryWorkingSetSharedBytes":11075584},{"ProcessId":1216,"ImageName":"svchost.exe","CreateTimestamp":"2026-12-28T16:41:17.1827158Z","UserTime100ns":4687500,"KernelTime100ns":1718750,"MemoryCommitBytes":11063296,"MemoryWorkingSetPrivateBytes":9572352,"MemoryWorkingSetSharedBytes":12083200}]}},
+                    {"value":{"Id":"lab-nano","SystemType":"Container","Owner":"containerd-shim-runhcs-v1.exe","State":"Running","Statistics":{"Timestamp":"2026-12-28T16:41:53.1917323Z","ContainerStartTime":"2026-12-28T16:41:17.0858118Z","Uptime100ns":361059205,"Processor":{"TotalRuntime100ns":28437500,"RuntimeUser100ns":12187500,"RuntimeKernel100ns":16250000},"Memory":{"MemoryUsageCommitBytes":42905600,"MemoryUsageCommitPeakBytes":51101696,"MemoryUsagePrivateWorkingSetBytes":28061696},"Storage":{"ReadCountNormalized":5425,"ReadSizeBytes":39511040,"WriteCountNormalized":2414,"WriteSizeBytes":16613376}},"ProcessList":[{"ProcessId":2904,"ImageName":"smss.exe","CreateTimestamp":"2026-12-28T16:41:15.5286659Z","KernelTime100ns":312500,"MemoryCommitBytes":585728,"MemoryWorkingSetPrivateBytes":286720,"MemoryWorkingSetSharedBytes":958464},{"ProcessId":4508,"ImageName":"csrss.exe","CreateTimestamp":"2026-12-28T16:41:15.5500123Z","KernelTime100ns":156250,"MemoryCommitBytes":1011712,"MemoryWorkingSetPrivateBytes":499712,"MemoryWorkingSetSharedBytes":1880064},{"ProcessId":3380,"ImageName":"wininit.exe","CreateTimestamp":"2026-12-28T16:41:15.5851373Z","UserTime100ns":156250,"MemoryCommitBytes":1327104,"MemoryWorkingSetPrivateBytes":770048,"MemoryWorkingSetSharedBytes":3686400},{"ProcessId":3308,"ImageName":"services.exe","CreateTimestamp":"2026-12-28T16:41:16.6180374Z","KernelTime100ns":781250,"MemoryCommitBytes":2011136,"MemoryWorkingSetPrivateBytes":1601536,"MemoryWorkingSetSharedBytes":4542464},{"ProcessId":3384,"ImageName":"lsass.exe","CreateTimestamp":"2026-12-28T16:41:16.6225306Z","UserTime100ns":625000,"KernelTime100ns":1250000,"MemoryCommitBytes":3039232,"MemoryWorkingSetPrivateBytes":2224128,"MemoryWorkingSetSharedBytes":8818688},{"ProcessId":4108,"ImageName":"svchost.exe","CreateTimestamp":"2026-12-28T16:41:16.9657435Z","KernelTime100ns":156250,"MemoryCommitBytes":2183168,"MemoryWorkingSetPrivateBytes":901120,"MemoryWorkingSetSharedBytes":5808128},{"ProcessId":2648,"ImageName":"svchost.exe","CreateTimestamp":"2026-12-28T16:41:16.988258Z","UserTime100ns":312500,"KernelTime100ns":468750,"MemoryCommitBytes":1933312,"MemoryWorkingSetPrivateBytes":884736,"MemoryWorkingSetSharedBytes":6168576},{"ProcessId":8076,"ImageName":"svchost.exe","CreateTimestamp":"2026-12-28T16:41:17.0148833Z","KernelTime100ns":781250,"MemoryCommitBytes":3309568,"MemoryWorkingSetPrivateBytes":1458176,"MemoryWorkingSetSharedBytes":9592832},{"ProcessId":3448,"ImageName":"svchost.exe","CreateTimestamp":"2026-12-28T16:41:17.055468Z","KernelTime100ns":156250,"MemoryCommitBytes":1675264,"MemoryWorkingSetPrivateBytes":872448,"MemoryWorkingSetSharedBytes":4292608},{"ProcessId":1388,"ImageName":"CExecSvc.exe","CreateTimestamp":"2026-12-28T16:41:17.0687534Z","MemoryCommitBytes":1187840,"MemoryWorkingSetPrivateBytes":843776,"MemoryWorkingSetSharedBytes":3837952},{"ProcessId":828,"ImageName":"svchost.exe","CreateTimestamp":"2026-12-28T16:41:17.1057765Z","UserTime100ns":2812500,"KernelTime100ns":4843750,"MemoryCommitBytes":5828608,"MemoryWorkingSetPrivateBytes":3428352,"MemoryWorkingSetSharedBytes":7794688},{"ProcessId":7840,"ImageName":"PING.EXE","CreateTimestamp":"2026-12-28T16:41:17.1328103Z","MemoryCommitBytes":798720,"MemoryWorkingSetPrivateBytes":507904,"MemoryWorkingSetSharedBytes":2596864},{"ProcessId":5324,"ImageName":"svchost.exe","CreateTimestamp":"2026-12-28T16:41:17.1366786Z","UserTime100ns":3593750,"KernelTime100ns":5625000,"MemoryCommitBytes":6950912,"MemoryWorkingSetPrivateBytes":4210688,"MemoryWorkingSetSharedBytes":11075584},{"ProcessId":1216,"ImageName":"svchost.exe","CreateTimestamp":"2026-12-28T16:41:17.1827158Z","UserTime100ns":4687500,"KernelTime100ns":1718750,"MemoryCommitBytes":11063296,"MemoryWorkingSetPrivateBytes":9572352,"MemoryWorkingSetSharedBytes":12083200}]}}
+                ]
+            },
+            {
+                "name": "hcs.GetContainers",
+                "results": [
+                    {
+                        "value": [
+                            {"Id":"lab-nano","SystemType":"Container","Owner":"containerd-shim-runhcs-v1.exe","State":"Running"}
+                        ]
+                    },
+                    {
+                        "value": [
+                            {"Id":"lab-nano","SystemType":"Container","Owner":"containerd-shim-runhcs-v1.exe","State":"Running"}
+                        ]
+                    },
+                    {
+                        "value": [
+                            {"Id":"lab-nano","SystemType":"Container","Owner":"containerd-shim-runhcs-v1.exe","State":"Running"}
+                        ]
+                    }
+                ]
+            },
+            {
+                "name": "hcs.Load",
+                "results": [
+                    {}
+                ]
+            }
+        ]
+    }
+}

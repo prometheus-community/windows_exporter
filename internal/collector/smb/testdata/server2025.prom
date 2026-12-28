@@ -1,0 +1,32 @@
+# HELP windows_smb_server_shares_files_opened_total Files opened on the SMB Server Share
+# TYPE windows_smb_server_shares_files_opened_total counter
+windows_smb_server_shares_files_opened_total{share="\\\\*\\Fixture"} 246
+windows_smb_server_shares_files_opened_total{share="\\\\*\\IPC$"} 0
+# HELP windows_smb_server_shares_metadata_requests_total Metadata requests on the SMB Server Share
+# TYPE windows_smb_server_shares_metadata_requests_total counter
+windows_smb_server_shares_metadata_requests_total{share="\\\\*\\Fixture"} 104
+windows_smb_server_shares_metadata_requests_total{share="\\\\*\\IPC$"} 0
+# HELP windows_smb_server_shares_open_files Current total count open files on the SMB Server Share
+# TYPE windows_smb_server_shares_open_files gauge
+windows_smb_server_shares_open_files{share="\\\\*\\Fixture"} 1
+windows_smb_server_shares_open_files{share="\\\\*\\IPC$"} 0
+# HELP windows_smb_server_shares_read_requests_total Read requests on the SMB Server Share
+# TYPE windows_smb_server_shares_read_requests_total counter
+windows_smb_server_shares_read_requests_total{share="\\\\*\\Fixture"} 0
+windows_smb_server_shares_read_requests_total{share="\\\\*\\IPC$"} 0
+# HELP windows_smb_server_shares_received_bytes_total Received bytes on the SMB Server Share
+# TYPE windows_smb_server_shares_received_bytes_total counter
+windows_smb_server_shares_received_bytes_total{share="\\\\*\\Fixture"} 15040
+windows_smb_server_shares_received_bytes_total{share="\\\\*\\IPC$"} 0
+# HELP windows_smb_server_shares_sent_bytes_total Sent bytes on the SMB Server Share
+# TYPE windows_smb_server_shares_sent_bytes_total counter
+windows_smb_server_shares_sent_bytes_total{share="\\\\*\\Fixture"} 14832
+windows_smb_server_shares_sent_bytes_total{share="\\\\*\\IPC$"} 0
+# HELP windows_smb_server_shares_tree_connects Count of user connections to the SMB Server Share
+# TYPE windows_smb_server_shares_tree_connects gauge
+windows_smb_server_shares_tree_connects{share="\\\\*\\Fixture"} 1
+windows_smb_server_shares_tree_connects{share="\\\\*\\IPC$"} 0
+# HELP windows_smb_server_shares_write_requests_total Writes requests on the SMB Server Share
+# TYPE windows_smb_server_shares_write_requests_total counter
+windows_smb_server_shares_write_requests_total{share="\\\\*\\Fixture"} 0
+windows_smb_server_shares_write_requests_total{share="\\\\*\\IPC$"} 0

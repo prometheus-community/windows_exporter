@@ -7,22 +7,34 @@
 // Package testfixture records the data that a collector reads from Windows
 // and replays it, so a collector test gets the same values on every host.
 //
-// A test passes its body to [Run]. Normally, [Run] replays the fixture file
-// while the body runs. With the environment variable
-// WINDOWS_EXPORTER_UPDATE_FIXTURES=1, [Run] runs the body twice: the subtest
-// "record" reads from Windows and writes what the collector read to the
-// fixture file, then the subtest "replay" replays the new file, so a
-// recording that does not replay to the same metrics fails at once:
+// A test passes its body to [Run], which replays every recording in the
+// testdata directory, one subtest each. A recording is a pair of files named
+// after the Windows version it was made on, e.g. server2025.json with the data
+// and server2025.prom with the metrics.
+//
+// With the environment variable WINDOWS_EXPORTER_UPDATE_FIXTURES=1, [Run]
+// first runs the body in the subtest "record", which reads from Windows and
+// writes the recording of this Windows version. Then it replays all
+// recordings, so one that does not replay to the same metrics fails at once:
 //
 //	$env:WINDOWS_EXPORTER_UPDATE_FIXTURES = 1
 //	go test ./internal/collector/cpu -run TestCollectorFixture -count=1
 //
-// The file has one section per data source. While a fixture replays, a
+// WINDOWS_EXPORTER_FIXTURE_NAME replaces the name, e.g. with exchange2019.
+//
+// After a change of a collector's metrics, WINDOWS_EXPORTER_UPDATE_FIXTURES=metrics
+// rewrites the metrics files of all recordings from their data. It does not
+// read Windows, so it also updates recordings of other hosts.
+//
+// The file has the Windows build of the host and one section per data source. While a fixture replays, a
 // supported source without a section has no data, so the test cannot read it
-// from the host by accident. Sources without support, e.g. MI for now, still
-// read the host. Supported sources:
+// from the host by accident. Sources without support, e.g. most bindings in
+// internal/headers, still read the host. Supported sources:
 //
 //   - pdh: performance counters, see the package pdhtest.
+//   - mi: WMI queries through mi.Session.Query, see the package mitest.
+//   - api: functions of internal/headers that use apihook.Call, see the
+//     package apitest.
 //
 // Run changes the data sources for the whole test binary, so a test that
 // calls it cannot call t.Parallel.
@@ -37,17 +49,28 @@ import (
 	"path/filepath"
 	"slices"
 	"strconv"
+	"strings"
 	"sync"
 	"sync/atomic"
 	"testing"
 
+	"github.com/prometheus-community/windows_exporter/internal/headers/apihook"
+	"github.com/prometheus-community/windows_exporter/internal/headers/apihook/apitest"
+	"github.com/prometheus-community/windows_exporter/internal/mi"
+	"github.com/prometheus-community/windows_exporter/internal/mi/mitest"
+	"github.com/prometheus-community/windows_exporter/internal/osversion"
 	"github.com/prometheus-community/windows_exporter/internal/pdh"
 	"github.com/prometheus-community/windows_exporter/internal/pdh/pdhtest"
+	"golang.org/x/sys/windows"
 )
 
 // UpdateEnv is the environment variable that makes [Run] record fixtures
 // before it replays them.
 const UpdateEnv = "WINDOWS_EXPORTER_UPDATE_FIXTURES"
+
+// NameEnv is the environment variable that names the recording that [Run]
+// makes. The default is the Windows version, see [hostName].
+const NameEnv = "WINDOWS_EXPORTER_FIXTURE_NAME"
 
 //nolint:gochecknoglobals
 var replaying, recording atomic.Int32
@@ -57,6 +80,12 @@ func Updating() bool {
 	update, _ := strconv.ParseBool(os.Getenv(UpdateEnv))
 
 	return update
+}
+
+// UpdatingMetrics reports whether [UpdateEnv] asks to rewrite the metrics
+// files from the existing recordings.
+func UpdatingMetrics() bool {
+	return os.Getenv(UpdateEnv) == "metrics"
 }
 
 // Replaying reports whether a test replays a fixture.
@@ -87,6 +116,19 @@ func WriteWithFixture(tb testing.TB, path string, b []byte) {
 	pending.files[path] = bytes.Clone(b)
 }
 
+//nolint:gochecknoglobals
+var goldenPath atomic.Pointer[string]
+
+// GoldenPath returns the path of the metrics file of the recording that is
+// recorded or replayed, or "" outside of [Run].
+func GoldenPath() string {
+	if path := goldenPath.Load(); path != nil {
+		return *path
+	}
+
+	return ""
+}
+
 // Recording reports whether a test records a fixture.
 func Recording() bool {
 	return recording.Load() > 0
@@ -101,11 +143,20 @@ func Active() bool {
 
 // file is the content of a fixture file.
 type file struct {
+	// OSBuild is the Windows build of the recorded host. A replay reports it as
+	// [osversion.Build], because some metrics exist only from a certain build on.
+	// Recordings without it replay with the build of the host that
+	// runs the test.
+	OSBuild uint16 `json:"osBuild,omitempty"`
+
 	PDH json.RawMessage `json:"pdh,omitempty"`
+	MI  json.RawMessage `json:"mi,omitempty"`
+	API json.RawMessage `json:"api,omitempty"`
 }
 
 type options struct {
 	pdh []pdhtest.RecorderOption
+	api []apitest.RecorderOption
 }
 
 // Option configures the recording of a fixture.
@@ -118,40 +169,126 @@ func PDH(opts ...pdhtest.RecorderOption) Option {
 	}
 }
 
-// Run runs body while the data sources replay the fixture in path. When
-// [Updating], it first runs body in the subtest "record" to record the
-// fixture, then in the subtest "replay" to check it.
-func Run(t *testing.T, path string, body func(t *testing.T), opts ...Option) {
+// API passes options to the recorder of API functions, e.g.
+// [apitest.KeepElements].
+func API(opts ...apitest.RecorderOption) Option {
+	return func(o *options) {
+		o.api = append(o.api, opts...)
+	}
+}
+
+// Run replays every recording in the directory dir and runs body for each, in
+// a subtest with the name of the recording. When [Updating], it first runs
+// body in the subtest "record" to add or replace the recording of this host.
+func Run(t *testing.T, dir string, body func(t *testing.T), opts ...Option) {
 	t.Helper()
 
 	// Setenv panics if the test calls t.Parallel, which would let other
 	// tests read the replaced data sources.
 	t.Setenv(UpdateEnv, os.Getenv(UpdateEnv))
 
-	if !Updating() {
-		replay(t, path)
-		body(t)
+	if Updating() {
+		name, err := recordingName()
+		if err != nil {
+			t.Fatal(err)
+		}
 
-		return
+		if !t.Run("record", func(t *testing.T) {
+			t.Helper()
+			record(t, filepath.Join(dir, name+".json"), opts)
+			body(t)
+		}) {
+			return
+		}
 	}
 
-	if !t.Run("record", func(t *testing.T) {
-		t.Helper()
-		record(t, path, opts)
-		body(t)
-	}) {
-		return
+	paths, err := filepath.Glob(filepath.Join(dir, "*.json"))
+	if err != nil {
+		t.Fatal(err)
 	}
 
-	t.Run("replay", func(t *testing.T) {
-		t.Helper()
-		replay(t, path)
-		body(t)
-	})
+	goldens, err := filepath.Glob(filepath.Join(dir, "*.prom"))
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	for _, golden := range goldens {
+		if path := strings.TrimSuffix(golden, ".prom") + ".json"; !slices.Contains(paths, path) {
+			t.Errorf("%s has no recording %s", golden, path)
+		}
+	}
+
+	if len(paths) == 0 {
+		t.Fatalf("no recordings in %s; set %s=1 to record one", dir, UpdateEnv)
+	}
+
+	for _, path := range paths {
+		t.Run(strings.TrimSuffix(filepath.Base(path), ".json"), func(t *testing.T) {
+			t.Helper()
+			replay(t, path)
+			body(t)
+		})
+	}
+}
+
+// productTypeWorkstation is VER_NT_WORKSTATION, the product type of a client.
+const productTypeWorkstation = 1
+
+// recordingName returns the name of a new recording.
+func recordingName() (string, error) {
+	name := os.Getenv(NameEnv)
+	if name == "" {
+		version := windows.RtlGetVersion()
+
+		return hostName(version.BuildNumber, version.ProductType != productTypeWorkstation), nil
+	}
+
+	if strings.Trim(name, "abcdefghijklmnopqrstuvwxyz0123456789-_") != "" {
+		return "", fmt.Errorf("%s=%q: use only lower-case letters, digits, - and _", NameEnv, name)
+	}
+
+	return name, nil
+}
+
+// hostName returns the name of a Windows version, e.g. server2025 or
+// windows11. An unknown server version is named after its build.
+func hostName(build uint32, server bool) string {
+	if !server {
+		if build >= osversion.V21H2Win11 {
+			return "windows11"
+		}
+
+		return "windows10"
+	}
+
+	switch build {
+	case osversion.LTSC2016:
+		return "server2016"
+	case osversion.LTSC2019:
+		return "server2019"
+	case osversion.LTSC2022:
+		return "server2022"
+	case 26100:
+		return "server2025"
+	default:
+		return fmt.Sprintf("server-build%d", build)
+	}
+}
+
+// setGoldenPath sets [GoldenPath] for the recording in path until the test
+// ends.
+func setGoldenPath(tb testing.TB, path string) {
+	tb.Helper()
+
+	golden := strings.TrimSuffix(path, ".json") + ".prom"
+	previous := goldenPath.Swap(&golden)
+
+	tb.Cleanup(func() { goldenPath.Store(previous) })
 }
 
 func replay(tb testing.TB, path string) {
 	tb.Helper()
+	setGoldenPath(tb, path)
 
 	b, err := os.ReadFile(path)
 	if err != nil {
@@ -179,17 +316,49 @@ func replay(tb testing.TB, path string) {
 		}
 	}
 
+	miData := &mitest.Data{}
+
+	if f.MI != nil {
+		if miData, err = mitest.Parse(f.MI); err != nil {
+			tb.Fatalf("fixture %s: %v", path, err)
+		}
+	}
+
+	apiData := &apitest.Data{}
+
+	if f.API != nil {
+		if apiData, err = apitest.Parse(f.API); err != nil {
+			tb.Fatalf("fixture %s: %v", path, err)
+		}
+	}
+
+	restoreBuild := func() {}
+	if f.OSBuild != 0 {
+		restoreBuild = osversion.ReplaceBuild(f.OSBuild)
+	}
+
 	restorePDH := pdh.SetNativeAPI(pdhtest.NewFake(pdhData))
+	restoreMI := mi.SetQueryHook(mitest.NewReplay(miData))
+	apiReplay := apitest.NewReplay(apiData)
+	restoreAPI := apihook.Set(apiReplay)
 
 	replaying.Add(1)
 	tb.Cleanup(func() {
 		replaying.Add(-1)
+		restoreAPI()
+		restoreMI()
 		restorePDH()
+		restoreBuild()
+
+		if unused := apiReplay.Unused(); len(unused) > 0 && !tb.Failed() {
+			tb.Errorf("fixture %s: recorded functions were not called, maybe one lost its hook: %v", path, unused)
+		}
 	})
 }
 
 func record(tb testing.TB, path string, opts []Option) {
 	tb.Helper()
+	setGoldenPath(tb, path)
 
 	var o options
 	for _, opt := range opts {
@@ -198,6 +367,12 @@ func record(tb testing.TB, path string, opts []Option) {
 
 	pdhRecorder := pdhtest.NewRecorder(pdh.DefaultNativeAPI(), o.pdh...)
 	restorePDH := pdh.SetNativeAPI(pdhRecorder)
+
+	miRecorder := mitest.NewRecorder()
+	restoreMI := mi.SetQueryHook(miRecorder)
+
+	apiRecorder := apitest.NewRecorder(o.api...)
+	restoreAPI := apihook.Set(apiRecorder)
 
 	recording.Add(1)
 
@@ -209,6 +384,8 @@ func record(tb testing.TB, path string, opts []Option) {
 	// closed before the recording is written.
 	tb.Cleanup(func() {
 		recording.Add(-1)
+		restoreAPI()
+		restoreMI()
 		restorePDH()
 
 		pending.mu.Lock()
@@ -228,7 +405,21 @@ func record(tb testing.TB, path string, opts []Option) {
 			return
 		}
 
-		if err := write(path, pdhRecorder.Data()); err != nil {
+		miData, err := miRecorder.Data()
+		if err != nil {
+			tb.Errorf("failed to record MI data: %v", err)
+
+			return
+		}
+
+		apiData, err := apiRecorder.Data()
+		if err != nil {
+			tb.Errorf("failed to record API data: %v", err)
+
+			return
+		}
+
+		if err := write(path, pdhRecorder.Data(), miData, apiData); err != nil {
 			tb.Error(err)
 
 			return
@@ -254,14 +445,38 @@ func writeFile(path string, b []byte) error {
 	return nil
 }
 
-func write(path string, pdhData *pdhtest.Data) error {
+func write(path string, pdhData *pdhtest.Data, miData *mitest.Data, apiData *apitest.Data) error {
 	var buf bytes.Buffer
 
-	buf.WriteString("{")
+	separator := "{"
+	section := func(name string) {
+		fmt.Fprintf(&buf, "%s\n    %q: ", separator, name)
+
+		separator = ","
+	}
+
+	section("osBuild")
+	fmt.Fprint(&buf, osversion.Build())
 
 	if len(pdhData.Objects) > 0 {
-		buf.WriteString("\n    \"pdh\": ")
+		section("pdh")
 		pdhData.AppendJSON(&buf, "    ")
+	}
+
+	if len(miData.Queries) > 0 {
+		section("mi")
+
+		if err := miData.AppendJSON(&buf, "    "); err != nil {
+			return err
+		}
+	}
+
+	if len(apiData.Functions) > 0 {
+		section("api")
+
+		if err := apiData.AppendJSON(&buf, "    "); err != nil {
+			return err
+		}
 	}
 
 	buf.WriteString("\n}\n")

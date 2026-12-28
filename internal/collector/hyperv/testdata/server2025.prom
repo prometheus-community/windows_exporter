@@ -1,0 +1,1480 @@
+# HELP windows_hyperv_assigned_vm_processors Total number of virtual processors assigned to all VMs
+# TYPE windows_hyperv_assigned_vm_processors gauge
+windows_hyperv_assigned_vm_processors 2
+# HELP windows_hyperv_datastore_available_entries Represents the number of available entries inside object tables.
+# TYPE windows_hyperv_datastore_available_entries gauge
+windows_hyperv_datastore_available_entries{datastore="09FF2E03-A2FC-4B82-A4BE-97C2B1FB4D3C configuration file"} 0
+windows_hyperv_datastore_available_entries{datastore="09FF2E03-A2FC-4B82-A4BE-97C2B1FB4D3C runtime file"} 0
+windows_hyperv_datastore_available_entries{datastore="09FF2E03-A2FC-4B82-A4BE-97C2B1FB4D3C worker process configuration"} 0
+windows_hyperv_datastore_available_entries{datastore="09FF2E03-A2FC-4B82-A4BE-97C2B1FB4D3C worker process runtime state"} 0
+windows_hyperv_datastore_available_entries{datastore="C2ED1692-8080-45F6-BC62-387FC29E8A28 configuration file"} 0
+windows_hyperv_datastore_available_entries{datastore="C2ED1692-8080-45F6-BC62-387FC29E8A28 runtime file"} 0
+windows_hyperv_datastore_available_entries{datastore="D50F6E7B-ED05-4C19-9A0C-7A610959F307 configuration file"} 0
+windows_hyperv_datastore_available_entries{datastore="D50F6E7B-ED05-4C19-9A0C-7A610959F307 runtime file"} 0
+windows_hyperv_datastore_available_entries{datastore="D50F6E7B-ED05-4C19-9A0C-7A610959F307 worker process configuration"} 0
+windows_hyperv_datastore_available_entries{datastore="D50F6E7B-ED05-4C19-9A0C-7A610959F307 worker process runtime state"} 0
+# HELP windows_hyperv_datastore_cache_update_operation_latency_seconds Represents the cache update operation latency in seconds of the DataStore.
+# TYPE windows_hyperv_datastore_cache_update_operation_latency_seconds gauge
+windows_hyperv_datastore_cache_update_operation_latency_seconds{datastore="09FF2E03-A2FC-4B82-A4BE-97C2B1FB4D3C configuration file"} 0.000106
+windows_hyperv_datastore_cache_update_operation_latency_seconds{datastore="09FF2E03-A2FC-4B82-A4BE-97C2B1FB4D3C runtime file"} 0.000167
+windows_hyperv_datastore_cache_update_operation_latency_seconds{datastore="09FF2E03-A2FC-4B82-A4BE-97C2B1FB4D3C worker process configuration"} 0
+windows_hyperv_datastore_cache_update_operation_latency_seconds{datastore="09FF2E03-A2FC-4B82-A4BE-97C2B1FB4D3C worker process runtime state"} 0
+windows_hyperv_datastore_cache_update_operation_latency_seconds{datastore="C2ED1692-8080-45F6-BC62-387FC29E8A28 configuration file"} 9.2e-05
+windows_hyperv_datastore_cache_update_operation_latency_seconds{datastore="C2ED1692-8080-45F6-BC62-387FC29E8A28 runtime file"} 8.9e-05
+windows_hyperv_datastore_cache_update_operation_latency_seconds{datastore="D50F6E7B-ED05-4C19-9A0C-7A610959F307 configuration file"} 0.000118
+windows_hyperv_datastore_cache_update_operation_latency_seconds{datastore="D50F6E7B-ED05-4C19-9A0C-7A610959F307 runtime file"} 6.1e-05
+windows_hyperv_datastore_cache_update_operation_latency_seconds{datastore="D50F6E7B-ED05-4C19-9A0C-7A610959F307 worker process configuration"} 0
+windows_hyperv_datastore_cache_update_operation_latency_seconds{datastore="D50F6E7B-ED05-4C19-9A0C-7A610959F307 worker process runtime state"} 0
+# HELP windows_hyperv_datastore_cache_update_operations_total Represents the cache update operation count of the DataStore.
+# TYPE windows_hyperv_datastore_cache_update_operations_total counter
+windows_hyperv_datastore_cache_update_operations_total{datastore="09FF2E03-A2FC-4B82-A4BE-97C2B1FB4D3C configuration file"} 1
+windows_hyperv_datastore_cache_update_operations_total{datastore="09FF2E03-A2FC-4B82-A4BE-97C2B1FB4D3C runtime file"} 1
+windows_hyperv_datastore_cache_update_operations_total{datastore="09FF2E03-A2FC-4B82-A4BE-97C2B1FB4D3C worker process configuration"} 0
+windows_hyperv_datastore_cache_update_operations_total{datastore="09FF2E03-A2FC-4B82-A4BE-97C2B1FB4D3C worker process runtime state"} 0
+windows_hyperv_datastore_cache_update_operations_total{datastore="C2ED1692-8080-45F6-BC62-387FC29E8A28 configuration file"} 1
+windows_hyperv_datastore_cache_update_operations_total{datastore="C2ED1692-8080-45F6-BC62-387FC29E8A28 runtime file"} 1
+windows_hyperv_datastore_cache_update_operations_total{datastore="D50F6E7B-ED05-4C19-9A0C-7A610959F307 configuration file"} 1
+windows_hyperv_datastore_cache_update_operations_total{datastore="D50F6E7B-ED05-4C19-9A0C-7A610959F307 runtime file"} 1
+windows_hyperv_datastore_cache_update_operations_total{datastore="D50F6E7B-ED05-4C19-9A0C-7A610959F307 worker process configuration"} 0
+windows_hyperv_datastore_cache_update_operations_total{datastore="D50F6E7B-ED05-4C19-9A0C-7A610959F307 worker process runtime state"} 0
+# HELP windows_hyperv_datastore_commit_byte_latency_seconds Represents the commit byte latency in seconds of the DataStore.
+# TYPE windows_hyperv_datastore_commit_byte_latency_seconds gauge
+windows_hyperv_datastore_commit_byte_latency_seconds{datastore="09FF2E03-A2FC-4B82-A4BE-97C2B1FB4D3C configuration file"} 0
+windows_hyperv_datastore_commit_byte_latency_seconds{datastore="09FF2E03-A2FC-4B82-A4BE-97C2B1FB4D3C runtime file"} 0
+windows_hyperv_datastore_commit_byte_latency_seconds{datastore="09FF2E03-A2FC-4B82-A4BE-97C2B1FB4D3C worker process configuration"} 0
+windows_hyperv_datastore_commit_byte_latency_seconds{datastore="09FF2E03-A2FC-4B82-A4BE-97C2B1FB4D3C worker process runtime state"} 0
+windows_hyperv_datastore_commit_byte_latency_seconds{datastore="C2ED1692-8080-45F6-BC62-387FC29E8A28 configuration file"} 0
+windows_hyperv_datastore_commit_byte_latency_seconds{datastore="C2ED1692-8080-45F6-BC62-387FC29E8A28 runtime file"} 0
+windows_hyperv_datastore_commit_byte_latency_seconds{datastore="D50F6E7B-ED05-4C19-9A0C-7A610959F307 configuration file"} 0
+windows_hyperv_datastore_commit_byte_latency_seconds{datastore="D50F6E7B-ED05-4C19-9A0C-7A610959F307 runtime file"} 0
+windows_hyperv_datastore_commit_byte_latency_seconds{datastore="D50F6E7B-ED05-4C19-9A0C-7A610959F307 worker process configuration"} 0
+windows_hyperv_datastore_commit_byte_latency_seconds{datastore="D50F6E7B-ED05-4C19-9A0C-7A610959F307 worker process runtime state"} 0
+# HELP windows_hyperv_datastore_commit_bytes_total Represents the commit byte count of the DataStore.
+# TYPE windows_hyperv_datastore_commit_bytes_total counter
+windows_hyperv_datastore_commit_bytes_total{datastore="09FF2E03-A2FC-4B82-A4BE-97C2B1FB4D3C configuration file"} 356026
+windows_hyperv_datastore_commit_bytes_total{datastore="09FF2E03-A2FC-4B82-A4BE-97C2B1FB4D3C runtime file"} 24648
+windows_hyperv_datastore_commit_bytes_total{datastore="09FF2E03-A2FC-4B82-A4BE-97C2B1FB4D3C worker process configuration"} 0
+windows_hyperv_datastore_commit_bytes_total{datastore="09FF2E03-A2FC-4B82-A4BE-97C2B1FB4D3C worker process runtime state"} 0
+windows_hyperv_datastore_commit_bytes_total{datastore="C2ED1692-8080-45F6-BC62-387FC29E8A28 configuration file"} 291068
+windows_hyperv_datastore_commit_bytes_total{datastore="C2ED1692-8080-45F6-BC62-387FC29E8A28 runtime file"} 24648
+windows_hyperv_datastore_commit_bytes_total{datastore="D50F6E7B-ED05-4C19-9A0C-7A610959F307 configuration file"} 533040
+windows_hyperv_datastore_commit_bytes_total{datastore="D50F6E7B-ED05-4C19-9A0C-7A610959F307 runtime file"} 24648
+windows_hyperv_datastore_commit_bytes_total{datastore="D50F6E7B-ED05-4C19-9A0C-7A610959F307 worker process configuration"} 0
+windows_hyperv_datastore_commit_bytes_total{datastore="D50F6E7B-ED05-4C19-9A0C-7A610959F307 worker process runtime state"} 0
+# HELP windows_hyperv_datastore_commit_operation_latency_seconds Represents the commit operation latency in seconds of the DataStore.
+# TYPE windows_hyperv_datastore_commit_operation_latency_seconds gauge
+windows_hyperv_datastore_commit_operation_latency_seconds{datastore="09FF2E03-A2FC-4B82-A4BE-97C2B1FB4D3C configuration file"} 0.0030919999999999997
+windows_hyperv_datastore_commit_operation_latency_seconds{datastore="09FF2E03-A2FC-4B82-A4BE-97C2B1FB4D3C runtime file"} 0.002397
+windows_hyperv_datastore_commit_operation_latency_seconds{datastore="09FF2E03-A2FC-4B82-A4BE-97C2B1FB4D3C worker process configuration"} 1e-06
+windows_hyperv_datastore_commit_operation_latency_seconds{datastore="09FF2E03-A2FC-4B82-A4BE-97C2B1FB4D3C worker process runtime state"} 0
+windows_hyperv_datastore_commit_operation_latency_seconds{datastore="C2ED1692-8080-45F6-BC62-387FC29E8A28 configuration file"} 0.0028729999999999997
+windows_hyperv_datastore_commit_operation_latency_seconds{datastore="C2ED1692-8080-45F6-BC62-387FC29E8A28 runtime file"} 0.004386999999999999
+windows_hyperv_datastore_commit_operation_latency_seconds{datastore="D50F6E7B-ED05-4C19-9A0C-7A610959F307 configuration file"} 0.0031479999999999998
+windows_hyperv_datastore_commit_operation_latency_seconds{datastore="D50F6E7B-ED05-4C19-9A0C-7A610959F307 runtime file"} 0.002685
+windows_hyperv_datastore_commit_operation_latency_seconds{datastore="D50F6E7B-ED05-4C19-9A0C-7A610959F307 worker process configuration"} 1e-06
+windows_hyperv_datastore_commit_operation_latency_seconds{datastore="D50F6E7B-ED05-4C19-9A0C-7A610959F307 worker process runtime state"} 0
+# HELP windows_hyperv_datastore_commit_operations_total Represents the commit operation count of the DataStore.
+# TYPE windows_hyperv_datastore_commit_operations_total counter
+windows_hyperv_datastore_commit_operations_total{datastore="09FF2E03-A2FC-4B82-A4BE-97C2B1FB4D3C configuration file"} 24
+windows_hyperv_datastore_commit_operations_total{datastore="09FF2E03-A2FC-4B82-A4BE-97C2B1FB4D3C runtime file"} 6
+windows_hyperv_datastore_commit_operations_total{datastore="09FF2E03-A2FC-4B82-A4BE-97C2B1FB4D3C worker process configuration"} 2
+windows_hyperv_datastore_commit_operations_total{datastore="09FF2E03-A2FC-4B82-A4BE-97C2B1FB4D3C worker process runtime state"} 0
+windows_hyperv_datastore_commit_operations_total{datastore="C2ED1692-8080-45F6-BC62-387FC29E8A28 configuration file"} 19
+windows_hyperv_datastore_commit_operations_total{datastore="C2ED1692-8080-45F6-BC62-387FC29E8A28 runtime file"} 6
+windows_hyperv_datastore_commit_operations_total{datastore="D50F6E7B-ED05-4C19-9A0C-7A610959F307 configuration file"} 30
+windows_hyperv_datastore_commit_operations_total{datastore="D50F6E7B-ED05-4C19-9A0C-7A610959F307 runtime file"} 6
+windows_hyperv_datastore_commit_operations_total{datastore="D50F6E7B-ED05-4C19-9A0C-7A610959F307 worker process configuration"} 2
+windows_hyperv_datastore_commit_operations_total{datastore="D50F6E7B-ED05-4C19-9A0C-7A610959F307 worker process runtime state"} 0
+# HELP windows_hyperv_datastore_commits_total Represents the commit count of the DataStore.
+# TYPE windows_hyperv_datastore_commits_total counter
+windows_hyperv_datastore_commits_total{datastore="09FF2E03-A2FC-4B82-A4BE-97C2B1FB4D3C configuration file"} 0
+windows_hyperv_datastore_commits_total{datastore="09FF2E03-A2FC-4B82-A4BE-97C2B1FB4D3C runtime file"} 0
+windows_hyperv_datastore_commits_total{datastore="09FF2E03-A2FC-4B82-A4BE-97C2B1FB4D3C worker process configuration"} 0
+windows_hyperv_datastore_commits_total{datastore="09FF2E03-A2FC-4B82-A4BE-97C2B1FB4D3C worker process runtime state"} 0
+windows_hyperv_datastore_commits_total{datastore="C2ED1692-8080-45F6-BC62-387FC29E8A28 configuration file"} 0
+windows_hyperv_datastore_commits_total{datastore="C2ED1692-8080-45F6-BC62-387FC29E8A28 runtime file"} 0
+windows_hyperv_datastore_commits_total{datastore="D50F6E7B-ED05-4C19-9A0C-7A610959F307 configuration file"} 0
+windows_hyperv_datastore_commits_total{datastore="D50F6E7B-ED05-4C19-9A0C-7A610959F307 runtime file"} 0
+windows_hyperv_datastore_commits_total{datastore="D50F6E7B-ED05-4C19-9A0C-7A610959F307 worker process configuration"} 0
+windows_hyperv_datastore_commits_total{datastore="D50F6E7B-ED05-4C19-9A0C-7A610959F307 worker process runtime state"} 0
+# HELP windows_hyperv_datastore_compact_operation_latency_seconds Represents the compact operation latency in seconds of the DataStore.
+# TYPE windows_hyperv_datastore_compact_operation_latency_seconds gauge
+windows_hyperv_datastore_compact_operation_latency_seconds{datastore="09FF2E03-A2FC-4B82-A4BE-97C2B1FB4D3C configuration file"} 0
+windows_hyperv_datastore_compact_operation_latency_seconds{datastore="09FF2E03-A2FC-4B82-A4BE-97C2B1FB4D3C runtime file"} 0
+windows_hyperv_datastore_compact_operation_latency_seconds{datastore="09FF2E03-A2FC-4B82-A4BE-97C2B1FB4D3C worker process configuration"} 0
+windows_hyperv_datastore_compact_operation_latency_seconds{datastore="09FF2E03-A2FC-4B82-A4BE-97C2B1FB4D3C worker process runtime state"} 0
+windows_hyperv_datastore_compact_operation_latency_seconds{datastore="C2ED1692-8080-45F6-BC62-387FC29E8A28 configuration file"} 0
+windows_hyperv_datastore_compact_operation_latency_seconds{datastore="C2ED1692-8080-45F6-BC62-387FC29E8A28 runtime file"} 0
+windows_hyperv_datastore_compact_operation_latency_seconds{datastore="D50F6E7B-ED05-4C19-9A0C-7A610959F307 configuration file"} 0
+windows_hyperv_datastore_compact_operation_latency_seconds{datastore="D50F6E7B-ED05-4C19-9A0C-7A610959F307 runtime file"} 0
+windows_hyperv_datastore_compact_operation_latency_seconds{datastore="D50F6E7B-ED05-4C19-9A0C-7A610959F307 worker process configuration"} 0
+windows_hyperv_datastore_compact_operation_latency_seconds{datastore="D50F6E7B-ED05-4C19-9A0C-7A610959F307 worker process runtime state"} 0
+# HELP windows_hyperv_datastore_compact_operations_total Represents the compact operation count of the DataStore.
+# TYPE windows_hyperv_datastore_compact_operations_total counter
+windows_hyperv_datastore_compact_operations_total{datastore="09FF2E03-A2FC-4B82-A4BE-97C2B1FB4D3C configuration file"} 0
+windows_hyperv_datastore_compact_operations_total{datastore="09FF2E03-A2FC-4B82-A4BE-97C2B1FB4D3C runtime file"} 0
+windows_hyperv_datastore_compact_operations_total{datastore="09FF2E03-A2FC-4B82-A4BE-97C2B1FB4D3C worker process configuration"} 0
+windows_hyperv_datastore_compact_operations_total{datastore="09FF2E03-A2FC-4B82-A4BE-97C2B1FB4D3C worker process runtime state"} 0
+windows_hyperv_datastore_compact_operations_total{datastore="C2ED1692-8080-45F6-BC62-387FC29E8A28 configuration file"} 0
+windows_hyperv_datastore_compact_operations_total{datastore="C2ED1692-8080-45F6-BC62-387FC29E8A28 runtime file"} 0
+windows_hyperv_datastore_compact_operations_total{datastore="D50F6E7B-ED05-4C19-9A0C-7A610959F307 configuration file"} 0
+windows_hyperv_datastore_compact_operations_total{datastore="D50F6E7B-ED05-4C19-9A0C-7A610959F307 runtime file"} 0
+windows_hyperv_datastore_compact_operations_total{datastore="D50F6E7B-ED05-4C19-9A0C-7A610959F307 worker process configuration"} 0
+windows_hyperv_datastore_compact_operations_total{datastore="D50F6E7B-ED05-4C19-9A0C-7A610959F307 worker process runtime state"} 0
+# HELP windows_hyperv_datastore_current_replay_log_size_bytes Represents the current replay log size of the DataStore.
+# TYPE windows_hyperv_datastore_current_replay_log_size_bytes gauge
+windows_hyperv_datastore_current_replay_log_size_bytes{datastore="09FF2E03-A2FC-4B82-A4BE-97C2B1FB4D3C configuration file"} 32768
+windows_hyperv_datastore_current_replay_log_size_bytes{datastore="09FF2E03-A2FC-4B82-A4BE-97C2B1FB4D3C runtime file"} 16384
+windows_hyperv_datastore_current_replay_log_size_bytes{datastore="09FF2E03-A2FC-4B82-A4BE-97C2B1FB4D3C worker process configuration"} 0
+windows_hyperv_datastore_current_replay_log_size_bytes{datastore="09FF2E03-A2FC-4B82-A4BE-97C2B1FB4D3C worker process runtime state"} 16384
+windows_hyperv_datastore_current_replay_log_size_bytes{datastore="C2ED1692-8080-45F6-BC62-387FC29E8A28 configuration file"} 36864
+windows_hyperv_datastore_current_replay_log_size_bytes{datastore="C2ED1692-8080-45F6-BC62-387FC29E8A28 runtime file"} 16384
+windows_hyperv_datastore_current_replay_log_size_bytes{datastore="D50F6E7B-ED05-4C19-9A0C-7A610959F307 configuration file"} 36864
+windows_hyperv_datastore_current_replay_log_size_bytes{datastore="D50F6E7B-ED05-4C19-9A0C-7A610959F307 runtime file"} 16384
+windows_hyperv_datastore_current_replay_log_size_bytes{datastore="D50F6E7B-ED05-4C19-9A0C-7A610959F307 worker process configuration"} 0
+windows_hyperv_datastore_current_replay_log_size_bytes{datastore="D50F6E7B-ED05-4C19-9A0C-7A610959F307 worker process runtime state"} 16384
+# HELP windows_hyperv_datastore_data_alignment_bytes Represents the data alignment of the DataStore.
+# TYPE windows_hyperv_datastore_data_alignment_bytes gauge
+windows_hyperv_datastore_data_alignment_bytes{datastore="09FF2E03-A2FC-4B82-A4BE-97C2B1FB4D3C configuration file"} 4096
+windows_hyperv_datastore_data_alignment_bytes{datastore="09FF2E03-A2FC-4B82-A4BE-97C2B1FB4D3C runtime file"} 4096
+windows_hyperv_datastore_data_alignment_bytes{datastore="09FF2E03-A2FC-4B82-A4BE-97C2B1FB4D3C worker process configuration"} 4096
+windows_hyperv_datastore_data_alignment_bytes{datastore="09FF2E03-A2FC-4B82-A4BE-97C2B1FB4D3C worker process runtime state"} 4096
+windows_hyperv_datastore_data_alignment_bytes{datastore="C2ED1692-8080-45F6-BC62-387FC29E8A28 configuration file"} 4096
+windows_hyperv_datastore_data_alignment_bytes{datastore="C2ED1692-8080-45F6-BC62-387FC29E8A28 runtime file"} 4096
+windows_hyperv_datastore_data_alignment_bytes{datastore="D50F6E7B-ED05-4C19-9A0C-7A610959F307 configuration file"} 4096
+windows_hyperv_datastore_data_alignment_bytes{datastore="D50F6E7B-ED05-4C19-9A0C-7A610959F307 runtime file"} 4096
+windows_hyperv_datastore_data_alignment_bytes{datastore="D50F6E7B-ED05-4C19-9A0C-7A610959F307 worker process configuration"} 4096
+windows_hyperv_datastore_data_alignment_bytes{datastore="D50F6E7B-ED05-4C19-9A0C-7A610959F307 worker process runtime state"} 4096
+# HELP windows_hyperv_datastore_data_end_bytes Represents the data end of the DataStore.
+# TYPE windows_hyperv_datastore_data_end_bytes gauge
+windows_hyperv_datastore_data_end_bytes{datastore="09FF2E03-A2FC-4B82-A4BE-97C2B1FB4D3C configuration file"} 73728
+windows_hyperv_datastore_data_end_bytes{datastore="09FF2E03-A2FC-4B82-A4BE-97C2B1FB4D3C runtime file"} 49152
+windows_hyperv_datastore_data_end_bytes{datastore="09FF2E03-A2FC-4B82-A4BE-97C2B1FB4D3C worker process configuration"} 45056
+windows_hyperv_datastore_data_end_bytes{datastore="09FF2E03-A2FC-4B82-A4BE-97C2B1FB4D3C worker process runtime state"} 49152
+windows_hyperv_datastore_data_end_bytes{datastore="C2ED1692-8080-45F6-BC62-387FC29E8A28 configuration file"} 81920
+windows_hyperv_datastore_data_end_bytes{datastore="C2ED1692-8080-45F6-BC62-387FC29E8A28 runtime file"} 49152
+windows_hyperv_datastore_data_end_bytes{datastore="D50F6E7B-ED05-4C19-9A0C-7A610959F307 configuration file"} 86016
+windows_hyperv_datastore_data_end_bytes{datastore="D50F6E7B-ED05-4C19-9A0C-7A610959F307 runtime file"} 49152
+windows_hyperv_datastore_data_end_bytes{datastore="D50F6E7B-ED05-4C19-9A0C-7A610959F307 worker process configuration"} 53248
+windows_hyperv_datastore_data_end_bytes{datastore="D50F6E7B-ED05-4C19-9A0C-7A610959F307 worker process runtime state"} 49152
+# HELP windows_hyperv_datastore_disconnects_total Represents the disconnect count of the DataStore.
+# TYPE windows_hyperv_datastore_disconnects_total counter
+windows_hyperv_datastore_disconnects_total{datastore="09FF2E03-A2FC-4B82-A4BE-97C2B1FB4D3C configuration file"} 0
+windows_hyperv_datastore_disconnects_total{datastore="09FF2E03-A2FC-4B82-A4BE-97C2B1FB4D3C runtime file"} 0
+windows_hyperv_datastore_disconnects_total{datastore="09FF2E03-A2FC-4B82-A4BE-97C2B1FB4D3C worker process configuration"} 0
+windows_hyperv_datastore_disconnects_total{datastore="09FF2E03-A2FC-4B82-A4BE-97C2B1FB4D3C worker process runtime state"} 0
+windows_hyperv_datastore_disconnects_total{datastore="C2ED1692-8080-45F6-BC62-387FC29E8A28 configuration file"} 0
+windows_hyperv_datastore_disconnects_total{datastore="C2ED1692-8080-45F6-BC62-387FC29E8A28 runtime file"} 0
+windows_hyperv_datastore_disconnects_total{datastore="D50F6E7B-ED05-4C19-9A0C-7A610959F307 configuration file"} 0
+windows_hyperv_datastore_disconnects_total{datastore="D50F6E7B-ED05-4C19-9A0C-7A610959F307 runtime file"} 0
+windows_hyperv_datastore_disconnects_total{datastore="D50F6E7B-ED05-4C19-9A0C-7A610959F307 worker process configuration"} 0
+windows_hyperv_datastore_disconnects_total{datastore="D50F6E7B-ED05-4C19-9A0C-7A610959F307 worker process runtime state"} 0
+# HELP windows_hyperv_datastore_empty_entries Represents the number of empty entries inside object tables.
+# TYPE windows_hyperv_datastore_empty_entries gauge
+windows_hyperv_datastore_empty_entries{datastore="09FF2E03-A2FC-4B82-A4BE-97C2B1FB4D3C configuration file"} 219
+windows_hyperv_datastore_empty_entries{datastore="09FF2E03-A2FC-4B82-A4BE-97C2B1FB4D3C runtime file"} 223
+windows_hyperv_datastore_empty_entries{datastore="09FF2E03-A2FC-4B82-A4BE-97C2B1FB4D3C worker process configuration"} 218
+windows_hyperv_datastore_empty_entries{datastore="09FF2E03-A2FC-4B82-A4BE-97C2B1FB4D3C worker process runtime state"} 223
+windows_hyperv_datastore_empty_entries{datastore="C2ED1692-8080-45F6-BC62-387FC29E8A28 configuration file"} 218
+windows_hyperv_datastore_empty_entries{datastore="C2ED1692-8080-45F6-BC62-387FC29E8A28 runtime file"} 223
+windows_hyperv_datastore_empty_entries{datastore="D50F6E7B-ED05-4C19-9A0C-7A610959F307 configuration file"} 217
+windows_hyperv_datastore_empty_entries{datastore="D50F6E7B-ED05-4C19-9A0C-7A610959F307 runtime file"} 223
+windows_hyperv_datastore_empty_entries{datastore="D50F6E7B-ED05-4C19-9A0C-7A610959F307 worker process configuration"} 216
+windows_hyperv_datastore_empty_entries{datastore="D50F6E7B-ED05-4C19-9A0C-7A610959F307 worker process runtime state"} 223
+# HELP windows_hyperv_datastore_file_data_size_bytes Represents the file data size in bytes of the DataStore.
+# TYPE windows_hyperv_datastore_file_data_size_bytes gauge
+windows_hyperv_datastore_file_data_size_bytes{datastore="09FF2E03-A2FC-4B82-A4BE-97C2B1FB4D3C configuration file"} 0
+windows_hyperv_datastore_file_data_size_bytes{datastore="09FF2E03-A2FC-4B82-A4BE-97C2B1FB4D3C runtime file"} 0
+windows_hyperv_datastore_file_data_size_bytes{datastore="09FF2E03-A2FC-4B82-A4BE-97C2B1FB4D3C worker process configuration"} 0
+windows_hyperv_datastore_file_data_size_bytes{datastore="09FF2E03-A2FC-4B82-A4BE-97C2B1FB4D3C worker process runtime state"} 0
+windows_hyperv_datastore_file_data_size_bytes{datastore="C2ED1692-8080-45F6-BC62-387FC29E8A28 configuration file"} 0
+windows_hyperv_datastore_file_data_size_bytes{datastore="C2ED1692-8080-45F6-BC62-387FC29E8A28 runtime file"} 0
+windows_hyperv_datastore_file_data_size_bytes{datastore="D50F6E7B-ED05-4C19-9A0C-7A610959F307 configuration file"} 0
+windows_hyperv_datastore_file_data_size_bytes{datastore="D50F6E7B-ED05-4C19-9A0C-7A610959F307 runtime file"} 0
+windows_hyperv_datastore_file_data_size_bytes{datastore="D50F6E7B-ED05-4C19-9A0C-7A610959F307 worker process configuration"} 0
+windows_hyperv_datastore_file_data_size_bytes{datastore="D50F6E7B-ED05-4C19-9A0C-7A610959F307 worker process runtime state"} 0
+# HELP windows_hyperv_datastore_file_objects Represents the number of file objects in the DataStore.
+# TYPE windows_hyperv_datastore_file_objects gauge
+windows_hyperv_datastore_file_objects{datastore="09FF2E03-A2FC-4B82-A4BE-97C2B1FB4D3C configuration file"} 0
+windows_hyperv_datastore_file_objects{datastore="09FF2E03-A2FC-4B82-A4BE-97C2B1FB4D3C runtime file"} 0
+windows_hyperv_datastore_file_objects{datastore="09FF2E03-A2FC-4B82-A4BE-97C2B1FB4D3C worker process configuration"} 0
+windows_hyperv_datastore_file_objects{datastore="09FF2E03-A2FC-4B82-A4BE-97C2B1FB4D3C worker process runtime state"} 0
+windows_hyperv_datastore_file_objects{datastore="C2ED1692-8080-45F6-BC62-387FC29E8A28 configuration file"} 0
+windows_hyperv_datastore_file_objects{datastore="C2ED1692-8080-45F6-BC62-387FC29E8A28 runtime file"} 0
+windows_hyperv_datastore_file_objects{datastore="D50F6E7B-ED05-4C19-9A0C-7A610959F307 configuration file"} 0
+windows_hyperv_datastore_file_objects{datastore="D50F6E7B-ED05-4C19-9A0C-7A610959F307 runtime file"} 0
+windows_hyperv_datastore_file_objects{datastore="D50F6E7B-ED05-4C19-9A0C-7A610959F307 worker process configuration"} 0
+windows_hyperv_datastore_file_objects{datastore="D50F6E7B-ED05-4C19-9A0C-7A610959F307 worker process runtime state"} 0
+# HELP windows_hyperv_datastore_fragmentation_ratio Represents the fragmentation ratio of the DataStore.
+# TYPE windows_hyperv_datastore_fragmentation_ratio gauge
+windows_hyperv_datastore_fragmentation_ratio{datastore="09FF2E03-A2FC-4B82-A4BE-97C2B1FB4D3C configuration file"} 0
+windows_hyperv_datastore_fragmentation_ratio{datastore="09FF2E03-A2FC-4B82-A4BE-97C2B1FB4D3C runtime file"} 0
+windows_hyperv_datastore_fragmentation_ratio{datastore="09FF2E03-A2FC-4B82-A4BE-97C2B1FB4D3C worker process configuration"} 0
+windows_hyperv_datastore_fragmentation_ratio{datastore="09FF2E03-A2FC-4B82-A4BE-97C2B1FB4D3C worker process runtime state"} 0
+windows_hyperv_datastore_fragmentation_ratio{datastore="C2ED1692-8080-45F6-BC62-387FC29E8A28 configuration file"} 0
+windows_hyperv_datastore_fragmentation_ratio{datastore="C2ED1692-8080-45F6-BC62-387FC29E8A28 runtime file"} 0
+windows_hyperv_datastore_fragmentation_ratio{datastore="D50F6E7B-ED05-4C19-9A0C-7A610959F307 configuration file"} 0
+windows_hyperv_datastore_fragmentation_ratio{datastore="D50F6E7B-ED05-4C19-9A0C-7A610959F307 runtime file"} 0
+windows_hyperv_datastore_fragmentation_ratio{datastore="D50F6E7B-ED05-4C19-9A0C-7A610959F307 worker process configuration"} 0
+windows_hyperv_datastore_fragmentation_ratio{datastore="D50F6E7B-ED05-4C19-9A0C-7A610959F307 worker process runtime state"} 0
+# HELP windows_hyperv_datastore_free_bytes Represents the number of free bytes inside key tables.
+# TYPE windows_hyperv_datastore_free_bytes gauge
+windows_hyperv_datastore_free_bytes{datastore="09FF2E03-A2FC-4B82-A4BE-97C2B1FB4D3C configuration file"} 3152
+windows_hyperv_datastore_free_bytes{datastore="09FF2E03-A2FC-4B82-A4BE-97C2B1FB4D3C runtime file"} 1228
+windows_hyperv_datastore_free_bytes{datastore="09FF2E03-A2FC-4B82-A4BE-97C2B1FB4D3C worker process configuration"} 2275
+windows_hyperv_datastore_free_bytes{datastore="09FF2E03-A2FC-4B82-A4BE-97C2B1FB4D3C worker process runtime state"} 1228
+windows_hyperv_datastore_free_bytes{datastore="C2ED1692-8080-45F6-BC62-387FC29E8A28 configuration file"} 2303
+windows_hyperv_datastore_free_bytes{datastore="C2ED1692-8080-45F6-BC62-387FC29E8A28 runtime file"} 1228
+windows_hyperv_datastore_free_bytes{datastore="D50F6E7B-ED05-4C19-9A0C-7A610959F307 configuration file"} 2914
+windows_hyperv_datastore_free_bytes{datastore="D50F6E7B-ED05-4C19-9A0C-7A610959F307 runtime file"} 1228
+windows_hyperv_datastore_free_bytes{datastore="D50F6E7B-ED05-4C19-9A0C-7A610959F307 worker process configuration"} 1823
+windows_hyperv_datastore_free_bytes{datastore="D50F6E7B-ED05-4C19-9A0C-7A610959F307 worker process runtime state"} 1228
+# HELP windows_hyperv_datastore_key_tables Represents the number of key tables in the DataStore.
+# TYPE windows_hyperv_datastore_key_tables gauge
+windows_hyperv_datastore_key_tables{datastore="09FF2E03-A2FC-4B82-A4BE-97C2B1FB4D3C configuration file"} 7
+windows_hyperv_datastore_key_tables{datastore="09FF2E03-A2FC-4B82-A4BE-97C2B1FB4D3C runtime file"} 2
+windows_hyperv_datastore_key_tables{datastore="09FF2E03-A2FC-4B82-A4BE-97C2B1FB4D3C worker process configuration"} 8
+windows_hyperv_datastore_key_tables{datastore="09FF2E03-A2FC-4B82-A4BE-97C2B1FB4D3C worker process runtime state"} 2
+windows_hyperv_datastore_key_tables{datastore="C2ED1692-8080-45F6-BC62-387FC29E8A28 configuration file"} 8
+windows_hyperv_datastore_key_tables{datastore="C2ED1692-8080-45F6-BC62-387FC29E8A28 runtime file"} 2
+windows_hyperv_datastore_key_tables{datastore="D50F6E7B-ED05-4C19-9A0C-7A610959F307 configuration file"} 9
+windows_hyperv_datastore_key_tables{datastore="D50F6E7B-ED05-4C19-9A0C-7A610959F307 runtime file"} 2
+windows_hyperv_datastore_key_tables{datastore="D50F6E7B-ED05-4C19-9A0C-7A610959F307 worker process configuration"} 10
+windows_hyperv_datastore_key_tables{datastore="D50F6E7B-ED05-4C19-9A0C-7A610959F307 worker process runtime state"} 2
+# HELP windows_hyperv_datastore_load_file_operation_latency_seconds Represents the load file operation latency in seconds of the DataStore.
+# TYPE windows_hyperv_datastore_load_file_operation_latency_seconds gauge
+windows_hyperv_datastore_load_file_operation_latency_seconds{datastore="09FF2E03-A2FC-4B82-A4BE-97C2B1FB4D3C configuration file"} 0
+windows_hyperv_datastore_load_file_operation_latency_seconds{datastore="09FF2E03-A2FC-4B82-A4BE-97C2B1FB4D3C runtime file"} 0
+windows_hyperv_datastore_load_file_operation_latency_seconds{datastore="09FF2E03-A2FC-4B82-A4BE-97C2B1FB4D3C worker process configuration"} 0
+windows_hyperv_datastore_load_file_operation_latency_seconds{datastore="09FF2E03-A2FC-4B82-A4BE-97C2B1FB4D3C worker process runtime state"} 0.0013779999999999999
+windows_hyperv_datastore_load_file_operation_latency_seconds{datastore="C2ED1692-8080-45F6-BC62-387FC29E8A28 configuration file"} 0
+windows_hyperv_datastore_load_file_operation_latency_seconds{datastore="C2ED1692-8080-45F6-BC62-387FC29E8A28 runtime file"} 0
+windows_hyperv_datastore_load_file_operation_latency_seconds{datastore="D50F6E7B-ED05-4C19-9A0C-7A610959F307 configuration file"} 0
+windows_hyperv_datastore_load_file_operation_latency_seconds{datastore="D50F6E7B-ED05-4C19-9A0C-7A610959F307 runtime file"} 0
+windows_hyperv_datastore_load_file_operation_latency_seconds{datastore="D50F6E7B-ED05-4C19-9A0C-7A610959F307 worker process configuration"} 0
+windows_hyperv_datastore_load_file_operation_latency_seconds{datastore="D50F6E7B-ED05-4C19-9A0C-7A610959F307 worker process runtime state"} 0.0028629999999999997
+# HELP windows_hyperv_datastore_load_file_operations_total Represents the load file operation count of the DataStore.
+# TYPE windows_hyperv_datastore_load_file_operations_total counter
+windows_hyperv_datastore_load_file_operations_total{datastore="09FF2E03-A2FC-4B82-A4BE-97C2B1FB4D3C configuration file"} 0
+windows_hyperv_datastore_load_file_operations_total{datastore="09FF2E03-A2FC-4B82-A4BE-97C2B1FB4D3C runtime file"} 0
+windows_hyperv_datastore_load_file_operations_total{datastore="09FF2E03-A2FC-4B82-A4BE-97C2B1FB4D3C worker process configuration"} 0
+windows_hyperv_datastore_load_file_operations_total{datastore="09FF2E03-A2FC-4B82-A4BE-97C2B1FB4D3C worker process runtime state"} 1
+windows_hyperv_datastore_load_file_operations_total{datastore="C2ED1692-8080-45F6-BC62-387FC29E8A28 configuration file"} 0
+windows_hyperv_datastore_load_file_operations_total{datastore="C2ED1692-8080-45F6-BC62-387FC29E8A28 runtime file"} 0
+windows_hyperv_datastore_load_file_operations_total{datastore="D50F6E7B-ED05-4C19-9A0C-7A610959F307 configuration file"} 0
+windows_hyperv_datastore_load_file_operations_total{datastore="D50F6E7B-ED05-4C19-9A0C-7A610959F307 runtime file"} 0
+windows_hyperv_datastore_load_file_operations_total{datastore="D50F6E7B-ED05-4C19-9A0C-7A610959F307 worker process configuration"} 0
+windows_hyperv_datastore_load_file_operations_total{datastore="D50F6E7B-ED05-4C19-9A0C-7A610959F307 worker process runtime state"} 1
+# HELP windows_hyperv_datastore_names_size_bytes Represents the names size in bytes of the DataStore.
+# TYPE windows_hyperv_datastore_names_size_bytes gauge
+windows_hyperv_datastore_names_size_bytes{datastore="09FF2E03-A2FC-4B82-A4BE-97C2B1FB4D3C configuration file"} 4503
+windows_hyperv_datastore_names_size_bytes{datastore="09FF2E03-A2FC-4B82-A4BE-97C2B1FB4D3C runtime file"} 1198
+windows_hyperv_datastore_names_size_bytes{datastore="09FF2E03-A2FC-4B82-A4BE-97C2B1FB4D3C worker process configuration"} 5918
+windows_hyperv_datastore_names_size_bytes{datastore="09FF2E03-A2FC-4B82-A4BE-97C2B1FB4D3C worker process runtime state"} 1198
+windows_hyperv_datastore_names_size_bytes{datastore="C2ED1692-8080-45F6-BC62-387FC29E8A28 configuration file"} 5070
+windows_hyperv_datastore_names_size_bytes{datastore="C2ED1692-8080-45F6-BC62-387FC29E8A28 runtime file"} 1198
+windows_hyperv_datastore_names_size_bytes{datastore="D50F6E7B-ED05-4C19-9A0C-7A610959F307 configuration file"} 5859
+windows_hyperv_datastore_names_size_bytes{datastore="D50F6E7B-ED05-4C19-9A0C-7A610959F307 runtime file"} 1198
+windows_hyperv_datastore_names_size_bytes{datastore="D50F6E7B-ED05-4C19-9A0C-7A610959F307 worker process configuration"} 7325
+windows_hyperv_datastore_names_size_bytes{datastore="D50F6E7B-ED05-4C19-9A0C-7A610959F307 worker process runtime state"} 1198
+# HELP windows_hyperv_datastore_number_of_keys Represents the number of keys in the DataStore.
+# TYPE windows_hyperv_datastore_number_of_keys gauge
+windows_hyperv_datastore_number_of_keys{datastore="09FF2E03-A2FC-4B82-A4BE-97C2B1FB4D3C configuration file"} 360
+windows_hyperv_datastore_number_of_keys{datastore="09FF2E03-A2FC-4B82-A4BE-97C2B1FB4D3C runtime file"} 113
+windows_hyperv_datastore_number_of_keys{datastore="09FF2E03-A2FC-4B82-A4BE-97C2B1FB4D3C worker process configuration"} 429
+windows_hyperv_datastore_number_of_keys{datastore="09FF2E03-A2FC-4B82-A4BE-97C2B1FB4D3C worker process runtime state"} 113
+windows_hyperv_datastore_number_of_keys{datastore="C2ED1692-8080-45F6-BC62-387FC29E8A28 configuration file"} 428
+windows_hyperv_datastore_number_of_keys{datastore="C2ED1692-8080-45F6-BC62-387FC29E8A28 runtime file"} 113
+windows_hyperv_datastore_number_of_keys{datastore="D50F6E7B-ED05-4C19-9A0C-7A610959F307 configuration file"} 479
+windows_hyperv_datastore_number_of_keys{datastore="D50F6E7B-ED05-4C19-9A0C-7A610959F307 runtime file"} 113
+windows_hyperv_datastore_number_of_keys{datastore="D50F6E7B-ED05-4C19-9A0C-7A610959F307 worker process configuration"} 552
+windows_hyperv_datastore_number_of_keys{datastore="D50F6E7B-ED05-4C19-9A0C-7A610959F307 worker process runtime state"} 113
+# HELP windows_hyperv_datastore_object_tables Represents the number of object tables in the DataStore.
+# TYPE windows_hyperv_datastore_object_tables gauge
+windows_hyperv_datastore_object_tables{datastore="09FF2E03-A2FC-4B82-A4BE-97C2B1FB4D3C configuration file"} 1
+windows_hyperv_datastore_object_tables{datastore="09FF2E03-A2FC-4B82-A4BE-97C2B1FB4D3C runtime file"} 1
+windows_hyperv_datastore_object_tables{datastore="09FF2E03-A2FC-4B82-A4BE-97C2B1FB4D3C worker process configuration"} 1
+windows_hyperv_datastore_object_tables{datastore="09FF2E03-A2FC-4B82-A4BE-97C2B1FB4D3C worker process runtime state"} 1
+windows_hyperv_datastore_object_tables{datastore="C2ED1692-8080-45F6-BC62-387FC29E8A28 configuration file"} 1
+windows_hyperv_datastore_object_tables{datastore="C2ED1692-8080-45F6-BC62-387FC29E8A28 runtime file"} 1
+windows_hyperv_datastore_object_tables{datastore="D50F6E7B-ED05-4C19-9A0C-7A610959F307 configuration file"} 1
+windows_hyperv_datastore_object_tables{datastore="D50F6E7B-ED05-4C19-9A0C-7A610959F307 runtime file"} 1
+windows_hyperv_datastore_object_tables{datastore="D50F6E7B-ED05-4C19-9A0C-7A610959F307 worker process configuration"} 1
+windows_hyperv_datastore_object_tables{datastore="D50F6E7B-ED05-4C19-9A0C-7A610959F307 worker process runtime state"} 1
+# HELP windows_hyperv_datastore_query_size_operation_latency_seconds Represents the query size operation latency in seconds of the DataStore.
+# TYPE windows_hyperv_datastore_query_size_operation_latency_seconds gauge
+windows_hyperv_datastore_query_size_operation_latency_seconds{datastore="09FF2E03-A2FC-4B82-A4BE-97C2B1FB4D3C configuration file"} 4e-06
+windows_hyperv_datastore_query_size_operation_latency_seconds{datastore="09FF2E03-A2FC-4B82-A4BE-97C2B1FB4D3C runtime file"} 4e-06
+windows_hyperv_datastore_query_size_operation_latency_seconds{datastore="09FF2E03-A2FC-4B82-A4BE-97C2B1FB4D3C worker process configuration"} 1e-06
+windows_hyperv_datastore_query_size_operation_latency_seconds{datastore="09FF2E03-A2FC-4B82-A4BE-97C2B1FB4D3C worker process runtime state"} 1e-06
+windows_hyperv_datastore_query_size_operation_latency_seconds{datastore="C2ED1692-8080-45F6-BC62-387FC29E8A28 configuration file"} 4.9999999999999996e-06
+windows_hyperv_datastore_query_size_operation_latency_seconds{datastore="C2ED1692-8080-45F6-BC62-387FC29E8A28 runtime file"} 3e-06
+windows_hyperv_datastore_query_size_operation_latency_seconds{datastore="D50F6E7B-ED05-4C19-9A0C-7A610959F307 configuration file"} 6e-06
+windows_hyperv_datastore_query_size_operation_latency_seconds{datastore="D50F6E7B-ED05-4C19-9A0C-7A610959F307 runtime file"} 4.9999999999999996e-06
+windows_hyperv_datastore_query_size_operation_latency_seconds{datastore="D50F6E7B-ED05-4C19-9A0C-7A610959F307 worker process configuration"} 3e-06
+windows_hyperv_datastore_query_size_operation_latency_seconds{datastore="D50F6E7B-ED05-4C19-9A0C-7A610959F307 worker process runtime state"} 1e-06
+# HELP windows_hyperv_datastore_query_size_operations_total Represents the query size operation count of the DataStore.
+# TYPE windows_hyperv_datastore_query_size_operations_total counter
+windows_hyperv_datastore_query_size_operations_total{datastore="09FF2E03-A2FC-4B82-A4BE-97C2B1FB4D3C configuration file"} 19828
+windows_hyperv_datastore_query_size_operations_total{datastore="09FF2E03-A2FC-4B82-A4BE-97C2B1FB4D3C runtime file"} 17
+windows_hyperv_datastore_query_size_operations_total{datastore="09FF2E03-A2FC-4B82-A4BE-97C2B1FB4D3C worker process configuration"} 151
+windows_hyperv_datastore_query_size_operations_total{datastore="09FF2E03-A2FC-4B82-A4BE-97C2B1FB4D3C worker process runtime state"} 2
+windows_hyperv_datastore_query_size_operations_total{datastore="C2ED1692-8080-45F6-BC62-387FC29E8A28 configuration file"} 9186
+windows_hyperv_datastore_query_size_operations_total{datastore="C2ED1692-8080-45F6-BC62-387FC29E8A28 runtime file"} 7
+windows_hyperv_datastore_query_size_operations_total{datastore="D50F6E7B-ED05-4C19-9A0C-7A610959F307 configuration file"} 13466
+windows_hyperv_datastore_query_size_operations_total{datastore="D50F6E7B-ED05-4C19-9A0C-7A610959F307 runtime file"} 8
+windows_hyperv_datastore_query_size_operations_total{datastore="D50F6E7B-ED05-4C19-9A0C-7A610959F307 worker process configuration"} 161
+windows_hyperv_datastore_query_size_operations_total{datastore="D50F6E7B-ED05-4C19-9A0C-7A610959F307 worker process runtime state"} 2
+# HELP windows_hyperv_datastore_read_from_file_byte_latency_seconds Represents the read from file byte latency in seconds of the DataStore.
+# TYPE windows_hyperv_datastore_read_from_file_byte_latency_seconds gauge
+windows_hyperv_datastore_read_from_file_byte_latency_seconds{datastore="09FF2E03-A2FC-4B82-A4BE-97C2B1FB4D3C configuration file"} 1.8999999999999998e-05
+windows_hyperv_datastore_read_from_file_byte_latency_seconds{datastore="09FF2E03-A2FC-4B82-A4BE-97C2B1FB4D3C runtime file"} 0.000277
+windows_hyperv_datastore_read_from_file_byte_latency_seconds{datastore="09FF2E03-A2FC-4B82-A4BE-97C2B1FB4D3C worker process configuration"} 0
+windows_hyperv_datastore_read_from_file_byte_latency_seconds{datastore="09FF2E03-A2FC-4B82-A4BE-97C2B1FB4D3C worker process runtime state"} 1.4e-05
+windows_hyperv_datastore_read_from_file_byte_latency_seconds{datastore="C2ED1692-8080-45F6-BC62-387FC29E8A28 configuration file"} 9e-06
+windows_hyperv_datastore_read_from_file_byte_latency_seconds{datastore="C2ED1692-8080-45F6-BC62-387FC29E8A28 runtime file"} 4.9999999999999996e-06
+windows_hyperv_datastore_read_from_file_byte_latency_seconds{datastore="D50F6E7B-ED05-4C19-9A0C-7A610959F307 configuration file"} 1.1e-05
+windows_hyperv_datastore_read_from_file_byte_latency_seconds{datastore="D50F6E7B-ED05-4C19-9A0C-7A610959F307 runtime file"} 1.8e-05
+windows_hyperv_datastore_read_from_file_byte_latency_seconds{datastore="D50F6E7B-ED05-4C19-9A0C-7A610959F307 worker process configuration"} 0
+windows_hyperv_datastore_read_from_file_byte_latency_seconds{datastore="D50F6E7B-ED05-4C19-9A0C-7A610959F307 worker process runtime state"} 7e-06
+# HELP windows_hyperv_datastore_read_from_file_bytes_total Represents the read from file byte count of the DataStore.
+# TYPE windows_hyperv_datastore_read_from_file_bytes_total counter
+windows_hyperv_datastore_read_from_file_bytes_total{datastore="09FF2E03-A2FC-4B82-A4BE-97C2B1FB4D3C configuration file"} 358312
+windows_hyperv_datastore_read_from_file_bytes_total{datastore="09FF2E03-A2FC-4B82-A4BE-97C2B1FB4D3C runtime file"} 10594
+windows_hyperv_datastore_read_from_file_bytes_total{datastore="09FF2E03-A2FC-4B82-A4BE-97C2B1FB4D3C worker process configuration"} 0
+windows_hyperv_datastore_read_from_file_bytes_total{datastore="09FF2E03-A2FC-4B82-A4BE-97C2B1FB4D3C worker process runtime state"} 16936
+windows_hyperv_datastore_read_from_file_bytes_total{datastore="C2ED1692-8080-45F6-BC62-387FC29E8A28 configuration file"} 118754
+windows_hyperv_datastore_read_from_file_bytes_total{datastore="C2ED1692-8080-45F6-BC62-387FC29E8A28 runtime file"} 9490
+windows_hyperv_datastore_read_from_file_bytes_total{datastore="D50F6E7B-ED05-4C19-9A0C-7A610959F307 configuration file"} 155186
+windows_hyperv_datastore_read_from_file_bytes_total{datastore="D50F6E7B-ED05-4C19-9A0C-7A610959F307 runtime file"} 10226
+windows_hyperv_datastore_read_from_file_bytes_total{datastore="D50F6E7B-ED05-4C19-9A0C-7A610959F307 worker process configuration"} 0
+windows_hyperv_datastore_read_from_file_bytes_total{datastore="D50F6E7B-ED05-4C19-9A0C-7A610959F307 worker process runtime state"} 16936
+# HELP windows_hyperv_datastore_read_from_file_operations_total Represents the read from file count of the DataStore.
+# TYPE windows_hyperv_datastore_read_from_file_operations_total counter
+windows_hyperv_datastore_read_from_file_operations_total{datastore="09FF2E03-A2FC-4B82-A4BE-97C2B1FB4D3C configuration file"} 7618
+windows_hyperv_datastore_read_from_file_operations_total{datastore="09FF2E03-A2FC-4B82-A4BE-97C2B1FB4D3C runtime file"} 55
+windows_hyperv_datastore_read_from_file_operations_total{datastore="09FF2E03-A2FC-4B82-A4BE-97C2B1FB4D3C worker process configuration"} 0
+windows_hyperv_datastore_read_from_file_operations_total{datastore="09FF2E03-A2FC-4B82-A4BE-97C2B1FB4D3C worker process runtime state"} 16
+windows_hyperv_datastore_read_from_file_operations_total{datastore="C2ED1692-8080-45F6-BC62-387FC29E8A28 configuration file"} 2411
+windows_hyperv_datastore_read_from_file_operations_total{datastore="C2ED1692-8080-45F6-BC62-387FC29E8A28 runtime file"} 31
+windows_hyperv_datastore_read_from_file_operations_total{datastore="D50F6E7B-ED05-4C19-9A0C-7A610959F307 configuration file"} 3203
+windows_hyperv_datastore_read_from_file_operations_total{datastore="D50F6E7B-ED05-4C19-9A0C-7A610959F307 runtime file"} 47
+windows_hyperv_datastore_read_from_file_operations_total{datastore="D50F6E7B-ED05-4C19-9A0C-7A610959F307 worker process configuration"} 0
+windows_hyperv_datastore_read_from_file_operations_total{datastore="D50F6E7B-ED05-4C19-9A0C-7A610959F307 worker process runtime state"} 16
+# HELP windows_hyperv_datastore_read_from_storage_byte_latency_seconds Represents the read from storage byte latency in seconds of the DataStore.
+# TYPE windows_hyperv_datastore_read_from_storage_byte_latency_seconds gauge
+windows_hyperv_datastore_read_from_storage_byte_latency_seconds{datastore="09FF2E03-A2FC-4B82-A4BE-97C2B1FB4D3C configuration file"} 1e-06
+windows_hyperv_datastore_read_from_storage_byte_latency_seconds{datastore="09FF2E03-A2FC-4B82-A4BE-97C2B1FB4D3C runtime file"} 1e-06
+windows_hyperv_datastore_read_from_storage_byte_latency_seconds{datastore="09FF2E03-A2FC-4B82-A4BE-97C2B1FB4D3C worker process configuration"} 1e-06
+windows_hyperv_datastore_read_from_storage_byte_latency_seconds{datastore="09FF2E03-A2FC-4B82-A4BE-97C2B1FB4D3C worker process runtime state"} 1e-06
+windows_hyperv_datastore_read_from_storage_byte_latency_seconds{datastore="C2ED1692-8080-45F6-BC62-387FC29E8A28 configuration file"} 1e-06
+windows_hyperv_datastore_read_from_storage_byte_latency_seconds{datastore="C2ED1692-8080-45F6-BC62-387FC29E8A28 runtime file"} 1e-06
+windows_hyperv_datastore_read_from_storage_byte_latency_seconds{datastore="D50F6E7B-ED05-4C19-9A0C-7A610959F307 configuration file"} 1e-06
+windows_hyperv_datastore_read_from_storage_byte_latency_seconds{datastore="D50F6E7B-ED05-4C19-9A0C-7A610959F307 runtime file"} 1e-06
+windows_hyperv_datastore_read_from_storage_byte_latency_seconds{datastore="D50F6E7B-ED05-4C19-9A0C-7A610959F307 worker process configuration"} 1e-06
+windows_hyperv_datastore_read_from_storage_byte_latency_seconds{datastore="D50F6E7B-ED05-4C19-9A0C-7A610959F307 worker process runtime state"} 1e-06
+# HELP windows_hyperv_datastore_read_from_storage_bytes_total Represents the read from storage byte count of the DataStore.
+# TYPE windows_hyperv_datastore_read_from_storage_bytes_total counter
+windows_hyperv_datastore_read_from_storage_bytes_total{datastore="09FF2E03-A2FC-4B82-A4BE-97C2B1FB4D3C configuration file"} 248050
+windows_hyperv_datastore_read_from_storage_bytes_total{datastore="09FF2E03-A2FC-4B82-A4BE-97C2B1FB4D3C runtime file"} 136
+windows_hyperv_datastore_read_from_storage_bytes_total{datastore="09FF2E03-A2FC-4B82-A4BE-97C2B1FB4D3C worker process configuration"} 18352
+windows_hyperv_datastore_read_from_storage_bytes_total{datastore="09FF2E03-A2FC-4B82-A4BE-97C2B1FB4D3C worker process runtime state"} 1096
+windows_hyperv_datastore_read_from_storage_bytes_total{datastore="C2ED1692-8080-45F6-BC62-387FC29E8A28 configuration file"} 92672
+windows_hyperv_datastore_read_from_storage_bytes_total{datastore="C2ED1692-8080-45F6-BC62-387FC29E8A28 runtime file"} 56
+windows_hyperv_datastore_read_from_storage_bytes_total{datastore="D50F6E7B-ED05-4C19-9A0C-7A610959F307 configuration file"} 143098
+windows_hyperv_datastore_read_from_storage_bytes_total{datastore="D50F6E7B-ED05-4C19-9A0C-7A610959F307 runtime file"} 64
+windows_hyperv_datastore_read_from_storage_bytes_total{datastore="D50F6E7B-ED05-4C19-9A0C-7A610959F307 worker process configuration"} 24312
+windows_hyperv_datastore_read_from_storage_bytes_total{datastore="D50F6E7B-ED05-4C19-9A0C-7A610959F307 worker process runtime state"} 1096
+# HELP windows_hyperv_datastore_read_from_storage_operations_total Represents the read from storage count of the DataStore.
+# TYPE windows_hyperv_datastore_read_from_storage_operations_total counter
+windows_hyperv_datastore_read_from_storage_operations_total{datastore="09FF2E03-A2FC-4B82-A4BE-97C2B1FB4D3C configuration file"} 18758
+windows_hyperv_datastore_read_from_storage_operations_total{datastore="09FF2E03-A2FC-4B82-A4BE-97C2B1FB4D3C runtime file"} 17
+windows_hyperv_datastore_read_from_storage_operations_total{datastore="09FF2E03-A2FC-4B82-A4BE-97C2B1FB4D3C worker process configuration"} 477
+windows_hyperv_datastore_read_from_storage_operations_total{datastore="09FF2E03-A2FC-4B82-A4BE-97C2B1FB4D3C worker process runtime state"} 72
+windows_hyperv_datastore_read_from_storage_operations_total{datastore="C2ED1692-8080-45F6-BC62-387FC29E8A28 configuration file"} 8345
+windows_hyperv_datastore_read_from_storage_operations_total{datastore="C2ED1692-8080-45F6-BC62-387FC29E8A28 runtime file"} 7
+windows_hyperv_datastore_read_from_storage_operations_total{datastore="D50F6E7B-ED05-4C19-9A0C-7A610959F307 configuration file"} 12710
+windows_hyperv_datastore_read_from_storage_operations_total{datastore="D50F6E7B-ED05-4C19-9A0C-7A610959F307 runtime file"} 8
+windows_hyperv_datastore_read_from_storage_operations_total{datastore="D50F6E7B-ED05-4C19-9A0C-7A610959F307 worker process configuration"} 653
+windows_hyperv_datastore_read_from_storage_operations_total{datastore="D50F6E7B-ED05-4C19-9A0C-7A610959F307 worker process runtime state"} 72
+# HELP windows_hyperv_datastore_reconnect_latency_seconds Represents the reconnect latency in seconds of the DataStore.
+# TYPE windows_hyperv_datastore_reconnect_latency_seconds gauge
+windows_hyperv_datastore_reconnect_latency_seconds{datastore="09FF2E03-A2FC-4B82-A4BE-97C2B1FB4D3C configuration file"} 0
+windows_hyperv_datastore_reconnect_latency_seconds{datastore="09FF2E03-A2FC-4B82-A4BE-97C2B1FB4D3C runtime file"} 0
+windows_hyperv_datastore_reconnect_latency_seconds{datastore="09FF2E03-A2FC-4B82-A4BE-97C2B1FB4D3C worker process configuration"} 0
+windows_hyperv_datastore_reconnect_latency_seconds{datastore="09FF2E03-A2FC-4B82-A4BE-97C2B1FB4D3C worker process runtime state"} 0
+windows_hyperv_datastore_reconnect_latency_seconds{datastore="C2ED1692-8080-45F6-BC62-387FC29E8A28 configuration file"} 0
+windows_hyperv_datastore_reconnect_latency_seconds{datastore="C2ED1692-8080-45F6-BC62-387FC29E8A28 runtime file"} 0
+windows_hyperv_datastore_reconnect_latency_seconds{datastore="D50F6E7B-ED05-4C19-9A0C-7A610959F307 configuration file"} 0
+windows_hyperv_datastore_reconnect_latency_seconds{datastore="D50F6E7B-ED05-4C19-9A0C-7A610959F307 runtime file"} 0
+windows_hyperv_datastore_reconnect_latency_seconds{datastore="D50F6E7B-ED05-4C19-9A0C-7A610959F307 worker process configuration"} 0
+windows_hyperv_datastore_reconnect_latency_seconds{datastore="D50F6E7B-ED05-4C19-9A0C-7A610959F307 worker process runtime state"} 0
+# HELP windows_hyperv_datastore_remove_operation_latency_seconds Represents the remove operation latency in seconds of the DataStore.
+# TYPE windows_hyperv_datastore_remove_operation_latency_seconds gauge
+windows_hyperv_datastore_remove_operation_latency_seconds{datastore="09FF2E03-A2FC-4B82-A4BE-97C2B1FB4D3C configuration file"} 1.8e-05
+windows_hyperv_datastore_remove_operation_latency_seconds{datastore="09FF2E03-A2FC-4B82-A4BE-97C2B1FB4D3C runtime file"} 0
+windows_hyperv_datastore_remove_operation_latency_seconds{datastore="09FF2E03-A2FC-4B82-A4BE-97C2B1FB4D3C worker process configuration"} 0
+windows_hyperv_datastore_remove_operation_latency_seconds{datastore="09FF2E03-A2FC-4B82-A4BE-97C2B1FB4D3C worker process runtime state"} 0
+windows_hyperv_datastore_remove_operation_latency_seconds{datastore="C2ED1692-8080-45F6-BC62-387FC29E8A28 configuration file"} 4e-06
+windows_hyperv_datastore_remove_operation_latency_seconds{datastore="C2ED1692-8080-45F6-BC62-387FC29E8A28 runtime file"} 0
+windows_hyperv_datastore_remove_operation_latency_seconds{datastore="D50F6E7B-ED05-4C19-9A0C-7A610959F307 configuration file"} 4e-06
+windows_hyperv_datastore_remove_operation_latency_seconds{datastore="D50F6E7B-ED05-4C19-9A0C-7A610959F307 runtime file"} 0
+windows_hyperv_datastore_remove_operation_latency_seconds{datastore="D50F6E7B-ED05-4C19-9A0C-7A610959F307 worker process configuration"} 0
+windows_hyperv_datastore_remove_operation_latency_seconds{datastore="D50F6E7B-ED05-4C19-9A0C-7A610959F307 worker process runtime state"} 0
+# HELP windows_hyperv_datastore_remove_operations_total Represents the remove operation count of the DataStore.
+# TYPE windows_hyperv_datastore_remove_operations_total counter
+windows_hyperv_datastore_remove_operations_total{datastore="09FF2E03-A2FC-4B82-A4BE-97C2B1FB4D3C configuration file"} 22
+windows_hyperv_datastore_remove_operations_total{datastore="09FF2E03-A2FC-4B82-A4BE-97C2B1FB4D3C runtime file"} 0
+windows_hyperv_datastore_remove_operations_total{datastore="09FF2E03-A2FC-4B82-A4BE-97C2B1FB4D3C worker process configuration"} 0
+windows_hyperv_datastore_remove_operations_total{datastore="09FF2E03-A2FC-4B82-A4BE-97C2B1FB4D3C worker process runtime state"} 0
+windows_hyperv_datastore_remove_operations_total{datastore="C2ED1692-8080-45F6-BC62-387FC29E8A28 configuration file"} 20
+windows_hyperv_datastore_remove_operations_total{datastore="C2ED1692-8080-45F6-BC62-387FC29E8A28 runtime file"} 0
+windows_hyperv_datastore_remove_operations_total{datastore="D50F6E7B-ED05-4C19-9A0C-7A610959F307 configuration file"} 35
+windows_hyperv_datastore_remove_operations_total{datastore="D50F6E7B-ED05-4C19-9A0C-7A610959F307 runtime file"} 0
+windows_hyperv_datastore_remove_operations_total{datastore="D50F6E7B-ED05-4C19-9A0C-7A610959F307 worker process configuration"} 0
+windows_hyperv_datastore_remove_operations_total{datastore="D50F6E7B-ED05-4C19-9A0C-7A610959F307 worker process runtime state"} 0
+# HELP windows_hyperv_datastore_sector_size_bytes Represents the sector size of the DataStore.
+# TYPE windows_hyperv_datastore_sector_size_bytes gauge
+windows_hyperv_datastore_sector_size_bytes{datastore="09FF2E03-A2FC-4B82-A4BE-97C2B1FB4D3C configuration file"} 512
+windows_hyperv_datastore_sector_size_bytes{datastore="09FF2E03-A2FC-4B82-A4BE-97C2B1FB4D3C runtime file"} 512
+windows_hyperv_datastore_sector_size_bytes{datastore="09FF2E03-A2FC-4B82-A4BE-97C2B1FB4D3C worker process configuration"} 4096
+windows_hyperv_datastore_sector_size_bytes{datastore="09FF2E03-A2FC-4B82-A4BE-97C2B1FB4D3C worker process runtime state"} 512
+windows_hyperv_datastore_sector_size_bytes{datastore="C2ED1692-8080-45F6-BC62-387FC29E8A28 configuration file"} 512
+windows_hyperv_datastore_sector_size_bytes{datastore="C2ED1692-8080-45F6-BC62-387FC29E8A28 runtime file"} 512
+windows_hyperv_datastore_sector_size_bytes{datastore="D50F6E7B-ED05-4C19-9A0C-7A610959F307 configuration file"} 512
+windows_hyperv_datastore_sector_size_bytes{datastore="D50F6E7B-ED05-4C19-9A0C-7A610959F307 runtime file"} 512
+windows_hyperv_datastore_sector_size_bytes{datastore="D50F6E7B-ED05-4C19-9A0C-7A610959F307 worker process configuration"} 4096
+windows_hyperv_datastore_sector_size_bytes{datastore="D50F6E7B-ED05-4C19-9A0C-7A610959F307 worker process runtime state"} 512
+# HELP windows_hyperv_datastore_set_operation_latency_seconds Represents the set operation latency in seconds of the DataStore.
+# TYPE windows_hyperv_datastore_set_operation_latency_seconds gauge
+windows_hyperv_datastore_set_operation_latency_seconds{datastore="09FF2E03-A2FC-4B82-A4BE-97C2B1FB4D3C configuration file"} 4e-06
+windows_hyperv_datastore_set_operation_latency_seconds{datastore="09FF2E03-A2FC-4B82-A4BE-97C2B1FB4D3C runtime file"} 7e-06
+windows_hyperv_datastore_set_operation_latency_seconds{datastore="09FF2E03-A2FC-4B82-A4BE-97C2B1FB4D3C worker process configuration"} 1e-06
+windows_hyperv_datastore_set_operation_latency_seconds{datastore="09FF2E03-A2FC-4B82-A4BE-97C2B1FB4D3C worker process runtime state"} 0
+windows_hyperv_datastore_set_operation_latency_seconds{datastore="C2ED1692-8080-45F6-BC62-387FC29E8A28 configuration file"} 3e-06
+windows_hyperv_datastore_set_operation_latency_seconds{datastore="C2ED1692-8080-45F6-BC62-387FC29E8A28 runtime file"} 1.2e-05
+windows_hyperv_datastore_set_operation_latency_seconds{datastore="D50F6E7B-ED05-4C19-9A0C-7A610959F307 configuration file"} 9e-06
+windows_hyperv_datastore_set_operation_latency_seconds{datastore="D50F6E7B-ED05-4C19-9A0C-7A610959F307 runtime file"} 7e-06
+windows_hyperv_datastore_set_operation_latency_seconds{datastore="D50F6E7B-ED05-4C19-9A0C-7A610959F307 worker process configuration"} 2e-06
+windows_hyperv_datastore_set_operation_latency_seconds{datastore="D50F6E7B-ED05-4C19-9A0C-7A610959F307 worker process runtime state"} 0
+# HELP windows_hyperv_datastore_set_operations_total Represents the set operation count of the DataStore.
+# TYPE windows_hyperv_datastore_set_operations_total counter
+windows_hyperv_datastore_set_operations_total{datastore="09FF2E03-A2FC-4B82-A4BE-97C2B1FB4D3C configuration file"} 114
+windows_hyperv_datastore_set_operations_total{datastore="09FF2E03-A2FC-4B82-A4BE-97C2B1FB4D3C runtime file"} 44
+windows_hyperv_datastore_set_operations_total{datastore="09FF2E03-A2FC-4B82-A4BE-97C2B1FB4D3C worker process configuration"} 2
+windows_hyperv_datastore_set_operations_total{datastore="09FF2E03-A2FC-4B82-A4BE-97C2B1FB4D3C worker process runtime state"} 0
+windows_hyperv_datastore_set_operations_total{datastore="C2ED1692-8080-45F6-BC62-387FC29E8A28 configuration file"} 73
+windows_hyperv_datastore_set_operations_total{datastore="C2ED1692-8080-45F6-BC62-387FC29E8A28 runtime file"} 44
+windows_hyperv_datastore_set_operations_total{datastore="D50F6E7B-ED05-4C19-9A0C-7A610959F307 configuration file"} 156
+windows_hyperv_datastore_set_operations_total{datastore="D50F6E7B-ED05-4C19-9A0C-7A610959F307 runtime file"} 44
+windows_hyperv_datastore_set_operations_total{datastore="D50F6E7B-ED05-4C19-9A0C-7A610959F307 worker process configuration"} 2
+windows_hyperv_datastore_set_operations_total{datastore="D50F6E7B-ED05-4C19-9A0C-7A610959F307 worker process runtime state"} 0
+# HELP windows_hyperv_datastore_table_data_size_bytes Represents the table data size in bytes of the DataStore.
+# TYPE windows_hyperv_datastore_table_data_size_bytes gauge
+windows_hyperv_datastore_table_data_size_bytes{datastore="09FF2E03-A2FC-4B82-A4BE-97C2B1FB4D3C configuration file"} 20980
+windows_hyperv_datastore_table_data_size_bytes{datastore="09FF2E03-A2FC-4B82-A4BE-97C2B1FB4D3C runtime file"} 5779
+windows_hyperv_datastore_table_data_size_bytes{datastore="09FF2E03-A2FC-4B82-A4BE-97C2B1FB4D3C worker process configuration"} 24528
+windows_hyperv_datastore_table_data_size_bytes{datastore="09FF2E03-A2FC-4B82-A4BE-97C2B1FB4D3C worker process runtime state"} 5779
+windows_hyperv_datastore_table_data_size_bytes{datastore="C2ED1692-8080-45F6-BC62-387FC29E8A28 configuration file"} 25348
+windows_hyperv_datastore_table_data_size_bytes{datastore="C2ED1692-8080-45F6-BC62-387FC29E8A28 runtime file"} 5779
+windows_hyperv_datastore_table_data_size_bytes{datastore="D50F6E7B-ED05-4C19-9A0C-7A610959F307 configuration file"} 28034
+windows_hyperv_datastore_table_data_size_bytes{datastore="D50F6E7B-ED05-4C19-9A0C-7A610959F307 runtime file"} 5779
+windows_hyperv_datastore_table_data_size_bytes{datastore="D50F6E7B-ED05-4C19-9A0C-7A610959F307 worker process configuration"} 31745
+windows_hyperv_datastore_table_data_size_bytes{datastore="D50F6E7B-ED05-4C19-9A0C-7A610959F307 worker process runtime state"} 5779
+# HELP windows_hyperv_datastore_write_to_file_byte_latency_seconds Represents the write to file byte latency in seconds of the DataStore.
+# TYPE windows_hyperv_datastore_write_to_file_byte_latency_seconds gauge
+windows_hyperv_datastore_write_to_file_byte_latency_seconds{datastore="09FF2E03-A2FC-4B82-A4BE-97C2B1FB4D3C configuration file"} 6e-06
+windows_hyperv_datastore_write_to_file_byte_latency_seconds{datastore="09FF2E03-A2FC-4B82-A4BE-97C2B1FB4D3C runtime file"} 6e-06
+windows_hyperv_datastore_write_to_file_byte_latency_seconds{datastore="09FF2E03-A2FC-4B82-A4BE-97C2B1FB4D3C worker process configuration"} 0
+windows_hyperv_datastore_write_to_file_byte_latency_seconds{datastore="09FF2E03-A2FC-4B82-A4BE-97C2B1FB4D3C worker process runtime state"} 0
+windows_hyperv_datastore_write_to_file_byte_latency_seconds{datastore="C2ED1692-8080-45F6-BC62-387FC29E8A28 configuration file"} 9e-06
+windows_hyperv_datastore_write_to_file_byte_latency_seconds{datastore="C2ED1692-8080-45F6-BC62-387FC29E8A28 runtime file"} 1.4e-05
+windows_hyperv_datastore_write_to_file_byte_latency_seconds{datastore="D50F6E7B-ED05-4C19-9A0C-7A610959F307 configuration file"} 1.2e-05
+windows_hyperv_datastore_write_to_file_byte_latency_seconds{datastore="D50F6E7B-ED05-4C19-9A0C-7A610959F307 runtime file"} 6e-06
+windows_hyperv_datastore_write_to_file_byte_latency_seconds{datastore="D50F6E7B-ED05-4C19-9A0C-7A610959F307 worker process configuration"} 0
+windows_hyperv_datastore_write_to_file_byte_latency_seconds{datastore="D50F6E7B-ED05-4C19-9A0C-7A610959F307 worker process runtime state"} 0
+# HELP windows_hyperv_datastore_write_to_file_bytes_total Represents the write to file byte count of the DataStore.
+# TYPE windows_hyperv_datastore_write_to_file_bytes_total counter
+windows_hyperv_datastore_write_to_file_bytes_total{datastore="09FF2E03-A2FC-4B82-A4BE-97C2B1FB4D3C configuration file"} 241386
+windows_hyperv_datastore_write_to_file_bytes_total{datastore="09FF2E03-A2FC-4B82-A4BE-97C2B1FB4D3C runtime file"} 25190
+windows_hyperv_datastore_write_to_file_bytes_total{datastore="09FF2E03-A2FC-4B82-A4BE-97C2B1FB4D3C worker process configuration"} 0
+windows_hyperv_datastore_write_to_file_bytes_total{datastore="09FF2E03-A2FC-4B82-A4BE-97C2B1FB4D3C worker process runtime state"} 0
+windows_hyperv_datastore_write_to_file_bytes_total{datastore="C2ED1692-8080-45F6-BC62-387FC29E8A28 configuration file"} 220488
+windows_hyperv_datastore_write_to_file_bytes_total{datastore="C2ED1692-8080-45F6-BC62-387FC29E8A28 runtime file"} 25190
+windows_hyperv_datastore_write_to_file_bytes_total{datastore="D50F6E7B-ED05-4C19-9A0C-7A610959F307 configuration file"} 374836
+windows_hyperv_datastore_write_to_file_bytes_total{datastore="D50F6E7B-ED05-4C19-9A0C-7A610959F307 runtime file"} 25190
+windows_hyperv_datastore_write_to_file_bytes_total{datastore="D50F6E7B-ED05-4C19-9A0C-7A610959F307 worker process configuration"} 0
+windows_hyperv_datastore_write_to_file_bytes_total{datastore="D50F6E7B-ED05-4C19-9A0C-7A610959F307 worker process runtime state"} 0
+# HELP windows_hyperv_datastore_write_to_file_operations_total Represents the write to file count of the DataStore.
+# TYPE windows_hyperv_datastore_write_to_file_operations_total counter
+windows_hyperv_datastore_write_to_file_operations_total{datastore="09FF2E03-A2FC-4B82-A4BE-97C2B1FB4D3C configuration file"} 161
+windows_hyperv_datastore_write_to_file_operations_total{datastore="09FF2E03-A2FC-4B82-A4BE-97C2B1FB4D3C runtime file"} 19
+windows_hyperv_datastore_write_to_file_operations_total{datastore="09FF2E03-A2FC-4B82-A4BE-97C2B1FB4D3C worker process configuration"} 0
+windows_hyperv_datastore_write_to_file_operations_total{datastore="09FF2E03-A2FC-4B82-A4BE-97C2B1FB4D3C worker process runtime state"} 0
+windows_hyperv_datastore_write_to_file_operations_total{datastore="C2ED1692-8080-45F6-BC62-387FC29E8A28 configuration file"} 128
+windows_hyperv_datastore_write_to_file_operations_total{datastore="C2ED1692-8080-45F6-BC62-387FC29E8A28 runtime file"} 19
+windows_hyperv_datastore_write_to_file_operations_total{datastore="D50F6E7B-ED05-4C19-9A0C-7A610959F307 configuration file"} 224
+windows_hyperv_datastore_write_to_file_operations_total{datastore="D50F6E7B-ED05-4C19-9A0C-7A610959F307 runtime file"} 19
+windows_hyperv_datastore_write_to_file_operations_total{datastore="D50F6E7B-ED05-4C19-9A0C-7A610959F307 worker process configuration"} 0
+windows_hyperv_datastore_write_to_file_operations_total{datastore="D50F6E7B-ED05-4C19-9A0C-7A610959F307 worker process runtime state"} 0
+# HELP windows_hyperv_datastore_write_to_storage_byte_latency_seconds Represents the write to storage byte latency in seconds of the DataStore.
+# TYPE windows_hyperv_datastore_write_to_storage_byte_latency_seconds gauge
+windows_hyperv_datastore_write_to_storage_byte_latency_seconds{datastore="09FF2E03-A2FC-4B82-A4BE-97C2B1FB4D3C configuration file"} 4e-06
+windows_hyperv_datastore_write_to_storage_byte_latency_seconds{datastore="09FF2E03-A2FC-4B82-A4BE-97C2B1FB4D3C runtime file"} 7e-06
+windows_hyperv_datastore_write_to_storage_byte_latency_seconds{datastore="09FF2E03-A2FC-4B82-A4BE-97C2B1FB4D3C worker process configuration"} 1e-06
+windows_hyperv_datastore_write_to_storage_byte_latency_seconds{datastore="09FF2E03-A2FC-4B82-A4BE-97C2B1FB4D3C worker process runtime state"} 0
+windows_hyperv_datastore_write_to_storage_byte_latency_seconds{datastore="C2ED1692-8080-45F6-BC62-387FC29E8A28 configuration file"} 3e-06
+windows_hyperv_datastore_write_to_storage_byte_latency_seconds{datastore="C2ED1692-8080-45F6-BC62-387FC29E8A28 runtime file"} 1.3e-05
+windows_hyperv_datastore_write_to_storage_byte_latency_seconds{datastore="D50F6E7B-ED05-4C19-9A0C-7A610959F307 configuration file"} 9e-06
+windows_hyperv_datastore_write_to_storage_byte_latency_seconds{datastore="D50F6E7B-ED05-4C19-9A0C-7A610959F307 runtime file"} 7e-06
+windows_hyperv_datastore_write_to_storage_byte_latency_seconds{datastore="D50F6E7B-ED05-4C19-9A0C-7A610959F307 worker process configuration"} 2e-06
+windows_hyperv_datastore_write_to_storage_byte_latency_seconds{datastore="D50F6E7B-ED05-4C19-9A0C-7A610959F307 worker process runtime state"} 0
+# HELP windows_hyperv_datastore_write_to_storage_bytes_total Represents the write to storage byte count of the DataStore.
+# TYPE windows_hyperv_datastore_write_to_storage_bytes_total counter
+windows_hyperv_datastore_write_to_storage_bytes_total{datastore="09FF2E03-A2FC-4B82-A4BE-97C2B1FB4D3C configuration file"} 1816
+windows_hyperv_datastore_write_to_storage_bytes_total{datastore="09FF2E03-A2FC-4B82-A4BE-97C2B1FB4D3C runtime file"} 664
+windows_hyperv_datastore_write_to_storage_bytes_total{datastore="09FF2E03-A2FC-4B82-A4BE-97C2B1FB4D3C worker process configuration"} 104
+windows_hyperv_datastore_write_to_storage_bytes_total{datastore="09FF2E03-A2FC-4B82-A4BE-97C2B1FB4D3C worker process runtime state"} 0
+windows_hyperv_datastore_write_to_storage_bytes_total{datastore="C2ED1692-8080-45F6-BC62-387FC29E8A28 configuration file"} 1230
+windows_hyperv_datastore_write_to_storage_bytes_total{datastore="C2ED1692-8080-45F6-BC62-387FC29E8A28 runtime file"} 664
+windows_hyperv_datastore_write_to_storage_bytes_total{datastore="D50F6E7B-ED05-4C19-9A0C-7A610959F307 configuration file"} 2356
+windows_hyperv_datastore_write_to_storage_bytes_total{datastore="D50F6E7B-ED05-4C19-9A0C-7A610959F307 runtime file"} 664
+windows_hyperv_datastore_write_to_storage_bytes_total{datastore="D50F6E7B-ED05-4C19-9A0C-7A610959F307 worker process configuration"} 104
+windows_hyperv_datastore_write_to_storage_bytes_total{datastore="D50F6E7B-ED05-4C19-9A0C-7A610959F307 worker process runtime state"} 0
+# HELP windows_hyperv_datastore_write_to_storage_operations_total Represents the write to storage count of the DataStore.
+# TYPE windows_hyperv_datastore_write_to_storage_operations_total counter
+windows_hyperv_datastore_write_to_storage_operations_total{datastore="09FF2E03-A2FC-4B82-A4BE-97C2B1FB4D3C configuration file"} 114
+windows_hyperv_datastore_write_to_storage_operations_total{datastore="09FF2E03-A2FC-4B82-A4BE-97C2B1FB4D3C runtime file"} 44
+windows_hyperv_datastore_write_to_storage_operations_total{datastore="09FF2E03-A2FC-4B82-A4BE-97C2B1FB4D3C worker process configuration"} 2
+windows_hyperv_datastore_write_to_storage_operations_total{datastore="09FF2E03-A2FC-4B82-A4BE-97C2B1FB4D3C worker process runtime state"} 0
+windows_hyperv_datastore_write_to_storage_operations_total{datastore="C2ED1692-8080-45F6-BC62-387FC29E8A28 configuration file"} 73
+windows_hyperv_datastore_write_to_storage_operations_total{datastore="C2ED1692-8080-45F6-BC62-387FC29E8A28 runtime file"} 44
+windows_hyperv_datastore_write_to_storage_operations_total{datastore="D50F6E7B-ED05-4C19-9A0C-7A610959F307 configuration file"} 156
+windows_hyperv_datastore_write_to_storage_operations_total{datastore="D50F6E7B-ED05-4C19-9A0C-7A610959F307 runtime file"} 44
+windows_hyperv_datastore_write_to_storage_operations_total{datastore="D50F6E7B-ED05-4C19-9A0C-7A610959F307 worker process configuration"} 2
+windows_hyperv_datastore_write_to_storage_operations_total{datastore="D50F6E7B-ED05-4C19-9A0C-7A610959F307 worker process runtime state"} 0
+# HELP windows_hyperv_dynamic_memory_balancer_available_memory_bytes Represents the amount of memory left on the node.
+# TYPE windows_hyperv_dynamic_memory_balancer_available_memory_bytes gauge
+windows_hyperv_dynamic_memory_balancer_available_memory_bytes{balancer="System Balancer"} 8.97581056e+08
+# HELP windows_hyperv_dynamic_memory_balancer_available_memory_for_balancing_bytes Represents the available memory for balancing purposes.
+# TYPE windows_hyperv_dynamic_memory_balancer_available_memory_for_balancing_bytes gauge
+windows_hyperv_dynamic_memory_balancer_available_memory_for_balancing_bytes{balancer="System Balancer"} 8.97581056e+08
+# HELP windows_hyperv_dynamic_memory_balancer_average_pressure_ratio Represents the average system pressure on the balancer node among all balanced objects.
+# TYPE windows_hyperv_dynamic_memory_balancer_average_pressure_ratio gauge
+windows_hyperv_dynamic_memory_balancer_average_pressure_ratio{balancer="System Balancer"} 1.46
+# HELP windows_hyperv_dynamic_memory_balancer_system_current_pressure_ratio Represents the current pressure in the system.
+# TYPE windows_hyperv_dynamic_memory_balancer_system_current_pressure_ratio gauge
+windows_hyperv_dynamic_memory_balancer_system_current_pressure_ratio{balancer="System Balancer"} 1
+# HELP windows_hyperv_dynamic_memory_vm_add_operations_total Represents the total number of add operations for the VM.
+# TYPE windows_hyperv_dynamic_memory_vm_add_operations_total counter
+windows_hyperv_dynamic_memory_vm_add_operations_total{vm="lab-vm1"} 0
+windows_hyperv_dynamic_memory_vm_add_operations_total{vm="lab-vm2"} 0
+# HELP windows_hyperv_dynamic_memory_vm_added_total Represents the cumulative amount of memory added to the VM.
+# TYPE windows_hyperv_dynamic_memory_vm_added_total counter
+windows_hyperv_dynamic_memory_vm_added_total{vm="lab-vm1"} 0
+windows_hyperv_dynamic_memory_vm_added_total{vm="lab-vm2"} 0
+# HELP windows_hyperv_dynamic_memory_vm_guest_available_bytes Represents the current amount of available memory in the VM (reported by the VM).
+# TYPE windows_hyperv_dynamic_memory_vm_guest_available_bytes gauge
+windows_hyperv_dynamic_memory_vm_guest_available_bytes{vm="lab-vm1"} 0
+windows_hyperv_dynamic_memory_vm_guest_available_bytes{vm="lab-vm2"} 0
+# HELP windows_hyperv_dynamic_memory_vm_guest_visible_physical_memory_bytes Represents the amount of memory visible in the VM.
+# TYPE windows_hyperv_dynamic_memory_vm_guest_visible_physical_memory_bytes gauge
+windows_hyperv_dynamic_memory_vm_guest_visible_physical_memory_bytes{vm="lab-vm1"} 1.34217728e+08
+windows_hyperv_dynamic_memory_vm_guest_visible_physical_memory_bytes{vm="lab-vm2"} 6.7108864e+07
+# HELP windows_hyperv_dynamic_memory_vm_physical_bytes Represents the current amount of memory in the VM.
+# TYPE windows_hyperv_dynamic_memory_vm_physical_bytes gauge
+windows_hyperv_dynamic_memory_vm_physical_bytes{vm="lab-vm1"} 1.34217728e+08
+windows_hyperv_dynamic_memory_vm_physical_bytes{vm="lab-vm2"} 6.7108864e+07
+# HELP windows_hyperv_dynamic_memory_vm_pressure_current_ratio Represents the current pressure in the VM.
+# TYPE windows_hyperv_dynamic_memory_vm_pressure_current_ratio gauge
+windows_hyperv_dynamic_memory_vm_pressure_current_ratio{vm="lab-vm1"} 0
+windows_hyperv_dynamic_memory_vm_pressure_current_ratio{vm="lab-vm2"} 0
+# HELP windows_hyperv_dynamic_memory_vm_pressure_maximum_ratio Represents the maximum pressure band in the VM.
+# TYPE windows_hyperv_dynamic_memory_vm_pressure_maximum_ratio gauge
+windows_hyperv_dynamic_memory_vm_pressure_maximum_ratio{vm="lab-vm1"} 0
+windows_hyperv_dynamic_memory_vm_pressure_maximum_ratio{vm="lab-vm2"} 0
+# HELP windows_hyperv_dynamic_memory_vm_pressure_minimum_ratio Represents the minimum pressure band in the VM.
+# TYPE windows_hyperv_dynamic_memory_vm_pressure_minimum_ratio gauge
+windows_hyperv_dynamic_memory_vm_pressure_minimum_ratio{vm="lab-vm1"} 0
+windows_hyperv_dynamic_memory_vm_pressure_minimum_ratio{vm="lab-vm2"} 0
+# HELP windows_hyperv_dynamic_memory_vm_remove_operations_total Represents the total number of remove operations for the VM.
+# TYPE windows_hyperv_dynamic_memory_vm_remove_operations_total counter
+windows_hyperv_dynamic_memory_vm_remove_operations_total{vm="lab-vm1"} 0
+windows_hyperv_dynamic_memory_vm_remove_operations_total{vm="lab-vm2"} 0
+# HELP windows_hyperv_dynamic_memory_vm_removed_bytes_total Represents the cumulative amount of memory removed from the VM.
+# TYPE windows_hyperv_dynamic_memory_vm_removed_bytes_total counter
+windows_hyperv_dynamic_memory_vm_removed_bytes_total{vm="lab-vm1"} 0
+windows_hyperv_dynamic_memory_vm_removed_bytes_total{vm="lab-vm2"} 0
+# HELP windows_hyperv_host_logical_processors Number of logical processors on the host
+# TYPE windows_hyperv_host_logical_processors gauge
+windows_hyperv_host_logical_processors 2
+# HELP windows_hyperv_hypervisor_logical_processor_context_switches_total Number of virtual processor context switches on the processor.
+# TYPE windows_hyperv_hypervisor_logical_processor_context_switches_total counter
+windows_hyperv_hypervisor_logical_processor_context_switches_total{core="0"} 2.2516328e+07
+windows_hyperv_hypervisor_logical_processor_context_switches_total{core="1"} 1.9407829e+07
+# HELP windows_hyperv_hypervisor_logical_processor_time_seconds_total Time that processor spent in different modes (hypervisor, guest, idle)
+# TYPE windows_hyperv_hypervisor_logical_processor_time_seconds_total counter
+windows_hyperv_hypervisor_logical_processor_time_seconds_total{core="0",state="guest"} 1766.5513756
+windows_hyperv_hypervisor_logical_processor_time_seconds_total{core="0",state="hypervisor"} 451.9479711
+windows_hyperv_hypervisor_logical_processor_time_seconds_total{core="0",state="idle"} 3314.1966533
+windows_hyperv_hypervisor_logical_processor_time_seconds_total{core="1",state="guest"} 1753.2233257
+windows_hyperv_hypervisor_logical_processor_time_seconds_total{core="1",state="hypervisor"} 361.2599823
+windows_hyperv_hypervisor_logical_processor_time_seconds_total{core="1",state="idle"} 3418.212692
+# HELP windows_hyperv_hypervisor_logical_processor_total_run_time_seconds_total Time that processor spent
+# TYPE windows_hyperv_hypervisor_logical_processor_total_run_time_seconds_total counter
+windows_hyperv_hypervisor_logical_processor_total_run_time_seconds_total{core="0"} 2218.5009621
+windows_hyperv_hypervisor_logical_processor_total_run_time_seconds_total{core="1"} 2114.4850012
+# HELP windows_hyperv_hypervisor_root_virtual_processor_cpu_wait_seconds_total The time spent waiting for a virtual processor to be dispatched onto a logical processor. Divide its rate by the rate of windows_hyperv_hypervisor_root_virtual_processor_dispatches_total for the average wait per dispatch.
+# TYPE windows_hyperv_hypervisor_root_virtual_processor_cpu_wait_seconds_total counter
+windows_hyperv_hypervisor_root_virtual_processor_cpu_wait_seconds_total{core="0"} 207.9686897
+windows_hyperv_hypervisor_root_virtual_processor_cpu_wait_seconds_total{core="1"} 181.2578865
+# HELP windows_hyperv_hypervisor_root_virtual_processor_dispatches_total The number of times the virtual processor was dispatched onto a logical processor.
+# TYPE windows_hyperv_hypervisor_root_virtual_processor_dispatches_total counter
+windows_hyperv_hypervisor_root_virtual_processor_dispatches_total{core="0"} 8.643125e+06
+windows_hyperv_hypervisor_root_virtual_processor_dispatches_total{core="1"} 7.39959e+06
+# HELP windows_hyperv_hypervisor_root_virtual_processor_time_seconds_total Time in seconds that processor spent in different modes (guest_run, hypervisor, remote)
+# TYPE windows_hyperv_hypervisor_root_virtual_processor_time_seconds_total counter
+windows_hyperv_hypervisor_root_virtual_processor_time_seconds_total{core="0",state="guest_run"} 1547.900492
+windows_hyperv_hypervisor_root_virtual_processor_time_seconds_total{core="0",state="hypervisor"} 303.338573
+windows_hyperv_hypervisor_root_virtual_processor_time_seconds_total{core="0",state="remote"} 0
+windows_hyperv_hypervisor_root_virtual_processor_time_seconds_total{core="1",state="guest_run"} 1570.4723486
+windows_hyperv_hypervisor_root_virtual_processor_time_seconds_total{core="1",state="hypervisor"} 238.4727805
+windows_hyperv_hypervisor_root_virtual_processor_time_seconds_total{core="1",state="remote"} 0
+# HELP windows_hyperv_hypervisor_root_virtual_processor_total_run_time_seconds_total Time in seconds that processor spent running
+# TYPE windows_hyperv_hypervisor_root_virtual_processor_total_run_time_seconds_total counter
+windows_hyperv_hypervisor_root_virtual_processor_total_run_time_seconds_total{core="0"} 1851.239065
+windows_hyperv_hypervisor_root_virtual_processor_total_run_time_seconds_total{core="1"} 1808.9451291
+# HELP windows_hyperv_hypervisor_virtual_processor_cpu_wait_seconds_total The time spent waiting for a virtual processor to be dispatched onto a logical processor. Divide its rate by the rate of windows_hyperv_hypervisor_virtual_processor_dispatches_total for the average wait per dispatch.
+# TYPE windows_hyperv_hypervisor_virtual_processor_cpu_wait_seconds_total counter
+windows_hyperv_hypervisor_virtual_processor_cpu_wait_seconds_total{core="0",vm="lab-vm1"} 29.9107501
+windows_hyperv_hypervisor_virtual_processor_cpu_wait_seconds_total{core="0",vm="lab-vm2"} 34.5807258
+# HELP windows_hyperv_hypervisor_virtual_processor_dispatches_total The number of times the virtual processor was dispatched onto a logical processor.
+# TYPE windows_hyperv_hypervisor_virtual_processor_dispatches_total counter
+windows_hyperv_hypervisor_virtual_processor_dispatches_total{core="0",vm="lab-vm1"} 464660
+windows_hyperv_hypervisor_virtual_processor_dispatches_total{core="0",vm="lab-vm2"} 831940
+# HELP windows_hyperv_hypervisor_virtual_processor_mode_time_seconds_total Time in seconds that processor spent in different modes (hypervisor, guest, remote)
+# TYPE windows_hyperv_hypervisor_virtual_processor_mode_time_seconds_total counter
+windows_hyperv_hypervisor_virtual_processor_mode_time_seconds_total{core="0",state="guest",vm="lab-vm1"} 64.9659417
+windows_hyperv_hypervisor_virtual_processor_mode_time_seconds_total{core="0",state="guest",vm="lab-vm2"} 1.5831037
+windows_hyperv_hypervisor_virtual_processor_mode_time_seconds_total{core="0",state="hypervisor",vm="lab-vm1"} 24.9500204
+windows_hyperv_hypervisor_virtual_processor_mode_time_seconds_total{core="0",state="hypervisor",vm="lab-vm2"} 10.8521247
+windows_hyperv_hypervisor_virtual_processor_mode_time_seconds_total{core="0",state="remote",vm="lab-vm1"} 0
+windows_hyperv_hypervisor_virtual_processor_mode_time_seconds_total{core="0",state="remote",vm="lab-vm2"} 0
+# HELP windows_hyperv_hypervisor_virtual_processor_run_time_seconds_total Time in seconds that processor spent running
+# TYPE windows_hyperv_hypervisor_virtual_processor_run_time_seconds_total counter
+windows_hyperv_hypervisor_virtual_processor_run_time_seconds_total{core="0",vm="lab-vm1"} 89.9159621
+windows_hyperv_hypervisor_virtual_processor_run_time_seconds_total{core="0",vm="lab-vm2"} 12.4352284
+# HELP windows_hyperv_legacy_network_adapter_bytes_dropped_total Bytes Dropped is the number of bytes dropped on the network adapter
+# TYPE windows_hyperv_legacy_network_adapter_bytes_dropped_total counter
+windows_hyperv_legacy_network_adapter_bytes_dropped_total{adapter="lab-vm2:Ethernet Card"} 0
+# HELP windows_hyperv_legacy_network_adapter_bytes_received_total Bytes received is the number of bytes received on the network adapter
+# TYPE windows_hyperv_legacy_network_adapter_bytes_received_total counter
+windows_hyperv_legacy_network_adapter_bytes_received_total{adapter="lab-vm2:Ethernet Card"} 3420
+# HELP windows_hyperv_legacy_network_adapter_bytes_sent_total Bytes sent is the number of bytes sent over the network adapter
+# TYPE windows_hyperv_legacy_network_adapter_bytes_sent_total counter
+windows_hyperv_legacy_network_adapter_bytes_sent_total{adapter="lab-vm2:Ethernet Card"} 2950
+# HELP windows_hyperv_legacy_network_adapter_frames_dropped_total Frames Dropped is the number of frames dropped on the network adapter
+# TYPE windows_hyperv_legacy_network_adapter_frames_dropped_total counter
+windows_hyperv_legacy_network_adapter_frames_dropped_total{adapter="lab-vm2:Ethernet Card"} 0
+# HELP windows_hyperv_legacy_network_adapter_frames_received_total Frames received is the number of frames received on the network adapter
+# TYPE windows_hyperv_legacy_network_adapter_frames_received_total counter
+windows_hyperv_legacy_network_adapter_frames_received_total{adapter="lab-vm2:Ethernet Card"} 5
+# HELP windows_hyperv_legacy_network_adapter_frames_sent_total Frames sent is the number of frames sent over the network adapter
+# TYPE windows_hyperv_legacy_network_adapter_frames_sent_total counter
+windows_hyperv_legacy_network_adapter_frames_sent_total{adapter="lab-vm2:Ethernet Card"} 5
+# HELP windows_hyperv_replica_vm_health The replication health of the virtual machine. 0: Not applicable; 1: OK; 2: Warning; 3: Critical
+# TYPE windows_hyperv_replica_vm_health gauge
+windows_hyperv_replica_vm_health{relationship="primary",vm="lab-vm1",vm_id="09FF2E03-A2FC-4B82-A4BE-97C2B1FB4D3C"} 0
+windows_hyperv_replica_vm_health{relationship="primary",vm="lab-vm2",vm_id="D50F6E7B-ED05-4C19-9A0C-7A610959F307"} 0
+windows_hyperv_replica_vm_health{relationship="primary",vm="lab-vm3",vm_id="C2ED1692-8080-45F6-BC62-387FC29E8A28"} 0
+windows_hyperv_replica_vm_health{relationship="primary",vm="ubuntu",vm_id="2F713ADB-4A60-4959-8986-949D88D9D6AC"} 0
+# HELP windows_hyperv_replica_vm_state The replication state of the virtual machine. 0: Disabled; 1: Ready for replication; 2: Waiting to complete initial replication; 3: Replicating; 4: Synced replication complete; 5: Recovered; 6: Committed; 7: Suspended; 8: Critical; 9: Waiting to start resynchronization; 10: Resynchronizing; 11: Resynchronization suspended; 12: Failover in progress; 13: Failback in progress; 14: Failback complete; 15: Disk update in progress; 16: Disk update critical; 17: Unknown; 18: Repurpose replication in progress; 19: Prepared for sync replication; 20: Prepared for group reverse replication; 21: Fire drill in progress
+# TYPE windows_hyperv_replica_vm_state gauge
+windows_hyperv_replica_vm_state{relationship="primary",vm="lab-vm1",vm_id="09FF2E03-A2FC-4B82-A4BE-97C2B1FB4D3C"} 0
+windows_hyperv_replica_vm_state{relationship="primary",vm="lab-vm2",vm_id="D50F6E7B-ED05-4C19-9A0C-7A610959F307"} 0
+windows_hyperv_replica_vm_state{relationship="primary",vm="lab-vm3",vm_id="C2ED1692-8080-45F6-BC62-387FC29E8A28"} 0
+windows_hyperv_replica_vm_state{relationship="primary",vm="ubuntu",vm_id="2F713ADB-4A60-4959-8986-949D88D9D6AC"} 0
+# HELP windows_hyperv_root_partition_1g_device_pages The number of 1G pages present in the device space of the partition
+# TYPE windows_hyperv_root_partition_1g_device_pages gauge
+windows_hyperv_root_partition_1g_device_pages 0
+# HELP windows_hyperv_root_partition_1g_gpa_pages The number of 1G pages present in the GPA space of the partition
+# TYPE windows_hyperv_root_partition_1g_gpa_pages gauge
+windows_hyperv_root_partition_1g_gpa_pages 1
+# HELP windows_hyperv_root_partition_2m_device_pages The number of 2M pages present in the device space of the partition
+# TYPE windows_hyperv_root_partition_2m_device_pages gauge
+windows_hyperv_root_partition_2m_device_pages 0
+# HELP windows_hyperv_root_partition_2m_gpa_pages The number of 2M pages present in the GPA space of the partition
+# TYPE windows_hyperv_root_partition_2m_gpa_pages gauge
+windows_hyperv_root_partition_2m_gpa_pages 2438
+# HELP windows_hyperv_root_partition_4k_device_pages The number of 4K pages present in the device space of the partition
+# TYPE windows_hyperv_root_partition_4k_device_pages gauge
+windows_hyperv_root_partition_4k_device_pages 0
+# HELP windows_hyperv_root_partition_4k_gpa_pages The number of 4K pages present in the GPA space of the partition
+# TYPE windows_hyperv_root_partition_4k_gpa_pages gauge
+windows_hyperv_root_partition_4k_gpa_pages 62976
+# HELP windows_hyperv_root_partition_address_spaces The number of address spaces in the virtual TLB of the partition
+# TYPE windows_hyperv_root_partition_address_spaces gauge
+windows_hyperv_root_partition_address_spaces 0
+# HELP windows_hyperv_root_partition_attached_devices The number of devices attached to the partition
+# TYPE windows_hyperv_root_partition_attached_devices gauge
+windows_hyperv_root_partition_attached_devices 0
+# HELP windows_hyperv_root_partition_deposited_pages The number of pages deposited into the partition
+# TYPE windows_hyperv_root_partition_deposited_pages gauge
+windows_hyperv_root_partition_deposited_pages 13275
+# HELP windows_hyperv_root_partition_device_dma_errors An indicator of illegal DMA requests generated by all devices assigned to the partition
+# TYPE windows_hyperv_root_partition_device_dma_errors gauge
+windows_hyperv_root_partition_device_dma_errors 0
+# HELP windows_hyperv_root_partition_device_interrupt_errors An indicator of illegal interrupt requests generated by all devices assigned to the partition
+# TYPE windows_hyperv_root_partition_device_interrupt_errors gauge
+windows_hyperv_root_partition_device_interrupt_errors 0
+# HELP windows_hyperv_root_partition_device_interrupt_mappings The number of device interrupt mappings used by the partition
+# TYPE windows_hyperv_root_partition_device_interrupt_mappings gauge
+windows_hyperv_root_partition_device_interrupt_mappings 2
+# HELP windows_hyperv_root_partition_device_interrupt_throttle_events_total The number of times an interrupt from a device assigned to the partition was temporarily throttled because the device was generating too many interrupts
+# TYPE windows_hyperv_root_partition_device_interrupt_throttle_events_total counter
+windows_hyperv_root_partition_device_interrupt_throttle_events_total 0
+# HELP windows_hyperv_root_partition_gpa_pages The number of pages present in the GPA space of the partition (zero for root partition)
+# TYPE windows_hyperv_root_partition_gpa_pages gauge
+windows_hyperv_root_partition_gpa_pages 0
+# HELP windows_hyperv_root_partition_gpa_space_modifications_total The number of modifications to the GPA space of the partition
+# TYPE windows_hyperv_root_partition_gpa_space_modifications_total counter
+windows_hyperv_root_partition_gpa_space_modifications_total 0
+# HELP windows_hyperv_root_partition_io_tlb_flush_seconds_total The time spent processing I/O TLB flushes. Divide its rate by the rate of windows_hyperv_root_partition_io_tlb_flushes_total for the average time per flush
+# TYPE windows_hyperv_root_partition_io_tlb_flush_seconds_total counter
+windows_hyperv_root_partition_io_tlb_flush_seconds_total 0
+# HELP windows_hyperv_root_partition_io_tlb_flushes_total The number of flushes of I/O TLBs of the partition
+# TYPE windows_hyperv_root_partition_io_tlb_flushes_total counter
+windows_hyperv_root_partition_io_tlb_flushes_total 0
+# HELP windows_hyperv_root_partition_recommended_virtual_tlb_size The recommended number of pages to be deposited for the virtual TLB
+# TYPE windows_hyperv_root_partition_recommended_virtual_tlb_size gauge
+windows_hyperv_root_partition_recommended_virtual_tlb_size 64
+# HELP windows_hyperv_root_partition_skipped_timer_ticks_total The number of timer interrupts skipped for the partition
+# TYPE windows_hyperv_root_partition_skipped_timer_ticks_total counter
+windows_hyperv_root_partition_skipped_timer_ticks_total 0
+# HELP windows_hyperv_root_partition_virtual_tlb_flush_entries_total The number of flushes of the entire virtual TLB
+# TYPE windows_hyperv_root_partition_virtual_tlb_flush_entries_total counter
+windows_hyperv_root_partition_virtual_tlb_flush_entries_total 0
+# HELP windows_hyperv_root_partition_virtual_tlb_pages The number of pages used by the virtual TLB of the partition
+# TYPE windows_hyperv_root_partition_virtual_tlb_pages gauge
+windows_hyperv_root_partition_virtual_tlb_pages 64
+# HELP windows_hyperv_vid_physical_pages_allocated The number of physical pages allocated
+# TYPE windows_hyperv_vid_physical_pages_allocated gauge
+windows_hyperv_vid_physical_pages_allocated{vm="lab-vm1"} 34816
+windows_hyperv_vid_physical_pages_allocated{vm="lab-vm2"} 18956
+# HELP windows_hyperv_vid_preferred_numa_node_index The preferred NUMA node index associated with this partition
+# TYPE windows_hyperv_vid_preferred_numa_node_index gauge
+windows_hyperv_vid_preferred_numa_node_index{vm="lab-vm1"} 0
+windows_hyperv_vid_preferred_numa_node_index{vm="lab-vm2"} 0
+# HELP windows_hyperv_vid_remote_physical_pages The number of physical pages not allocated from the preferred NUMA node
+# TYPE windows_hyperv_vid_remote_physical_pages gauge
+windows_hyperv_vid_remote_physical_pages{vm="lab-vm1"} 0
+windows_hyperv_vid_remote_physical_pages{vm="lab-vm2"} 0
+# HELP windows_hyperv_virtual_hard_disk_file_size_bytes Size of the virtual hard disk file on storage
+# TYPE windows_hyperv_virtual_hard_disk_file_size_bytes gauge
+windows_hyperv_virtual_hard_disk_file_size_bytes{device="",path="C:\\LabVM\\lab-vm3.vhd",type="fixed",vm="lab-vm3",vm_id="C2ED1692-8080-45F6-BC62-387FC29E8A28"} 1.6777728e+07
+windows_hyperv_virtual_hard_disk_file_size_bytes{device="",path="C:\\ProgramData\\Microsoft\\Windows\\Virtual Hard Disks\\ubuntu.vhdx",type="dynamic",vm="ubuntu",vm_id="2F713ADB-4A60-4959-8986-949D88D9D6AC"} 1.3828620288e+10
+windows_hyperv_virtual_hard_disk_file_size_bytes{device="C:-LabVM-lab-vm1.vhdx",path="C:\\LabVM\\lab-vm1.vhdx",type="dynamic",vm="lab-vm1",vm_id="09FF2E03-A2FC-4B82-A4BE-97C2B1FB4D3C"} 4.194304e+06
+windows_hyperv_virtual_hard_disk_file_size_bytes{device="C:-LabVM-lab-vm2.vhdx",path="C:\\LabVM\\lab-vm2.vhdx",type="differencing",vm="lab-vm2",vm_id="D50F6E7B-ED05-4C19-9A0C-7A610959F307"} 4.194304e+06
+# HELP windows_hyperv_virtual_hard_disk_read_errors Number of attached virtual hard disks that could not be read in the last refresh
+# TYPE windows_hyperv_virtual_hard_disk_read_errors gauge
+windows_hyperv_virtual_hard_disk_read_errors 0
+# HELP windows_hyperv_virtual_hard_disk_size_bytes Maximum size of the virtual hard disk, as seen by the virtual machine
+# TYPE windows_hyperv_virtual_hard_disk_size_bytes gauge
+windows_hyperv_virtual_hard_disk_size_bytes{device="",path="C:\\LabVM\\lab-vm3.vhd",type="fixed",vm="lab-vm3",vm_id="C2ED1692-8080-45F6-BC62-387FC29E8A28"} 1.6777216e+07
+windows_hyperv_virtual_hard_disk_size_bytes{device="",path="C:\\ProgramData\\Microsoft\\Windows\\Virtual Hard Disks\\ubuntu.vhdx",type="dynamic",vm="ubuntu",vm_id="2F713ADB-4A60-4959-8986-949D88D9D6AC"} 1.610612736e+10
+windows_hyperv_virtual_hard_disk_size_bytes{device="C:-LabVM-lab-vm1.vhdx",path="C:\\LabVM\\lab-vm1.vhdx",type="dynamic",vm="lab-vm1",vm_id="09FF2E03-A2FC-4B82-A4BE-97C2B1FB4D3C"} 1.073741824e+09
+windows_hyperv_virtual_hard_disk_size_bytes{device="C:-LabVM-lab-vm2.vhdx",path="C:\\LabVM\\lab-vm2.vhdx",type="differencing",vm="lab-vm2",vm_id="D50F6E7B-ED05-4C19-9A0C-7A610959F307"} 1.073741824e+09
+# HELP windows_hyperv_virtual_machines Number of virtual machines by health state
+# TYPE windows_hyperv_virtual_machines gauge
+windows_hyperv_virtual_machines{state="critical"} 0
+windows_hyperv_virtual_machines{state="ok"} 4
+# HELP windows_hyperv_virtual_network_adapter_drop_reasons_total Number of packets dropped by a Hyper-V virtual network adapter, by drop reason and direction
+# TYPE windows_hyperv_virtual_network_adapter_drop_reasons_total counter
+windows_hyperv_virtual_network_adapter_drop_reasons_total{adapter="DrPort 700EF58F-56E7-4982-9DC4-4BCD5FC2C56F_B3548C76-D68D-4199-B45F-5C9DE21BD03C",direction="incoming",reason="BridgeReserved"} 0
+windows_hyperv_virtual_network_adapter_drop_reasons_total{adapter="DrPort 700EF58F-56E7-4982-9DC4-4BCD5FC2C56F_B3548C76-D68D-4199-B45F-5C9DE21BD03C",direction="incoming",reason="Busy"} 0
+windows_hyperv_virtual_network_adapter_drop_reasons_total{adapter="DrPort 700EF58F-56E7-4982-9DC4-4BCD5FC2C56F_B3548C76-D68D-4199-B45F-5C9DE21BD03C",direction="incoming",reason="DhcpGuard"} 0
+windows_hyperv_virtual_network_adapter_drop_reasons_total{adapter="DrPort 700EF58F-56E7-4982-9DC4-4BCD5FC2C56F_B3548C76-D68D-4199-B45F-5C9DE21BD03C",direction="incoming",reason="Disconnected"} 0
+windows_hyperv_virtual_network_adapter_drop_reasons_total{adapter="DrPort 700EF58F-56E7-4982-9DC4-4BCD5FC2C56F_B3548C76-D68D-4199-B45F-5C9DE21BD03C",direction="incoming",reason="FailedPvlanSetting"} 0
+windows_hyperv_virtual_network_adapter_drop_reasons_total{adapter="DrPort 700EF58F-56E7-4982-9DC4-4BCD5FC2C56F_B3548C76-D68D-4199-B45F-5C9DE21BD03C",direction="incoming",reason="FailedSecurityPolicy"} 0
+windows_hyperv_virtual_network_adapter_drop_reasons_total{adapter="DrPort 700EF58F-56E7-4982-9DC4-4BCD5FC2C56F_B3548C76-D68D-4199-B45F-5C9DE21BD03C",direction="incoming",reason="Filtered"} 0
+windows_hyperv_virtual_network_adapter_drop_reasons_total{adapter="DrPort 700EF58F-56E7-4982-9DC4-4BCD5FC2C56F_B3548C76-D68D-4199-B45F-5C9DE21BD03C",direction="incoming",reason="FilteredVLAN"} 0
+windows_hyperv_virtual_network_adapter_drop_reasons_total{adapter="DrPort 700EF58F-56E7-4982-9DC4-4BCD5FC2C56F_B3548C76-D68D-4199-B45F-5C9DE21BD03C",direction="incoming",reason="InvalidConfig"} 0
+windows_hyperv_virtual_network_adapter_drop_reasons_total{adapter="DrPort 700EF58F-56E7-4982-9DC4-4BCD5FC2C56F_B3548C76-D68D-4199-B45F-5C9DE21BD03C",direction="incoming",reason="InvalidData"} 0
+windows_hyperv_virtual_network_adapter_drop_reasons_total{adapter="DrPort 700EF58F-56E7-4982-9DC4-4BCD5FC2C56F_B3548C76-D68D-4199-B45F-5C9DE21BD03C",direction="incoming",reason="InvalidPacket"} 0
+windows_hyperv_virtual_network_adapter_drop_reasons_total{adapter="DrPort 700EF58F-56E7-4982-9DC4-4BCD5FC2C56F_B3548C76-D68D-4199-B45F-5C9DE21BD03C",direction="incoming",reason="Ipsec"} 0
+windows_hyperv_virtual_network_adapter_drop_reasons_total{adapter="DrPort 700EF58F-56E7-4982-9DC4-4BCD5FC2C56F_B3548C76-D68D-4199-B45F-5C9DE21BD03C",direction="incoming",reason="MTUMismatch"} 0
+windows_hyperv_virtual_network_adapter_drop_reasons_total{adapter="DrPort 700EF58F-56E7-4982-9DC4-4BCD5FC2C56F_B3548C76-D68D-4199-B45F-5C9DE21BD03C",direction="incoming",reason="MacSpoofing"} 0
+windows_hyperv_virtual_network_adapter_drop_reasons_total{adapter="DrPort 700EF58F-56E7-4982-9DC4-4BCD5FC2C56F_B3548C76-D68D-4199-B45F-5C9DE21BD03C",direction="incoming",reason="NativeFwdingReq"} 0
+windows_hyperv_virtual_network_adapter_drop_reasons_total{adapter="DrPort 700EF58F-56E7-4982-9DC4-4BCD5FC2C56F_B3548C76-D68D-4199-B45F-5C9DE21BD03C",direction="incoming",reason="NotAccepted"} 0
+windows_hyperv_virtual_network_adapter_drop_reasons_total{adapter="DrPort 700EF58F-56E7-4982-9DC4-4BCD5FC2C56F_B3548C76-D68D-4199-B45F-5C9DE21BD03C",direction="incoming",reason="NotReady"} 0
+windows_hyperv_virtual_network_adapter_drop_reasons_total{adapter="DrPort 700EF58F-56E7-4982-9DC4-4BCD5FC2C56F_B3548C76-D68D-4199-B45F-5C9DE21BD03C",direction="incoming",reason="Qos"} 0
+windows_hyperv_virtual_network_adapter_drop_reasons_total{adapter="DrPort 700EF58F-56E7-4982-9DC4-4BCD5FC2C56F_B3548C76-D68D-4199-B45F-5C9DE21BD03C",direction="incoming",reason="RequiredExtensionMissing"} 0
+windows_hyperv_virtual_network_adapter_drop_reasons_total{adapter="DrPort 700EF58F-56E7-4982-9DC4-4BCD5FC2C56F_B3548C76-D68D-4199-B45F-5C9DE21BD03C",direction="incoming",reason="Resources"} 0
+windows_hyperv_virtual_network_adapter_drop_reasons_total{adapter="DrPort 700EF58F-56E7-4982-9DC4-4BCD5FC2C56F_B3548C76-D68D-4199-B45F-5C9DE21BD03C",direction="incoming",reason="RouterGuard"} 0
+windows_hyperv_virtual_network_adapter_drop_reasons_total{adapter="DrPort 700EF58F-56E7-4982-9DC4-4BCD5FC2C56F_B3548C76-D68D-4199-B45F-5C9DE21BD03C",direction="incoming",reason="UnauthorizedMAC"} 0
+windows_hyperv_virtual_network_adapter_drop_reasons_total{adapter="DrPort 700EF58F-56E7-4982-9DC4-4BCD5FC2C56F_B3548C76-D68D-4199-B45F-5C9DE21BD03C",direction="incoming",reason="UnauthorizedVLAN"} 0
+windows_hyperv_virtual_network_adapter_drop_reasons_total{adapter="DrPort 700EF58F-56E7-4982-9DC4-4BCD5FC2C56F_B3548C76-D68D-4199-B45F-5C9DE21BD03C",direction="incoming",reason="Unknown"} 0
+windows_hyperv_virtual_network_adapter_drop_reasons_total{adapter="DrPort 700EF58F-56E7-4982-9DC4-4BCD5FC2C56F_B3548C76-D68D-4199-B45F-5C9DE21BD03C",direction="incoming",reason="VirtualSubnetId"} 0
+windows_hyperv_virtual_network_adapter_drop_reasons_total{adapter="DrPort 700EF58F-56E7-4982-9DC4-4BCD5FC2C56F_B3548C76-D68D-4199-B45F-5C9DE21BD03C",direction="outgoing",reason="BridgeReserved"} 0
+windows_hyperv_virtual_network_adapter_drop_reasons_total{adapter="DrPort 700EF58F-56E7-4982-9DC4-4BCD5FC2C56F_B3548C76-D68D-4199-B45F-5C9DE21BD03C",direction="outgoing",reason="Busy"} 0
+windows_hyperv_virtual_network_adapter_drop_reasons_total{adapter="DrPort 700EF58F-56E7-4982-9DC4-4BCD5FC2C56F_B3548C76-D68D-4199-B45F-5C9DE21BD03C",direction="outgoing",reason="DhcpGuard"} 0
+windows_hyperv_virtual_network_adapter_drop_reasons_total{adapter="DrPort 700EF58F-56E7-4982-9DC4-4BCD5FC2C56F_B3548C76-D68D-4199-B45F-5C9DE21BD03C",direction="outgoing",reason="Disconnected"} 0
+windows_hyperv_virtual_network_adapter_drop_reasons_total{adapter="DrPort 700EF58F-56E7-4982-9DC4-4BCD5FC2C56F_B3548C76-D68D-4199-B45F-5C9DE21BD03C",direction="outgoing",reason="FailedPvlanSetting"} 0
+windows_hyperv_virtual_network_adapter_drop_reasons_total{adapter="DrPort 700EF58F-56E7-4982-9DC4-4BCD5FC2C56F_B3548C76-D68D-4199-B45F-5C9DE21BD03C",direction="outgoing",reason="FailedSecurityPolicy"} 0
+windows_hyperv_virtual_network_adapter_drop_reasons_total{adapter="DrPort 700EF58F-56E7-4982-9DC4-4BCD5FC2C56F_B3548C76-D68D-4199-B45F-5C9DE21BD03C",direction="outgoing",reason="Filtered"} 0
+windows_hyperv_virtual_network_adapter_drop_reasons_total{adapter="DrPort 700EF58F-56E7-4982-9DC4-4BCD5FC2C56F_B3548C76-D68D-4199-B45F-5C9DE21BD03C",direction="outgoing",reason="FilteredVLAN"} 0
+windows_hyperv_virtual_network_adapter_drop_reasons_total{adapter="DrPort 700EF58F-56E7-4982-9DC4-4BCD5FC2C56F_B3548C76-D68D-4199-B45F-5C9DE21BD03C",direction="outgoing",reason="InvalidConfig"} 0
+windows_hyperv_virtual_network_adapter_drop_reasons_total{adapter="DrPort 700EF58F-56E7-4982-9DC4-4BCD5FC2C56F_B3548C76-D68D-4199-B45F-5C9DE21BD03C",direction="outgoing",reason="InvalidData"} 0
+windows_hyperv_virtual_network_adapter_drop_reasons_total{adapter="DrPort 700EF58F-56E7-4982-9DC4-4BCD5FC2C56F_B3548C76-D68D-4199-B45F-5C9DE21BD03C",direction="outgoing",reason="InvalidPacket"} 0
+windows_hyperv_virtual_network_adapter_drop_reasons_total{adapter="DrPort 700EF58F-56E7-4982-9DC4-4BCD5FC2C56F_B3548C76-D68D-4199-B45F-5C9DE21BD03C",direction="outgoing",reason="Ipsec"} 0
+windows_hyperv_virtual_network_adapter_drop_reasons_total{adapter="DrPort 700EF58F-56E7-4982-9DC4-4BCD5FC2C56F_B3548C76-D68D-4199-B45F-5C9DE21BD03C",direction="outgoing",reason="MTUMismatch"} 0
+windows_hyperv_virtual_network_adapter_drop_reasons_total{adapter="DrPort 700EF58F-56E7-4982-9DC4-4BCD5FC2C56F_B3548C76-D68D-4199-B45F-5C9DE21BD03C",direction="outgoing",reason="MacSpoofing"} 0
+windows_hyperv_virtual_network_adapter_drop_reasons_total{adapter="DrPort 700EF58F-56E7-4982-9DC4-4BCD5FC2C56F_B3548C76-D68D-4199-B45F-5C9DE21BD03C",direction="outgoing",reason="NativeFwdingReq"} 0
+windows_hyperv_virtual_network_adapter_drop_reasons_total{adapter="DrPort 700EF58F-56E7-4982-9DC4-4BCD5FC2C56F_B3548C76-D68D-4199-B45F-5C9DE21BD03C",direction="outgoing",reason="NotAccepted"} 0
+windows_hyperv_virtual_network_adapter_drop_reasons_total{adapter="DrPort 700EF58F-56E7-4982-9DC4-4BCD5FC2C56F_B3548C76-D68D-4199-B45F-5C9DE21BD03C",direction="outgoing",reason="NotReady"} 9
+windows_hyperv_virtual_network_adapter_drop_reasons_total{adapter="DrPort 700EF58F-56E7-4982-9DC4-4BCD5FC2C56F_B3548C76-D68D-4199-B45F-5C9DE21BD03C",direction="outgoing",reason="Qos"} 0
+windows_hyperv_virtual_network_adapter_drop_reasons_total{adapter="DrPort 700EF58F-56E7-4982-9DC4-4BCD5FC2C56F_B3548C76-D68D-4199-B45F-5C9DE21BD03C",direction="outgoing",reason="RequiredExtensionMissing"} 0
+windows_hyperv_virtual_network_adapter_drop_reasons_total{adapter="DrPort 700EF58F-56E7-4982-9DC4-4BCD5FC2C56F_B3548C76-D68D-4199-B45F-5C9DE21BD03C",direction="outgoing",reason="Resources"} 0
+windows_hyperv_virtual_network_adapter_drop_reasons_total{adapter="DrPort 700EF58F-56E7-4982-9DC4-4BCD5FC2C56F_B3548C76-D68D-4199-B45F-5C9DE21BD03C",direction="outgoing",reason="RouterGuard"} 0
+windows_hyperv_virtual_network_adapter_drop_reasons_total{adapter="DrPort 700EF58F-56E7-4982-9DC4-4BCD5FC2C56F_B3548C76-D68D-4199-B45F-5C9DE21BD03C",direction="outgoing",reason="UnauthorizedMAC"} 0
+windows_hyperv_virtual_network_adapter_drop_reasons_total{adapter="DrPort 700EF58F-56E7-4982-9DC4-4BCD5FC2C56F_B3548C76-D68D-4199-B45F-5C9DE21BD03C",direction="outgoing",reason="UnauthorizedVLAN"} 0
+windows_hyperv_virtual_network_adapter_drop_reasons_total{adapter="DrPort 700EF58F-56E7-4982-9DC4-4BCD5FC2C56F_B3548C76-D68D-4199-B45F-5C9DE21BD03C",direction="outgoing",reason="Unknown"} 0
+windows_hyperv_virtual_network_adapter_drop_reasons_total{adapter="DrPort 700EF58F-56E7-4982-9DC4-4BCD5FC2C56F_B3548C76-D68D-4199-B45F-5C9DE21BD03C",direction="outgoing",reason="VirtualSubnetId"} 0
+windows_hyperv_virtual_network_adapter_drop_reasons_total{adapter="Ethernet_700EF58F-56E7-4982-9DC4-4BCD5FC2C56E",direction="incoming",reason="BridgeReserved"} 0
+windows_hyperv_virtual_network_adapter_drop_reasons_total{adapter="Ethernet_700EF58F-56E7-4982-9DC4-4BCD5FC2C56E",direction="incoming",reason="Busy"} 0
+windows_hyperv_virtual_network_adapter_drop_reasons_total{adapter="Ethernet_700EF58F-56E7-4982-9DC4-4BCD5FC2C56E",direction="incoming",reason="DhcpGuard"} 0
+windows_hyperv_virtual_network_adapter_drop_reasons_total{adapter="Ethernet_700EF58F-56E7-4982-9DC4-4BCD5FC2C56E",direction="incoming",reason="Disconnected"} 0
+windows_hyperv_virtual_network_adapter_drop_reasons_total{adapter="Ethernet_700EF58F-56E7-4982-9DC4-4BCD5FC2C56E",direction="incoming",reason="FailedPvlanSetting"} 0
+windows_hyperv_virtual_network_adapter_drop_reasons_total{adapter="Ethernet_700EF58F-56E7-4982-9DC4-4BCD5FC2C56E",direction="incoming",reason="FailedSecurityPolicy"} 0
+windows_hyperv_virtual_network_adapter_drop_reasons_total{adapter="Ethernet_700EF58F-56E7-4982-9DC4-4BCD5FC2C56E",direction="incoming",reason="Filtered"} 0
+windows_hyperv_virtual_network_adapter_drop_reasons_total{adapter="Ethernet_700EF58F-56E7-4982-9DC4-4BCD5FC2C56E",direction="incoming",reason="FilteredVLAN"} 0
+windows_hyperv_virtual_network_adapter_drop_reasons_total{adapter="Ethernet_700EF58F-56E7-4982-9DC4-4BCD5FC2C56E",direction="incoming",reason="InvalidConfig"} 0
+windows_hyperv_virtual_network_adapter_drop_reasons_total{adapter="Ethernet_700EF58F-56E7-4982-9DC4-4BCD5FC2C56E",direction="incoming",reason="InvalidData"} 0
+windows_hyperv_virtual_network_adapter_drop_reasons_total{adapter="Ethernet_700EF58F-56E7-4982-9DC4-4BCD5FC2C56E",direction="incoming",reason="InvalidPacket"} 0
+windows_hyperv_virtual_network_adapter_drop_reasons_total{adapter="Ethernet_700EF58F-56E7-4982-9DC4-4BCD5FC2C56E",direction="incoming",reason="Ipsec"} 0
+windows_hyperv_virtual_network_adapter_drop_reasons_total{adapter="Ethernet_700EF58F-56E7-4982-9DC4-4BCD5FC2C56E",direction="incoming",reason="MTUMismatch"} 0
+windows_hyperv_virtual_network_adapter_drop_reasons_total{adapter="Ethernet_700EF58F-56E7-4982-9DC4-4BCD5FC2C56E",direction="incoming",reason="MacSpoofing"} 0
+windows_hyperv_virtual_network_adapter_drop_reasons_total{adapter="Ethernet_700EF58F-56E7-4982-9DC4-4BCD5FC2C56E",direction="incoming",reason="NativeFwdingReq"} 0
+windows_hyperv_virtual_network_adapter_drop_reasons_total{adapter="Ethernet_700EF58F-56E7-4982-9DC4-4BCD5FC2C56E",direction="incoming",reason="NotAccepted"} 0
+windows_hyperv_virtual_network_adapter_drop_reasons_total{adapter="Ethernet_700EF58F-56E7-4982-9DC4-4BCD5FC2C56E",direction="incoming",reason="NotReady"} 0
+windows_hyperv_virtual_network_adapter_drop_reasons_total{adapter="Ethernet_700EF58F-56E7-4982-9DC4-4BCD5FC2C56E",direction="incoming",reason="Qos"} 0
+windows_hyperv_virtual_network_adapter_drop_reasons_total{adapter="Ethernet_700EF58F-56E7-4982-9DC4-4BCD5FC2C56E",direction="incoming",reason="RequiredExtensionMissing"} 0
+windows_hyperv_virtual_network_adapter_drop_reasons_total{adapter="Ethernet_700EF58F-56E7-4982-9DC4-4BCD5FC2C56E",direction="incoming",reason="Resources"} 0
+windows_hyperv_virtual_network_adapter_drop_reasons_total{adapter="Ethernet_700EF58F-56E7-4982-9DC4-4BCD5FC2C56E",direction="incoming",reason="RouterGuard"} 0
+windows_hyperv_virtual_network_adapter_drop_reasons_total{adapter="Ethernet_700EF58F-56E7-4982-9DC4-4BCD5FC2C56E",direction="incoming",reason="UnauthorizedMAC"} 0
+windows_hyperv_virtual_network_adapter_drop_reasons_total{adapter="Ethernet_700EF58F-56E7-4982-9DC4-4BCD5FC2C56E",direction="incoming",reason="UnauthorizedVLAN"} 0
+windows_hyperv_virtual_network_adapter_drop_reasons_total{adapter="Ethernet_700EF58F-56E7-4982-9DC4-4BCD5FC2C56E",direction="incoming",reason="Unknown"} 0
+windows_hyperv_virtual_network_adapter_drop_reasons_total{adapter="Ethernet_700EF58F-56E7-4982-9DC4-4BCD5FC2C56E",direction="incoming",reason="VirtualSubnetId"} 0
+windows_hyperv_virtual_network_adapter_drop_reasons_total{adapter="Ethernet_700EF58F-56E7-4982-9DC4-4BCD5FC2C56E",direction="outgoing",reason="BridgeReserved"} 0
+windows_hyperv_virtual_network_adapter_drop_reasons_total{adapter="Ethernet_700EF58F-56E7-4982-9DC4-4BCD5FC2C56E",direction="outgoing",reason="Busy"} 0
+windows_hyperv_virtual_network_adapter_drop_reasons_total{adapter="Ethernet_700EF58F-56E7-4982-9DC4-4BCD5FC2C56E",direction="outgoing",reason="DhcpGuard"} 0
+windows_hyperv_virtual_network_adapter_drop_reasons_total{adapter="Ethernet_700EF58F-56E7-4982-9DC4-4BCD5FC2C56E",direction="outgoing",reason="Disconnected"} 0
+windows_hyperv_virtual_network_adapter_drop_reasons_total{adapter="Ethernet_700EF58F-56E7-4982-9DC4-4BCD5FC2C56E",direction="outgoing",reason="FailedPvlanSetting"} 0
+windows_hyperv_virtual_network_adapter_drop_reasons_total{adapter="Ethernet_700EF58F-56E7-4982-9DC4-4BCD5FC2C56E",direction="outgoing",reason="FailedSecurityPolicy"} 0
+windows_hyperv_virtual_network_adapter_drop_reasons_total{adapter="Ethernet_700EF58F-56E7-4982-9DC4-4BCD5FC2C56E",direction="outgoing",reason="Filtered"} 0
+windows_hyperv_virtual_network_adapter_drop_reasons_total{adapter="Ethernet_700EF58F-56E7-4982-9DC4-4BCD5FC2C56E",direction="outgoing",reason="FilteredVLAN"} 0
+windows_hyperv_virtual_network_adapter_drop_reasons_total{adapter="Ethernet_700EF58F-56E7-4982-9DC4-4BCD5FC2C56E",direction="outgoing",reason="InvalidConfig"} 0
+windows_hyperv_virtual_network_adapter_drop_reasons_total{adapter="Ethernet_700EF58F-56E7-4982-9DC4-4BCD5FC2C56E",direction="outgoing",reason="InvalidData"} 0
+windows_hyperv_virtual_network_adapter_drop_reasons_total{adapter="Ethernet_700EF58F-56E7-4982-9DC4-4BCD5FC2C56E",direction="outgoing",reason="InvalidPacket"} 0
+windows_hyperv_virtual_network_adapter_drop_reasons_total{adapter="Ethernet_700EF58F-56E7-4982-9DC4-4BCD5FC2C56E",direction="outgoing",reason="Ipsec"} 0
+windows_hyperv_virtual_network_adapter_drop_reasons_total{adapter="Ethernet_700EF58F-56E7-4982-9DC4-4BCD5FC2C56E",direction="outgoing",reason="MTUMismatch"} 0
+windows_hyperv_virtual_network_adapter_drop_reasons_total{adapter="Ethernet_700EF58F-56E7-4982-9DC4-4BCD5FC2C56E",direction="outgoing",reason="MacSpoofing"} 0
+windows_hyperv_virtual_network_adapter_drop_reasons_total{adapter="Ethernet_700EF58F-56E7-4982-9DC4-4BCD5FC2C56E",direction="outgoing",reason="NativeFwdingReq"} 0
+windows_hyperv_virtual_network_adapter_drop_reasons_total{adapter="Ethernet_700EF58F-56E7-4982-9DC4-4BCD5FC2C56E",direction="outgoing",reason="NotAccepted"} 0
+windows_hyperv_virtual_network_adapter_drop_reasons_total{adapter="Ethernet_700EF58F-56E7-4982-9DC4-4BCD5FC2C56E",direction="outgoing",reason="NotReady"} 0
+windows_hyperv_virtual_network_adapter_drop_reasons_total{adapter="Ethernet_700EF58F-56E7-4982-9DC4-4BCD5FC2C56E",direction="outgoing",reason="Qos"} 0
+windows_hyperv_virtual_network_adapter_drop_reasons_total{adapter="Ethernet_700EF58F-56E7-4982-9DC4-4BCD5FC2C56E",direction="outgoing",reason="RequiredExtensionMissing"} 0
+windows_hyperv_virtual_network_adapter_drop_reasons_total{adapter="Ethernet_700EF58F-56E7-4982-9DC4-4BCD5FC2C56E",direction="outgoing",reason="Resources"} 0
+windows_hyperv_virtual_network_adapter_drop_reasons_total{adapter="Ethernet_700EF58F-56E7-4982-9DC4-4BCD5FC2C56E",direction="outgoing",reason="RouterGuard"} 0
+windows_hyperv_virtual_network_adapter_drop_reasons_total{adapter="Ethernet_700EF58F-56E7-4982-9DC4-4BCD5FC2C56E",direction="outgoing",reason="UnauthorizedMAC"} 0
+windows_hyperv_virtual_network_adapter_drop_reasons_total{adapter="Ethernet_700EF58F-56E7-4982-9DC4-4BCD5FC2C56E",direction="outgoing",reason="UnauthorizedVLAN"} 0
+windows_hyperv_virtual_network_adapter_drop_reasons_total{adapter="Ethernet_700EF58F-56E7-4982-9DC4-4BCD5FC2C56E",direction="outgoing",reason="Unknown"} 0
+windows_hyperv_virtual_network_adapter_drop_reasons_total{adapter="Ethernet_700EF58F-56E7-4982-9DC4-4BCD5FC2C56E",direction="outgoing",reason="VirtualSubnetId"} 0
+windows_hyperv_virtual_network_adapter_drop_reasons_total{adapter="Internal_FDECB3D5-AD64-4B6A-B96C-6AFD1616F33A",direction="incoming",reason="BridgeReserved"} 0
+windows_hyperv_virtual_network_adapter_drop_reasons_total{adapter="Internal_FDECB3D5-AD64-4B6A-B96C-6AFD1616F33A",direction="incoming",reason="Busy"} 0
+windows_hyperv_virtual_network_adapter_drop_reasons_total{adapter="Internal_FDECB3D5-AD64-4B6A-B96C-6AFD1616F33A",direction="incoming",reason="DhcpGuard"} 0
+windows_hyperv_virtual_network_adapter_drop_reasons_total{adapter="Internal_FDECB3D5-AD64-4B6A-B96C-6AFD1616F33A",direction="incoming",reason="Disconnected"} 0
+windows_hyperv_virtual_network_adapter_drop_reasons_total{adapter="Internal_FDECB3D5-AD64-4B6A-B96C-6AFD1616F33A",direction="incoming",reason="FailedPvlanSetting"} 0
+windows_hyperv_virtual_network_adapter_drop_reasons_total{adapter="Internal_FDECB3D5-AD64-4B6A-B96C-6AFD1616F33A",direction="incoming",reason="FailedSecurityPolicy"} 0
+windows_hyperv_virtual_network_adapter_drop_reasons_total{adapter="Internal_FDECB3D5-AD64-4B6A-B96C-6AFD1616F33A",direction="incoming",reason="Filtered"} 0
+windows_hyperv_virtual_network_adapter_drop_reasons_total{adapter="Internal_FDECB3D5-AD64-4B6A-B96C-6AFD1616F33A",direction="incoming",reason="FilteredVLAN"} 0
+windows_hyperv_virtual_network_adapter_drop_reasons_total{adapter="Internal_FDECB3D5-AD64-4B6A-B96C-6AFD1616F33A",direction="incoming",reason="InvalidConfig"} 0
+windows_hyperv_virtual_network_adapter_drop_reasons_total{adapter="Internal_FDECB3D5-AD64-4B6A-B96C-6AFD1616F33A",direction="incoming",reason="InvalidData"} 0
+windows_hyperv_virtual_network_adapter_drop_reasons_total{adapter="Internal_FDECB3D5-AD64-4B6A-B96C-6AFD1616F33A",direction="incoming",reason="InvalidPacket"} 0
+windows_hyperv_virtual_network_adapter_drop_reasons_total{adapter="Internal_FDECB3D5-AD64-4B6A-B96C-6AFD1616F33A",direction="incoming",reason="Ipsec"} 0
+windows_hyperv_virtual_network_adapter_drop_reasons_total{adapter="Internal_FDECB3D5-AD64-4B6A-B96C-6AFD1616F33A",direction="incoming",reason="MTUMismatch"} 0
+windows_hyperv_virtual_network_adapter_drop_reasons_total{adapter="Internal_FDECB3D5-AD64-4B6A-B96C-6AFD1616F33A",direction="incoming",reason="MacSpoofing"} 0
+windows_hyperv_virtual_network_adapter_drop_reasons_total{adapter="Internal_FDECB3D5-AD64-4B6A-B96C-6AFD1616F33A",direction="incoming",reason="NativeFwdingReq"} 0
+windows_hyperv_virtual_network_adapter_drop_reasons_total{adapter="Internal_FDECB3D5-AD64-4B6A-B96C-6AFD1616F33A",direction="incoming",reason="NotAccepted"} 0
+windows_hyperv_virtual_network_adapter_drop_reasons_total{adapter="Internal_FDECB3D5-AD64-4B6A-B96C-6AFD1616F33A",direction="incoming",reason="NotReady"} 0
+windows_hyperv_virtual_network_adapter_drop_reasons_total{adapter="Internal_FDECB3D5-AD64-4B6A-B96C-6AFD1616F33A",direction="incoming",reason="Qos"} 0
+windows_hyperv_virtual_network_adapter_drop_reasons_total{adapter="Internal_FDECB3D5-AD64-4B6A-B96C-6AFD1616F33A",direction="incoming",reason="RequiredExtensionMissing"} 0
+windows_hyperv_virtual_network_adapter_drop_reasons_total{adapter="Internal_FDECB3D5-AD64-4B6A-B96C-6AFD1616F33A",direction="incoming",reason="Resources"} 0
+windows_hyperv_virtual_network_adapter_drop_reasons_total{adapter="Internal_FDECB3D5-AD64-4B6A-B96C-6AFD1616F33A",direction="incoming",reason="RouterGuard"} 0
+windows_hyperv_virtual_network_adapter_drop_reasons_total{adapter="Internal_FDECB3D5-AD64-4B6A-B96C-6AFD1616F33A",direction="incoming",reason="UnauthorizedMAC"} 0
+windows_hyperv_virtual_network_adapter_drop_reasons_total{adapter="Internal_FDECB3D5-AD64-4B6A-B96C-6AFD1616F33A",direction="incoming",reason="UnauthorizedVLAN"} 0
+windows_hyperv_virtual_network_adapter_drop_reasons_total{adapter="Internal_FDECB3D5-AD64-4B6A-B96C-6AFD1616F33A",direction="incoming",reason="Unknown"} 0
+windows_hyperv_virtual_network_adapter_drop_reasons_total{adapter="Internal_FDECB3D5-AD64-4B6A-B96C-6AFD1616F33A",direction="incoming",reason="VirtualSubnetId"} 0
+windows_hyperv_virtual_network_adapter_drop_reasons_total{adapter="Internal_FDECB3D5-AD64-4B6A-B96C-6AFD1616F33A",direction="outgoing",reason="BridgeReserved"} 0
+windows_hyperv_virtual_network_adapter_drop_reasons_total{adapter="Internal_FDECB3D5-AD64-4B6A-B96C-6AFD1616F33A",direction="outgoing",reason="Busy"} 0
+windows_hyperv_virtual_network_adapter_drop_reasons_total{adapter="Internal_FDECB3D5-AD64-4B6A-B96C-6AFD1616F33A",direction="outgoing",reason="DhcpGuard"} 0
+windows_hyperv_virtual_network_adapter_drop_reasons_total{adapter="Internal_FDECB3D5-AD64-4B6A-B96C-6AFD1616F33A",direction="outgoing",reason="Disconnected"} 0
+windows_hyperv_virtual_network_adapter_drop_reasons_total{adapter="Internal_FDECB3D5-AD64-4B6A-B96C-6AFD1616F33A",direction="outgoing",reason="FailedPvlanSetting"} 0
+windows_hyperv_virtual_network_adapter_drop_reasons_total{adapter="Internal_FDECB3D5-AD64-4B6A-B96C-6AFD1616F33A",direction="outgoing",reason="FailedSecurityPolicy"} 0
+windows_hyperv_virtual_network_adapter_drop_reasons_total{adapter="Internal_FDECB3D5-AD64-4B6A-B96C-6AFD1616F33A",direction="outgoing",reason="Filtered"} 0
+windows_hyperv_virtual_network_adapter_drop_reasons_total{adapter="Internal_FDECB3D5-AD64-4B6A-B96C-6AFD1616F33A",direction="outgoing",reason="FilteredVLAN"} 0
+windows_hyperv_virtual_network_adapter_drop_reasons_total{adapter="Internal_FDECB3D5-AD64-4B6A-B96C-6AFD1616F33A",direction="outgoing",reason="InvalidConfig"} 0
+windows_hyperv_virtual_network_adapter_drop_reasons_total{adapter="Internal_FDECB3D5-AD64-4B6A-B96C-6AFD1616F33A",direction="outgoing",reason="InvalidData"} 0
+windows_hyperv_virtual_network_adapter_drop_reasons_total{adapter="Internal_FDECB3D5-AD64-4B6A-B96C-6AFD1616F33A",direction="outgoing",reason="InvalidPacket"} 0
+windows_hyperv_virtual_network_adapter_drop_reasons_total{adapter="Internal_FDECB3D5-AD64-4B6A-B96C-6AFD1616F33A",direction="outgoing",reason="Ipsec"} 0
+windows_hyperv_virtual_network_adapter_drop_reasons_total{adapter="Internal_FDECB3D5-AD64-4B6A-B96C-6AFD1616F33A",direction="outgoing",reason="MTUMismatch"} 0
+windows_hyperv_virtual_network_adapter_drop_reasons_total{adapter="Internal_FDECB3D5-AD64-4B6A-B96C-6AFD1616F33A",direction="outgoing",reason="MacSpoofing"} 0
+windows_hyperv_virtual_network_adapter_drop_reasons_total{adapter="Internal_FDECB3D5-AD64-4B6A-B96C-6AFD1616F33A",direction="outgoing",reason="NativeFwdingReq"} 0
+windows_hyperv_virtual_network_adapter_drop_reasons_total{adapter="Internal_FDECB3D5-AD64-4B6A-B96C-6AFD1616F33A",direction="outgoing",reason="NotAccepted"} 0
+windows_hyperv_virtual_network_adapter_drop_reasons_total{adapter="Internal_FDECB3D5-AD64-4B6A-B96C-6AFD1616F33A",direction="outgoing",reason="NotReady"} 0
+windows_hyperv_virtual_network_adapter_drop_reasons_total{adapter="Internal_FDECB3D5-AD64-4B6A-B96C-6AFD1616F33A",direction="outgoing",reason="Qos"} 0
+windows_hyperv_virtual_network_adapter_drop_reasons_total{adapter="Internal_FDECB3D5-AD64-4B6A-B96C-6AFD1616F33A",direction="outgoing",reason="RequiredExtensionMissing"} 0
+windows_hyperv_virtual_network_adapter_drop_reasons_total{adapter="Internal_FDECB3D5-AD64-4B6A-B96C-6AFD1616F33A",direction="outgoing",reason="Resources"} 0
+windows_hyperv_virtual_network_adapter_drop_reasons_total{adapter="Internal_FDECB3D5-AD64-4B6A-B96C-6AFD1616F33A",direction="outgoing",reason="RouterGuard"} 0
+windows_hyperv_virtual_network_adapter_drop_reasons_total{adapter="Internal_FDECB3D5-AD64-4B6A-B96C-6AFD1616F33A",direction="outgoing",reason="UnauthorizedMAC"} 69
+windows_hyperv_virtual_network_adapter_drop_reasons_total{adapter="Internal_FDECB3D5-AD64-4B6A-B96C-6AFD1616F33A",direction="outgoing",reason="UnauthorizedVLAN"} 0
+windows_hyperv_virtual_network_adapter_drop_reasons_total{adapter="Internal_FDECB3D5-AD64-4B6A-B96C-6AFD1616F33A",direction="outgoing",reason="Unknown"} 0
+windows_hyperv_virtual_network_adapter_drop_reasons_total{adapter="Internal_FDECB3D5-AD64-4B6A-B96C-6AFD1616F33A",direction="outgoing",reason="VirtualSubnetId"} 0
+windows_hyperv_virtual_network_adapter_drop_reasons_total{adapter="Microsoft Hyper-V Network Adapter__DEVICE_{9FE7CB58-7B03-4A3F-814F-9CD52BF15705}",direction="incoming",reason="BridgeReserved"} 0
+windows_hyperv_virtual_network_adapter_drop_reasons_total{adapter="Microsoft Hyper-V Network Adapter__DEVICE_{9FE7CB58-7B03-4A3F-814F-9CD52BF15705}",direction="incoming",reason="Busy"} 0
+windows_hyperv_virtual_network_adapter_drop_reasons_total{adapter="Microsoft Hyper-V Network Adapter__DEVICE_{9FE7CB58-7B03-4A3F-814F-9CD52BF15705}",direction="incoming",reason="DhcpGuard"} 0
+windows_hyperv_virtual_network_adapter_drop_reasons_total{adapter="Microsoft Hyper-V Network Adapter__DEVICE_{9FE7CB58-7B03-4A3F-814F-9CD52BF15705}",direction="incoming",reason="Disconnected"} 0
+windows_hyperv_virtual_network_adapter_drop_reasons_total{adapter="Microsoft Hyper-V Network Adapter__DEVICE_{9FE7CB58-7B03-4A3F-814F-9CD52BF15705}",direction="incoming",reason="FailedPvlanSetting"} 0
+windows_hyperv_virtual_network_adapter_drop_reasons_total{adapter="Microsoft Hyper-V Network Adapter__DEVICE_{9FE7CB58-7B03-4A3F-814F-9CD52BF15705}",direction="incoming",reason="FailedSecurityPolicy"} 0
+windows_hyperv_virtual_network_adapter_drop_reasons_total{adapter="Microsoft Hyper-V Network Adapter__DEVICE_{9FE7CB58-7B03-4A3F-814F-9CD52BF15705}",direction="incoming",reason="Filtered"} 0
+windows_hyperv_virtual_network_adapter_drop_reasons_total{adapter="Microsoft Hyper-V Network Adapter__DEVICE_{9FE7CB58-7B03-4A3F-814F-9CD52BF15705}",direction="incoming",reason="FilteredVLAN"} 0
+windows_hyperv_virtual_network_adapter_drop_reasons_total{adapter="Microsoft Hyper-V Network Adapter__DEVICE_{9FE7CB58-7B03-4A3F-814F-9CD52BF15705}",direction="incoming",reason="InvalidConfig"} 0
+windows_hyperv_virtual_network_adapter_drop_reasons_total{adapter="Microsoft Hyper-V Network Adapter__DEVICE_{9FE7CB58-7B03-4A3F-814F-9CD52BF15705}",direction="incoming",reason="InvalidData"} 0
+windows_hyperv_virtual_network_adapter_drop_reasons_total{adapter="Microsoft Hyper-V Network Adapter__DEVICE_{9FE7CB58-7B03-4A3F-814F-9CD52BF15705}",direction="incoming",reason="InvalidPacket"} 0
+windows_hyperv_virtual_network_adapter_drop_reasons_total{adapter="Microsoft Hyper-V Network Adapter__DEVICE_{9FE7CB58-7B03-4A3F-814F-9CD52BF15705}",direction="incoming",reason="Ipsec"} 0
+windows_hyperv_virtual_network_adapter_drop_reasons_total{adapter="Microsoft Hyper-V Network Adapter__DEVICE_{9FE7CB58-7B03-4A3F-814F-9CD52BF15705}",direction="incoming",reason="MTUMismatch"} 0
+windows_hyperv_virtual_network_adapter_drop_reasons_total{adapter="Microsoft Hyper-V Network Adapter__DEVICE_{9FE7CB58-7B03-4A3F-814F-9CD52BF15705}",direction="incoming",reason="MacSpoofing"} 0
+windows_hyperv_virtual_network_adapter_drop_reasons_total{adapter="Microsoft Hyper-V Network Adapter__DEVICE_{9FE7CB58-7B03-4A3F-814F-9CD52BF15705}",direction="incoming",reason="NativeFwdingReq"} 0
+windows_hyperv_virtual_network_adapter_drop_reasons_total{adapter="Microsoft Hyper-V Network Adapter__DEVICE_{9FE7CB58-7B03-4A3F-814F-9CD52BF15705}",direction="incoming",reason="NotAccepted"} 0
+windows_hyperv_virtual_network_adapter_drop_reasons_total{adapter="Microsoft Hyper-V Network Adapter__DEVICE_{9FE7CB58-7B03-4A3F-814F-9CD52BF15705}",direction="incoming",reason="NotReady"} 0
+windows_hyperv_virtual_network_adapter_drop_reasons_total{adapter="Microsoft Hyper-V Network Adapter__DEVICE_{9FE7CB58-7B03-4A3F-814F-9CD52BF15705}",direction="incoming",reason="Qos"} 0
+windows_hyperv_virtual_network_adapter_drop_reasons_total{adapter="Microsoft Hyper-V Network Adapter__DEVICE_{9FE7CB58-7B03-4A3F-814F-9CD52BF15705}",direction="incoming",reason="RequiredExtensionMissing"} 0
+windows_hyperv_virtual_network_adapter_drop_reasons_total{adapter="Microsoft Hyper-V Network Adapter__DEVICE_{9FE7CB58-7B03-4A3F-814F-9CD52BF15705}",direction="incoming",reason="Resources"} 0
+windows_hyperv_virtual_network_adapter_drop_reasons_total{adapter="Microsoft Hyper-V Network Adapter__DEVICE_{9FE7CB58-7B03-4A3F-814F-9CD52BF15705}",direction="incoming",reason="RouterGuard"} 0
+windows_hyperv_virtual_network_adapter_drop_reasons_total{adapter="Microsoft Hyper-V Network Adapter__DEVICE_{9FE7CB58-7B03-4A3F-814F-9CD52BF15705}",direction="incoming",reason="UnauthorizedMAC"} 0
+windows_hyperv_virtual_network_adapter_drop_reasons_total{adapter="Microsoft Hyper-V Network Adapter__DEVICE_{9FE7CB58-7B03-4A3F-814F-9CD52BF15705}",direction="incoming",reason="UnauthorizedVLAN"} 0
+windows_hyperv_virtual_network_adapter_drop_reasons_total{adapter="Microsoft Hyper-V Network Adapter__DEVICE_{9FE7CB58-7B03-4A3F-814F-9CD52BF15705}",direction="incoming",reason="Unknown"} 0
+windows_hyperv_virtual_network_adapter_drop_reasons_total{adapter="Microsoft Hyper-V Network Adapter__DEVICE_{9FE7CB58-7B03-4A3F-814F-9CD52BF15705}",direction="incoming",reason="VirtualSubnetId"} 0
+windows_hyperv_virtual_network_adapter_drop_reasons_total{adapter="Microsoft Hyper-V Network Adapter__DEVICE_{9FE7CB58-7B03-4A3F-814F-9CD52BF15705}",direction="outgoing",reason="BridgeReserved"} 0
+windows_hyperv_virtual_network_adapter_drop_reasons_total{adapter="Microsoft Hyper-V Network Adapter__DEVICE_{9FE7CB58-7B03-4A3F-814F-9CD52BF15705}",direction="outgoing",reason="Busy"} 0
+windows_hyperv_virtual_network_adapter_drop_reasons_total{adapter="Microsoft Hyper-V Network Adapter__DEVICE_{9FE7CB58-7B03-4A3F-814F-9CD52BF15705}",direction="outgoing",reason="DhcpGuard"} 0
+windows_hyperv_virtual_network_adapter_drop_reasons_total{adapter="Microsoft Hyper-V Network Adapter__DEVICE_{9FE7CB58-7B03-4A3F-814F-9CD52BF15705}",direction="outgoing",reason="Disconnected"} 0
+windows_hyperv_virtual_network_adapter_drop_reasons_total{adapter="Microsoft Hyper-V Network Adapter__DEVICE_{9FE7CB58-7B03-4A3F-814F-9CD52BF15705}",direction="outgoing",reason="FailedPvlanSetting"} 0
+windows_hyperv_virtual_network_adapter_drop_reasons_total{adapter="Microsoft Hyper-V Network Adapter__DEVICE_{9FE7CB58-7B03-4A3F-814F-9CD52BF15705}",direction="outgoing",reason="FailedSecurityPolicy"} 0
+windows_hyperv_virtual_network_adapter_drop_reasons_total{adapter="Microsoft Hyper-V Network Adapter__DEVICE_{9FE7CB58-7B03-4A3F-814F-9CD52BF15705}",direction="outgoing",reason="Filtered"} 0
+windows_hyperv_virtual_network_adapter_drop_reasons_total{adapter="Microsoft Hyper-V Network Adapter__DEVICE_{9FE7CB58-7B03-4A3F-814F-9CD52BF15705}",direction="outgoing",reason="FilteredVLAN"} 0
+windows_hyperv_virtual_network_adapter_drop_reasons_total{adapter="Microsoft Hyper-V Network Adapter__DEVICE_{9FE7CB58-7B03-4A3F-814F-9CD52BF15705}",direction="outgoing",reason="InvalidConfig"} 0
+windows_hyperv_virtual_network_adapter_drop_reasons_total{adapter="Microsoft Hyper-V Network Adapter__DEVICE_{9FE7CB58-7B03-4A3F-814F-9CD52BF15705}",direction="outgoing",reason="InvalidData"} 0
+windows_hyperv_virtual_network_adapter_drop_reasons_total{adapter="Microsoft Hyper-V Network Adapter__DEVICE_{9FE7CB58-7B03-4A3F-814F-9CD52BF15705}",direction="outgoing",reason="InvalidPacket"} 0
+windows_hyperv_virtual_network_adapter_drop_reasons_total{adapter="Microsoft Hyper-V Network Adapter__DEVICE_{9FE7CB58-7B03-4A3F-814F-9CD52BF15705}",direction="outgoing",reason="Ipsec"} 0
+windows_hyperv_virtual_network_adapter_drop_reasons_total{adapter="Microsoft Hyper-V Network Adapter__DEVICE_{9FE7CB58-7B03-4A3F-814F-9CD52BF15705}",direction="outgoing",reason="MTUMismatch"} 0
+windows_hyperv_virtual_network_adapter_drop_reasons_total{adapter="Microsoft Hyper-V Network Adapter__DEVICE_{9FE7CB58-7B03-4A3F-814F-9CD52BF15705}",direction="outgoing",reason="MacSpoofing"} 0
+windows_hyperv_virtual_network_adapter_drop_reasons_total{adapter="Microsoft Hyper-V Network Adapter__DEVICE_{9FE7CB58-7B03-4A3F-814F-9CD52BF15705}",direction="outgoing",reason="NativeFwdingReq"} 0
+windows_hyperv_virtual_network_adapter_drop_reasons_total{adapter="Microsoft Hyper-V Network Adapter__DEVICE_{9FE7CB58-7B03-4A3F-814F-9CD52BF15705}",direction="outgoing",reason="NotAccepted"} 0
+windows_hyperv_virtual_network_adapter_drop_reasons_total{adapter="Microsoft Hyper-V Network Adapter__DEVICE_{9FE7CB58-7B03-4A3F-814F-9CD52BF15705}",direction="outgoing",reason="NotReady"} 0
+windows_hyperv_virtual_network_adapter_drop_reasons_total{adapter="Microsoft Hyper-V Network Adapter__DEVICE_{9FE7CB58-7B03-4A3F-814F-9CD52BF15705}",direction="outgoing",reason="Qos"} 0
+windows_hyperv_virtual_network_adapter_drop_reasons_total{adapter="Microsoft Hyper-V Network Adapter__DEVICE_{9FE7CB58-7B03-4A3F-814F-9CD52BF15705}",direction="outgoing",reason="RequiredExtensionMissing"} 0
+windows_hyperv_virtual_network_adapter_drop_reasons_total{adapter="Microsoft Hyper-V Network Adapter__DEVICE_{9FE7CB58-7B03-4A3F-814F-9CD52BF15705}",direction="outgoing",reason="Resources"} 0
+windows_hyperv_virtual_network_adapter_drop_reasons_total{adapter="Microsoft Hyper-V Network Adapter__DEVICE_{9FE7CB58-7B03-4A3F-814F-9CD52BF15705}",direction="outgoing",reason="RouterGuard"} 0
+windows_hyperv_virtual_network_adapter_drop_reasons_total{adapter="Microsoft Hyper-V Network Adapter__DEVICE_{9FE7CB58-7B03-4A3F-814F-9CD52BF15705}",direction="outgoing",reason="UnauthorizedMAC"} 0
+windows_hyperv_virtual_network_adapter_drop_reasons_total{adapter="Microsoft Hyper-V Network Adapter__DEVICE_{9FE7CB58-7B03-4A3F-814F-9CD52BF15705}",direction="outgoing",reason="UnauthorizedVLAN"} 0
+windows_hyperv_virtual_network_adapter_drop_reasons_total{adapter="Microsoft Hyper-V Network Adapter__DEVICE_{9FE7CB58-7B03-4A3F-814F-9CD52BF15705}",direction="outgoing",reason="Unknown"} 0
+windows_hyperv_virtual_network_adapter_drop_reasons_total{adapter="Microsoft Hyper-V Network Adapter__DEVICE_{9FE7CB58-7B03-4A3F-814F-9CD52BF15705}",direction="outgoing",reason="VirtualSubnetId"} 0
+windows_hyperv_virtual_network_adapter_drop_reasons_total{adapter="WSL [Hyper-V firewall]_790E58B4-7939-4434-9358-89AE7DDBE87F",direction="incoming",reason="BridgeReserved"} 0
+windows_hyperv_virtual_network_adapter_drop_reasons_total{adapter="WSL [Hyper-V firewall]_790E58B4-7939-4434-9358-89AE7DDBE87F",direction="incoming",reason="Busy"} 0
+windows_hyperv_virtual_network_adapter_drop_reasons_total{adapter="WSL [Hyper-V firewall]_790E58B4-7939-4434-9358-89AE7DDBE87F",direction="incoming",reason="DhcpGuard"} 0
+windows_hyperv_virtual_network_adapter_drop_reasons_total{adapter="WSL [Hyper-V firewall]_790E58B4-7939-4434-9358-89AE7DDBE87F",direction="incoming",reason="Disconnected"} 0
+windows_hyperv_virtual_network_adapter_drop_reasons_total{adapter="WSL [Hyper-V firewall]_790E58B4-7939-4434-9358-89AE7DDBE87F",direction="incoming",reason="FailedPvlanSetting"} 0
+windows_hyperv_virtual_network_adapter_drop_reasons_total{adapter="WSL [Hyper-V firewall]_790E58B4-7939-4434-9358-89AE7DDBE87F",direction="incoming",reason="FailedSecurityPolicy"} 0
+windows_hyperv_virtual_network_adapter_drop_reasons_total{adapter="WSL [Hyper-V firewall]_790E58B4-7939-4434-9358-89AE7DDBE87F",direction="incoming",reason="Filtered"} 0
+windows_hyperv_virtual_network_adapter_drop_reasons_total{adapter="WSL [Hyper-V firewall]_790E58B4-7939-4434-9358-89AE7DDBE87F",direction="incoming",reason="FilteredVLAN"} 0
+windows_hyperv_virtual_network_adapter_drop_reasons_total{adapter="WSL [Hyper-V firewall]_790E58B4-7939-4434-9358-89AE7DDBE87F",direction="incoming",reason="InvalidConfig"} 0
+windows_hyperv_virtual_network_adapter_drop_reasons_total{adapter="WSL [Hyper-V firewall]_790E58B4-7939-4434-9358-89AE7DDBE87F",direction="incoming",reason="InvalidData"} 0
+windows_hyperv_virtual_network_adapter_drop_reasons_total{adapter="WSL [Hyper-V firewall]_790E58B4-7939-4434-9358-89AE7DDBE87F",direction="incoming",reason="InvalidPacket"} 0
+windows_hyperv_virtual_network_adapter_drop_reasons_total{adapter="WSL [Hyper-V firewall]_790E58B4-7939-4434-9358-89AE7DDBE87F",direction="incoming",reason="Ipsec"} 0
+windows_hyperv_virtual_network_adapter_drop_reasons_total{adapter="WSL [Hyper-V firewall]_790E58B4-7939-4434-9358-89AE7DDBE87F",direction="incoming",reason="MTUMismatch"} 0
+windows_hyperv_virtual_network_adapter_drop_reasons_total{adapter="WSL [Hyper-V firewall]_790E58B4-7939-4434-9358-89AE7DDBE87F",direction="incoming",reason="MacSpoofing"} 0
+windows_hyperv_virtual_network_adapter_drop_reasons_total{adapter="WSL [Hyper-V firewall]_790E58B4-7939-4434-9358-89AE7DDBE87F",direction="incoming",reason="NativeFwdingReq"} 0
+windows_hyperv_virtual_network_adapter_drop_reasons_total{adapter="WSL [Hyper-V firewall]_790E58B4-7939-4434-9358-89AE7DDBE87F",direction="incoming",reason="NotAccepted"} 0
+windows_hyperv_virtual_network_adapter_drop_reasons_total{adapter="WSL [Hyper-V firewall]_790E58B4-7939-4434-9358-89AE7DDBE87F",direction="incoming",reason="NotReady"} 0
+windows_hyperv_virtual_network_adapter_drop_reasons_total{adapter="WSL [Hyper-V firewall]_790E58B4-7939-4434-9358-89AE7DDBE87F",direction="incoming",reason="Qos"} 0
+windows_hyperv_virtual_network_adapter_drop_reasons_total{adapter="WSL [Hyper-V firewall]_790E58B4-7939-4434-9358-89AE7DDBE87F",direction="incoming",reason="RequiredExtensionMissing"} 0
+windows_hyperv_virtual_network_adapter_drop_reasons_total{adapter="WSL [Hyper-V firewall]_790E58B4-7939-4434-9358-89AE7DDBE87F",direction="incoming",reason="Resources"} 0
+windows_hyperv_virtual_network_adapter_drop_reasons_total{adapter="WSL [Hyper-V firewall]_790E58B4-7939-4434-9358-89AE7DDBE87F",direction="incoming",reason="RouterGuard"} 0
+windows_hyperv_virtual_network_adapter_drop_reasons_total{adapter="WSL [Hyper-V firewall]_790E58B4-7939-4434-9358-89AE7DDBE87F",direction="incoming",reason="UnauthorizedMAC"} 0
+windows_hyperv_virtual_network_adapter_drop_reasons_total{adapter="WSL [Hyper-V firewall]_790E58B4-7939-4434-9358-89AE7DDBE87F",direction="incoming",reason="UnauthorizedVLAN"} 0
+windows_hyperv_virtual_network_adapter_drop_reasons_total{adapter="WSL [Hyper-V firewall]_790E58B4-7939-4434-9358-89AE7DDBE87F",direction="incoming",reason="Unknown"} 0
+windows_hyperv_virtual_network_adapter_drop_reasons_total{adapter="WSL [Hyper-V firewall]_790E58B4-7939-4434-9358-89AE7DDBE87F",direction="incoming",reason="VirtualSubnetId"} 0
+windows_hyperv_virtual_network_adapter_drop_reasons_total{adapter="WSL [Hyper-V firewall]_790E58B4-7939-4434-9358-89AE7DDBE87F",direction="outgoing",reason="BridgeReserved"} 0
+windows_hyperv_virtual_network_adapter_drop_reasons_total{adapter="WSL [Hyper-V firewall]_790E58B4-7939-4434-9358-89AE7DDBE87F",direction="outgoing",reason="Busy"} 0
+windows_hyperv_virtual_network_adapter_drop_reasons_total{adapter="WSL [Hyper-V firewall]_790E58B4-7939-4434-9358-89AE7DDBE87F",direction="outgoing",reason="DhcpGuard"} 0
+windows_hyperv_virtual_network_adapter_drop_reasons_total{adapter="WSL [Hyper-V firewall]_790E58B4-7939-4434-9358-89AE7DDBE87F",direction="outgoing",reason="Disconnected"} 0
+windows_hyperv_virtual_network_adapter_drop_reasons_total{adapter="WSL [Hyper-V firewall]_790E58B4-7939-4434-9358-89AE7DDBE87F",direction="outgoing",reason="FailedPvlanSetting"} 0
+windows_hyperv_virtual_network_adapter_drop_reasons_total{adapter="WSL [Hyper-V firewall]_790E58B4-7939-4434-9358-89AE7DDBE87F",direction="outgoing",reason="FailedSecurityPolicy"} 0
+windows_hyperv_virtual_network_adapter_drop_reasons_total{adapter="WSL [Hyper-V firewall]_790E58B4-7939-4434-9358-89AE7DDBE87F",direction="outgoing",reason="Filtered"} 0
+windows_hyperv_virtual_network_adapter_drop_reasons_total{adapter="WSL [Hyper-V firewall]_790E58B4-7939-4434-9358-89AE7DDBE87F",direction="outgoing",reason="FilteredVLAN"} 0
+windows_hyperv_virtual_network_adapter_drop_reasons_total{adapter="WSL [Hyper-V firewall]_790E58B4-7939-4434-9358-89AE7DDBE87F",direction="outgoing",reason="InvalidConfig"} 0
+windows_hyperv_virtual_network_adapter_drop_reasons_total{adapter="WSL [Hyper-V firewall]_790E58B4-7939-4434-9358-89AE7DDBE87F",direction="outgoing",reason="InvalidData"} 0
+windows_hyperv_virtual_network_adapter_drop_reasons_total{adapter="WSL [Hyper-V firewall]_790E58B4-7939-4434-9358-89AE7DDBE87F",direction="outgoing",reason="InvalidPacket"} 0
+windows_hyperv_virtual_network_adapter_drop_reasons_total{adapter="WSL [Hyper-V firewall]_790E58B4-7939-4434-9358-89AE7DDBE87F",direction="outgoing",reason="Ipsec"} 0
+windows_hyperv_virtual_network_adapter_drop_reasons_total{adapter="WSL [Hyper-V firewall]_790E58B4-7939-4434-9358-89AE7DDBE87F",direction="outgoing",reason="MTUMismatch"} 0
+windows_hyperv_virtual_network_adapter_drop_reasons_total{adapter="WSL [Hyper-V firewall]_790E58B4-7939-4434-9358-89AE7DDBE87F",direction="outgoing",reason="MacSpoofing"} 0
+windows_hyperv_virtual_network_adapter_drop_reasons_total{adapter="WSL [Hyper-V firewall]_790E58B4-7939-4434-9358-89AE7DDBE87F",direction="outgoing",reason="NativeFwdingReq"} 0
+windows_hyperv_virtual_network_adapter_drop_reasons_total{adapter="WSL [Hyper-V firewall]_790E58B4-7939-4434-9358-89AE7DDBE87F",direction="outgoing",reason="NotAccepted"} 0
+windows_hyperv_virtual_network_adapter_drop_reasons_total{adapter="WSL [Hyper-V firewall]_790E58B4-7939-4434-9358-89AE7DDBE87F",direction="outgoing",reason="NotReady"} 0
+windows_hyperv_virtual_network_adapter_drop_reasons_total{adapter="WSL [Hyper-V firewall]_790E58B4-7939-4434-9358-89AE7DDBE87F",direction="outgoing",reason="Qos"} 0
+windows_hyperv_virtual_network_adapter_drop_reasons_total{adapter="WSL [Hyper-V firewall]_790E58B4-7939-4434-9358-89AE7DDBE87F",direction="outgoing",reason="RequiredExtensionMissing"} 0
+windows_hyperv_virtual_network_adapter_drop_reasons_total{adapter="WSL [Hyper-V firewall]_790E58B4-7939-4434-9358-89AE7DDBE87F",direction="outgoing",reason="Resources"} 0
+windows_hyperv_virtual_network_adapter_drop_reasons_total{adapter="WSL [Hyper-V firewall]_790E58B4-7939-4434-9358-89AE7DDBE87F",direction="outgoing",reason="RouterGuard"} 0
+windows_hyperv_virtual_network_adapter_drop_reasons_total{adapter="WSL [Hyper-V firewall]_790E58B4-7939-4434-9358-89AE7DDBE87F",direction="outgoing",reason="UnauthorizedMAC"} 0
+windows_hyperv_virtual_network_adapter_drop_reasons_total{adapter="WSL [Hyper-V firewall]_790E58B4-7939-4434-9358-89AE7DDBE87F",direction="outgoing",reason="UnauthorizedVLAN"} 0
+windows_hyperv_virtual_network_adapter_drop_reasons_total{adapter="WSL [Hyper-V firewall]_790E58B4-7939-4434-9358-89AE7DDBE87F",direction="outgoing",reason="Unknown"} 0
+windows_hyperv_virtual_network_adapter_drop_reasons_total{adapter="WSL [Hyper-V firewall]_790E58B4-7939-4434-9358-89AE7DDBE87F",direction="outgoing",reason="VirtualSubnetId"} 0
+windows_hyperv_virtual_network_adapter_drop_reasons_total{adapter="lab-vm1_Network Adapter_09FF2E03-A2FC-4B82-A4BE-97C2B1FB4D3C--3760F712-AF1A-41AB-8226-E74B09EC41C0",direction="incoming",reason="BridgeReserved"} 0
+windows_hyperv_virtual_network_adapter_drop_reasons_total{adapter="lab-vm1_Network Adapter_09FF2E03-A2FC-4B82-A4BE-97C2B1FB4D3C--3760F712-AF1A-41AB-8226-E74B09EC41C0",direction="incoming",reason="Busy"} 0
+windows_hyperv_virtual_network_adapter_drop_reasons_total{adapter="lab-vm1_Network Adapter_09FF2E03-A2FC-4B82-A4BE-97C2B1FB4D3C--3760F712-AF1A-41AB-8226-E74B09EC41C0",direction="incoming",reason="DhcpGuard"} 0
+windows_hyperv_virtual_network_adapter_drop_reasons_total{adapter="lab-vm1_Network Adapter_09FF2E03-A2FC-4B82-A4BE-97C2B1FB4D3C--3760F712-AF1A-41AB-8226-E74B09EC41C0",direction="incoming",reason="Disconnected"} 0
+windows_hyperv_virtual_network_adapter_drop_reasons_total{adapter="lab-vm1_Network Adapter_09FF2E03-A2FC-4B82-A4BE-97C2B1FB4D3C--3760F712-AF1A-41AB-8226-E74B09EC41C0",direction="incoming",reason="FailedPvlanSetting"} 0
+windows_hyperv_virtual_network_adapter_drop_reasons_total{adapter="lab-vm1_Network Adapter_09FF2E03-A2FC-4B82-A4BE-97C2B1FB4D3C--3760F712-AF1A-41AB-8226-E74B09EC41C0",direction="incoming",reason="FailedSecurityPolicy"} 0
+windows_hyperv_virtual_network_adapter_drop_reasons_total{adapter="lab-vm1_Network Adapter_09FF2E03-A2FC-4B82-A4BE-97C2B1FB4D3C--3760F712-AF1A-41AB-8226-E74B09EC41C0",direction="incoming",reason="Filtered"} 0
+windows_hyperv_virtual_network_adapter_drop_reasons_total{adapter="lab-vm1_Network Adapter_09FF2E03-A2FC-4B82-A4BE-97C2B1FB4D3C--3760F712-AF1A-41AB-8226-E74B09EC41C0",direction="incoming",reason="FilteredVLAN"} 0
+windows_hyperv_virtual_network_adapter_drop_reasons_total{adapter="lab-vm1_Network Adapter_09FF2E03-A2FC-4B82-A4BE-97C2B1FB4D3C--3760F712-AF1A-41AB-8226-E74B09EC41C0",direction="incoming",reason="InvalidConfig"} 0
+windows_hyperv_virtual_network_adapter_drop_reasons_total{adapter="lab-vm1_Network Adapter_09FF2E03-A2FC-4B82-A4BE-97C2B1FB4D3C--3760F712-AF1A-41AB-8226-E74B09EC41C0",direction="incoming",reason="InvalidData"} 0
+windows_hyperv_virtual_network_adapter_drop_reasons_total{adapter="lab-vm1_Network Adapter_09FF2E03-A2FC-4B82-A4BE-97C2B1FB4D3C--3760F712-AF1A-41AB-8226-E74B09EC41C0",direction="incoming",reason="InvalidPacket"} 0
+windows_hyperv_virtual_network_adapter_drop_reasons_total{adapter="lab-vm1_Network Adapter_09FF2E03-A2FC-4B82-A4BE-97C2B1FB4D3C--3760F712-AF1A-41AB-8226-E74B09EC41C0",direction="incoming",reason="Ipsec"} 0
+windows_hyperv_virtual_network_adapter_drop_reasons_total{adapter="lab-vm1_Network Adapter_09FF2E03-A2FC-4B82-A4BE-97C2B1FB4D3C--3760F712-AF1A-41AB-8226-E74B09EC41C0",direction="incoming",reason="MTUMismatch"} 0
+windows_hyperv_virtual_network_adapter_drop_reasons_total{adapter="lab-vm1_Network Adapter_09FF2E03-A2FC-4B82-A4BE-97C2B1FB4D3C--3760F712-AF1A-41AB-8226-E74B09EC41C0",direction="incoming",reason="MacSpoofing"} 0
+windows_hyperv_virtual_network_adapter_drop_reasons_total{adapter="lab-vm1_Network Adapter_09FF2E03-A2FC-4B82-A4BE-97C2B1FB4D3C--3760F712-AF1A-41AB-8226-E74B09EC41C0",direction="incoming",reason="NativeFwdingReq"} 0
+windows_hyperv_virtual_network_adapter_drop_reasons_total{adapter="lab-vm1_Network Adapter_09FF2E03-A2FC-4B82-A4BE-97C2B1FB4D3C--3760F712-AF1A-41AB-8226-E74B09EC41C0",direction="incoming",reason="NotAccepted"} 0
+windows_hyperv_virtual_network_adapter_drop_reasons_total{adapter="lab-vm1_Network Adapter_09FF2E03-A2FC-4B82-A4BE-97C2B1FB4D3C--3760F712-AF1A-41AB-8226-E74B09EC41C0",direction="incoming",reason="NotReady"} 0
+windows_hyperv_virtual_network_adapter_drop_reasons_total{adapter="lab-vm1_Network Adapter_09FF2E03-A2FC-4B82-A4BE-97C2B1FB4D3C--3760F712-AF1A-41AB-8226-E74B09EC41C0",direction="incoming",reason="Qos"} 0
+windows_hyperv_virtual_network_adapter_drop_reasons_total{adapter="lab-vm1_Network Adapter_09FF2E03-A2FC-4B82-A4BE-97C2B1FB4D3C--3760F712-AF1A-41AB-8226-E74B09EC41C0",direction="incoming",reason="RequiredExtensionMissing"} 0
+windows_hyperv_virtual_network_adapter_drop_reasons_total{adapter="lab-vm1_Network Adapter_09FF2E03-A2FC-4B82-A4BE-97C2B1FB4D3C--3760F712-AF1A-41AB-8226-E74B09EC41C0",direction="incoming",reason="Resources"} 0
+windows_hyperv_virtual_network_adapter_drop_reasons_total{adapter="lab-vm1_Network Adapter_09FF2E03-A2FC-4B82-A4BE-97C2B1FB4D3C--3760F712-AF1A-41AB-8226-E74B09EC41C0",direction="incoming",reason="RouterGuard"} 0
+windows_hyperv_virtual_network_adapter_drop_reasons_total{adapter="lab-vm1_Network Adapter_09FF2E03-A2FC-4B82-A4BE-97C2B1FB4D3C--3760F712-AF1A-41AB-8226-E74B09EC41C0",direction="incoming",reason="UnauthorizedMAC"} 0
+windows_hyperv_virtual_network_adapter_drop_reasons_total{adapter="lab-vm1_Network Adapter_09FF2E03-A2FC-4B82-A4BE-97C2B1FB4D3C--3760F712-AF1A-41AB-8226-E74B09EC41C0",direction="incoming",reason="UnauthorizedVLAN"} 0
+windows_hyperv_virtual_network_adapter_drop_reasons_total{adapter="lab-vm1_Network Adapter_09FF2E03-A2FC-4B82-A4BE-97C2B1FB4D3C--3760F712-AF1A-41AB-8226-E74B09EC41C0",direction="incoming",reason="Unknown"} 0
+windows_hyperv_virtual_network_adapter_drop_reasons_total{adapter="lab-vm1_Network Adapter_09FF2E03-A2FC-4B82-A4BE-97C2B1FB4D3C--3760F712-AF1A-41AB-8226-E74B09EC41C0",direction="incoming",reason="VirtualSubnetId"} 0
+windows_hyperv_virtual_network_adapter_drop_reasons_total{adapter="lab-vm1_Network Adapter_09FF2E03-A2FC-4B82-A4BE-97C2B1FB4D3C--3760F712-AF1A-41AB-8226-E74B09EC41C0",direction="outgoing",reason="BridgeReserved"} 0
+windows_hyperv_virtual_network_adapter_drop_reasons_total{adapter="lab-vm1_Network Adapter_09FF2E03-A2FC-4B82-A4BE-97C2B1FB4D3C--3760F712-AF1A-41AB-8226-E74B09EC41C0",direction="outgoing",reason="Busy"} 0
+windows_hyperv_virtual_network_adapter_drop_reasons_total{adapter="lab-vm1_Network Adapter_09FF2E03-A2FC-4B82-A4BE-97C2B1FB4D3C--3760F712-AF1A-41AB-8226-E74B09EC41C0",direction="outgoing",reason="DhcpGuard"} 0
+windows_hyperv_virtual_network_adapter_drop_reasons_total{adapter="lab-vm1_Network Adapter_09FF2E03-A2FC-4B82-A4BE-97C2B1FB4D3C--3760F712-AF1A-41AB-8226-E74B09EC41C0",direction="outgoing",reason="Disconnected"} 0
+windows_hyperv_virtual_network_adapter_drop_reasons_total{adapter="lab-vm1_Network Adapter_09FF2E03-A2FC-4B82-A4BE-97C2B1FB4D3C--3760F712-AF1A-41AB-8226-E74B09EC41C0",direction="outgoing",reason="FailedPvlanSetting"} 0
+windows_hyperv_virtual_network_adapter_drop_reasons_total{adapter="lab-vm1_Network Adapter_09FF2E03-A2FC-4B82-A4BE-97C2B1FB4D3C--3760F712-AF1A-41AB-8226-E74B09EC41C0",direction="outgoing",reason="FailedSecurityPolicy"} 0
+windows_hyperv_virtual_network_adapter_drop_reasons_total{adapter="lab-vm1_Network Adapter_09FF2E03-A2FC-4B82-A4BE-97C2B1FB4D3C--3760F712-AF1A-41AB-8226-E74B09EC41C0",direction="outgoing",reason="Filtered"} 0
+windows_hyperv_virtual_network_adapter_drop_reasons_total{adapter="lab-vm1_Network Adapter_09FF2E03-A2FC-4B82-A4BE-97C2B1FB4D3C--3760F712-AF1A-41AB-8226-E74B09EC41C0",direction="outgoing",reason="FilteredVLAN"} 0
+windows_hyperv_virtual_network_adapter_drop_reasons_total{adapter="lab-vm1_Network Adapter_09FF2E03-A2FC-4B82-A4BE-97C2B1FB4D3C--3760F712-AF1A-41AB-8226-E74B09EC41C0",direction="outgoing",reason="InvalidConfig"} 0
+windows_hyperv_virtual_network_adapter_drop_reasons_total{adapter="lab-vm1_Network Adapter_09FF2E03-A2FC-4B82-A4BE-97C2B1FB4D3C--3760F712-AF1A-41AB-8226-E74B09EC41C0",direction="outgoing",reason="InvalidData"} 0
+windows_hyperv_virtual_network_adapter_drop_reasons_total{adapter="lab-vm1_Network Adapter_09FF2E03-A2FC-4B82-A4BE-97C2B1FB4D3C--3760F712-AF1A-41AB-8226-E74B09EC41C0",direction="outgoing",reason="InvalidPacket"} 0
+windows_hyperv_virtual_network_adapter_drop_reasons_total{adapter="lab-vm1_Network Adapter_09FF2E03-A2FC-4B82-A4BE-97C2B1FB4D3C--3760F712-AF1A-41AB-8226-E74B09EC41C0",direction="outgoing",reason="Ipsec"} 0
+windows_hyperv_virtual_network_adapter_drop_reasons_total{adapter="lab-vm1_Network Adapter_09FF2E03-A2FC-4B82-A4BE-97C2B1FB4D3C--3760F712-AF1A-41AB-8226-E74B09EC41C0",direction="outgoing",reason="MTUMismatch"} 0
+windows_hyperv_virtual_network_adapter_drop_reasons_total{adapter="lab-vm1_Network Adapter_09FF2E03-A2FC-4B82-A4BE-97C2B1FB4D3C--3760F712-AF1A-41AB-8226-E74B09EC41C0",direction="outgoing",reason="MacSpoofing"} 0
+windows_hyperv_virtual_network_adapter_drop_reasons_total{adapter="lab-vm1_Network Adapter_09FF2E03-A2FC-4B82-A4BE-97C2B1FB4D3C--3760F712-AF1A-41AB-8226-E74B09EC41C0",direction="outgoing",reason="NativeFwdingReq"} 0
+windows_hyperv_virtual_network_adapter_drop_reasons_total{adapter="lab-vm1_Network Adapter_09FF2E03-A2FC-4B82-A4BE-97C2B1FB4D3C--3760F712-AF1A-41AB-8226-E74B09EC41C0",direction="outgoing",reason="NotAccepted"} 0
+windows_hyperv_virtual_network_adapter_drop_reasons_total{adapter="lab-vm1_Network Adapter_09FF2E03-A2FC-4B82-A4BE-97C2B1FB4D3C--3760F712-AF1A-41AB-8226-E74B09EC41C0",direction="outgoing",reason="NotReady"} 0
+windows_hyperv_virtual_network_adapter_drop_reasons_total{adapter="lab-vm1_Network Adapter_09FF2E03-A2FC-4B82-A4BE-97C2B1FB4D3C--3760F712-AF1A-41AB-8226-E74B09EC41C0",direction="outgoing",reason="Qos"} 0
+windows_hyperv_virtual_network_adapter_drop_reasons_total{adapter="lab-vm1_Network Adapter_09FF2E03-A2FC-4B82-A4BE-97C2B1FB4D3C--3760F712-AF1A-41AB-8226-E74B09EC41C0",direction="outgoing",reason="RequiredExtensionMissing"} 0
+windows_hyperv_virtual_network_adapter_drop_reasons_total{adapter="lab-vm1_Network Adapter_09FF2E03-A2FC-4B82-A4BE-97C2B1FB4D3C--3760F712-AF1A-41AB-8226-E74B09EC41C0",direction="outgoing",reason="Resources"} 0
+windows_hyperv_virtual_network_adapter_drop_reasons_total{adapter="lab-vm1_Network Adapter_09FF2E03-A2FC-4B82-A4BE-97C2B1FB4D3C--3760F712-AF1A-41AB-8226-E74B09EC41C0",direction="outgoing",reason="RouterGuard"} 0
+windows_hyperv_virtual_network_adapter_drop_reasons_total{adapter="lab-vm1_Network Adapter_09FF2E03-A2FC-4B82-A4BE-97C2B1FB4D3C--3760F712-AF1A-41AB-8226-E74B09EC41C0",direction="outgoing",reason="UnauthorizedMAC"} 0
+windows_hyperv_virtual_network_adapter_drop_reasons_total{adapter="lab-vm1_Network Adapter_09FF2E03-A2FC-4B82-A4BE-97C2B1FB4D3C--3760F712-AF1A-41AB-8226-E74B09EC41C0",direction="outgoing",reason="UnauthorizedVLAN"} 0
+windows_hyperv_virtual_network_adapter_drop_reasons_total{adapter="lab-vm1_Network Adapter_09FF2E03-A2FC-4B82-A4BE-97C2B1FB4D3C--3760F712-AF1A-41AB-8226-E74B09EC41C0",direction="outgoing",reason="Unknown"} 0
+windows_hyperv_virtual_network_adapter_drop_reasons_total{adapter="lab-vm1_Network Adapter_09FF2E03-A2FC-4B82-A4BE-97C2B1FB4D3C--3760F712-AF1A-41AB-8226-E74B09EC41C0",direction="outgoing",reason="VirtualSubnetId"} 0
+windows_hyperv_virtual_network_adapter_drop_reasons_total{adapter="lab-vm2_Network Adapter_D50F6E7B-ED05-4C19-9A0C-7A610959F307--E871902E-53C4-49DB-8667-162D7B6D1AE1",direction="incoming",reason="BridgeReserved"} 0
+windows_hyperv_virtual_network_adapter_drop_reasons_total{adapter="lab-vm2_Network Adapter_D50F6E7B-ED05-4C19-9A0C-7A610959F307--E871902E-53C4-49DB-8667-162D7B6D1AE1",direction="incoming",reason="Busy"} 0
+windows_hyperv_virtual_network_adapter_drop_reasons_total{adapter="lab-vm2_Network Adapter_D50F6E7B-ED05-4C19-9A0C-7A610959F307--E871902E-53C4-49DB-8667-162D7B6D1AE1",direction="incoming",reason="DhcpGuard"} 0
+windows_hyperv_virtual_network_adapter_drop_reasons_total{adapter="lab-vm2_Network Adapter_D50F6E7B-ED05-4C19-9A0C-7A610959F307--E871902E-53C4-49DB-8667-162D7B6D1AE1",direction="incoming",reason="Disconnected"} 0
+windows_hyperv_virtual_network_adapter_drop_reasons_total{adapter="lab-vm2_Network Adapter_D50F6E7B-ED05-4C19-9A0C-7A610959F307--E871902E-53C4-49DB-8667-162D7B6D1AE1",direction="incoming",reason="FailedPvlanSetting"} 0
+windows_hyperv_virtual_network_adapter_drop_reasons_total{adapter="lab-vm2_Network Adapter_D50F6E7B-ED05-4C19-9A0C-7A610959F307--E871902E-53C4-49DB-8667-162D7B6D1AE1",direction="incoming",reason="FailedSecurityPolicy"} 0
+windows_hyperv_virtual_network_adapter_drop_reasons_total{adapter="lab-vm2_Network Adapter_D50F6E7B-ED05-4C19-9A0C-7A610959F307--E871902E-53C4-49DB-8667-162D7B6D1AE1",direction="incoming",reason="Filtered"} 0
+windows_hyperv_virtual_network_adapter_drop_reasons_total{adapter="lab-vm2_Network Adapter_D50F6E7B-ED05-4C19-9A0C-7A610959F307--E871902E-53C4-49DB-8667-162D7B6D1AE1",direction="incoming",reason="FilteredVLAN"} 0
+windows_hyperv_virtual_network_adapter_drop_reasons_total{adapter="lab-vm2_Network Adapter_D50F6E7B-ED05-4C19-9A0C-7A610959F307--E871902E-53C4-49DB-8667-162D7B6D1AE1",direction="incoming",reason="InvalidConfig"} 0
+windows_hyperv_virtual_network_adapter_drop_reasons_total{adapter="lab-vm2_Network Adapter_D50F6E7B-ED05-4C19-9A0C-7A610959F307--E871902E-53C4-49DB-8667-162D7B6D1AE1",direction="incoming",reason="InvalidData"} 0
+windows_hyperv_virtual_network_adapter_drop_reasons_total{adapter="lab-vm2_Network Adapter_D50F6E7B-ED05-4C19-9A0C-7A610959F307--E871902E-53C4-49DB-8667-162D7B6D1AE1",direction="incoming",reason="InvalidPacket"} 0
+windows_hyperv_virtual_network_adapter_drop_reasons_total{adapter="lab-vm2_Network Adapter_D50F6E7B-ED05-4C19-9A0C-7A610959F307--E871902E-53C4-49DB-8667-162D7B6D1AE1",direction="incoming",reason="Ipsec"} 0
+windows_hyperv_virtual_network_adapter_drop_reasons_total{adapter="lab-vm2_Network Adapter_D50F6E7B-ED05-4C19-9A0C-7A610959F307--E871902E-53C4-49DB-8667-162D7B6D1AE1",direction="incoming",reason="MTUMismatch"} 0
+windows_hyperv_virtual_network_adapter_drop_reasons_total{adapter="lab-vm2_Network Adapter_D50F6E7B-ED05-4C19-9A0C-7A610959F307--E871902E-53C4-49DB-8667-162D7B6D1AE1",direction="incoming",reason="MacSpoofing"} 0
+windows_hyperv_virtual_network_adapter_drop_reasons_total{adapter="lab-vm2_Network Adapter_D50F6E7B-ED05-4C19-9A0C-7A610959F307--E871902E-53C4-49DB-8667-162D7B6D1AE1",direction="incoming",reason="NativeFwdingReq"} 0
+windows_hyperv_virtual_network_adapter_drop_reasons_total{adapter="lab-vm2_Network Adapter_D50F6E7B-ED05-4C19-9A0C-7A610959F307--E871902E-53C4-49DB-8667-162D7B6D1AE1",direction="incoming",reason="NotAccepted"} 0
+windows_hyperv_virtual_network_adapter_drop_reasons_total{adapter="lab-vm2_Network Adapter_D50F6E7B-ED05-4C19-9A0C-7A610959F307--E871902E-53C4-49DB-8667-162D7B6D1AE1",direction="incoming",reason="NotReady"} 0
+windows_hyperv_virtual_network_adapter_drop_reasons_total{adapter="lab-vm2_Network Adapter_D50F6E7B-ED05-4C19-9A0C-7A610959F307--E871902E-53C4-49DB-8667-162D7B6D1AE1",direction="incoming",reason="Qos"} 0
+windows_hyperv_virtual_network_adapter_drop_reasons_total{adapter="lab-vm2_Network Adapter_D50F6E7B-ED05-4C19-9A0C-7A610959F307--E871902E-53C4-49DB-8667-162D7B6D1AE1",direction="incoming",reason="RequiredExtensionMissing"} 0
+windows_hyperv_virtual_network_adapter_drop_reasons_total{adapter="lab-vm2_Network Adapter_D50F6E7B-ED05-4C19-9A0C-7A610959F307--E871902E-53C4-49DB-8667-162D7B6D1AE1",direction="incoming",reason="Resources"} 0
+windows_hyperv_virtual_network_adapter_drop_reasons_total{adapter="lab-vm2_Network Adapter_D50F6E7B-ED05-4C19-9A0C-7A610959F307--E871902E-53C4-49DB-8667-162D7B6D1AE1",direction="incoming",reason="RouterGuard"} 0
+windows_hyperv_virtual_network_adapter_drop_reasons_total{adapter="lab-vm2_Network Adapter_D50F6E7B-ED05-4C19-9A0C-7A610959F307--E871902E-53C4-49DB-8667-162D7B6D1AE1",direction="incoming",reason="UnauthorizedMAC"} 0
+windows_hyperv_virtual_network_adapter_drop_reasons_total{adapter="lab-vm2_Network Adapter_D50F6E7B-ED05-4C19-9A0C-7A610959F307--E871902E-53C4-49DB-8667-162D7B6D1AE1",direction="incoming",reason="UnauthorizedVLAN"} 0
+windows_hyperv_virtual_network_adapter_drop_reasons_total{adapter="lab-vm2_Network Adapter_D50F6E7B-ED05-4C19-9A0C-7A610959F307--E871902E-53C4-49DB-8667-162D7B6D1AE1",direction="incoming",reason="Unknown"} 0
+windows_hyperv_virtual_network_adapter_drop_reasons_total{adapter="lab-vm2_Network Adapter_D50F6E7B-ED05-4C19-9A0C-7A610959F307--E871902E-53C4-49DB-8667-162D7B6D1AE1",direction="incoming",reason="VirtualSubnetId"} 0
+windows_hyperv_virtual_network_adapter_drop_reasons_total{adapter="lab-vm2_Network Adapter_D50F6E7B-ED05-4C19-9A0C-7A610959F307--E871902E-53C4-49DB-8667-162D7B6D1AE1",direction="outgoing",reason="BridgeReserved"} 0
+windows_hyperv_virtual_network_adapter_drop_reasons_total{adapter="lab-vm2_Network Adapter_D50F6E7B-ED05-4C19-9A0C-7A610959F307--E871902E-53C4-49DB-8667-162D7B6D1AE1",direction="outgoing",reason="Busy"} 0
+windows_hyperv_virtual_network_adapter_drop_reasons_total{adapter="lab-vm2_Network Adapter_D50F6E7B-ED05-4C19-9A0C-7A610959F307--E871902E-53C4-49DB-8667-162D7B6D1AE1",direction="outgoing",reason="DhcpGuard"} 0
+windows_hyperv_virtual_network_adapter_drop_reasons_total{adapter="lab-vm2_Network Adapter_D50F6E7B-ED05-4C19-9A0C-7A610959F307--E871902E-53C4-49DB-8667-162D7B6D1AE1",direction="outgoing",reason="Disconnected"} 0
+windows_hyperv_virtual_network_adapter_drop_reasons_total{adapter="lab-vm2_Network Adapter_D50F6E7B-ED05-4C19-9A0C-7A610959F307--E871902E-53C4-49DB-8667-162D7B6D1AE1",direction="outgoing",reason="FailedPvlanSetting"} 0
+windows_hyperv_virtual_network_adapter_drop_reasons_total{adapter="lab-vm2_Network Adapter_D50F6E7B-ED05-4C19-9A0C-7A610959F307--E871902E-53C4-49DB-8667-162D7B6D1AE1",direction="outgoing",reason="FailedSecurityPolicy"} 0
+windows_hyperv_virtual_network_adapter_drop_reasons_total{adapter="lab-vm2_Network Adapter_D50F6E7B-ED05-4C19-9A0C-7A610959F307--E871902E-53C4-49DB-8667-162D7B6D1AE1",direction="outgoing",reason="Filtered"} 0
+windows_hyperv_virtual_network_adapter_drop_reasons_total{adapter="lab-vm2_Network Adapter_D50F6E7B-ED05-4C19-9A0C-7A610959F307--E871902E-53C4-49DB-8667-162D7B6D1AE1",direction="outgoing",reason="FilteredVLAN"} 0
+windows_hyperv_virtual_network_adapter_drop_reasons_total{adapter="lab-vm2_Network Adapter_D50F6E7B-ED05-4C19-9A0C-7A610959F307--E871902E-53C4-49DB-8667-162D7B6D1AE1",direction="outgoing",reason="InvalidConfig"} 0
+windows_hyperv_virtual_network_adapter_drop_reasons_total{adapter="lab-vm2_Network Adapter_D50F6E7B-ED05-4C19-9A0C-7A610959F307--E871902E-53C4-49DB-8667-162D7B6D1AE1",direction="outgoing",reason="InvalidData"} 0
+windows_hyperv_virtual_network_adapter_drop_reasons_total{adapter="lab-vm2_Network Adapter_D50F6E7B-ED05-4C19-9A0C-7A610959F307--E871902E-53C4-49DB-8667-162D7B6D1AE1",direction="outgoing",reason="InvalidPacket"} 0
+windows_hyperv_virtual_network_adapter_drop_reasons_total{adapter="lab-vm2_Network Adapter_D50F6E7B-ED05-4C19-9A0C-7A610959F307--E871902E-53C4-49DB-8667-162D7B6D1AE1",direction="outgoing",reason="Ipsec"} 0
+windows_hyperv_virtual_network_adapter_drop_reasons_total{adapter="lab-vm2_Network Adapter_D50F6E7B-ED05-4C19-9A0C-7A610959F307--E871902E-53C4-49DB-8667-162D7B6D1AE1",direction="outgoing",reason="MTUMismatch"} 0
+windows_hyperv_virtual_network_adapter_drop_reasons_total{adapter="lab-vm2_Network Adapter_D50F6E7B-ED05-4C19-9A0C-7A610959F307--E871902E-53C4-49DB-8667-162D7B6D1AE1",direction="outgoing",reason="MacSpoofing"} 0
+windows_hyperv_virtual_network_adapter_drop_reasons_total{adapter="lab-vm2_Network Adapter_D50F6E7B-ED05-4C19-9A0C-7A610959F307--E871902E-53C4-49DB-8667-162D7B6D1AE1",direction="outgoing",reason="NativeFwdingReq"} 0
+windows_hyperv_virtual_network_adapter_drop_reasons_total{adapter="lab-vm2_Network Adapter_D50F6E7B-ED05-4C19-9A0C-7A610959F307--E871902E-53C4-49DB-8667-162D7B6D1AE1",direction="outgoing",reason="NotAccepted"} 0
+windows_hyperv_virtual_network_adapter_drop_reasons_total{adapter="lab-vm2_Network Adapter_D50F6E7B-ED05-4C19-9A0C-7A610959F307--E871902E-53C4-49DB-8667-162D7B6D1AE1",direction="outgoing",reason="NotReady"} 0
+windows_hyperv_virtual_network_adapter_drop_reasons_total{adapter="lab-vm2_Network Adapter_D50F6E7B-ED05-4C19-9A0C-7A610959F307--E871902E-53C4-49DB-8667-162D7B6D1AE1",direction="outgoing",reason="Qos"} 0
+windows_hyperv_virtual_network_adapter_drop_reasons_total{adapter="lab-vm2_Network Adapter_D50F6E7B-ED05-4C19-9A0C-7A610959F307--E871902E-53C4-49DB-8667-162D7B6D1AE1",direction="outgoing",reason="RequiredExtensionMissing"} 0
+windows_hyperv_virtual_network_adapter_drop_reasons_total{adapter="lab-vm2_Network Adapter_D50F6E7B-ED05-4C19-9A0C-7A610959F307--E871902E-53C4-49DB-8667-162D7B6D1AE1",direction="outgoing",reason="Resources"} 0
+windows_hyperv_virtual_network_adapter_drop_reasons_total{adapter="lab-vm2_Network Adapter_D50F6E7B-ED05-4C19-9A0C-7A610959F307--E871902E-53C4-49DB-8667-162D7B6D1AE1",direction="outgoing",reason="RouterGuard"} 0
+windows_hyperv_virtual_network_adapter_drop_reasons_total{adapter="lab-vm2_Network Adapter_D50F6E7B-ED05-4C19-9A0C-7A610959F307--E871902E-53C4-49DB-8667-162D7B6D1AE1",direction="outgoing",reason="UnauthorizedMAC"} 0
+windows_hyperv_virtual_network_adapter_drop_reasons_total{adapter="lab-vm2_Network Adapter_D50F6E7B-ED05-4C19-9A0C-7A610959F307--E871902E-53C4-49DB-8667-162D7B6D1AE1",direction="outgoing",reason="UnauthorizedVLAN"} 0
+windows_hyperv_virtual_network_adapter_drop_reasons_total{adapter="lab-vm2_Network Adapter_D50F6E7B-ED05-4C19-9A0C-7A610959F307--E871902E-53C4-49DB-8667-162D7B6D1AE1",direction="outgoing",reason="Unknown"} 0
+windows_hyperv_virtual_network_adapter_drop_reasons_total{adapter="lab-vm2_Network Adapter_D50F6E7B-ED05-4C19-9A0C-7A610959F307--E871902E-53C4-49DB-8667-162D7B6D1AE1",direction="outgoing",reason="VirtualSubnetId"} 0
+windows_hyperv_virtual_network_adapter_drop_reasons_total{adapter="lab-vm2_legacy_D50F6E7B-ED05-4C19-9A0C-7A610959F307--0",direction="incoming",reason="BridgeReserved"} 0
+windows_hyperv_virtual_network_adapter_drop_reasons_total{adapter="lab-vm2_legacy_D50F6E7B-ED05-4C19-9A0C-7A610959F307--0",direction="incoming",reason="Busy"} 0
+windows_hyperv_virtual_network_adapter_drop_reasons_total{adapter="lab-vm2_legacy_D50F6E7B-ED05-4C19-9A0C-7A610959F307--0",direction="incoming",reason="DhcpGuard"} 0
+windows_hyperv_virtual_network_adapter_drop_reasons_total{adapter="lab-vm2_legacy_D50F6E7B-ED05-4C19-9A0C-7A610959F307--0",direction="incoming",reason="Disconnected"} 0
+windows_hyperv_virtual_network_adapter_drop_reasons_total{adapter="lab-vm2_legacy_D50F6E7B-ED05-4C19-9A0C-7A610959F307--0",direction="incoming",reason="FailedPvlanSetting"} 0
+windows_hyperv_virtual_network_adapter_drop_reasons_total{adapter="lab-vm2_legacy_D50F6E7B-ED05-4C19-9A0C-7A610959F307--0",direction="incoming",reason="FailedSecurityPolicy"} 0
+windows_hyperv_virtual_network_adapter_drop_reasons_total{adapter="lab-vm2_legacy_D50F6E7B-ED05-4C19-9A0C-7A610959F307--0",direction="incoming",reason="Filtered"} 0
+windows_hyperv_virtual_network_adapter_drop_reasons_total{adapter="lab-vm2_legacy_D50F6E7B-ED05-4C19-9A0C-7A610959F307--0",direction="incoming",reason="FilteredVLAN"} 0
+windows_hyperv_virtual_network_adapter_drop_reasons_total{adapter="lab-vm2_legacy_D50F6E7B-ED05-4C19-9A0C-7A610959F307--0",direction="incoming",reason="InvalidConfig"} 0
+windows_hyperv_virtual_network_adapter_drop_reasons_total{adapter="lab-vm2_legacy_D50F6E7B-ED05-4C19-9A0C-7A610959F307--0",direction="incoming",reason="InvalidData"} 0
+windows_hyperv_virtual_network_adapter_drop_reasons_total{adapter="lab-vm2_legacy_D50F6E7B-ED05-4C19-9A0C-7A610959F307--0",direction="incoming",reason="InvalidPacket"} 0
+windows_hyperv_virtual_network_adapter_drop_reasons_total{adapter="lab-vm2_legacy_D50F6E7B-ED05-4C19-9A0C-7A610959F307--0",direction="incoming",reason="Ipsec"} 0
+windows_hyperv_virtual_network_adapter_drop_reasons_total{adapter="lab-vm2_legacy_D50F6E7B-ED05-4C19-9A0C-7A610959F307--0",direction="incoming",reason="MTUMismatch"} 0
+windows_hyperv_virtual_network_adapter_drop_reasons_total{adapter="lab-vm2_legacy_D50F6E7B-ED05-4C19-9A0C-7A610959F307--0",direction="incoming",reason="MacSpoofing"} 0
+windows_hyperv_virtual_network_adapter_drop_reasons_total{adapter="lab-vm2_legacy_D50F6E7B-ED05-4C19-9A0C-7A610959F307--0",direction="incoming",reason="NativeFwdingReq"} 0
+windows_hyperv_virtual_network_adapter_drop_reasons_total{adapter="lab-vm2_legacy_D50F6E7B-ED05-4C19-9A0C-7A610959F307--0",direction="incoming",reason="NotAccepted"} 0
+windows_hyperv_virtual_network_adapter_drop_reasons_total{adapter="lab-vm2_legacy_D50F6E7B-ED05-4C19-9A0C-7A610959F307--0",direction="incoming",reason="NotReady"} 0
+windows_hyperv_virtual_network_adapter_drop_reasons_total{adapter="lab-vm2_legacy_D50F6E7B-ED05-4C19-9A0C-7A610959F307--0",direction="incoming",reason="Qos"} 0
+windows_hyperv_virtual_network_adapter_drop_reasons_total{adapter="lab-vm2_legacy_D50F6E7B-ED05-4C19-9A0C-7A610959F307--0",direction="incoming",reason="RequiredExtensionMissing"} 0
+windows_hyperv_virtual_network_adapter_drop_reasons_total{adapter="lab-vm2_legacy_D50F6E7B-ED05-4C19-9A0C-7A610959F307--0",direction="incoming",reason="Resources"} 0
+windows_hyperv_virtual_network_adapter_drop_reasons_total{adapter="lab-vm2_legacy_D50F6E7B-ED05-4C19-9A0C-7A610959F307--0",direction="incoming",reason="RouterGuard"} 0
+windows_hyperv_virtual_network_adapter_drop_reasons_total{adapter="lab-vm2_legacy_D50F6E7B-ED05-4C19-9A0C-7A610959F307--0",direction="incoming",reason="UnauthorizedMAC"} 0
+windows_hyperv_virtual_network_adapter_drop_reasons_total{adapter="lab-vm2_legacy_D50F6E7B-ED05-4C19-9A0C-7A610959F307--0",direction="incoming",reason="UnauthorizedVLAN"} 0
+windows_hyperv_virtual_network_adapter_drop_reasons_total{adapter="lab-vm2_legacy_D50F6E7B-ED05-4C19-9A0C-7A610959F307--0",direction="incoming",reason="Unknown"} 0
+windows_hyperv_virtual_network_adapter_drop_reasons_total{adapter="lab-vm2_legacy_D50F6E7B-ED05-4C19-9A0C-7A610959F307--0",direction="incoming",reason="VirtualSubnetId"} 0
+windows_hyperv_virtual_network_adapter_drop_reasons_total{adapter="lab-vm2_legacy_D50F6E7B-ED05-4C19-9A0C-7A610959F307--0",direction="outgoing",reason="BridgeReserved"} 0
+windows_hyperv_virtual_network_adapter_drop_reasons_total{adapter="lab-vm2_legacy_D50F6E7B-ED05-4C19-9A0C-7A610959F307--0",direction="outgoing",reason="Busy"} 0
+windows_hyperv_virtual_network_adapter_drop_reasons_total{adapter="lab-vm2_legacy_D50F6E7B-ED05-4C19-9A0C-7A610959F307--0",direction="outgoing",reason="DhcpGuard"} 0
+windows_hyperv_virtual_network_adapter_drop_reasons_total{adapter="lab-vm2_legacy_D50F6E7B-ED05-4C19-9A0C-7A610959F307--0",direction="outgoing",reason="Disconnected"} 0
+windows_hyperv_virtual_network_adapter_drop_reasons_total{adapter="lab-vm2_legacy_D50F6E7B-ED05-4C19-9A0C-7A610959F307--0",direction="outgoing",reason="FailedPvlanSetting"} 0
+windows_hyperv_virtual_network_adapter_drop_reasons_total{adapter="lab-vm2_legacy_D50F6E7B-ED05-4C19-9A0C-7A610959F307--0",direction="outgoing",reason="FailedSecurityPolicy"} 0
+windows_hyperv_virtual_network_adapter_drop_reasons_total{adapter="lab-vm2_legacy_D50F6E7B-ED05-4C19-9A0C-7A610959F307--0",direction="outgoing",reason="Filtered"} 0
+windows_hyperv_virtual_network_adapter_drop_reasons_total{adapter="lab-vm2_legacy_D50F6E7B-ED05-4C19-9A0C-7A610959F307--0",direction="outgoing",reason="FilteredVLAN"} 0
+windows_hyperv_virtual_network_adapter_drop_reasons_total{adapter="lab-vm2_legacy_D50F6E7B-ED05-4C19-9A0C-7A610959F307--0",direction="outgoing",reason="InvalidConfig"} 0
+windows_hyperv_virtual_network_adapter_drop_reasons_total{adapter="lab-vm2_legacy_D50F6E7B-ED05-4C19-9A0C-7A610959F307--0",direction="outgoing",reason="InvalidData"} 0
+windows_hyperv_virtual_network_adapter_drop_reasons_total{adapter="lab-vm2_legacy_D50F6E7B-ED05-4C19-9A0C-7A610959F307--0",direction="outgoing",reason="InvalidPacket"} 0
+windows_hyperv_virtual_network_adapter_drop_reasons_total{adapter="lab-vm2_legacy_D50F6E7B-ED05-4C19-9A0C-7A610959F307--0",direction="outgoing",reason="Ipsec"} 0
+windows_hyperv_virtual_network_adapter_drop_reasons_total{adapter="lab-vm2_legacy_D50F6E7B-ED05-4C19-9A0C-7A610959F307--0",direction="outgoing",reason="MTUMismatch"} 0
+windows_hyperv_virtual_network_adapter_drop_reasons_total{adapter="lab-vm2_legacy_D50F6E7B-ED05-4C19-9A0C-7A610959F307--0",direction="outgoing",reason="MacSpoofing"} 0
+windows_hyperv_virtual_network_adapter_drop_reasons_total{adapter="lab-vm2_legacy_D50F6E7B-ED05-4C19-9A0C-7A610959F307--0",direction="outgoing",reason="NativeFwdingReq"} 0
+windows_hyperv_virtual_network_adapter_drop_reasons_total{adapter="lab-vm2_legacy_D50F6E7B-ED05-4C19-9A0C-7A610959F307--0",direction="outgoing",reason="NotAccepted"} 0
+windows_hyperv_virtual_network_adapter_drop_reasons_total{adapter="lab-vm2_legacy_D50F6E7B-ED05-4C19-9A0C-7A610959F307--0",direction="outgoing",reason="NotReady"} 0
+windows_hyperv_virtual_network_adapter_drop_reasons_total{adapter="lab-vm2_legacy_D50F6E7B-ED05-4C19-9A0C-7A610959F307--0",direction="outgoing",reason="Qos"} 0
+windows_hyperv_virtual_network_adapter_drop_reasons_total{adapter="lab-vm2_legacy_D50F6E7B-ED05-4C19-9A0C-7A610959F307--0",direction="outgoing",reason="RequiredExtensionMissing"} 0
+windows_hyperv_virtual_network_adapter_drop_reasons_total{adapter="lab-vm2_legacy_D50F6E7B-ED05-4C19-9A0C-7A610959F307--0",direction="outgoing",reason="Resources"} 0
+windows_hyperv_virtual_network_adapter_drop_reasons_total{adapter="lab-vm2_legacy_D50F6E7B-ED05-4C19-9A0C-7A610959F307--0",direction="outgoing",reason="RouterGuard"} 0
+windows_hyperv_virtual_network_adapter_drop_reasons_total{adapter="lab-vm2_legacy_D50F6E7B-ED05-4C19-9A0C-7A610959F307--0",direction="outgoing",reason="UnauthorizedMAC"} 0
+windows_hyperv_virtual_network_adapter_drop_reasons_total{adapter="lab-vm2_legacy_D50F6E7B-ED05-4C19-9A0C-7A610959F307--0",direction="outgoing",reason="UnauthorizedVLAN"} 0
+windows_hyperv_virtual_network_adapter_drop_reasons_total{adapter="lab-vm2_legacy_D50F6E7B-ED05-4C19-9A0C-7A610959F307--0",direction="outgoing",reason="Unknown"} 0
+windows_hyperv_virtual_network_adapter_drop_reasons_total{adapter="lab-vm2_legacy_D50F6E7B-ED05-4C19-9A0C-7A610959F307--0",direction="outgoing",reason="VirtualSubnetId"} 0
+# HELP windows_hyperv_virtual_network_adapter_incoming_dropped_packets_total Represents the total number of dropped packets in the incoming direction of the network adapter
+# TYPE windows_hyperv_virtual_network_adapter_incoming_dropped_packets_total counter
+windows_hyperv_virtual_network_adapter_incoming_dropped_packets_total{adapter="DrPort 700EF58F-56E7-4982-9DC4-4BCD5FC2C56F_B3548C76-D68D-4199-B45F-5C9DE21BD03C"} 0
+windows_hyperv_virtual_network_adapter_incoming_dropped_packets_total{adapter="Ethernet_700EF58F-56E7-4982-9DC4-4BCD5FC2C56E"} 0
+windows_hyperv_virtual_network_adapter_incoming_dropped_packets_total{adapter="Internal_FDECB3D5-AD64-4B6A-B96C-6AFD1616F33A"} 0
+windows_hyperv_virtual_network_adapter_incoming_dropped_packets_total{adapter="Microsoft Hyper-V Network Adapter__DEVICE_{9FE7CB58-7B03-4A3F-814F-9CD52BF15705}"} 0
+windows_hyperv_virtual_network_adapter_incoming_dropped_packets_total{adapter="WSL [Hyper-V firewall]_790E58B4-7939-4434-9358-89AE7DDBE87F"} 0
+windows_hyperv_virtual_network_adapter_incoming_dropped_packets_total{adapter="lab-vm1_Network Adapter_09FF2E03-A2FC-4B82-A4BE-97C2B1FB4D3C--3760F712-AF1A-41AB-8226-E74B09EC41C0"} 0
+windows_hyperv_virtual_network_adapter_incoming_dropped_packets_total{adapter="lab-vm2_Network Adapter_D50F6E7B-ED05-4C19-9A0C-7A610959F307--E871902E-53C4-49DB-8667-162D7B6D1AE1"} 10
+windows_hyperv_virtual_network_adapter_incoming_dropped_packets_total{adapter="lab-vm2_legacy_D50F6E7B-ED05-4C19-9A0C-7A610959F307--0"} 0
+# HELP windows_hyperv_virtual_network_adapter_outgoing_dropped_packets_total Represents the total number of dropped packets in the outgoing direction of the network adapter
+# TYPE windows_hyperv_virtual_network_adapter_outgoing_dropped_packets_total counter
+windows_hyperv_virtual_network_adapter_outgoing_dropped_packets_total{adapter="DrPort 700EF58F-56E7-4982-9DC4-4BCD5FC2C56F_B3548C76-D68D-4199-B45F-5C9DE21BD03C"} 21
+windows_hyperv_virtual_network_adapter_outgoing_dropped_packets_total{adapter="Ethernet_700EF58F-56E7-4982-9DC4-4BCD5FC2C56E"} 0
+windows_hyperv_virtual_network_adapter_outgoing_dropped_packets_total{adapter="Internal_FDECB3D5-AD64-4B6A-B96C-6AFD1616F33A"} 69
+windows_hyperv_virtual_network_adapter_outgoing_dropped_packets_total{adapter="Microsoft Hyper-V Network Adapter__DEVICE_{9FE7CB58-7B03-4A3F-814F-9CD52BF15705}"} 0
+windows_hyperv_virtual_network_adapter_outgoing_dropped_packets_total{adapter="WSL [Hyper-V firewall]_790E58B4-7939-4434-9358-89AE7DDBE87F"} 0
+windows_hyperv_virtual_network_adapter_outgoing_dropped_packets_total{adapter="lab-vm1_Network Adapter_09FF2E03-A2FC-4B82-A4BE-97C2B1FB4D3C--3760F712-AF1A-41AB-8226-E74B09EC41C0"} 0
+windows_hyperv_virtual_network_adapter_outgoing_dropped_packets_total{adapter="lab-vm2_Network Adapter_D50F6E7B-ED05-4C19-9A0C-7A610959F307--E871902E-53C4-49DB-8667-162D7B6D1AE1"} 0
+windows_hyperv_virtual_network_adapter_outgoing_dropped_packets_total{adapter="lab-vm2_legacy_D50F6E7B-ED05-4C19-9A0C-7A610959F307--0"} 0
+# HELP windows_hyperv_virtual_network_adapter_received_bytes_total Represents the total number of bytes received by the network adapter
+# TYPE windows_hyperv_virtual_network_adapter_received_bytes_total counter
+windows_hyperv_virtual_network_adapter_received_bytes_total{adapter="DrPort 700EF58F-56E7-4982-9DC4-4BCD5FC2C56F_B3548C76-D68D-4199-B45F-5C9DE21BD03C"} 0
+windows_hyperv_virtual_network_adapter_received_bytes_total{adapter="Ethernet_700EF58F-56E7-4982-9DC4-4BCD5FC2C56E"} 2.19052576e+08
+windows_hyperv_virtual_network_adapter_received_bytes_total{adapter="Internal_FDECB3D5-AD64-4B6A-B96C-6AFD1616F33A"} 10430
+windows_hyperv_virtual_network_adapter_received_bytes_total{adapter="Microsoft Hyper-V Network Adapter__DEVICE_{9FE7CB58-7B03-4A3F-814F-9CD52BF15705}"} 9.70438025e+08
+windows_hyperv_virtual_network_adapter_received_bytes_total{adapter="WSL [Hyper-V firewall]_790E58B4-7939-4434-9358-89AE7DDBE87F"} 9642
+windows_hyperv_virtual_network_adapter_received_bytes_total{adapter="lab-vm1_Network Adapter_09FF2E03-A2FC-4B82-A4BE-97C2B1FB4D3C--3760F712-AF1A-41AB-8226-E74B09EC41C0"} 7626
+windows_hyperv_virtual_network_adapter_received_bytes_total{adapter="lab-vm2_Network Adapter_D50F6E7B-ED05-4C19-9A0C-7A610959F307--E871902E-53C4-49DB-8667-162D7B6D1AE1"} 0
+windows_hyperv_virtual_network_adapter_received_bytes_total{adapter="lab-vm2_legacy_D50F6E7B-ED05-4C19-9A0C-7A610959F307--0"} 1710
+# HELP windows_hyperv_virtual_network_adapter_received_packets_total Represents the total number of packets received by the network adapter
+# TYPE windows_hyperv_virtual_network_adapter_received_packets_total counter
+windows_hyperv_virtual_network_adapter_received_packets_total{adapter="DrPort 700EF58F-56E7-4982-9DC4-4BCD5FC2C56F_B3548C76-D68D-4199-B45F-5C9DE21BD03C"} 0
+windows_hyperv_virtual_network_adapter_received_packets_total{adapter="Ethernet_700EF58F-56E7-4982-9DC4-4BCD5FC2C56E"} 176648
+windows_hyperv_virtual_network_adapter_received_packets_total{adapter="Internal_FDECB3D5-AD64-4B6A-B96C-6AFD1616F33A"} 74
+windows_hyperv_virtual_network_adapter_received_packets_total{adapter="Microsoft Hyper-V Network Adapter__DEVICE_{9FE7CB58-7B03-4A3F-814F-9CD52BF15705}"} 748498
+windows_hyperv_virtual_network_adapter_received_packets_total{adapter="WSL [Hyper-V firewall]_790E58B4-7939-4434-9358-89AE7DDBE87F"} 68
+windows_hyperv_virtual_network_adapter_received_packets_total{adapter="lab-vm1_Network Adapter_09FF2E03-A2FC-4B82-A4BE-97C2B1FB4D3C--3760F712-AF1A-41AB-8226-E74B09EC41C0"} 22
+windows_hyperv_virtual_network_adapter_received_packets_total{adapter="lab-vm2_Network Adapter_D50F6E7B-ED05-4C19-9A0C-7A610959F307--E871902E-53C4-49DB-8667-162D7B6D1AE1"} 0
+windows_hyperv_virtual_network_adapter_received_packets_total{adapter="lab-vm2_legacy_D50F6E7B-ED05-4C19-9A0C-7A610959F307--0"} 5
+# HELP windows_hyperv_virtual_network_adapter_sent_bytes_total Represents the total number of bytes sent by the network adapter
+# TYPE windows_hyperv_virtual_network_adapter_sent_bytes_total counter
+windows_hyperv_virtual_network_adapter_sent_bytes_total{adapter="DrPort 700EF58F-56E7-4982-9DC4-4BCD5FC2C56F_B3548C76-D68D-4199-B45F-5C9DE21BD03C"} 1274
+windows_hyperv_virtual_network_adapter_sent_bytes_total{adapter="Ethernet_700EF58F-56E7-4982-9DC4-4BCD5FC2C56E"} 9.70450253e+08
+windows_hyperv_virtual_network_adapter_sent_bytes_total{adapter="Internal_FDECB3D5-AD64-4B6A-B96C-6AFD1616F33A"} 20413
+windows_hyperv_virtual_network_adapter_sent_bytes_total{adapter="Microsoft Hyper-V Network Adapter__DEVICE_{9FE7CB58-7B03-4A3F-814F-9CD52BF15705}"} 2.19052576e+08
+windows_hyperv_virtual_network_adapter_sent_bytes_total{adapter="WSL [Hyper-V firewall]_790E58B4-7939-4434-9358-89AE7DDBE87F"} 45348
+windows_hyperv_virtual_network_adapter_sent_bytes_total{adapter="lab-vm1_Network Adapter_09FF2E03-A2FC-4B82-A4BE-97C2B1FB4D3C--3760F712-AF1A-41AB-8226-E74B09EC41C0"} 1806
+windows_hyperv_virtual_network_adapter_sent_bytes_total{adapter="lab-vm2_Network Adapter_D50F6E7B-ED05-4C19-9A0C-7A610959F307--E871902E-53C4-49DB-8667-162D7B6D1AE1"} 0
+windows_hyperv_virtual_network_adapter_sent_bytes_total{adapter="lab-vm2_legacy_D50F6E7B-ED05-4C19-9A0C-7A610959F307--0"} 2950
+# HELP windows_hyperv_virtual_network_adapter_sent_packets_total Represents the total number of packets sent by the network adapter
+# TYPE windows_hyperv_virtual_network_adapter_sent_packets_total counter
+windows_hyperv_virtual_network_adapter_sent_packets_total{adapter="DrPort 700EF58F-56E7-4982-9DC4-4BCD5FC2C56F_B3548C76-D68D-4199-B45F-5C9DE21BD03C"} 21
+windows_hyperv_virtual_network_adapter_sent_packets_total{adapter="Ethernet_700EF58F-56E7-4982-9DC4-4BCD5FC2C56E"} 748660
+windows_hyperv_virtual_network_adapter_sent_packets_total{adapter="Internal_FDECB3D5-AD64-4B6A-B96C-6AFD1616F33A"} 190
+windows_hyperv_virtual_network_adapter_sent_packets_total{adapter="Microsoft Hyper-V Network Adapter__DEVICE_{9FE7CB58-7B03-4A3F-814F-9CD52BF15705}"} 176648
+windows_hyperv_virtual_network_adapter_sent_packets_total{adapter="WSL [Hyper-V firewall]_790E58B4-7939-4434-9358-89AE7DDBE87F"} 379
+windows_hyperv_virtual_network_adapter_sent_packets_total{adapter="lab-vm1_Network Adapter_09FF2E03-A2FC-4B82-A4BE-97C2B1FB4D3C--3760F712-AF1A-41AB-8226-E74B09EC41C0"} 7
+windows_hyperv_virtual_network_adapter_sent_packets_total{adapter="lab-vm2_Network Adapter_D50F6E7B-ED05-4C19-9A0C-7A610959F307--E871902E-53C4-49DB-8667-162D7B6D1AE1"} 0
+windows_hyperv_virtual_network_adapter_sent_packets_total{adapter="lab-vm2_legacy_D50F6E7B-ED05-4C19-9A0C-7A610959F307--0"} 5
+# HELP windows_hyperv_virtual_storage_device_errors_total Represents the total number of errors that have occurred on this virtual device.
+# TYPE windows_hyperv_virtual_storage_device_errors_total counter
+windows_hyperv_virtual_storage_device_errors_total{device="--?-C:-LabVM-lab-vm1-Virtual Machines-09FF2E03-A2FC-4B82-A4BE-97C2B1FB4D3C.vmgs"} 0
+windows_hyperv_virtual_storage_device_errors_total{device="--?-C:-LabVM-lab-vm2-Virtual Machines-D50F6E7B-ED05-4C19-9A0C-7A610959F307.vmgs"} 0
+windows_hyperv_virtual_storage_device_errors_total{device="C:-LabVM-lab-vm1.vhdx"} 0
+windows_hyperv_virtual_storage_device_errors_total{device="C:-LabVM-lab-vm2.vhdx"} 0
+windows_hyperv_virtual_storage_device_errors_total{device="ISO"} 1
+# HELP windows_hyperv_virtual_storage_device_io_latency_seconds_total Represents the total IO transfer latency for this virtual device. Divide its rate by the rate of windows_hyperv_virtual_storage_device_throughput_total for the average latency.
+# TYPE windows_hyperv_virtual_storage_device_io_latency_seconds_total counter
+windows_hyperv_virtual_storage_device_io_latency_seconds_total{device="--?-C:-LabVM-lab-vm1-Virtual Machines-09FF2E03-A2FC-4B82-A4BE-97C2B1FB4D3C.vmgs"} 0.0090539
+windows_hyperv_virtual_storage_device_io_latency_seconds_total{device="--?-C:-LabVM-lab-vm2-Virtual Machines-D50F6E7B-ED05-4C19-9A0C-7A610959F307.vmgs"} 0.0009398
+windows_hyperv_virtual_storage_device_io_latency_seconds_total{device="C:-LabVM-lab-vm1.vhdx"} 0.0014619
+windows_hyperv_virtual_storage_device_io_latency_seconds_total{device="C:-LabVM-lab-vm2.vhdx"} 0.0021987
+windows_hyperv_virtual_storage_device_io_latency_seconds_total{device="ISO"} 0
+# HELP windows_hyperv_virtual_storage_device_io_quota_replenishment_total Represents the IO quota replenishment counter for this virtual device. Use rate() for the replenishment rate.
+# TYPE windows_hyperv_virtual_storage_device_io_quota_replenishment_total counter
+windows_hyperv_virtual_storage_device_io_quota_replenishment_total{device="--?-C:-LabVM-lab-vm1-Virtual Machines-09FF2E03-A2FC-4B82-A4BE-97C2B1FB4D3C.vmgs"} 0
+windows_hyperv_virtual_storage_device_io_quota_replenishment_total{device="--?-C:-LabVM-lab-vm2-Virtual Machines-D50F6E7B-ED05-4C19-9A0C-7A610959F307.vmgs"} 0
+windows_hyperv_virtual_storage_device_io_quota_replenishment_total{device="C:-LabVM-lab-vm1.vhdx"} 0
+windows_hyperv_virtual_storage_device_io_quota_replenishment_total{device="C:-LabVM-lab-vm2.vhdx"} 0
+windows_hyperv_virtual_storage_device_io_quota_replenishment_total{device="ISO"} 0
+# HELP windows_hyperv_virtual_storage_device_lower_io_latency_seconds_total Represents the total IO transfer latency on the underlying storage subsystem for this virtual device. Divide its rate by the rate of windows_hyperv_virtual_storage_device_throughput_total for the average latency.
+# TYPE windows_hyperv_virtual_storage_device_lower_io_latency_seconds_total counter
+windows_hyperv_virtual_storage_device_lower_io_latency_seconds_total{device="--?-C:-LabVM-lab-vm1-Virtual Machines-09FF2E03-A2FC-4B82-A4BE-97C2B1FB4D3C.vmgs"} 0.0090539
+windows_hyperv_virtual_storage_device_lower_io_latency_seconds_total{device="--?-C:-LabVM-lab-vm2-Virtual Machines-D50F6E7B-ED05-4C19-9A0C-7A610959F307.vmgs"} 0.0009398
+windows_hyperv_virtual_storage_device_lower_io_latency_seconds_total{device="C:-LabVM-lab-vm1.vhdx"} 0.0001555
+windows_hyperv_virtual_storage_device_lower_io_latency_seconds_total{device="C:-LabVM-lab-vm2.vhdx"} 0.0021987
+windows_hyperv_virtual_storage_device_lower_io_latency_seconds_total{device="ISO"} 0
+# HELP windows_hyperv_virtual_storage_device_normalized_throughput_total Represents the total number of IO transfers completed by this virtual device, normalized to 8KB transfers.
+# TYPE windows_hyperv_virtual_storage_device_normalized_throughput_total counter
+windows_hyperv_virtual_storage_device_normalized_throughput_total{device="--?-C:-LabVM-lab-vm1-Virtual Machines-09FF2E03-A2FC-4B82-A4BE-97C2B1FB4D3C.vmgs"} 376
+windows_hyperv_virtual_storage_device_normalized_throughput_total{device="--?-C:-LabVM-lab-vm2-Virtual Machines-D50F6E7B-ED05-4C19-9A0C-7A610959F307.vmgs"} 7
+windows_hyperv_virtual_storage_device_normalized_throughput_total{device="C:-LabVM-lab-vm1.vhdx"} 27
+windows_hyperv_virtual_storage_device_normalized_throughput_total{device="C:-LabVM-lab-vm2.vhdx"} 8
+windows_hyperv_virtual_storage_device_normalized_throughput_total{device="ISO"} 0
+# HELP windows_hyperv_virtual_storage_device_operations_read_total Represents the total number of read operations that have occurred on this virtual device.
+# TYPE windows_hyperv_virtual_storage_device_operations_read_total counter
+windows_hyperv_virtual_storage_device_operations_read_total{device="--?-C:-LabVM-lab-vm1-Virtual Machines-09FF2E03-A2FC-4B82-A4BE-97C2B1FB4D3C.vmgs"} 6
+windows_hyperv_virtual_storage_device_operations_read_total{device="--?-C:-LabVM-lab-vm2-Virtual Machines-D50F6E7B-ED05-4C19-9A0C-7A610959F307.vmgs"} 6
+windows_hyperv_virtual_storage_device_operations_read_total{device="C:-LabVM-lab-vm1.vhdx"} 27
+windows_hyperv_virtual_storage_device_operations_read_total{device="C:-LabVM-lab-vm2.vhdx"} 2
+windows_hyperv_virtual_storage_device_operations_read_total{device="ISO"} 0
+# HELP windows_hyperv_virtual_storage_device_operations_written_total Represents the total number of write operations that have occurred on this virtual device.
+# TYPE windows_hyperv_virtual_storage_device_operations_written_total counter
+windows_hyperv_virtual_storage_device_operations_written_total{device="--?-C:-LabVM-lab-vm1-Virtual Machines-09FF2E03-A2FC-4B82-A4BE-97C2B1FB4D3C.vmgs"} 26
+windows_hyperv_virtual_storage_device_operations_written_total{device="--?-C:-LabVM-lab-vm2-Virtual Machines-D50F6E7B-ED05-4C19-9A0C-7A610959F307.vmgs"} 0
+windows_hyperv_virtual_storage_device_operations_written_total{device="C:-LabVM-lab-vm1.vhdx"} 0
+windows_hyperv_virtual_storage_device_operations_written_total{device="C:-LabVM-lab-vm2.vhdx"} 0
+windows_hyperv_virtual_storage_device_operations_written_total{device="ISO"} 0
+# HELP windows_hyperv_virtual_storage_device_read_bytes_total Represents the total number of bytes that have been read on this virtual device.
+# TYPE windows_hyperv_virtual_storage_device_read_bytes_total counter
+windows_hyperv_virtual_storage_device_read_bytes_total{device="--?-C:-LabVM-lab-vm1-Virtual Machines-09FF2E03-A2FC-4B82-A4BE-97C2B1FB4D3C.vmgs"} 222208
+windows_hyperv_virtual_storage_device_read_bytes_total{device="--?-C:-LabVM-lab-vm2-Virtual Machines-D50F6E7B-ED05-4C19-9A0C-7A610959F307.vmgs"} 18944
+windows_hyperv_virtual_storage_device_read_bytes_total{device="C:-LabVM-lab-vm1.vhdx"} 21504
+windows_hyperv_virtual_storage_device_read_bytes_total{device="C:-LabVM-lab-vm2.vhdx"} 65536
+windows_hyperv_virtual_storage_device_read_bytes_total{device="ISO"} 0
+# HELP windows_hyperv_virtual_storage_device_throughput_total Represents the total number of IO transfers completed by this virtual device.
+# TYPE windows_hyperv_virtual_storage_device_throughput_total counter
+windows_hyperv_virtual_storage_device_throughput_total{device="--?-C:-LabVM-lab-vm1-Virtual Machines-09FF2E03-A2FC-4B82-A4BE-97C2B1FB4D3C.vmgs"} 32
+windows_hyperv_virtual_storage_device_throughput_total{device="--?-C:-LabVM-lab-vm2-Virtual Machines-D50F6E7B-ED05-4C19-9A0C-7A610959F307.vmgs"} 6
+windows_hyperv_virtual_storage_device_throughput_total{device="C:-LabVM-lab-vm1.vhdx"} 27
+windows_hyperv_virtual_storage_device_throughput_total{device="C:-LabVM-lab-vm2.vhdx"} 2
+windows_hyperv_virtual_storage_device_throughput_total{device="ISO"} 0
+# HELP windows_hyperv_virtual_storage_device_written_bytes_total Represents the total number of bytes that have been written on this virtual device.
+# TYPE windows_hyperv_virtual_storage_device_written_bytes_total counter
+windows_hyperv_virtual_storage_device_written_bytes_total{device="--?-C:-LabVM-lab-vm1-Virtual Machines-09FF2E03-A2FC-4B82-A4BE-97C2B1FB4D3C.vmgs"} 2.6752e+06
+windows_hyperv_virtual_storage_device_written_bytes_total{device="--?-C:-LabVM-lab-vm2-Virtual Machines-D50F6E7B-ED05-4C19-9A0C-7A610959F307.vmgs"} 0
+windows_hyperv_virtual_storage_device_written_bytes_total{device="C:-LabVM-lab-vm1.vhdx"} 0
+windows_hyperv_virtual_storage_device_written_bytes_total{device="C:-LabVM-lab-vm2.vhdx"} 0
+windows_hyperv_virtual_storage_device_written_bytes_total{device="ISO"} 0
+# HELP windows_hyperv_vm_processors Number of virtual processors assigned to the VM
+# TYPE windows_hyperv_vm_processors gauge
+windows_hyperv_vm_processors{vm="lab-vm1",vm_id="09FF2E03-A2FC-4B82-A4BE-97C2B1FB4D3C"} 1
+windows_hyperv_vm_processors{vm="lab-vm2",vm_id="D50F6E7B-ED05-4C19-9A0C-7A610959F307"} 1
+# HELP windows_hyperv_vm_state The state of the virtual machine, 1 if the current state, 0 otherwise
+# TYPE windows_hyperv_vm_state gauge
+windows_hyperv_vm_state{state="off",vm="lab-vm1",vm_id="09FF2E03-A2FC-4B82-A4BE-97C2B1FB4D3C"} 0
+windows_hyperv_vm_state{state="off",vm="lab-vm2",vm_id="D50F6E7B-ED05-4C19-9A0C-7A610959F307"} 0
+windows_hyperv_vm_state{state="off",vm="lab-vm3",vm_id="C2ED1692-8080-45F6-BC62-387FC29E8A28"} 1
+windows_hyperv_vm_state{state="off",vm="ubuntu",vm_id="2F713ADB-4A60-4959-8986-949D88D9D6AC"} 0
+windows_hyperv_vm_state{state="paused",vm="lab-vm1",vm_id="09FF2E03-A2FC-4B82-A4BE-97C2B1FB4D3C"} 0
+windows_hyperv_vm_state{state="paused",vm="lab-vm2",vm_id="D50F6E7B-ED05-4C19-9A0C-7A610959F307"} 0
+windows_hyperv_vm_state{state="paused",vm="lab-vm3",vm_id="C2ED1692-8080-45F6-BC62-387FC29E8A28"} 0
+windows_hyperv_vm_state{state="paused",vm="ubuntu",vm_id="2F713ADB-4A60-4959-8986-949D88D9D6AC"} 0
+windows_hyperv_vm_state{state="pausing",vm="lab-vm1",vm_id="09FF2E03-A2FC-4B82-A4BE-97C2B1FB4D3C"} 0
+windows_hyperv_vm_state{state="pausing",vm="lab-vm2",vm_id="D50F6E7B-ED05-4C19-9A0C-7A610959F307"} 0
+windows_hyperv_vm_state{state="pausing",vm="lab-vm3",vm_id="C2ED1692-8080-45F6-BC62-387FC29E8A28"} 0
+windows_hyperv_vm_state{state="pausing",vm="ubuntu",vm_id="2F713ADB-4A60-4959-8986-949D88D9D6AC"} 0
+windows_hyperv_vm_state{state="reset",vm="lab-vm1",vm_id="09FF2E03-A2FC-4B82-A4BE-97C2B1FB4D3C"} 0
+windows_hyperv_vm_state{state="reset",vm="lab-vm2",vm_id="D50F6E7B-ED05-4C19-9A0C-7A610959F307"} 0
+windows_hyperv_vm_state{state="reset",vm="lab-vm3",vm_id="C2ED1692-8080-45F6-BC62-387FC29E8A28"} 0
+windows_hyperv_vm_state{state="reset",vm="ubuntu",vm_id="2F713ADB-4A60-4959-8986-949D88D9D6AC"} 0
+windows_hyperv_vm_state{state="resuming",vm="lab-vm1",vm_id="09FF2E03-A2FC-4B82-A4BE-97C2B1FB4D3C"} 0
+windows_hyperv_vm_state{state="resuming",vm="lab-vm2",vm_id="D50F6E7B-ED05-4C19-9A0C-7A610959F307"} 0
+windows_hyperv_vm_state{state="resuming",vm="lab-vm3",vm_id="C2ED1692-8080-45F6-BC62-387FC29E8A28"} 0
+windows_hyperv_vm_state{state="resuming",vm="ubuntu",vm_id="2F713ADB-4A60-4959-8986-949D88D9D6AC"} 0
+windows_hyperv_vm_state{state="running",vm="lab-vm1",vm_id="09FF2E03-A2FC-4B82-A4BE-97C2B1FB4D3C"} 1
+windows_hyperv_vm_state{state="running",vm="lab-vm2",vm_id="D50F6E7B-ED05-4C19-9A0C-7A610959F307"} 1
+windows_hyperv_vm_state{state="running",vm="lab-vm3",vm_id="C2ED1692-8080-45F6-BC62-387FC29E8A28"} 0
+windows_hyperv_vm_state{state="running",vm="ubuntu",vm_id="2F713ADB-4A60-4959-8986-949D88D9D6AC"} 1
+windows_hyperv_vm_state{state="saved",vm="lab-vm1",vm_id="09FF2E03-A2FC-4B82-A4BE-97C2B1FB4D3C"} 0
+windows_hyperv_vm_state{state="saved",vm="lab-vm2",vm_id="D50F6E7B-ED05-4C19-9A0C-7A610959F307"} 0
+windows_hyperv_vm_state{state="saved",vm="lab-vm3",vm_id="C2ED1692-8080-45F6-BC62-387FC29E8A28"} 0
+windows_hyperv_vm_state{state="saved",vm="ubuntu",vm_id="2F713ADB-4A60-4959-8986-949D88D9D6AC"} 0
+windows_hyperv_vm_state{state="saving",vm="lab-vm1",vm_id="09FF2E03-A2FC-4B82-A4BE-97C2B1FB4D3C"} 0
+windows_hyperv_vm_state{state="saving",vm="lab-vm2",vm_id="D50F6E7B-ED05-4C19-9A0C-7A610959F307"} 0
+windows_hyperv_vm_state{state="saving",vm="lab-vm3",vm_id="C2ED1692-8080-45F6-BC62-387FC29E8A28"} 0
+windows_hyperv_vm_state{state="saving",vm="ubuntu",vm_id="2F713ADB-4A60-4959-8986-949D88D9D6AC"} 0
+windows_hyperv_vm_state{state="starting",vm="lab-vm1",vm_id="09FF2E03-A2FC-4B82-A4BE-97C2B1FB4D3C"} 0
+windows_hyperv_vm_state{state="starting",vm="lab-vm2",vm_id="D50F6E7B-ED05-4C19-9A0C-7A610959F307"} 0
+windows_hyperv_vm_state{state="starting",vm="lab-vm3",vm_id="C2ED1692-8080-45F6-BC62-387FC29E8A28"} 0
+windows_hyperv_vm_state{state="starting",vm="ubuntu",vm_id="2F713ADB-4A60-4959-8986-949D88D9D6AC"} 0
+windows_hyperv_vm_state{state="stopping",vm="lab-vm1",vm_id="09FF2E03-A2FC-4B82-A4BE-97C2B1FB4D3C"} 0
+windows_hyperv_vm_state{state="stopping",vm="lab-vm2",vm_id="D50F6E7B-ED05-4C19-9A0C-7A610959F307"} 0
+windows_hyperv_vm_state{state="stopping",vm="lab-vm3",vm_id="C2ED1692-8080-45F6-BC62-387FC29E8A28"} 0
+windows_hyperv_vm_state{state="stopping",vm="ubuntu",vm_id="2F713ADB-4A60-4959-8986-949D88D9D6AC"} 0
+windows_hyperv_vm_state{state="unknown",vm="lab-vm1",vm_id="09FF2E03-A2FC-4B82-A4BE-97C2B1FB4D3C"} 0
+windows_hyperv_vm_state{state="unknown",vm="lab-vm2",vm_id="D50F6E7B-ED05-4C19-9A0C-7A610959F307"} 0
+windows_hyperv_vm_state{state="unknown",vm="lab-vm3",vm_id="C2ED1692-8080-45F6-BC62-387FC29E8A28"} 0
+windows_hyperv_vm_state{state="unknown",vm="ubuntu",vm_id="2F713ADB-4A60-4959-8986-949D88D9D6AC"} 0
+# HELP windows_hyperv_vswitch_broadcast_packets_received_total Represents the total number of broadcast packets received by the virtual switch
+# TYPE windows_hyperv_vswitch_broadcast_packets_received_total counter
+windows_hyperv_vswitch_broadcast_packets_received_total{vswitch="External"} 331
+windows_hyperv_vswitch_broadcast_packets_received_total{vswitch="Internal"} 64
+windows_hyperv_vswitch_broadcast_packets_received_total{vswitch="WSL [Hyper-V firewall]"} 31
+# HELP windows_hyperv_vswitch_broadcast_packets_sent_total Represents the total number of broadcast packets sent by the virtual switch
+# TYPE windows_hyperv_vswitch_broadcast_packets_sent_total counter
+windows_hyperv_vswitch_broadcast_packets_sent_total{vswitch="External"} 320
+windows_hyperv_vswitch_broadcast_packets_sent_total{vswitch="Internal"} 81
+windows_hyperv_vswitch_broadcast_packets_sent_total{vswitch="WSL [Hyper-V firewall]"} 23
+# HELP windows_hyperv_vswitch_bytes_received_total Represents the total number of bytes received by the virtual switch
+# TYPE windows_hyperv_vswitch_bytes_received_total counter
+windows_hyperv_vswitch_bytes_received_total{vswitch="External"} 1.189504103e+09
+windows_hyperv_vswitch_bytes_received_total{vswitch="Internal"} 30843
+windows_hyperv_vswitch_bytes_received_total{vswitch="WSL [Hyper-V firewall]"} 54990
+# HELP windows_hyperv_vswitch_bytes_sent_total Represents the total number of bytes sent by the virtual switch
+# TYPE windows_hyperv_vswitch_bytes_sent_total counter
+windows_hyperv_vswitch_bytes_sent_total{vswitch="External"} 1.189490601e+09
+windows_hyperv_vswitch_bytes_sent_total{vswitch="Internal"} 39097
+windows_hyperv_vswitch_bytes_sent_total{vswitch="WSL [Hyper-V firewall]"} 37264
+# HELP windows_hyperv_vswitch_bytes_total Represents the total number of bytes traversing the virtual switch
+# TYPE windows_hyperv_vswitch_bytes_total counter
+windows_hyperv_vswitch_bytes_total{vswitch="External"} 2.378994704e+09
+windows_hyperv_vswitch_bytes_total{vswitch="Internal"} 69940
+windows_hyperv_vswitch_bytes_total{vswitch="WSL [Hyper-V firewall]"} 92254
+# HELP windows_hyperv_vswitch_directed_packets_received_total Represents the total number of directed packets received by the virtual switch
+# TYPE windows_hyperv_vswitch_directed_packets_received_total counter
+windows_hyperv_vswitch_directed_packets_received_total{vswitch="External"} 924179
+windows_hyperv_vswitch_directed_packets_received_total{vswitch="Internal"} 51
+windows_hyperv_vswitch_directed_packets_received_total{vswitch="WSL [Hyper-V firewall]"} 94
+# HELP windows_hyperv_vswitch_directed_packets_send_total Represents the total number of directed packets sent by the virtual switch
+# TYPE windows_hyperv_vswitch_directed_packets_send_total counter
+windows_hyperv_vswitch_directed_packets_send_total{vswitch="External"} 924178
+windows_hyperv_vswitch_directed_packets_send_total{vswitch="Internal"} 51
+windows_hyperv_vswitch_directed_packets_send_total{vswitch="WSL [Hyper-V firewall]"} 94
+# HELP windows_hyperv_vswitch_dropped_packets_incoming_total Represents the total number of packets dropped by the virtual switch in the incoming direction
+# TYPE windows_hyperv_vswitch_dropped_packets_incoming_total counter
+windows_hyperv_vswitch_dropped_packets_incoming_total{vswitch="External"} 21
+windows_hyperv_vswitch_dropped_packets_incoming_total{vswitch="Internal"} 69
+windows_hyperv_vswitch_dropped_packets_incoming_total{vswitch="WSL [Hyper-V firewall]"} 0
+# HELP windows_hyperv_vswitch_dropped_packets_outcoming_total Represents the total number of packets dropped by the virtual switch in the outgoing direction
+# TYPE windows_hyperv_vswitch_dropped_packets_outcoming_total counter
+windows_hyperv_vswitch_dropped_packets_outcoming_total{vswitch="External"} 0
+windows_hyperv_vswitch_dropped_packets_outcoming_total{vswitch="Internal"} 10
+windows_hyperv_vswitch_dropped_packets_outcoming_total{vswitch="WSL [Hyper-V firewall]"} 0
+# HELP windows_hyperv_vswitch_extensions_dropped_packets_incoming_total Represents the total number of packets dropped by the virtual switch extensions in the incoming direction
+# TYPE windows_hyperv_vswitch_extensions_dropped_packets_incoming_total counter
+windows_hyperv_vswitch_extensions_dropped_packets_incoming_total{vswitch="External"} 183
+windows_hyperv_vswitch_extensions_dropped_packets_incoming_total{vswitch="Internal"} 0
+windows_hyperv_vswitch_extensions_dropped_packets_incoming_total{vswitch="WSL [Hyper-V firewall]"} 193
+# HELP windows_hyperv_vswitch_extensions_dropped_packets_outcoming_total Represents the total number of packets dropped by the virtual switch extensions in the outgoing direction
+# TYPE windows_hyperv_vswitch_extensions_dropped_packets_outcoming_total counter
+windows_hyperv_vswitch_extensions_dropped_packets_outcoming_total{vswitch="External"} 0
+windows_hyperv_vswitch_extensions_dropped_packets_outcoming_total{vswitch="Internal"} 0
+windows_hyperv_vswitch_extensions_dropped_packets_outcoming_total{vswitch="WSL [Hyper-V firewall]"} 0
+# HELP windows_hyperv_vswitch_learned_mac_addresses_total Represents the total number of learned MAC addresses of the virtual switch
+# TYPE windows_hyperv_vswitch_learned_mac_addresses_total counter
+windows_hyperv_vswitch_learned_mac_addresses_total{vswitch="External"} 4
+windows_hyperv_vswitch_learned_mac_addresses_total{vswitch="Internal"} 5
+windows_hyperv_vswitch_learned_mac_addresses_total{vswitch="WSL [Hyper-V firewall]"} 1
+# HELP windows_hyperv_vswitch_multicast_packets_received_total Represents the total number of multicast packets received by the virtual switch
+# TYPE windows_hyperv_vswitch_multicast_packets_received_total counter
+windows_hyperv_vswitch_multicast_packets_received_total{vswitch="External"} 819
+windows_hyperv_vswitch_multicast_packets_received_total{vswitch="Internal"} 149
+windows_hyperv_vswitch_multicast_packets_received_total{vswitch="WSL [Hyper-V firewall]"} 322
+# HELP windows_hyperv_vswitch_multicast_packets_sent_total Represents the total number of multicast packets sent by the virtual switch
+# TYPE windows_hyperv_vswitch_multicast_packets_sent_total counter
+windows_hyperv_vswitch_multicast_packets_sent_total{vswitch="External"} 648
+windows_hyperv_vswitch_multicast_packets_sent_total{vswitch="Internal"} 102
+windows_hyperv_vswitch_multicast_packets_sent_total{vswitch="WSL [Hyper-V firewall]"} 137
+# HELP windows_hyperv_vswitch_number_of_send_channel_moves_total Represents the total number of send channel moves on this virtual switch
+# TYPE windows_hyperv_vswitch_number_of_send_channel_moves_total counter
+windows_hyperv_vswitch_number_of_send_channel_moves_total{vswitch="External"} 0
+windows_hyperv_vswitch_number_of_send_channel_moves_total{vswitch="Internal"} 0
+windows_hyperv_vswitch_number_of_send_channel_moves_total{vswitch="WSL [Hyper-V firewall]"} 0
+# HELP windows_hyperv_vswitch_number_of_vmq_moves_total Represents the total number of VMQ moves on this virtual switch
+# TYPE windows_hyperv_vswitch_number_of_vmq_moves_total counter
+windows_hyperv_vswitch_number_of_vmq_moves_total{vswitch="External"} 0
+windows_hyperv_vswitch_number_of_vmq_moves_total{vswitch="Internal"} 0
+windows_hyperv_vswitch_number_of_vmq_moves_total{vswitch="WSL [Hyper-V firewall]"} 0
+# HELP windows_hyperv_vswitch_packets_flooded_total Represents the total number of packets flooded by the virtual switch
+# TYPE windows_hyperv_vswitch_packets_flooded_total counter
+windows_hyperv_vswitch_packets_flooded_total{vswitch="External"} 0
+windows_hyperv_vswitch_packets_flooded_total{vswitch="Internal"} 0
+windows_hyperv_vswitch_packets_flooded_total{vswitch="WSL [Hyper-V firewall]"} 0
+# HELP windows_hyperv_vswitch_packets_received_total Represents the total number of packets received by the virtual switch
+# TYPE windows_hyperv_vswitch_packets_received_total counter
+windows_hyperv_vswitch_packets_received_total{vswitch="External"} 925329
+windows_hyperv_vswitch_packets_received_total{vswitch="Internal"} 264
+windows_hyperv_vswitch_packets_received_total{vswitch="WSL [Hyper-V firewall]"} 447
+# HELP windows_hyperv_vswitch_packets_sent_total Represents the total number of packets sent by the virtual switch
+# TYPE windows_hyperv_vswitch_packets_sent_total counter
+windows_hyperv_vswitch_packets_sent_total{vswitch="External"} 925146
+windows_hyperv_vswitch_packets_sent_total{vswitch="Internal"} 234
+windows_hyperv_vswitch_packets_sent_total{vswitch="WSL [Hyper-V firewall]"} 254
+# HELP windows_hyperv_vswitch_packets_total Represents the total number of packets traversing the virtual switch
+# TYPE windows_hyperv_vswitch_packets_total counter
+windows_hyperv_vswitch_packets_total{vswitch="External"} 1.850475e+06
+windows_hyperv_vswitch_packets_total{vswitch="Internal"} 498
+windows_hyperv_vswitch_packets_total{vswitch="WSL [Hyper-V firewall]"} 701
+# HELP windows_hyperv_vswitch_purged_mac_addresses_total Represents the total number of purged MAC addresses of the virtual switch
+# TYPE windows_hyperv_vswitch_purged_mac_addresses_total counter
+windows_hyperv_vswitch_purged_mac_addresses_total{vswitch="External"} 0
+windows_hyperv_vswitch_purged_mac_addresses_total{vswitch="Internal"} 0
+windows_hyperv_vswitch_purged_mac_addresses_total{vswitch="WSL [Hyper-V firewall]"} 0
+# HELP windows_hyperv_wmi_health Hyper-V WMI health status. 1 if the Hyper-V WMI namespace is responding, 0 if it is broken or not responding
+# TYPE windows_hyperv_wmi_health gauge
+windows_hyperv_wmi_health 1

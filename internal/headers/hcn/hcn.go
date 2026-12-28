@@ -11,6 +11,7 @@ import (
 	"fmt"
 	"unsafe"
 
+	"github.com/prometheus-community/windows_exporter/internal/headers/apihook"
 	"github.com/prometheus-community/windows_exporter/internal/headers/hcs"
 	"github.com/prometheus-community/windows_exporter/internal/headers/lazyproc"
 	"github.com/prometheus-community/windows_exporter/internal/utils"
@@ -21,7 +22,7 @@ import (
 // export every function of this package. Call it in Build: a missing export
 // panics on the first call otherwise.
 func Load() error {
-	if err := load(); err != nil {
+	if err := apihook.Do("hcn.Load", load); err != nil {
 		return err
 	}
 
@@ -40,7 +41,12 @@ var (
 	hcnPathEndpointStats = utils.Must(windows.UTF16FromString("/endpointstats/"))
 )
 
+// ListEndpoints returns the endpoints of all networks.
 func ListEndpoints() ([]EndpointProperties, error) {
+	return apihook.Call("hcn.ListEndpoints", listEndpoints)
+}
+
+func listEndpoints() ([]EndpointProperties, error) {
 	result, err := hnsCall(hcnMethodGet, hcnPathEndpoints, hcnBodyEmpty)
 	if err != nil {
 		return nil, err
@@ -63,7 +69,12 @@ func ListEndpoints() ([]EndpointProperties, error) {
 	return endpoints.Output, nil
 }
 
+// GetHNSEndpointStats returns the network statistics of an endpoint.
 func GetHNSEndpointStats(endpointID string) (EndpointStats, error) {
+	return apihook.CallArg("hcn.GetHNSEndpointStats", endpointID, func() (EndpointStats, error) { return getEndpointStats(endpointID) })
+}
+
+func getEndpointStats(endpointID string) (EndpointStats, error) {
 	endpointIDUTF16, err := windows.UTF16FromString(endpointID)
 	if err != nil {
 		return EndpointStats{}, fmt.Errorf("failed to convert endpoint ID to UTF16: %w", err)

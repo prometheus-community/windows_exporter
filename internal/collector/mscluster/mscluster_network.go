@@ -69,7 +69,7 @@ func (c *Collector) buildNetworkDescriptors() {
 	)
 	c.networkFlags = prometheus.NewDesc(
 		prometheus.BuildFQName(types.Namespace, nameNetwork, "flags"),
-		"Provides access to the flags set for the node. ",
+		"Provides access to the flags set for the node.",
 		[]string{"network"},
 		nil,
 	)
@@ -81,7 +81,7 @@ func (c *Collector) buildNetworkDescriptors() {
 	)
 	c.networkRole = prometheus.NewDesc(
 		prometheus.BuildFQName(types.Namespace, nameNetwork, "role"),
-		"Provides access to the network's Role property. The Role property describes the role of the network in the cluster. 0: None; 1: Cluster; 2: Client; 3: Both ",
+		"Provides access to the network's Role property. The Role property describes the role of the network in the cluster. 0: None; 1: Cluster; 2: Client; 3: Both",
 		[]string{"network"},
 		nil,
 	)

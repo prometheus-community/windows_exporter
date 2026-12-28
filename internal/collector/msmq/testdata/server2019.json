@@ -1,0 +1,111 @@
+{
+    "pdh": {
+        "objects": [
+            {
+                "name": "MSMQ Queue",
+                "counters": [
+                    {
+                        "name": "Bytes in Journal Queue",
+                        "instance": "*",
+                        "type": 65792,
+                        "raw": [
+                            [
+                                {"name":"server2\\private$\\fixture","multiCount":1},
+                                {"name":"server2\\private$\\order_queue$","multiCount":1},
+                                {"name":"server2\\private$\\admin_queue$","multiCount":1},
+                                {"name":"Computerwarteschlangen","multiCount":1}
+                            ],
+                            [
+                                {"name":"server2\\private$\\fixture","multiCount":1},
+                                {"name":"server2\\private$\\order_queue$","multiCount":1},
+                                {"name":"server2\\private$\\admin_queue$","multiCount":1},
+                                {"name":"Computerwarteschlangen","multiCount":1}
+                            ],
+                            [
+                                {"name":"server2\\private$\\fixture","multiCount":1},
+                                {"name":"server2\\private$\\order_queue$","multiCount":1},
+                                {"name":"server2\\private$\\admin_queue$","multiCount":1},
+                                {"name":"Computerwarteschlangen","multiCount":1}
+                            ]
+                        ]
+                    },
+                    {
+                        "name": "Bytes in Queue",
+                        "instance": "*",
+                        "type": 65792,
+                        "raw": [
+                            [
+                                {"name":"server2\\private$\\fixture","first":1524,"multiCount":1},
+                                {"name":"server2\\private$\\order_queue$","multiCount":1},
+                                {"name":"server2\\private$\\admin_queue$","multiCount":1},
+                                {"name":"Computerwarteschlangen","multiCount":1}
+                            ],
+                            [
+                                {"name":"server2\\private$\\fixture","first":1524,"multiCount":1},
+                                {"name":"server2\\private$\\order_queue$","multiCount":1},
+                                {"name":"server2\\private$\\admin_queue$","multiCount":1},
+                                {"name":"Computerwarteschlangen","multiCount":1}
+                            ],
+                            [
+                                {"name":"server2\\private$\\fixture","first":1524,"multiCount":1},
+                                {"name":"server2\\private$\\order_queue$","multiCount":1},
+                                {"name":"server2\\private$\\admin_queue$","multiCount":1},
+                                {"name":"Computerwarteschlangen","multiCount":1}
+                            ]
+                        ]
+                    },
+                    {
+                        "name": "Messages in Journal Queue",
+                        "instance": "*",
+                        "type": 65792,
+                        "raw": [
+                            [
+                                {"name":"server2\\private$\\fixture","multiCount":1},
+                                {"name":"server2\\private$\\order_queue$","multiCount":1},
+                                {"name":"server2\\private$\\admin_queue$","multiCount":1},
+                                {"name":"Computerwarteschlangen","multiCount":1}
+                            ],
+                            [
+                                {"name":"server2\\private$\\fixture","multiCount":1},
+                                {"name":"server2\\private$\\order_queue$","multiCount":1},
+                                {"name":"server2\\private$\\admin_queue$","multiCount":1},
+                                {"name":"Computerwarteschlangen","multiCount":1}
+                            ],
+                            [
+                                {"name":"server2\\private$\\fixture","multiCount":1},
+                                {"name":"server2\\private$\\order_queue$","multiCount":1},
+                                {"name":"server2\\private$\\admin_queue$","multiCount":1},
+                                {"name":"Computerwarteschlangen","multiCount":1}
+                            ]
+                        ]
+                    },
+                    {
+                        "name": "Messages in Queue",
+                        "instance": "*",
+                        "type": 65792,
+                        "raw": [
+                            [
+                                {"name":"server2\\private$\\fixture","first":3,"multiCount":1},
+                                {"name":"server2\\private$\\order_queue$","multiCount":1},
+                                {"name":"server2\\private$\\admin_queue$","multiCount":1},
+                                {"name":"Computerwarteschlangen","multiCount":1}
+                            ],
+                            [
+                                {"name":"server2\\private$\\fixture","first":3,"multiCount":1},
+                                {"name":"server2\\private$\\order_queue$","multiCount":1},
+                                {"name":"server2\\private$\\admin_queue$","multiCount":1},
+                                {"name":"Computerwarteschlangen","multiCount":1}
+                            ],
+                            [
+                                {"name":"server2\\private$\\fixture","first":3,"multiCount":1},
+                                {"name":"server2\\private$\\order_queue$","multiCount":1},
+                                {"name":"server2\\private$\\admin_queue$","multiCount":1},
+                                {"name":"Computerwarteschlangen","multiCount":1}
+                            ]
+                        ]
+                    }
+                ]
+            }
+        ]
+    }
+}

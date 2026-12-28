@@ -23,6 +23,8 @@ import (
 	"net/http"
 	"net/url"
 	"strconv"
+
+	"github.com/prometheus-community/windows_exporter/internal/headers/apihook"
 )
 
 const (
@@ -82,6 +84,10 @@ func (c *Client) Close() {
 
 // Version returns the name and version of the runtime.
 func (c *Client) Version(ctx context.Context) (Version, error) {
+	return apihook.Call("cri.Version", func() (Version, error) { return c.version(ctx) })
+}
+
+func (c *Client) version(ctx context.Context) (Version, error) {
 	resp, err := c.call(ctx, "Version", nil)
 	if err != nil {
 		return Version{}, err
@@ -92,6 +98,10 @@ func (c *Client) Version(ctx context.Context) (Version, error) {
 
 // ListRunningContainers returns all running containers.
 func (c *Client) ListRunningContainers(ctx context.Context) ([]Container, error) {
+	return apihook.Call("cri.ListRunningContainers", func() ([]Container, error) { return c.listRunningContainers(ctx) })
+}
+
+func (c *Client) listRunningContainers(ctx context.Context) ([]Container, error) {
 	resp, err := c.call(ctx, "ListContainers", encodeListRunningContainersRequest())
 	if err != nil {
 		return nil, err
@@ -102,6 +112,10 @@ func (c *Client) ListRunningContainers(ctx context.Context) ([]Container, error)
 
 // ListPodSandboxes returns all pod sandboxes.
 func (c *Client) ListPodSandboxes(ctx context.Context) ([]PodSandbox, error) {
+	return apihook.Call("cri.ListPodSandboxes", func() ([]PodSandbox, error) { return c.listPodSandboxes(ctx) })
+}
+
+func (c *Client) listPodSandboxes(ctx context.Context) ([]PodSandbox, error) {
 	resp, err := c.call(ctx, "ListPodSandbox", nil)
 	if err != nil {
 		return nil, err
@@ -112,6 +126,10 @@ func (c *Client) ListPodSandboxes(ctx context.Context) ([]PodSandbox, error) {
 
 // ListContainerStats returns the stats of all containers.
 func (c *Client) ListContainerStats(ctx context.Context) ([]ContainerStats, error) {
+	return apihook.Call("cri.ListContainerStats", func() ([]ContainerStats, error) { return c.listContainerStats(ctx) })
+}
+
+func (c *Client) listContainerStats(ctx context.Context) ([]ContainerStats, error) {
 	resp, err := c.call(ctx, "ListContainerStats", nil)
 	if err != nil {
 		return nil, err

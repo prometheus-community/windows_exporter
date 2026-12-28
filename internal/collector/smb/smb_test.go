@@ -10,6 +10,8 @@ import (
 	"testing"
 
 	"github.com/prometheus-community/windows_exporter/internal/collector/smb"
+	"github.com/prometheus-community/windows_exporter/internal/pdh/pdhtest"
+	"github.com/prometheus-community/windows_exporter/internal/testfixture"
 	"github.com/prometheus-community/windows_exporter/internal/utils/testutils"
 	"github.com/prometheus/client_golang/prometheus"
 	dto "github.com/prometheus/client_model/go"
@@ -33,4 +35,18 @@ func TestCollector(t *testing.T) {
 		require.Contains(t, metrics, name)
 		require.Equal(t, dto.MetricType_GAUGE, metrics[name].GetType(), name)
 	}
+}
+
+// TestCollectorFixture checks the metrics of data recorded on a real host.
+// To record it again, set WINDOWS_EXPORTER_UPDATE_FIXTURES=1 and run this
+// test on Windows. The host needs a share named "Fixture". Read and write files
+// on it from another host while the test runs, because Windows does not count
+// earlier traffic.
+func TestCollectorFixture(t *testing.T) {
+	testfixture.Run(t, "testdata", func(t *testing.T) {
+		t.Helper()
+
+		families := testutils.TestCollector(t, smb.New, nil)
+		testutils.RequireGolden(t, families)
+	}, testfixture.PDH(pdhtest.KeepInstances(`\\*\Fixture`, `\\*\IPC$`, "_Total")))
 }

@@ -12,6 +12,7 @@ import (
 	"github.com/prometheus-community/windows_exporter/internal/collector/adcs"
 	"github.com/prometheus-community/windows_exporter/internal/pdh"
 	"github.com/prometheus-community/windows_exporter/internal/pdh/pdhtest"
+	"github.com/prometheus-community/windows_exporter/internal/testfixture"
 	"github.com/prometheus-community/windows_exporter/internal/utils/testutils"
 	"github.com/stretchr/testify/require"
 )
@@ -22,6 +23,18 @@ func BenchmarkCollector(b *testing.B) {
 
 func TestCollector(t *testing.T) {
 	testutils.TestCollector(t, adcs.New, nil)
+}
+
+// TestCollectorFixture checks the metrics of data recorded on a real host.
+// To record it again, set WINDOWS_EXPORTER_UPDATE_FIXTURES=1 and run this
+// test on Windows.
+func TestCollectorFixture(t *testing.T) {
+	testfixture.Run(t, "testdata", func(t *testing.T) {
+		t.Helper()
+
+		families := testutils.TestCollector(t, adcs.New, nil)
+		testutils.RequireGolden(t, families)
+	}, testfixture.PDH(pdhtest.KeepInstances("WebServer", "User", "_Total")))
 }
 
 // TestCollectorInstances checks that a standalone CA, whose only instance is _Total, has metrics,

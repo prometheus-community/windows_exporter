@@ -1,0 +1,123 @@
+# HELP windows_dfsr_connection_bandwidth_savings_using_dfs_replication_ratio Share of bandwidth saved by DFS Replication for this connection using RDC and other compression, compared to transferring the files uncompressed (0-1)
+# TYPE windows_dfsr_connection_bandwidth_savings_using_dfs_replication_ratio gauge
+windows_dfsr_connection_bandwidth_savings_using_dfs_replication_ratio{connection="SERVER1.EXAMPLE.COM-{CEBE58B0-9565-433B-8576-DF96907E58EA}"} 0
+# HELP windows_dfsr_connection_bytes_received_total Total bytes received for connection
+# TYPE windows_dfsr_connection_bytes_received_total counter
+windows_dfsr_connection_bytes_received_total{connection="SERVER1.EXAMPLE.COM-{CEBE58B0-9565-433B-8576-DF96907E58EA}"} 96
+# HELP windows_dfsr_connection_compressed_size_of_files_received_bytes_total Total compressed size of files received on the connection, in bytes
+# TYPE windows_dfsr_connection_compressed_size_of_files_received_bytes_total counter
+windows_dfsr_connection_compressed_size_of_files_received_bytes_total{connection="SERVER1.EXAMPLE.COM-{CEBE58B0-9565-433B-8576-DF96907E58EA}"} 0
+# HELP windows_dfsr_connection_files_received_bytes_total Total size of files received, in bytes
+# TYPE windows_dfsr_connection_files_received_bytes_total counter
+windows_dfsr_connection_files_received_bytes_total{connection="SERVER1.EXAMPLE.COM-{CEBE58B0-9565-433B-8576-DF96907E58EA}"} 0
+# HELP windows_dfsr_connection_rdc_compressed_size_of_received_files_bytes_total Total compressed size of files received with Remote Differential Compression on the connection, in bytes. This is the number of bytes that would have been received had RDC not been used
+# TYPE windows_dfsr_connection_rdc_compressed_size_of_received_files_bytes_total counter
+windows_dfsr_connection_rdc_compressed_size_of_received_files_bytes_total{connection="SERVER1.EXAMPLE.COM-{CEBE58B0-9565-433B-8576-DF96907E58EA}"} 0
+# HELP windows_dfsr_connection_rdc_received_bytes_total Total bytes received on the connection while replicating files using Remote Differential Compression
+# TYPE windows_dfsr_connection_rdc_received_bytes_total counter
+windows_dfsr_connection_rdc_received_bytes_total{connection="SERVER1.EXAMPLE.COM-{CEBE58B0-9565-433B-8576-DF96907E58EA}"} 0
+# HELP windows_dfsr_connection_rdc_received_files_total Total number of files received using remote differential compression
+# TYPE windows_dfsr_connection_rdc_received_files_total counter
+windows_dfsr_connection_rdc_received_files_total{connection="SERVER1.EXAMPLE.COM-{CEBE58B0-9565-433B-8576-DF96907E58EA}"} 0
+# HELP windows_dfsr_connection_rdc_size_of_received_files_bytes_total Total size of received Remote Differential Compression files, in bytes.
+# TYPE windows_dfsr_connection_rdc_size_of_received_files_bytes_total counter
+windows_dfsr_connection_rdc_size_of_received_files_bytes_total{connection="SERVER1.EXAMPLE.COM-{CEBE58B0-9565-433B-8576-DF96907E58EA}"} 0
+# HELP windows_dfsr_connection_received_files_total Total number of files received for connection
+# TYPE windows_dfsr_connection_received_files_total counter
+windows_dfsr_connection_received_files_total{connection="SERVER1.EXAMPLE.COM-{CEBE58B0-9565-433B-8576-DF96907E58EA}"} 0
+# HELP windows_dfsr_folder_bandwidth_savings_using_dfs_replication_ratio Share of bandwidth saved by DFS Replication for this replicated folder using RDC and other compression, compared to transferring the files uncompressed (0-1)
+# TYPE windows_dfsr_folder_bandwidth_savings_using_dfs_replication_ratio gauge
+windows_dfsr_folder_bandwidth_savings_using_dfs_replication_ratio{folder="SYSVOL Share-{DD658FCA-D7AE-487D-8E75-67481CEBE108}"} 0
+# HELP windows_dfsr_folder_compressed_size_of_received_files_bytes_total Total compressed size of files received on the folder, in bytes
+# TYPE windows_dfsr_folder_compressed_size_of_received_files_bytes_total counter
+windows_dfsr_folder_compressed_size_of_received_files_bytes_total{folder="SYSVOL Share-{DD658FCA-D7AE-487D-8E75-67481CEBE108}"} 0
+# HELP windows_dfsr_folder_conflict_cleaned_up_bytes_total Total size of conflict loser files and folders deleted from the Conflict and Deleted folder, in bytes
+# TYPE windows_dfsr_folder_conflict_cleaned_up_bytes_total counter
+windows_dfsr_folder_conflict_cleaned_up_bytes_total{folder="SYSVOL Share-{DD658FCA-D7AE-487D-8E75-67481CEBE108}"} 0
+# HELP windows_dfsr_folder_conflict_cleaned_up_files_total Number of conflict loser files deleted from the Conflict and Deleted folder
+# TYPE windows_dfsr_folder_conflict_cleaned_up_files_total counter
+windows_dfsr_folder_conflict_cleaned_up_files_total{folder="SYSVOL Share-{DD658FCA-D7AE-487D-8E75-67481CEBE108}"} 0
+# HELP windows_dfsr_folder_conflict_folder_cleanups_total Number of deletions of conflict loser files and folders in the Conflict and Deleted
+# TYPE windows_dfsr_folder_conflict_folder_cleanups_total counter
+windows_dfsr_folder_conflict_folder_cleanups_total{folder="SYSVOL Share-{DD658FCA-D7AE-487D-8E75-67481CEBE108}"} 0
+# HELP windows_dfsr_folder_conflict_generated_bytes_total Total size of conflict loser files and folders moved to the Conflict and Deleted folder, in bytes
+# TYPE windows_dfsr_folder_conflict_generated_bytes_total counter
+windows_dfsr_folder_conflict_generated_bytes_total{folder="SYSVOL Share-{DD658FCA-D7AE-487D-8E75-67481CEBE108}"} 0
+# HELP windows_dfsr_folder_conflict_generated_files_total Number of files and folders moved to the Conflict and Deleted folder
+# TYPE windows_dfsr_folder_conflict_generated_files_total counter
+windows_dfsr_folder_conflict_generated_files_total{folder="SYSVOL Share-{DD658FCA-D7AE-487D-8E75-67481CEBE108}"} 0
+# HELP windows_dfsr_folder_conflict_space_in_use_bytes Total size of the conflict loser files and folders currently in the Conflict and Deleted folder
+# TYPE windows_dfsr_folder_conflict_space_in_use_bytes gauge
+windows_dfsr_folder_conflict_space_in_use_bytes{folder="SYSVOL Share-{DD658FCA-D7AE-487D-8E75-67481CEBE108}"} 0
+# HELP windows_dfsr_folder_deleted_cleaned_up_bytes_total Total size (in bytes) of replicating deleted files and folders that were cleaned up from the Conflict and Deleted folder
+# TYPE windows_dfsr_folder_deleted_cleaned_up_bytes_total counter
+windows_dfsr_folder_deleted_cleaned_up_bytes_total{folder="SYSVOL Share-{DD658FCA-D7AE-487D-8E75-67481CEBE108}"} 0
+# HELP windows_dfsr_folder_deleted_cleaned_up_files_total Number of files and folders that were cleaned up from the Conflict and Deleted folder
+# TYPE windows_dfsr_folder_deleted_cleaned_up_files_total counter
+windows_dfsr_folder_deleted_cleaned_up_files_total{folder="SYSVOL Share-{DD658FCA-D7AE-487D-8E75-67481CEBE108}"} 0
+# HELP windows_dfsr_folder_deleted_generated_bytes_total Total size (in bytes) of replicated deleted files and folders that were moved to the Conflict and Deleted folder after they were deleted from a replicated folder on a sending member
+# TYPE windows_dfsr_folder_deleted_generated_bytes_total counter
+windows_dfsr_folder_deleted_generated_bytes_total{folder="SYSVOL Share-{DD658FCA-D7AE-487D-8E75-67481CEBE108}"} 0
+# HELP windows_dfsr_folder_deleted_generated_files_total Number of deleted files and folders that were moved to the Conflict and Deleted folder
+# TYPE windows_dfsr_folder_deleted_generated_files_total counter
+windows_dfsr_folder_deleted_generated_files_total{folder="SYSVOL Share-{DD658FCA-D7AE-487D-8E75-67481CEBE108}"} 0
+# HELP windows_dfsr_folder_deleted_space_in_use_bytes Total size (in bytes) of the deleted files and folders currently in the Conflict and Deleted folder
+# TYPE windows_dfsr_folder_deleted_space_in_use_bytes gauge
+windows_dfsr_folder_deleted_space_in_use_bytes{folder="SYSVOL Share-{DD658FCA-D7AE-487D-8E75-67481CEBE108}"} 0
+# HELP windows_dfsr_folder_dropped_updates_total Total number of redundant file replication update records that have been ignored by the DFS Replication service because they did not change the replicated file or folder
+# TYPE windows_dfsr_folder_dropped_updates_total counter
+windows_dfsr_folder_dropped_updates_total{folder="SYSVOL Share-{DD658FCA-D7AE-487D-8E75-67481CEBE108}"} 0
+# HELP windows_dfsr_folder_file_installs_retried_total Total number of file installs that are being retried due to sharing violations or other errors encountered when installing the files
+# TYPE windows_dfsr_folder_file_installs_retried_total counter
+windows_dfsr_folder_file_installs_retried_total{folder="SYSVOL Share-{DD658FCA-D7AE-487D-8E75-67481CEBE108}"} 0
+# HELP windows_dfsr_folder_file_installs_succeeded_total Total number of files that were successfully received from sending members and installed locally on this server
+# TYPE windows_dfsr_folder_file_installs_succeeded_total counter
+windows_dfsr_folder_file_installs_succeeded_total{folder="SYSVOL Share-{DD658FCA-D7AE-487D-8E75-67481CEBE108}"} 0
+# HELP windows_dfsr_folder_files_received_bytes_total Total uncompressed size (in bytes) of the files received
+# TYPE windows_dfsr_folder_files_received_bytes_total counter
+windows_dfsr_folder_files_received_bytes_total{folder="SYSVOL Share-{DD658FCA-D7AE-487D-8E75-67481CEBE108}"} 0
+# HELP windows_dfsr_folder_rdc_compressed_size_of_received_files_bytes_total Total compressed size (in bytes) of the files received with Remote Differential Compression
+# TYPE windows_dfsr_folder_rdc_compressed_size_of_received_files_bytes_total counter
+windows_dfsr_folder_rdc_compressed_size_of_received_files_bytes_total{folder="SYSVOL Share-{DD658FCA-D7AE-487D-8E75-67481CEBE108}"} 0
+# HELP windows_dfsr_folder_rdc_files_received_bytes_total Total uncompressed size (in bytes) of the files received with Remote Differential Compression
+# TYPE windows_dfsr_folder_rdc_files_received_bytes_total counter
+windows_dfsr_folder_rdc_files_received_bytes_total{folder="SYSVOL Share-{DD658FCA-D7AE-487D-8E75-67481CEBE108}"} 0
+# HELP windows_dfsr_folder_rdc_received_bytes_total Total number of bytes received in replicating files using Remote Differential Compression
+# TYPE windows_dfsr_folder_rdc_received_bytes_total counter
+windows_dfsr_folder_rdc_received_bytes_total{folder="SYSVOL Share-{DD658FCA-D7AE-487D-8E75-67481CEBE108}"} 0
+# HELP windows_dfsr_folder_rdc_received_files_total Total number of files received with Remote Differential Compression
+# TYPE windows_dfsr_folder_rdc_received_files_total counter
+windows_dfsr_folder_rdc_received_files_total{folder="SYSVOL Share-{DD658FCA-D7AE-487D-8E75-67481CEBE108}"} 0
+# HELP windows_dfsr_folder_received_files_total Total number of files received
+# TYPE windows_dfsr_folder_received_files_total counter
+windows_dfsr_folder_received_files_total{folder="SYSVOL Share-{DD658FCA-D7AE-487D-8E75-67481CEBE108}"} 0
+# HELP windows_dfsr_folder_staging_cleaned_up_bytes_total Total size (in bytes) of the files and folders that have been cleaned up from the staging folder
+# TYPE windows_dfsr_folder_staging_cleaned_up_bytes_total counter
+windows_dfsr_folder_staging_cleaned_up_bytes_total{folder="SYSVOL Share-{DD658FCA-D7AE-487D-8E75-67481CEBE108}"} 0
+# HELP windows_dfsr_folder_staging_cleaned_up_files_total Total number of files and folders that have been cleaned up from the staging folder
+# TYPE windows_dfsr_folder_staging_cleaned_up_files_total counter
+windows_dfsr_folder_staging_cleaned_up_files_total{folder="SYSVOL Share-{DD658FCA-D7AE-487D-8E75-67481CEBE108}"} 0
+# HELP windows_dfsr_folder_staging_generated_bytes_total Total size (in bytes) of replicated files and folders in the staging folder created by the DFS Replication service since last restart
+# TYPE windows_dfsr_folder_staging_generated_bytes_total counter
+windows_dfsr_folder_staging_generated_bytes_total{folder="SYSVOL Share-{DD658FCA-D7AE-487D-8E75-67481CEBE108}"} 0
+# HELP windows_dfsr_folder_staging_generated_files_total Total number of times replicated files and folders have been staged by the DFS Replication service
+# TYPE windows_dfsr_folder_staging_generated_files_total counter
+windows_dfsr_folder_staging_generated_files_total{folder="SYSVOL Share-{DD658FCA-D7AE-487D-8E75-67481CEBE108}"} 0
+# HELP windows_dfsr_folder_staging_space_in_use_bytes Total size of files and folders currently in the staging folder.
+# TYPE windows_dfsr_folder_staging_space_in_use_bytes gauge
+windows_dfsr_folder_staging_space_in_use_bytes{folder="SYSVOL Share-{DD658FCA-D7AE-487D-8E75-67481CEBE108}"} 4096
+# HELP windows_dfsr_volume_database_commits_total Total number of DFSR volume database commits
+# TYPE windows_dfsr_volume_database_commits_total counter
+windows_dfsr_volume_database_commits_total{volume="C:"} 10979
+# HELP windows_dfsr_volume_database_lookups_total Total number of DFSR volume database lookups
+# TYPE windows_dfsr_volume_database_lookups_total counter
+windows_dfsr_volume_database_lookups_total{volume="C:"} 15059
+# HELP windows_dfsr_volume_usn_journal_accepted_records_total Total number of USN journal records accepted
+# TYPE windows_dfsr_volume_usn_journal_accepted_records_total counter
+windows_dfsr_volume_usn_journal_accepted_records_total{volume="C:"} 0
+# HELP windows_dfsr_volume_usn_journal_read_records_total Total number of DFSR volume USN journal records read
+# TYPE windows_dfsr_volume_usn_journal_read_records_total counter
+windows_dfsr_volume_usn_journal_read_records_total{volume="C:"} 22903
+# HELP windows_dfsr_volume_usn_journal_unread_ratio Share of the volume USN journal that DFS Replication has not read and processed yet (0-1). A journal wrap occurs at 1
+# TYPE windows_dfsr_volume_usn_journal_unread_ratio gauge
+windows_dfsr_volume_usn_journal_unread_ratio{volume="C:"} 0

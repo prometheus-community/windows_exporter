@@ -1,0 +1,84 @@
+# HELP windows_smbclient_data_bytes_total The bytes read or written on this share
+# TYPE windows_smbclient_data_bytes_total counter
+windows_smbclient_data_bytes_total{server="SERVER1",share="Fixture"} 7.86432e+06
+windows_smbclient_data_bytes_total{server="SERVER1",share="IPC$"} 0
+# HELP windows_smbclient_data_queue_seconds_total Seconds requests waited on queue on this share
+# TYPE windows_smbclient_data_queue_seconds_total counter
+windows_smbclient_data_queue_seconds_total{server="SERVER1",share="Fixture"} 0.0668907
+windows_smbclient_data_queue_seconds_total{server="SERVER1",share="IPC$"} 0
+# HELP windows_smbclient_metadata_requests_total The metadata requests on this share
+# TYPE windows_smbclient_metadata_requests_total counter
+windows_smbclient_metadata_requests_total{server="SERVER1",share="Fixture"} 122
+windows_smbclient_metadata_requests_total{server="SERVER1",share="IPC$"} 0
+# HELP windows_smbclient_read_bytes_total The bytes read on this share
+# TYPE windows_smbclient_read_bytes_total counter
+windows_smbclient_read_bytes_total{server="SERVER1",share="Fixture"} 3.93216e+06
+windows_smbclient_read_bytes_total{server="SERVER1",share="IPC$"} 0
+# HELP windows_smbclient_read_bytes_via_smbdirect_total The bytes read from this share via RDMA direct placement
+# TYPE windows_smbclient_read_bytes_via_smbdirect_total counter
+windows_smbclient_read_bytes_via_smbdirect_total{server="SERVER1",share="Fixture"} 0
+windows_smbclient_read_bytes_via_smbdirect_total{server="SERVER1",share="IPC$"} 0
+# HELP windows_smbclient_read_queue_seconds_total Seconds read requests waited on queue on this share
+# TYPE windows_smbclient_read_queue_seconds_total counter
+windows_smbclient_read_queue_seconds_total{server="SERVER1",share="Fixture"} 0.0386533
+windows_smbclient_read_queue_seconds_total{server="SERVER1",share="IPC$"} 0
+# HELP windows_smbclient_read_requests_total The read requests on this share
+# TYPE windows_smbclient_read_requests_total counter
+windows_smbclient_read_requests_total{server="SERVER1",share="Fixture"} 60
+windows_smbclient_read_requests_total{server="SERVER1",share="IPC$"} 0
+# HELP windows_smbclient_read_requests_via_smbdirect_total The read requests on this share via RDMA direct placement
+# TYPE windows_smbclient_read_requests_via_smbdirect_total counter
+windows_smbclient_read_requests_via_smbdirect_total{server="SERVER1",share="Fixture"} 0
+windows_smbclient_read_requests_via_smbdirect_total{server="SERVER1",share="IPC$"} 0
+# HELP windows_smbclient_read_seconds_total Seconds waiting for read requests on this share
+# TYPE windows_smbclient_read_seconds_total counter
+windows_smbclient_read_seconds_total{server="SERVER1",share="Fixture"} 0.0386533
+windows_smbclient_read_seconds_total{server="SERVER1",share="IPC$"} 0
+# HELP windows_smbclient_request_seconds_total Seconds waiting for requests on this share
+# TYPE windows_smbclient_request_seconds_total counter
+windows_smbclient_request_seconds_total{server="SERVER1",share="Fixture"} 0.0668907
+windows_smbclient_request_seconds_total{server="SERVER1",share="IPC$"} 0
+# HELP windows_smbclient_requests_queued The point in time number of requests outstanding on this share
+# TYPE windows_smbclient_requests_queued gauge
+windows_smbclient_requests_queued{server="SERVER1",share="Fixture"} 0
+windows_smbclient_requests_queued{server="SERVER1",share="IPC$"} 0
+# HELP windows_smbclient_requests_total The requests on this share
+# TYPE windows_smbclient_requests_total counter
+windows_smbclient_requests_total{server="SERVER1",share="Fixture"} 75
+windows_smbclient_requests_total{server="SERVER1",share="IPC$"} 0
+# HELP windows_smbclient_stalls_total The number of requests delayed based on insufficient credits on this share
+# TYPE windows_smbclient_stalls_total counter
+windows_smbclient_stalls_total{server="SERVER1",share="Fixture"} 11
+windows_smbclient_stalls_total{server="SERVER1",share="IPC$"} 0
+# HELP windows_smbclient_turbo_io_reads_total The read requests that go through Turbo I/O
+# TYPE windows_smbclient_turbo_io_reads_total counter
+windows_smbclient_turbo_io_reads_total{server="SERVER1",share="Fixture"} 0
+windows_smbclient_turbo_io_reads_total{server="SERVER1",share="IPC$"} 0
+# HELP windows_smbclient_turbo_io_writes_total The write requests that go through Turbo I/O
+# TYPE windows_smbclient_turbo_io_writes_total counter
+windows_smbclient_turbo_io_writes_total{server="SERVER1",share="Fixture"} 0
+windows_smbclient_turbo_io_writes_total{server="SERVER1",share="IPC$"} 0
+# HELP windows_smbclient_write_bytes_total The bytes written on this share
+# TYPE windows_smbclient_write_bytes_total counter
+windows_smbclient_write_bytes_total{server="SERVER1",share="Fixture"} 3.93216e+06
+windows_smbclient_write_bytes_total{server="SERVER1",share="IPC$"} 0
+# HELP windows_smbclient_write_bytes_via_smbdirect_total The written bytes to this share via RDMA direct placement
+# TYPE windows_smbclient_write_bytes_via_smbdirect_total counter
+windows_smbclient_write_bytes_via_smbdirect_total{server="SERVER1",share="Fixture"} 0
+windows_smbclient_write_bytes_via_smbdirect_total{server="SERVER1",share="IPC$"} 0
+# HELP windows_smbclient_write_queue_seconds_total Seconds write requests waited on queue on this share
+# TYPE windows_smbclient_write_queue_seconds_total counter
+windows_smbclient_write_queue_seconds_total{server="SERVER1",share="Fixture"} 0.0282374
+windows_smbclient_write_queue_seconds_total{server="SERVER1",share="IPC$"} 0
+# HELP windows_smbclient_write_requests_total The write requests on this share
+# TYPE windows_smbclient_write_requests_total counter
+windows_smbclient_write_requests_total{server="SERVER1",share="Fixture"} 15
+windows_smbclient_write_requests_total{server="SERVER1",share="IPC$"} 0
+# HELP windows_smbclient_write_requests_via_smbdirect_total The write requests to this share via RDMA direct placement
+# TYPE windows_smbclient_write_requests_via_smbdirect_total counter
+windows_smbclient_write_requests_via_smbdirect_total{server="SERVER1",share="Fixture"} 0
+windows_smbclient_write_requests_via_smbdirect_total{server="SERVER1",share="IPC$"} 0
+# HELP windows_smbclient_write_seconds_total Seconds waiting for write requests on this share
+# TYPE windows_smbclient_write_seconds_total counter
+windows_smbclient_write_seconds_total{server="SERVER1",share="Fixture"} 0.0282374
+windows_smbclient_write_seconds_total{server="SERVER1",share="IPC$"} 0

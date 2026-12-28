@@ -1,0 +1,107 @@
+{
+    "osBuild": 17763,
+    "api": {
+        "functions": [
+            {
+                "name": "clusapi.DiskPartitions",
+                "results": [
+                    {"value":null},
+                    {"value":null}
+                ]
+            },
+            {
+                "name": "clusapi.Groups",
+                "results": [
+                    {
+                        "value": [
+                            {"Name":"Clustergruppe","OwnerNode":"SERVER2","OwnerNodeValid":true,"Values":{"AutoFailbackType":0,"Characteristics":0,"ColdStartSetting":0,"DefaultOwner":4294967295,"FailbackWindowEnd":4294967295,"FailbackWindowStart":4294967295,"FailoverPeriod":6,"FailoverThreshold":4294967295,"FaultDomain":0,"Flags":1,"GroupType":1,"PersistentState":1,"PlacementOptions":0,"Priority":11000,"ResiliencyPeriod":0,"State":0,"UpdateDomain":0}},
+                            {"Name":"LabResources","OwnerNode":"SERVER2","OwnerNodeValid":true,"Values":{"AutoFailbackType":0,"Characteristics":0,"ColdStartSetting":0,"DefaultOwner":4294967295,"FailbackWindowEnd":4294967295,"FailbackWindowStart":4294967295,"FailoverPeriod":6,"FailoverThreshold":4294967295,"FaultDomain":0,"Flags":0,"GroupType":9999,"PersistentState":1,"PlacementOptions":0,"Priority":2000,"ResiliencyPeriod":0,"State":2,"UpdateDomain":0}},
+                            {"Name":"Verfügbarer Speicher","OwnerNode":"SERVER2","OwnerNodeValid":true,"Values":{"AutoFailbackType":0,"Characteristics":0,"ColdStartSetting":0,"DefaultOwner":4294967295,"FailbackWindowEnd":4294967295,"FailbackWindowStart":4294967295,"FailoverPeriod":6,"FailoverThreshold":0,"FaultDomain":0,"Flags":1,"GroupType":2,"PersistentState":0,"PlacementOptions":0,"Priority":1000,"ResiliencyPeriod":0,"State":1,"UpdateDomain":0}}
+                        ]
+                    },
+                    {
+                        "value": [
+                            {"Name":"Clustergruppe","OwnerNode":"SERVER2","OwnerNodeValid":true,"Values":{"AutoFailbackType":0,"Characteristics":0,"ColdStartSetting":0,"DefaultOwner":4294967295,"FailbackWindowEnd":4294967295,"FailbackWindowStart":4294967295,"FailoverPeriod":6,"FailoverThreshold":4294967295,"FaultDomain":0,"Flags":1,"GroupType":1,"PersistentState":1,"PlacementOptions":0,"Priority":11000,"ResiliencyPeriod":0,"State":0,"UpdateDomain":0}},
+                            {"Name":"LabResources","OwnerNode":"SERVER2","OwnerNodeValid":true,"Values":{"AutoFailbackType":0,"Characteristics":0,"ColdStartSetting":0,"DefaultOwner":4294967295,"FailbackWindowEnd":4294967295,"FailbackWindowStart":4294967295,"FailoverPeriod":6,"FailoverThreshold":4294967295,"FaultDomain":0,"Flags":0,"GroupType":9999,"PersistentState":1,"PlacementOptions":0,"Priority":2000,"ResiliencyPeriod":0,"State":2,"UpdateDomain":0}},
+                            {"Name":"Verfügbarer Speicher","OwnerNode":"SERVER2","OwnerNodeValid":true,"Values":{"AutoFailbackType":0,"Characteristics":0,"ColdStartSetting":0,"DefaultOwner":4294967295,"FailbackWindowEnd":4294967295,"FailbackWindowStart":4294967295,"FailoverPeriod":6,"FailoverThreshold":0,"FaultDomain":0,"Flags":1,"GroupType":2,"PersistentState":0,"PlacementOptions":0,"Priority":1000,"ResiliencyPeriod":0,"State":1,"UpdateDomain":0}}
+                        ]
+                    }
+                ]
+            },
+            {
+                "name": "clusapi.Networks",
+                "results": [
+                    {
+                        "value": [
+                            {"Name":"Clusternetzwerk 1","OwnerNode":"","OwnerNodeValid":false,"Values":{"AutoMetric":1,"Characteristics":0,"Flags":0,"Metric":70240,"Role":3,"State":3}}
+                        ]
+                    },
+                    {
+                        "value": [
+                            {"Name":"Clusternetzwerk 1","OwnerNode":"","OwnerNodeValid":false,"Values":{"AutoMetric":1,"Characteristics":0,"Flags":0,"Metric":70240,"Role":3,"State":3}}
+                        ]
+                    }
+                ]
+            },
+            {
+                "name": "clusapi.Nodes",
+                "results": [
+                    {
+                        "value": [
+                            {"Name":"SERVER2","OwnerNode":"","OwnerNodeValid":false,"Values":{"BuildNumber":17763,"Characteristics":0,"DetectedCloudPlatform":0,"DynamicWeight":1,"Flags":0,"MajorVersion":10,"MinorVersion":0,"NeedsPreventQuorum":0,"NodeDrainStatus":0,"NodeDrainTarget":4294967295,"NodeHighestVersion":655363,"NodeLowestVersion":655363,"NodeWeight":1,"State":0,"StatusInformation":0}}
+                        ]
+                    },
+                    {
+                        "value": [
+                            {"Name":"SERVER2","OwnerNode":"","OwnerNodeValid":false,"Values":{"BuildNumber":17763,"Characteristics":0,"DetectedCloudPlatform":0,"DynamicWeight":1,"Flags":0,"MajorVersion":10,"MinorVersion":0,"NeedsPreventQuorum":0,"NodeDrainStatus":0,"NodeDrainTarget":4294967295,"NodeHighestVersion":655363,"NodeLowestVersion":655363,"NodeWeight":1,"State":0,"StatusInformation":0}}
+                        ]
+                    }
+                ]
+            },
+            {
+                "name": "clusapi.Open",
+                "results": [
+                    {},
+                    {},
+                    {},
+                    {},
+                    {},
+                    {}
+                ]
+            },
+            {
+                "name": "clusapi.Properties",
+                "results": [
+                    {"value":{"Name":"CLUSTER2","OwnerNode":"","OwnerNodeValid":false,"Values":{"AddEvictDelay":60,"AdminAccessPoint":0,"AutoAssignNodeSite":0,"AutoBalancerLevel":1,"AutoBalancerMode":2,"BackupInProgress":0,"BlockCacheSize":1024,"ClusSvcHangTimeout":135,"ClusSvcRegroupStageTimeout":15,"ClusSvcRegroupTickInMilliseconds":300,"ClusterEnforcedAntiAffinity":0,"ClusterEnforcedAntiaffinity":0,"ClusterFunctionalLevel":10,"ClusterGroupWaitDelay":120,"ClusterLogLevel":3,"ClusterLogSize":1536,"ClusterUpgradeVersion":3,"CrossSiteDelay":1000,"CrossSiteThreshold":20,"CrossSubnetDelay":1000,"CrossSubnetThreshold":20,"CsvBalancer":1,"DatabaseReadWriteMode":0,"DefaultNetworkRole":3,"DetectManagedEvents":1,"DetectManagedEventsThreshold":60,"DetectedCloudPlatform":0,"DrainOnShutdown":1,"DynamicQuorumEnabled":1,"EnableSharedVolumes":0,"FixQuorum":0,"GroupDependencyTimeout":600,"HangRecoveryAction":6,"IgnorePersistentStateOnStartup":0,"LogResourceControls":0,"LowerQuorumPriorityNodeId":0,"MessageBufferLength":50,"MinimumNeverPreemptPriority":3000,"MinimumPreemptorPriority":1,"NetftIPSecEnabled":1,"PlacementOptions":0,"PlumbAllCrossSubnetRoutes":0,"PreventQuorum":0,"QuarantineDuration":7200,"QuarantineThreshold":3,"QuorumArbitrationTimeMax":20,"QuorumLogFileSize":0,"QuorumTypeValue":1,"RequestReplyTimeout":60,"ResiliencyDefaultPeriod":240,"ResiliencyLevel":2,"RouteHistoryLength":40,"S2DBusTypes":0,"S2DCacheDesiredState":2,"S2DCacheFlashReservePercent":0,"S2DCachePageSizeKBytes":16,"S2DEnabled":0,"S2DIOLatencyThreshold":10000,"S2DOptimizations":0,"SameSubnetDelay":1000,"SameSubnetThreshold":20,"SecurityLevel":1,"SecurityLevelForStorage":0,"SharedVolumeVssWriterOperationTimeout":1800,"ShutdownTimeoutInMinutes":20,"UseClientAccessNetworksForSharedVolumes":2,"WitnessDatabaseWriteTimeout":300,"WitnessDynamicWeight":0,"WitnessRestartInterval":15}}},
+                    {"value":{"Name":"CLUSTER2","OwnerNode":"","OwnerNodeValid":false,"Values":{"AddEvictDelay":60,"AdminAccessPoint":0,"AutoAssignNodeSite":0,"AutoBalancerLevel":1,"AutoBalancerMode":2,"BackupInProgress":0,"BlockCacheSize":1024,"ClusSvcHangTimeout":135,"ClusSvcRegroupStageTimeout":15,"ClusSvcRegroupTickInMilliseconds":300,"ClusterEnforcedAntiAffinity":0,"ClusterEnforcedAntiaffinity":0,"ClusterFunctionalLevel":10,"ClusterGroupWaitDelay":120,"ClusterLogLevel":3,"ClusterLogSize":1536,"ClusterUpgradeVersion":3,"CrossSiteDelay":1000,"CrossSiteThreshold":20,"CrossSubnetDelay":1000,"CrossSubnetThreshold":20,"CsvBalancer":1,"DatabaseReadWriteMode":0,"DefaultNetworkRole":3,"DetectManagedEvents":1,"DetectManagedEventsThreshold":60,"DetectedCloudPlatform":0,"DrainOnShutdown":1,"DynamicQuorumEnabled":1,"EnableSharedVolumes":0,"FixQuorum":0,"GroupDependencyTimeout":600,"HangRecoveryAction":6,"IgnorePersistentStateOnStartup":0,"LogResourceControls":0,"LowerQuorumPriorityNodeId":0,"MessageBufferLength":50,"MinimumNeverPreemptPriority":3000,"MinimumPreemptorPriority":1,"NetftIPSecEnabled":1,"PlacementOptions":0,"PlumbAllCrossSubnetRoutes":0,"PreventQuorum":0,"QuarantineDuration":7200,"QuarantineThreshold":3,"QuorumArbitrationTimeMax":20,"QuorumLogFileSize":0,"QuorumTypeValue":1,"RequestReplyTimeout":60,"ResiliencyDefaultPeriod":240,"ResiliencyLevel":2,"RouteHistoryLength":40,"S2DBusTypes":0,"S2DCacheDesiredState":2,"S2DCacheFlashReservePercent":0,"S2DCachePageSizeKBytes":16,"S2DEnabled":0,"S2DIOLatencyThreshold":10000,"S2DOptimizations":0,"SameSubnetDelay":1000,"SameSubnetThreshold":20,"SecurityLevel":1,"SecurityLevelForStorage":0,"SharedVolumeVssWriterOperationTimeout":1800,"ShutdownTimeoutInMinutes":20,"UseClientAccessNetworksForSharedVolumes":2,"WitnessDatabaseWriteTimeout":300,"WitnessDynamicWeight":0,"WitnessRestartInterval":15}}}
+                ]
+            },
+            {
+                "name": "clusapi.Resources",
+                "results": [
+                    {
+                        "value": [
+                            {"Name":"LabApp","Type":"Generic Application","OwnerGroup":"LabResources","OwnerNode":"SERVER2","IdentityValid":true,"Values":{"Characteristics":0,"DeadlockTimeout":300000,"EmbeddedFailureAction":2,"Flags":0,"IsAlivePollInterval":4294967295,"LooksAlivePollInterval":4294967295,"MonitorProcessId":6196,"PendingTimeout":180000,"PersistentState":1,"ResourceClass":0,"RestartAction":2,"RestartDelay":500,"RestartPeriod":600000,"RestartThreshold":1,"RetryPeriodOnFailure":600000,"SeparateMonitor":0,"State":2,"Subclass":0}},
+                            {"Name":"LabAppFailed","Type":"Generic Application","OwnerGroup":"LabResources","OwnerNode":"SERVER2","IdentityValid":true,"Values":{"Characteristics":0,"DeadlockTimeout":300000,"EmbeddedFailureAction":2,"Flags":0,"IsAlivePollInterval":4294967295,"LooksAlivePollInterval":4294967295,"MonitorProcessId":6196,"PendingTimeout":180000,"PersistentState":1,"ResourceClass":0,"RestartAction":0,"RestartDelay":500,"RestartPeriod":600000,"RestartThreshold":1,"RetryPeriodOnFailure":600000,"SeparateMonitor":0,"State":4,"Subclass":0}},
+                            {"Name":"LabAppOffline","Type":"Generic Application","OwnerGroup":"LabResources","OwnerNode":"SERVER2","IdentityValid":true,"Values":{"Characteristics":0,"DeadlockTimeout":300000,"EmbeddedFailureAction":2,"Flags":0,"IsAlivePollInterval":4294967295,"LooksAlivePollInterval":4294967295,"MonitorProcessId":6196,"PendingTimeout":180000,"PersistentState":0,"ResourceClass":0,"RestartAction":2,"RestartDelay":500,"RestartPeriod":600000,"RestartThreshold":1,"RetryPeriodOnFailure":600000,"SeparateMonitor":0,"State":3,"Subclass":0}}
+                        ]
+                    },
+                    {
+                        "value": [
+                            {"Name":"LabApp","Type":"Generic Application","OwnerGroup":"LabResources","OwnerNode":"SERVER2","IdentityValid":true,"Values":{"Characteristics":0,"DeadlockTimeout":300000,"EmbeddedFailureAction":2,"Flags":0,"IsAlivePollInterval":4294967295,"LooksAlivePollInterval":4294967295,"MonitorProcessId":6196,"PendingTimeout":180000,"PersistentState":1,"ResourceClass":0,"RestartAction":2,"RestartDelay":500,"RestartPeriod":600000,"RestartThreshold":1,"RetryPeriodOnFailure":600000,"SeparateMonitor":0,"State":2,"Subclass":0}},
+                            {"Name":"LabAppFailed","Type":"Generic Application","OwnerGroup":"LabResources","OwnerNode":"SERVER2","IdentityValid":true,"Values":{"Characteristics":0,"DeadlockTimeout":300000,"EmbeddedFailureAction":2,"Flags":0,"IsAlivePollInterval":4294967295,"LooksAlivePollInterval":4294967295,"MonitorProcessId":6196,"PendingTimeout":180000,"PersistentState":1,"ResourceClass":0,"RestartAction":0,"RestartDelay":500,"RestartPeriod":600000,"RestartThreshold":1,"RetryPeriodOnFailure":600000,"SeparateMonitor":0,"State":4,"Subclass":0}},
+                            {"Name":"LabAppOffline","Type":"Generic Application","OwnerGroup":"LabResources","OwnerNode":"SERVER2","IdentityValid":true,"Values":{"Characteristics":0,"DeadlockTimeout":300000,"EmbeddedFailureAction":2,"Flags":0,"IsAlivePollInterval":4294967295,"LooksAlivePollInterval":4294967295,"MonitorProcessId":6196,"PendingTimeout":180000,"PersistentState":0,"ResourceClass":0,"RestartAction":2,"RestartDelay":500,"RestartPeriod":600000,"RestartThreshold":1,"RetryPeriodOnFailure":600000,"SeparateMonitor":0,"State":3,"Subclass":0}}
+                        ]
+                    }
+                ]
+            },
+            {
+                "name": "clusapi.SharedVolumeStates",
+                "results": [
+                    {"value":{"States":null,"AccessDenied":false}},
+                    {"value":{"States":null,"AccessDenied":false}}
+                ]
+            }
+        ]
+    }
+}

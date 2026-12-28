@@ -1,0 +1,52 @@
+# HELP windows_adcs_challenge_response_processing_time_seconds Last time elapsed for challenge response
+# TYPE windows_adcs_challenge_response_processing_time_seconds gauge
+windows_adcs_challenge_response_processing_time_seconds{cert_template="User"} 0
+windows_adcs_challenge_response_processing_time_seconds{cert_template="WebServer"} 0
+# HELP windows_adcs_challenge_responses_total Total certificate challenge responses processed
+# TYPE windows_adcs_challenge_responses_total counter
+windows_adcs_challenge_responses_total{cert_template="User"} 0
+windows_adcs_challenge_responses_total{cert_template="WebServer"} 0
+# HELP windows_adcs_failed_requests_total Total failed certificate requests processed
+# TYPE windows_adcs_failed_requests_total counter
+windows_adcs_failed_requests_total{cert_template="User"} 0
+windows_adcs_failed_requests_total{cert_template="WebServer"} 0
+# HELP windows_adcs_issued_requests_total Total issued certificate requests processed
+# TYPE windows_adcs_issued_requests_total counter
+windows_adcs_issued_requests_total{cert_template="User"} 0
+windows_adcs_issued_requests_total{cert_template="WebServer"} 0
+# HELP windows_adcs_pending_requests_total Total pending certificate requests processed
+# TYPE windows_adcs_pending_requests_total counter
+windows_adcs_pending_requests_total{cert_template="User"} 0
+windows_adcs_pending_requests_total{cert_template="WebServer"} 0
+# HELP windows_adcs_request_cryptographic_signing_time_seconds Last time elapsed for signing operation request
+# TYPE windows_adcs_request_cryptographic_signing_time_seconds gauge
+windows_adcs_request_cryptographic_signing_time_seconds{cert_template="User"} 0
+windows_adcs_request_cryptographic_signing_time_seconds{cert_template="WebServer"} 0
+# HELP windows_adcs_request_policy_module_processing_time_seconds Last time elapsed for policy module processing request
+# TYPE windows_adcs_request_policy_module_processing_time_seconds gauge
+windows_adcs_request_policy_module_processing_time_seconds{cert_template="User"} 0
+windows_adcs_request_policy_module_processing_time_seconds{cert_template="WebServer"} 0
+# HELP windows_adcs_request_processing_time_seconds Last time elapsed for certificate requests
+# TYPE windows_adcs_request_processing_time_seconds gauge
+windows_adcs_request_processing_time_seconds{cert_template="User"} 0
+windows_adcs_request_processing_time_seconds{cert_template="WebServer"} 0
+# HELP windows_adcs_requests_total Total certificate requests processed
+# TYPE windows_adcs_requests_total counter
+windows_adcs_requests_total{cert_template="User"} 0
+windows_adcs_requests_total{cert_template="WebServer"} 0
+# HELP windows_adcs_retrievals_processing_time_seconds Last time elapsed for certificate retrieval request
+# TYPE windows_adcs_retrievals_processing_time_seconds gauge
+windows_adcs_retrievals_processing_time_seconds{cert_template="User"} 0
+windows_adcs_retrievals_processing_time_seconds{cert_template="WebServer"} 0
+# HELP windows_adcs_retrievals_total Total certificate retrieval requests processed
+# TYPE windows_adcs_retrievals_total counter
+windows_adcs_retrievals_total{cert_template="User"} 0
+windows_adcs_retrievals_total{cert_template="WebServer"} 0
+# HELP windows_adcs_signed_certificate_timestamp_list_processing_time_seconds Last time elapsed for Signed Certificate Timestamp List
+# TYPE windows_adcs_signed_certificate_timestamp_list_processing_time_seconds gauge
+windows_adcs_signed_certificate_timestamp_list_processing_time_seconds{cert_template="User"} 0
+windows_adcs_signed_certificate_timestamp_list_processing_time_seconds{cert_template="WebServer"} 0
+# HELP windows_adcs_signed_certificate_timestamp_lists_total Total Signed Certificate Timestamp Lists processed
+# TYPE windows_adcs_signed_certificate_timestamp_lists_total counter
+windows_adcs_signed_certificate_timestamp_lists_total{cert_template="User"} 0
+windows_adcs_signed_certificate_timestamp_lists_total{cert_template="WebServer"} 0

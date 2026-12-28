@@ -232,6 +232,10 @@ func (s *Session) QueryInstances(flags OperationFlags, operationOptions *Operati
 		return nil, ErrNotInitialized
 	}
 
+	if queryHook.Load() != nil {
+		return nil, ErrQueryNotSupported
+	}
+
 	queryExpressionUTF16, err := windows.UTF16PtrFromString(queryExpression)
 	if err != nil {
 		return nil, err
@@ -464,6 +468,10 @@ func (s *Session) QueryUnmarshal[T any](dst *[]T,
 		return err
 	}
 
+	if queryHook.Load() != nil {
+		return ErrQueryNotSupported
+	}
+
 	return s.query(flags, operationOptions, namespaceName, queryDialect, queryExpression, func(instance *Instance) error {
 		return appendInstance(dst, instance, fields, true)
 	})
@@ -503,6 +511,18 @@ func (s *Session) QueryContext[T any](ctx context.Context, dst *[]T, namespaceNa
 		return context.Cause(ctx)
 	}
 
+	if hook := queryHook.Load(); hook != nil {
+		return (*hook).Query(windows.UTF16PtrToString(namespaceName), windows.UTF16PtrToString(queryExpression), dst, func() error {
+			return s.runUnmarshalQuery(ctx, dst, fields, namespaceName, queryExpression, queryTimeout)
+		})
+	}
+
+	return s.runUnmarshalQuery(ctx, dst, fields, namespaceName, queryExpression, queryTimeout)
+}
+
+func (s *Session) runUnmarshalQuery[T any](ctx context.Context, dst *[]T, fields []miField, namespaceName Namespace,
+	queryExpression Query, queryTimeout time.Duration,
+) error {
 	query := newAsyncQuery(func(instance *Instance) error {
 		return appendInstance(dst, instance, fields, true)
 	})
@@ -544,6 +564,10 @@ func (s *Session) QueryFuncContext(ctx context.Context, namespaceName Namespace,
 
 	if ctx.Err() != nil {
 		return context.Cause(ctx)
+	}
+
+	if queryHook.Load() != nil {
+		return ErrQueryNotSupported
 	}
 
 	return s.runQuery(ctx, newCopyQuery(fn), OperationFlagsStandardRTTI, nil, queryTimeout, namespaceName, QueryDialectWQL, queryExpression)

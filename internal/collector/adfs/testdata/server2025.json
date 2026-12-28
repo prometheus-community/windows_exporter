@@ -1,0 +1,701 @@
+{
+    "pdh": {
+        "objects": [
+            {
+                "name": "AD FS",
+                "counters": [
+                    {
+                        "name": "AD Login Connection Failures",
+                        "instance": "------",
+                        "type": 65792,
+                        "raw": [
+                            [
+                                {"name":"","multiCount":1}
+                            ],
+                            [
+                                {"name":"","multiCount":1}
+                            ],
+                            [
+                                {"name":"","multiCount":1}
+                            ]
+                        ]
+                    },
+                    {
+                        "name": "Artifact Database Connection Failures",
+                        "instance": "------",
+                        "type": 65792,
+                        "raw": [
+                            [
+                                {"name":"","multiCount":1}
+                            ],
+                            [
+                                {"name":"","multiCount":1}
+                            ],
+                            [
+                                {"name":"","multiCount":1}
+                            ]
+                        ]
+                    },
+                    {
+                        "name": "Average Artifact Database Query Time",
+                        "instance": "------",
+                        "type": 805438464,
+                        "timeBase": 10000000,
+                        "raw": [
+                            [
+                                {"name":"","multiCount":1}
+                            ],
+                            [
+                                {"name":"","multiCount":1}
+                            ],
+                            [
+                                {"name":"","multiCount":1}
+                            ]
+                        ]
+                    },
+                    {
+                        "name": "Average Config Database Query Time",
+                        "instance": "------",
+                        "type": 805438464,
+                        "timeBase": 10000000,
+                        "raw": [
+                            [
+                                {"name":"","first":16796813,"second":79,"multiCount":1}
+                            ],
+                            [
+                                {"name":"","first":16796813,"second":79,"multiCount":1}
+                            ],
+                            [
+                                {"name":"","first":16796813,"second":79,"multiCount":1}
+                            ]
+                        ]
+                    },
+                    {
+                        "name": "Certificate Authentications",
+                        "instance": "------",
+                        "type": 65792,
+                        "raw": [
+                            [
+                                {"name":"","multiCount":1}
+                            ],
+                            [
+                                {"name":"","multiCount":1}
+                            ],
+                            [
+                                {"name":"","multiCount":1}
+                            ]
+                        ]
+                    },
+                    {
+                        "name": "Configuration Database Connection Failures",
+                        "instance": "------",
+                        "type": 65792,
+                        "raw": [
+                            [
+                                {"name":"","multiCount":1}
+                            ],
+                            [
+                                {"name":"","multiCount":1}
+                            ],
+                            [
+                                {"name":"","multiCount":1}
+                            ]
+                        ]
+                    },
+                    {
+                        "name": "Device Authentications",
+                        "instance": "------",
+                        "type": 65792,
+                        "raw": [
+                            [
+                                {"name":"","multiCount":1}
+                            ],
+                            [
+                                {"name":"","multiCount":1}
+                            ],
+                            [
+                                {"name":"","multiCount":1}
+                            ]
+                        ]
+                    },
+                    {
+                        "name": "External Authentication Failures",
+                        "instance": "------",
+                        "type": 65792,
+                        "raw": [
+                            [
+                                {"name":"","multiCount":1}
+                            ],
+                            [
+                                {"name":"","multiCount":1}
+                            ],
+                            [
+                                {"name":"","multiCount":1}
+                            ]
+                        ]
+                    },
+                    {
+                        "name": "External Authentications",
+                        "instance": "------",
+                        "type": 65792,
+                        "raw": [
+                            [
+                                {"name":"","multiCount":1}
+                            ],
+                            [
+                                {"name":"","multiCount":1}
+                            ],
+                            [
+                                {"name":"","multiCount":1}
+                            ]
+                        ]
+                    },
+                    {
+                        "name": "Extranet Account Lockouts",
+                        "instance": "------",
+                        "type": 65792,
+                        "raw": [
+                            [
+                                {"name":"","multiCount":1}
+                            ],
+                            [
+                                {"name":"","multiCount":1}
+                            ],
+                            [
+                                {"name":"","multiCount":1}
+                            ]
+                        ]
+                    },
+                    {
+                        "name": "Federated Authentications",
+                        "instance": "------",
+                        "type": 65792,
+                        "raw": [
+                            [
+                                {"name":"","multiCount":1}
+                            ],
+                            [
+                                {"name":"","multiCount":1}
+                            ],
+                            [
+                                {"name":"","multiCount":1}
+                            ]
+                        ]
+                    },
+                    {
+                        "name": "Federation Metadata Requests",
+                        "instance": "------",
+                        "type": 65792,
+                        "raw": [
+                            [
+                                {"name":"","first":2,"multiCount":1}
+                            ],
+                            [
+                                {"name":"","first":2,"multiCount":1}
+                            ],
+                            [
+                                {"name":"","first":2,"multiCount":1}
+                            ]
+                        ]
+                    },
+                    {
+                        "name": "Microsoft Passport Authentications",
+                        "instance": "------",
+                        "type": 65792,
+                        "raw": [
+                            [
+                                {"name":"","multiCount":1}
+                            ],
+                            [
+                                {"name":"","multiCount":1}
+                            ],
+                            [
+                                {"name":"","multiCount":1}
+                            ]
+                        ]
+                    },
+                    {
+                        "name": "OAuth AuthZ Requests",
+                        "instance": "------",
+                        "type": 65792,
+                        "raw": [
+                            [
+                                {"name":"","multiCount":1}
+                            ],
+                            [
+                                {"name":"","multiCount":1}
+                            ],
+                            [
+                                {"name":"","multiCount":1}
+                            ]
+                        ]
+                    },
+                    {
+                        "name": "OAuth Client Authentications",
+                        "instance": "------",
+                        "type": 65792,
+                        "raw": [
+                            [
+                                {"name":"","multiCount":1}
+                            ],
+                            [
+                                {"name":"","multiCount":1}
+                            ],
+                            [
+                                {"name":"","multiCount":1}
+                            ]
+                        ]
+                    },
+                    {
+                        "name": "OAuth Client Authentications Failures",
+                        "instance": "------",
+                        "type": 65792,
+                        "raw": [
+                            [
+                                {"name":"","multiCount":1}
+                            ],
+                            [
+                                {"name":"","multiCount":1}
+                            ],
+                            [
+                                {"name":"","multiCount":1}
+                            ]
+                        ]
+                    },
+                    {
+                        "name": "OAuth Client Credentials Request Failures",
+                        "instance": "------",
+                        "type": 65792,
+                        "raw": [
+                            [
+                                {"name":"","multiCount":1}
+                            ],
+                            [
+                                {"name":"","multiCount":1}
+                            ],
+                            [
+                                {"name":"","multiCount":1}
+                            ]
+                        ]
+                    },
+                    {
+                        "name": "OAuth Client Credentials Requests",
+                        "instance": "------",
+                        "type": 65792,
+                        "raw": [
+                            [
+                                {"name":"","multiCount":1}
+                            ],
+                            [
+                                {"name":"","multiCount":1}
+                            ],
+                            [
+                                {"name":"","multiCount":1}
+                            ]
+                        ]
+                    },
+                    {
+                        "name": "OAuth Client Private Key Jwt Authentication Failures",
+                        "instance": "------",
+                        "type": 65792,
+                        "raw": [
+                            [
+                                {"name":"","multiCount":1}
+                            ],
+                            [
+                                {"name":"","multiCount":1}
+                            ],
+                            [
+                                {"name":"","multiCount":1}
+                            ]
+                        ]
+                    },
+                    {
+                        "name": "OAuth Client Private Key Jwt Authentications",
+                        "instance": "------",
+                        "type": 65792,
+                        "raw": [
+                            [
+                                {"name":"","multiCount":1}
+                            ],
+                            [
+                                {"name":"","multiCount":1}
+                            ],
+                            [
+                                {"name":"","multiCount":1}
+                            ]
+                        ]
+                    },
+                    {
+                        "name": "OAuth Client Secret Basic Authentication Failures",
+                        "instance": "------",
+                        "type": 65792,
+                        "raw": [
+                            [
+                                {"name":"","multiCount":1}
+                            ],
+                            [
+                                {"name":"","multiCount":1}
+                            ],
+                            [
+                                {"name":"","multiCount":1}
+                            ]
+                        ]
+                    },
+                    {
+                        "name": "OAuth Client Secret Basic Authentications",
+                        "instance": "------",
+                        "type": 65792,
+                        "raw": [
+                            [
+                                {"name":"","multiCount":1}
+                            ],
+                            [
+                                {"name":"","multiCount":1}
+                            ],
+                            [
+                                {"name":"","multiCount":1}
+                            ]
+                        ]
+                    },
+                    {
+                        "name": "OAuth Client Secret Post Authentication Failures",
+                        "instance": "------",
+                        "type": 65792,
+                        "raw": [
+                            [
+                                {"name":"","multiCount":1}
+                            ],
+                            [
+                                {"name":"","multiCount":1}
+                            ],
+                            [
+                                {"name":"","multiCount":1}
+                            ]
+                        ]
+                    },
+                    {
+                        "name": "OAuth Client Secret Post Authentications",
+                        "instance": "------",
+                        "type": 65792,
+                        "raw": [
+                            [
+                                {"name":"","multiCount":1}
+                            ],
+                            [
+                                {"name":"","multiCount":1}
+                            ],
+                            [
+                                {"name":"","multiCount":1}
+                            ]
+                        ]
+                    },
+                    {
+                        "name": "OAuth Client Windows Integrated Authentication Failures",
+                        "instance": "------",
+                        "type": 65792,
+                        "raw": [
+                            [
+                                {"name":"","multiCount":1}
+                            ],
+                            [
+                                {"name":"","multiCount":1}
+                            ],
+                            [
+                                {"name":"","multiCount":1}
+                            ]
+                        ]
+                    },
+                    {
+                        "name": "OAuth Client Windows Integrated Authentications",
+                        "instance": "------",
+                        "type": 65792,
+                        "raw": [
+                            [
+                                {"name":"","multiCount":1}
+                            ],
+                            [
+                                {"name":"","multiCount":1}
+                            ],
+                            [
+                                {"name":"","multiCount":1}
+                            ]
+                        ]
+                    },
+                    {
+                        "name": "OAuth Logon Certificate Request Failures",
+                        "instance": "------",
+                        "type": 65792,
+                        "raw": [
+                            [
+                                {"name":"","multiCount":1}
+                            ],
+                            [
+                                {"name":"","multiCount":1}
+                            ],
+                            [
+                                {"name":"","multiCount":1}
+                            ]
+                        ]
+                    },
+                    {
+                        "name": "OAuth Logon Certificate Token Requests",
+                        "instance": "------",
+                        "type": 65792,
+                        "raw": [
+                            [
+                                {"name":"","multiCount":1}
+                            ],
+                            [
+                                {"name":"","multiCount":1}
+                            ],
+                            [
+                                {"name":"","multiCount":1}
+                            ]
+                        ]
+                    },
+                    {
+                        "name": "OAuth Password Grant Request Failures",
+                        "instance": "------",
+                        "type": 65792,
+                        "raw": [
+                            [
+                                {"name":"","multiCount":1}
+                            ],
+                            [
+                                {"name":"","multiCount":1}
+                            ],
+                            [
+                                {"name":"","multiCount":1}
+                            ]
+                        ]
+                    },
+                    {
+                        "name": "OAuth Password Grant Requests",
+                        "instance": "------",
+                        "type": 65792,
+                        "raw": [
+                            [
+                                {"name":"","multiCount":1}
+                            ],
+                            [
+                                {"name":"","multiCount":1}
+                            ],
+                            [
+                                {"name":"","multiCount":1}
+                            ]
+                        ]
+                    },
+                    {
+                        "name": "OAuth Token Requests",
+                        "instance": "------",
+                        "type": 65792,
+                        "raw": [
+                            [
+                                {"name":"","multiCount":1}
+                            ],
+                            [
+                                {"name":"","multiCount":1}
+                            ],
+                            [
+                                {"name":"","multiCount":1}
+                            ]
+                        ]
+                    },
+                    {
+                        "name": "Passive Requests",
+                        "instance": "------",
+                        "type": 65792,
+                        "raw": [
+                            [
+                                {"name":"","first":1,"multiCount":1}
+                            ],
+                            [
+                                {"name":"","first":1,"multiCount":1}
+                            ],
+                            [
+                                {"name":"","first":1,"multiCount":1}
+                            ]
+                        ]
+                    },
+                    {
+                        "name": "Password Change Failed Requests",
+                        "instance": "------",
+                        "type": 65792,
+                        "raw": [
+                            [
+                                {"name":"","multiCount":1}
+                            ],
+                            [
+                                {"name":"","multiCount":1}
+                            ],
+                            [
+                                {"name":"","multiCount":1}
+                            ]
+                        ]
+                    },
+                    {
+                        "name": "Password Change Successful Requests",
+                        "instance": "------",
+                        "type": 65792,
+                        "raw": [
+                            [
+                                {"name":"","multiCount":1}
+                            ],
+                            [
+                                {"name":"","multiCount":1}
+                            ],
+                            [
+                                {"name":"","multiCount":1}
+                            ]
+                        ]
+                    },
+                    {
+                        "name": "SAML-P Token Requests",
+                        "instance": "------",
+                        "type": 65792,
+                        "raw": [
+                            [
+                                {"name":"","multiCount":1}
+                            ],
+                            [
+                                {"name":"","multiCount":1}
+                            ],
+                            [
+                                {"name":"","multiCount":1}
+                            ]
+                        ]
+                    },
+                    {
+                        "name": "SSO Authentication Failures",
+                        "instance": "------",
+                        "type": 65792,
+                        "raw": [
+                            [
+                                {"name":"","multiCount":1}
+                            ],
+                            [
+                                {"name":"","multiCount":1}
+                            ],
+                            [
+                                {"name":"","multiCount":1}
+                            ]
+                        ]
+                    },
+                    {
+                        "name": "SSO Authentications",
+                        "instance": "------",
+                        "type": 65792,
+                        "raw": [
+                            [
+                                {"name":"","multiCount":1}
+                            ],
+                            [
+                                {"name":"","multiCount":1}
+                            ],
+                            [
+                                {"name":"","multiCount":1}
+                            ]
+                        ]
+                    },
+                    {
+                        "name": "Token Requests",
+                        "instance": "------",
+                        "type": 65792,
+                        "raw": [
+                            [
+                                {"name":"","multiCount":1}
+                            ],
+                            [
+                                {"name":"","multiCount":1}
+                            ],
+                            [
+                                {"name":"","multiCount":1}
+                            ]
+                        ]
+                    },
+                    {
+                        "name": "U/P Authentication Failures",
+                        "instance": "------",
+                        "type": 65792,
+                        "raw": [
+                            [
+                                {"name":"","multiCount":1}
+                            ],
+                            [
+                                {"name":"","multiCount":1}
+                            ],
+                            [
+                                {"name":"","multiCount":1}
+                            ]
+                        ]
+                    },
+                    {
+                        "name": "U/P Authentications",
+                        "instance": "------",
+                        "type": 65792,
+                        "raw": [
+                            [
+                                {"name":"","multiCount":1}
+                            ],
+                            [
+                                {"name":"","multiCount":1}
+                            ],
+                            [
+                                {"name":"","multiCount":1}
+                            ]
+                        ]
+                    },
+                    {
+                        "name": "WS-Fed Token Requests",
+                        "instance": "------",
+                        "type": 65792,
+                        "raw": [
+                            [
+                                {"name":"","first":1,"multiCount":1}
+                            ],
+                            [
+                                {"name":"","first":1,"multiCount":1}
+                            ],
+                            [
+                                {"name":"","first":1,"multiCount":1}
+                            ]
+                        ]
+                    },
+                    {
+                        "name": "WS-Trust Token Requests",
+                        "instance": "------",
+                        "type": 65792,
+                        "raw": [
+                            [
+                                {"name":"","multiCount":1}
+                            ],
+                            [
+                                {"name":"","multiCount":1}
+                            ],
+                            [
+                                {"name":"","multiCount":1}
+                            ]
+                        ]
+                    },
+                    {
+                        "name": "Windows Integrated Authentications",
+                        "instance": "------",
+                        "type": 65792,
+                        "raw": [
+                            [
+                                {"name":"","multiCount":1}
+                            ],
+                            [
+                                {"name":"","multiCount":1}
+                            ],
+                            [
+                                {"name":"","multiCount":1}
+                            ]
+                        ]
+                    }
+                ]
+            }
+        ]
+    }
+}

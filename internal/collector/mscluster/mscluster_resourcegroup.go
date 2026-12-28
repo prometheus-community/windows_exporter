@@ -130,7 +130,7 @@ func (c *Collector) buildResourceGroupDescriptors() {
 	)
 	c.resourceGroupFlags = prometheus.NewDesc(
 		prometheus.BuildFQName(types.Namespace, nameResourceGroup, "flags"),
-		"Provides access to the flags set for the group. ",
+		"Provides access to the flags set for the group.",
 		[]string{"resource_group"},
 		nil,
 	)

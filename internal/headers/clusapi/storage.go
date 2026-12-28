@@ -13,6 +13,7 @@ import (
 	"strings"
 	"time"
 
+	"github.com/prometheus-community/windows_exporter/internal/headers/apihook"
 	"github.com/prometheus-community/windows_exporter/internal/headers/lazyproc"
 	"golang.org/x/sys/windows"
 )
@@ -58,6 +59,10 @@ type Partition struct {
 // support the disk information control code are skipped. Successful
 // partitions are retained alongside joined failures.
 func (c *Cluster) DiskPartitions(deadline time.Time) ([]Partition, error) {
+	return apihook.Call("clusapi.DiskPartitions", func() ([]Partition, error) { return c.diskPartitions(deadline) })
+}
+
+func (c *Cluster) diskPartitions(deadline time.Time) ([]Partition, error) {
 	partitions, _, err := c.readStorage(deadline, false)
 
 	return partitions, err
@@ -67,6 +72,10 @@ func (c *Cluster) DiskPartitions(deadline time.Time) ([]Partition, error) {
 // It is a separate call from DiskPartitions, so a slow state query cannot cost
 // the partitions their scrape budget.
 func (c *Cluster) SharedVolumeStates(deadline time.Time) (SharedVolumeStates, error) {
+	return apihook.Call("clusapi.SharedVolumeStates", func() (SharedVolumeStates, error) { return c.readSharedVolumeStates(deadline) })
+}
+
+func (c *Cluster) readSharedVolumeStates(deadline time.Time) (SharedVolumeStates, error) {
 	_, states, err := c.readStorage(deadline, true)
 
 	return states, err

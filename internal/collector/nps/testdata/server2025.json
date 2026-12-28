@@ -1,0 +1,416 @@
+{
+    "pdh": {
+        "objects": [
+            {
+                "name": "NPS Accounting Server",
+                "counters": [
+                    {
+                        "name": "Accounting-Requests",
+                        "instance": "------",
+                        "type": 65536,
+                        "raw": [
+                            [
+                                {"name":"","first":1,"multiCount":1}
+                            ],
+                            [
+                                {"name":"","first":1,"multiCount":1}
+                            ],
+                            [
+                                {"name":"","first":1,"multiCount":1}
+                            ]
+                        ]
+                    },
+                    {
+                        "name": "Accounting-Responses",
+                        "instance": "------",
+                        "type": 65536,
+                        "raw": [
+                            [
+                                {"name":"","first":1,"multiCount":1}
+                            ],
+                            [
+                                {"name":"","first":1,"multiCount":1}
+                            ],
+                            [
+                                {"name":"","first":1,"multiCount":1}
+                            ]
+                        ]
+                    },
+                    {
+                        "name": "Bad Authenticators",
+                        "instance": "------",
+                        "type": 65536,
+                        "raw": [
+                            [
+                                {"name":"","multiCount":1}
+                            ],
+                            [
+                                {"name":"","multiCount":1}
+                            ],
+                            [
+                                {"name":"","multiCount":1}
+                            ]
+                        ]
+                    },
+                    {
+                        "name": "Dropped Packets",
+                        "instance": "------",
+                        "type": 65536,
+                        "raw": [
+                            [
+                                {"name":"","multiCount":1}
+                            ],
+                            [
+                                {"name":"","multiCount":1}
+                            ],
+                            [
+                                {"name":"","multiCount":1}
+                            ]
+                        ]
+                    },
+                    {
+                        "name": "Invalid Requests",
+                        "instance": "------",
+                        "type": 65536,
+                        "raw": [
+                            [
+                                {"name":"","multiCount":1}
+                            ],
+                            [
+                                {"name":"","multiCount":1}
+                            ],
+                            [
+                                {"name":"","multiCount":1}
+                            ]
+                        ]
+                    },
+                    {
+                        "name": "Malformed Packets",
+                        "instance": "------",
+                        "type": 65536,
+                        "raw": [
+                            [
+                                {"name":"","multiCount":1}
+                            ],
+                            [
+                                {"name":"","multiCount":1}
+                            ],
+                            [
+                                {"name":"","multiCount":1}
+                            ]
+                        ]
+                    },
+                    {
+                        "name": "No Record",
+                        "instance": "------",
+                        "type": 65536,
+                        "raw": [
+                            [
+                                {"name":"","multiCount":1}
+                            ],
+                            [
+                                {"name":"","multiCount":1}
+                            ],
+                            [
+                                {"name":"","multiCount":1}
+                            ]
+                        ]
+                    },
+                    {
+                        "name": "Packets Received",
+                        "instance": "------",
+                        "type": 65536,
+                        "raw": [
+                            [
+                                {"name":"","first":1,"multiCount":1}
+                            ],
+                            [
+                                {"name":"","first":1,"multiCount":1}
+                            ],
+                            [
+                                {"name":"","first":1,"multiCount":1}
+                            ]
+                        ]
+                    },
+                    {
+                        "name": "Packets Sent",
+                        "instance": "------",
+                        "type": 65536,
+                        "raw": [
+                            [
+                                {"name":"","first":1,"multiCount":1}
+                            ],
+                            [
+                                {"name":"","first":1,"multiCount":1}
+                            ],
+                            [
+                                {"name":"","first":1,"multiCount":1}
+                            ]
+                        ]
+                    },
+                    {
+                        "name": "Server Reset Time",
+                        "instance": "------",
+                        "type": 65536,
+                        "raw": [
+                            [
+                                {"name":"","first":872,"multiCount":1}
+                            ],
+                            [
+                                {"name":"","first":873,"multiCount":1}
+                            ],
+                            [
+                                {"name":"","first":873,"multiCount":1}
+                            ]
+                        ]
+                    },
+                    {
+                        "name": "Server Up Time",
+                        "instance": "------",
+                        "type": 65536,
+                        "raw": [
+                            [
+                                {"name":"","first":872,"multiCount":1}
+                            ],
+                            [
+                                {"name":"","first":873,"multiCount":1}
+                            ],
+                            [
+                                {"name":"","first":873,"multiCount":1}
+                            ]
+                        ]
+                    },
+                    {
+                        "name": "Unknown Type",
+                        "instance": "------",
+                        "type": 65536,
+                        "raw": [
+                            [
+                                {"name":"","multiCount":1}
+                            ],
+                            [
+                                {"name":"","multiCount":1}
+                            ],
+                            [
+                                {"name":"","multiCount":1}
+                            ]
+                        ]
+                    }
+                ]
+            },
+            {
+                "name": "NPS Authentication Server",
+                "counters": [
+                    {
+                        "name": "Access-Accepts",
+                        "instance": "------",
+                        "type": 65536,
+                        "raw": [
+                            [
+                                {"name":"","multiCount":1}
+                            ],
+                            [
+                                {"name":"","multiCount":1}
+                            ],
+                            [
+                                {"name":"","multiCount":1}
+                            ]
+                        ]
+                    },
+                    {
+                        "name": "Access-Challenges",
+                        "instance": "------",
+                        "type": 65536,
+                        "raw": [
+                            [
+                                {"name":"","multiCount":1}
+                            ],
+                            [
+                                {"name":"","multiCount":1}
+                            ],
+                            [
+                                {"name":"","multiCount":1}
+                            ]
+                        ]
+                    },
+                    {
+                        "name": "Access-Rejects",
+                        "instance": "------",
+                        "type": 65536,
+                        "raw": [
+                            [
+                                {"name":"","multiCount":1}
+                            ],
+                            [
+                                {"name":"","multiCount":1}
+                            ],
+                            [
+                                {"name":"","multiCount":1}
+                            ]
+                        ]
+                    },
+                    {
+                        "name": "Access-Requests",
+                        "instance": "------",
+                        "type": 65536,
+                        "raw": [
+                            [
+                                {"name":"","multiCount":1}
+                            ],
+                            [
+                                {"name":"","multiCount":1}
+                            ],
+                            [
+                                {"name":"","multiCount":1}
+                            ]
+                        ]
+                    },
+                    {
+                        "name": "Bad Authenticators",
+                        "instance": "------",
+                        "type": 65536,
+                        "raw": [
+                            [
+                                {"name":"","multiCount":1}
+                            ],
+                            [
+                                {"name":"","multiCount":1}
+                            ],
+                            [
+                                {"name":"","multiCount":1}
+                            ]
+                        ]
+                    },
+                    {
+                        "name": "Dropped Packets",
+                        "instance": "------",
+                        "type": 65536,
+                        "raw": [
+                            [
+                                {"name":"","multiCount":1}
+                            ],
+                            [
+                                {"name":"","multiCount":1}
+                            ],
+                            [
+                                {"name":"","multiCount":1}
+                            ]
+                        ]
+                    },
+                    {
+                        "name": "Invalid Requests",
+                        "instance": "------",
+                        "type": 65536,
+                        "raw": [
+                            [
+                                {"name":"","multiCount":1}
+                            ],
+                            [
+                                {"name":"","multiCount":1}
+                            ],
+                            [
+                                {"name":"","multiCount":1}
+                            ]
+                        ]
+                    },
+                    {
+                        "name": "Malformed Packets",
+                        "instance": "------",
+                        "type": 65536,
+                        "raw": [
+                            [
+                                {"name":"","multiCount":1}
+                            ],
+                            [
+                                {"name":"","multiCount":1}
+                            ],
+                            [
+                                {"name":"","multiCount":1}
+                            ]
+                        ]
+                    },
+                    {
+                        "name": "Packets Received",
+                        "instance": "------",
+                        "type": 65536,
+                        "raw": [
+                            [
+                                {"name":"","multiCount":1}
+                            ],
+                            [
+                                {"name":"","multiCount":1}
+                            ],
+                            [
+                                {"name":"","multiCount":1}
+                            ]
+                        ]
+                    },
+                    {
+                        "name": "Packets Sent",
+                        "instance": "------",
+                        "type": 65536,
+                        "raw": [
+                            [
+                                {"name":"","multiCount":1}
+                            ],
+                            [
+                                {"name":"","multiCount":1}
+                            ],
+                            [
+                                {"name":"","multiCount":1}
+                            ]
+                        ]
+                    },
+                    {
+                        "name": "Server Reset Time",
+                        "instance": "------",
+                        "type": 65536,
+                        "raw": [
+                            [
+                                {"name":"","first":872,"multiCount":1}
+                            ],
+                            [
+                                {"name":"","first":873,"multiCount":1}
+                            ],
+                            [
+                                {"name":"","first":873,"multiCount":1}
+                            ]
+                        ]
+                    },
+                    {
+                        "name": "Server Up Time",
+                        "instance": "------",
+                        "type": 65536,
+                        "raw": [
+                            [
+                                {"name":"","first":872,"multiCount":1}
+                            ],
+                            [
+                                {"name":"","first":873,"multiCount":1}
+                            ],
+                            [
+                                {"name":"","first":873,"multiCount":1}
+                            ]
+                        ]
+                    },
+                    {
+                        "name": "Unknown Type",
+                        "instance": "------",
+                        "type": 65536,
+                        "raw": [
+                            [
+                                {"name":"","multiCount":1}
+                            ],
+                            [
+                                {"name":"","multiCount":1}
+                            ],
+                            [
+                                {"name":"","multiCount":1}
+                            ]
+                        ]
+                    }
+                ]
+            }
+        ]
+    }
+}

@@ -606,7 +606,7 @@ func (c *Collector) buildClusterDescriptors() {
 	)
 	c.clusterSecurityLevel = prometheus.NewDesc(
 		prometheus.BuildFQName(types.Namespace, nameCluster, "security_level"),
-		"Controls the level of security that should apply to intracluster messages. 0: Clear Text; 1: Sign; 2: Encrypt ",
+		"Controls the level of security that should apply to intracluster messages. 0: Clear Text; 1: Sign; 2: Encrypt",
 		[]string{"cluster"},
 		nil,
 	)

@@ -1,0 +1,721 @@
+{
+    "pdh": {
+        "objects": [
+            {
+                "name": "DNS",
+                "counters": [
+                    {
+                        "name": "AXFR Request Received",
+                        "instance": "*",
+                        "type": 65536,
+                        "raw": [
+                            [
+                                {"name":"*","multiCount":1}
+                            ],
+                            [
+                                {"name":"*","multiCount":1}
+                            ],
+                            [
+                                {"name":"*","multiCount":1}
+                            ]
+                        ]
+                    },
+                    {
+                        "name": "AXFR Request Sent",
+                        "instance": "*",
+                        "type": 65536,
+                        "raw": [
+                            [
+                                {"name":"*","multiCount":1}
+                            ],
+                            [
+                                {"name":"*","multiCount":1}
+                            ],
+                            [
+                                {"name":"*","multiCount":1}
+                            ]
+                        ]
+                    },
+                    {
+                        "name": "AXFR Response Received",
+                        "instance": "*",
+                        "type": 65536,
+                        "raw": [
+                            [
+                                {"name":"*","multiCount":1}
+                            ],
+                            [
+                                {"name":"*","multiCount":1}
+                            ],
+                            [
+                                {"name":"*","multiCount":1}
+                            ]
+                        ]
+                    },
+                    {
+                        "name": "AXFR Success Received",
+                        "instance": "*",
+                        "type": 65536,
+                        "raw": [
+                            [
+                                {"name":"*","multiCount":1}
+                            ],
+                            [
+                                {"name":"*","multiCount":1}
+                            ],
+                            [
+                                {"name":"*","multiCount":1}
+                            ]
+                        ]
+                    },
+                    {
+                        "name": "AXFR Success Sent",
+                        "instance": "*",
+                        "type": 65536,
+                        "raw": [
+                            [
+                                {"name":"*","multiCount":1}
+                            ],
+                            [
+                                {"name":"*","multiCount":1}
+                            ],
+                            [
+                                {"name":"*","multiCount":1}
+                            ]
+                        ]
+                    },
+                    {
+                        "name": "Caching Memory",
+                        "instance": "*",
+                        "type": 65536,
+                        "raw": [
+                            [
+                                {"name":"*","first":9488,"multiCount":1}
+                            ],
+                            [
+                                {"name":"*","first":9488,"multiCount":1}
+                            ],
+                            [
+                                {"name":"*","first":9488,"multiCount":1}
+                            ]
+                        ]
+                    },
+                    {
+                        "name": "Database Node Memory",
+                        "instance": "*",
+                        "type": 65536,
+                        "raw": [
+                            [
+                                {"name":"*","first":19494,"multiCount":1}
+                            ],
+                            [
+                                {"name":"*","first":19494,"multiCount":1}
+                            ],
+                            [
+                                {"name":"*","first":19494,"multiCount":1}
+                            ]
+                        ]
+                    },
+                    {
+                        "name": "Dynamic Update NoOperation",
+                        "instance": "*",
+                        "type": 65536,
+                        "raw": [
+                            [
+                                {"name":"*","first":153,"multiCount":1}
+                            ],
+                            [
+                                {"name":"*","first":153,"multiCount":1}
+                            ],
+                            [
+                                {"name":"*","first":153,"multiCount":1}
+                            ]
+                        ]
+                    },
+                    {
+                        "name": "Dynamic Update Queued",
+                        "instance": "*",
+                        "type": 65536,
+                        "raw": [
+                            [
+                                {"name":"*","multiCount":1}
+                            ],
+                            [
+                                {"name":"*","first":174,"multiCount":1}
+                            ],
+                            [
+                                {"name":"*","first":174,"multiCount":1}
+                            ]
+                        ]
+                    },
+                    {
+                        "name": "Dynamic Update Rejected",
+                        "instance": "*",
+                        "type": 65536,
+                        "raw": [
+                            [
+                                {"name":"*","first":6,"multiCount":1}
+                            ],
+                            [
+                                {"name":"*","first":6,"multiCount":1}
+                            ],
+                            [
+                                {"name":"*","first":6,"multiCount":1}
+                            ]
+                        ]
+                    },
+                    {
+                        "name": "Dynamic Update TimeOuts",
+                        "instance": "*",
+                        "type": 65536,
+                        "raw": [
+                            [
+                                {"name":"*","multiCount":1}
+                            ],
+                            [
+                                {"name":"*","multiCount":1}
+                            ],
+                            [
+                                {"name":"*","multiCount":1}
+                            ]
+                        ]
+                    },
+                    {
+                        "name": "Dynamic Update Written to Database",
+                        "instance": "*",
+                        "type": 65536,
+                        "raw": [
+                            [
+                                {"name":"*","first":21,"multiCount":1}
+                            ],
+                            [
+                                {"name":"*","first":21,"multiCount":1}
+                            ],
+                            [
+                                {"name":"*","first":21,"multiCount":1}
+                            ]
+                        ]
+                    },
+                    {
+                        "name": "IXFR Request Received",
+                        "instance": "*",
+                        "type": 65536,
+                        "raw": [
+                            [
+                                {"name":"*","multiCount":1}
+                            ],
+                            [
+                                {"name":"*","multiCount":1}
+                            ],
+                            [
+                                {"name":"*","multiCount":1}
+                            ]
+                        ]
+                    },
+                    {
+                        "name": "IXFR Request Sent",
+                        "instance": "*",
+                        "type": 65536,
+                        "raw": [
+                            [
+                                {"name":"*","multiCount":1}
+                            ],
+                            [
+                                {"name":"*","multiCount":1}
+                            ],
+                            [
+                                {"name":"*","multiCount":1}
+                            ]
+                        ]
+                    },
+                    {
+                        "name": "IXFR Response Received",
+                        "instance": "*",
+                        "type": 65536,
+                        "raw": [
+                            [
+                                {"name":"*","multiCount":1}
+                            ],
+                            [
+                                {"name":"*","multiCount":1}
+                            ],
+                            [
+                                {"name":"*","multiCount":1}
+                            ]
+                        ]
+                    },
+                    {
+                        "name": "IXFR Success Sent",
+                        "instance": "*",
+                        "type": 65536,
+                        "raw": [
+                            [
+                                {"name":"*","multiCount":1}
+                            ],
+                            [
+                                {"name":"*","multiCount":1}
+                            ],
+                            [
+                                {"name":"*","multiCount":1}
+                            ]
+                        ]
+                    },
+                    {
+                        "name": "IXFR TCP Success Received",
+                        "instance": "*",
+                        "type": 65536,
+                        "raw": [
+                            [
+                                {"name":"*","multiCount":1}
+                            ],
+                            [
+                                {"name":"*","multiCount":1}
+                            ],
+                            [
+                                {"name":"*","multiCount":1}
+                            ]
+                        ]
+                    },
+                    {
+                        "name": "IXFR UDP Success Received",
+                        "instance": "*",
+                        "type": 65536,
+                        "raw": [
+                            [
+                                {"name":"*","multiCount":1}
+                            ],
+                            [
+                                {"name":"*","multiCount":1}
+                            ],
+                            [
+                                {"name":"*","multiCount":1}
+                            ]
+                        ]
+                    },
+                    {
+                        "name": "Nbstat Memory",
+                        "instance": "*",
+                        "type": 65536,
+                        "raw": [
+                            [
+                                {"name":"*","multiCount":1}
+                            ],
+                            [
+                                {"name":"*","multiCount":1}
+                            ],
+                            [
+                                {"name":"*","multiCount":1}
+                            ]
+                        ]
+                    },
+                    {
+                        "name": "Notify Received",
+                        "instance": "*",
+                        "type": 65536,
+                        "raw": [
+                            [
+                                {"name":"*","multiCount":1}
+                            ],
+                            [
+                                {"name":"*","multiCount":1}
+                            ],
+                            [
+                                {"name":"*","multiCount":1}
+                            ]
+                        ]
+                    },
+                    {
+                        "name": "Notify Sent",
+                        "instance": "*",
+                        "type": 65536,
+                        "raw": [
+                            [
+                                {"name":"*","multiCount":1}
+                            ],
+                            [
+                                {"name":"*","multiCount":1}
+                            ],
+                            [
+                                {"name":"*","multiCount":1}
+                            ]
+                        ]
+                    },
+                    {
+                        "name": "Record Flow Memory",
+                        "instance": "*",
+                        "type": 65536,
+                        "raw": [
+                            [
+                                {"name":"*","multiCount":1}
+                            ],
+                            [
+                                {"name":"*","multiCount":1}
+                            ],
+                            [
+                                {"name":"*","multiCount":1}
+                            ]
+                        ]
+                    },
+                    {
+                        "name": "Recursive Queries",
+                        "instance": "*",
+                        "type": 65536,
+                        "raw": [
+                            [
+                                {"name":"*","first":109,"multiCount":1}
+                            ],
+                            [
+                                {"name":"*","first":109,"multiCount":1}
+                            ],
+                            [
+                                {"name":"*","first":109,"multiCount":1}
+                            ]
+                        ]
+                    },
+                    {
+                        "name": "Recursive Query Failure",
+                        "instance": "*",
+                        "type": 65536,
+                        "raw": [
+                            [
+                                {"name":"*","multiCount":1}
+                            ],
+                            [
+                                {"name":"*","multiCount":1}
+                            ],
+                            [
+                                {"name":"*","multiCount":1}
+                            ]
+                        ]
+                    },
+                    {
+                        "name": "Recursive Send TimeOuts",
+                        "instance": "*",
+                        "type": 65536,
+                        "raw": [
+                            [
+                                {"name":"*","multiCount":1}
+                            ],
+                            [
+                                {"name":"*","multiCount":1}
+                            ],
+                            [
+                                {"name":"*","multiCount":1}
+                            ]
+                        ]
+                    },
+                    {
+                        "name": "Secure Update Failure",
+                        "instance": "*",
+                        "type": 65536,
+                        "raw": [
+                            [
+                                {"name":"*","multiCount":1}
+                            ],
+                            [
+                                {"name":"*","multiCount":1}
+                            ],
+                            [
+                                {"name":"*","multiCount":1}
+                            ]
+                        ]
+                    },
+                    {
+                        "name": "Secure Update Received",
+                        "instance": "*",
+                        "type": 65536,
+                        "raw": [
+                            [
+                                {"name":"*","first":6,"multiCount":1}
+                            ],
+                            [
+                                {"name":"*","first":6,"multiCount":1}
+                            ],
+                            [
+                                {"name":"*","first":6,"multiCount":1}
+                            ]
+                        ]
+                    },
+                    {
+                        "name": "TCP Message Memory",
+                        "instance": "*",
+                        "type": 65536,
+                        "raw": [
+                            [
+                                {"name":"*","multiCount":1}
+                            ],
+                            [
+                                {"name":"*","multiCount":1}
+                            ],
+                            [
+                                {"name":"*","multiCount":1}
+                            ]
+                        ]
+                    },
+                    {
+                        "name": "TCP Query Received",
+                        "instance": "*",
+                        "type": 65536,
+                        "raw": [
+                            [
+                                {"name":"*","first":6,"multiCount":1}
+                            ],
+                            [
+                                {"name":"*","first":6,"multiCount":1}
+                            ],
+                            [
+                                {"name":"*","first":6,"multiCount":1}
+                            ]
+                        ]
+                    },
+                    {
+                        "name": "TCP Response Sent",
+                        "instance": "*",
+                        "type": 65536,
+                        "raw": [
+                            [
+                                {"name":"*","first":6,"multiCount":1}
+                            ],
+                            [
+                                {"name":"*","first":6,"multiCount":1}
+                            ],
+                            [
+                                {"name":"*","first":6,"multiCount":1}
+                            ]
+                        ]
+                    },
+                    {
+                        "name": "UDP Message Memory",
+                        "instance": "*",
+                        "type": 65536,
+                        "raw": [
+                            [
+                                {"name":"*","multiCount":1}
+                            ],
+                            [
+                                {"name":"*","first":223668098,"multiCount":1}
+                            ],
+                            [
+                                {"name":"*","first":223668098,"multiCount":1}
+                            ]
+                        ]
+                    },
+                    {
+                        "name": "UDP Query Received",
+                        "instance": "*",
+                        "type": 65536,
+                        "raw": [
+                            [
+                                {"name":"*","first":601,"multiCount":1}
+                            ],
+                            [
+                                {"name":"*","first":601,"multiCount":1}
+                            ],
+                            [
+                                {"name":"*","first":601,"multiCount":1}
+                            ]
+                        ]
+                    },
+                    {
+                        "name": "UDP Response Sent",
+                        "instance": "*",
+                        "type": 65536,
+                        "raw": [
+                            [
+                                {"name":"*","first":601,"multiCount":1}
+                            ],
+                            [
+                                {"name":"*","first":601,"multiCount":1}
+                            ],
+                            [
+                                {"name":"*","first":601,"multiCount":1}
+                            ]
+                        ]
+                    },
+                    {
+                        "name": "Unmatched Responses Received",
+                        "instance": "*",
+                        "type": 65536,
+                        "raw": [
+                            [
+                                {"name":"*","multiCount":1}
+                            ],
+                            [
+                                {"name":"*","multiCount":1}
+                            ],
+                            [
+                                {"name":"*","multiCount":1}
+                            ]
+                        ]
+                    },
+                    {
+                        "name": "WINS Lookup Received",
+                        "instance": "*",
+                        "type": 65536,
+                        "raw": [
+                            [
+                                {"name":"*","multiCount":1}
+                            ],
+                            [
+                                {"name":"*","multiCount":1}
+                            ],
+                            [
+                                {"name":"*","multiCount":1}
+                            ]
+                        ]
+                    },
+                    {
+                        "name": "WINS Response Sent",
+                        "instance": "*",
+                        "type": 65536,
+                        "raw": [
+                            [
+                                {"name":"*","multiCount":1}
+                            ],
+                            [
+                                {"name":"*","multiCount":1}
+                            ],
+                            [
+                                {"name":"*","multiCount":1}
+                            ]
+                        ]
+                    },
+                    {
+                        "name": "WINS Reverse Lookup Received",
+                        "instance": "*",
+                        "type": 65536,
+                        "raw": [
+                            [
+                                {"name":"*","multiCount":1}
+                            ],
+                            [
+                                {"name":"*","multiCount":1}
+                            ],
+                            [
+                                {"name":"*","multiCount":1}
+                            ]
+                        ]
+                    },
+                    {
+                        "name": "WINS Reverse Response Sent",
+                        "instance": "*",
+                        "type": 65536,
+                        "raw": [
+                            [
+                                {"name":"*","multiCount":1}
+                            ],
+                            [
+                                {"name":"*","multiCount":1}
+                            ],
+                            [
+                                {"name":"*","multiCount":1}
+                            ]
+                        ]
+                    },
+                    {
+                        "name": "Zone Transfer Failure",
+                        "instance": "*",
+                        "type": 65536,
+                        "raw": [
+                            [
+                                {"name":"*","multiCount":1}
+                            ],
+                            [
+                                {"name":"*","multiCount":1}
+                            ],
+                            [
+                                {"name":"*","multiCount":1}
+                            ]
+                        ]
+                    },
+                    {
+                        "name": "Zone Transfer SOA Request Sent",
+                        "instance": "*",
+                        "type": 65536,
+                        "raw": [
+                            [
+                                {"name":"*","multiCount":1}
+                            ],
+                            [
+                                {"name":"*","multiCount":1}
+                            ],
+                            [
+                                {"name":"*","multiCount":1}
+                            ]
+                        ]
+                    }
+                ]
+            }
+        ]
+    },
+    "mi": {
+        "queries": [
+            {
+                "namespace": "root/MicrosoftDNS",
+                "query": "SELECT Name, CollectionName, Value, DnsServerName FROM MicrosoftDNS_Statistic WHERE CollectionName = 'Error Stats'",
+                "results": [
+                    {
+                        "rows": [
+                            {"Name":"NoError","CollectionName":"Error Stats","Value":0,"DnsServerName":"SERVER1.EXAMPLE.COM"},
+                            {"Name":"FormError","CollectionName":"Error Stats","Value":0,"DnsServerName":"SERVER1.EXAMPLE.COM"},
+                            {"Name":"ServFail","CollectionName":"Error Stats","Value":0,"DnsServerName":"SERVER1.EXAMPLE.COM"},
+                            {"Name":"NxDomain","CollectionName":"Error Stats","Value":61,"DnsServerName":"SERVER1.EXAMPLE.COM"},
+                            {"Name":"NotImpl","CollectionName":"Error Stats","Value":0,"DnsServerName":"SERVER1.EXAMPLE.COM"},
+                            {"Name":"Refused","CollectionName":"Error Stats","Value":6,"DnsServerName":"SERVER1.EXAMPLE.COM"},
+                            {"Name":"YxDomain","CollectionName":"Error Stats","Value":0,"DnsServerName":"SERVER1.EXAMPLE.COM"},
+                            {"Name":"YxRRSet","CollectionName":"Error Stats","Value":0,"DnsServerName":"SERVER1.EXAMPLE.COM"},
+                            {"Name":"NxRRSet","CollectionName":"Error Stats","Value":0,"DnsServerName":"SERVER1.EXAMPLE.COM"},
+                            {"Name":"NotAuth","CollectionName":"Error Stats","Value":0,"DnsServerName":"SERVER1.EXAMPLE.COM"},
+                            {"Name":"NotZone","CollectionName":"Error Stats","Value":0,"DnsServerName":"SERVER1.EXAMPLE.COM"},
+                            {"Name":"Max","CollectionName":"Error Stats","Value":0,"DnsServerName":"SERVER1.EXAMPLE.COM"},
+                            {"Name":"BadSig","CollectionName":"Error Stats","Value":0,"DnsServerName":"SERVER1.EXAMPLE.COM"},
+                            {"Name":"BadKey","CollectionName":"Error Stats","Value":0,"DnsServerName":"SERVER1.EXAMPLE.COM"},
+                            {"Name":"BadTime","CollectionName":"Error Stats","Value":0,"DnsServerName":"SERVER1.EXAMPLE.COM"},
+                            {"Name":"UnknownError","CollectionName":"Error Stats","Value":0,"DnsServerName":"SERVER1.EXAMPLE.COM"}
+                        ]
+                    },
+                    {
+                        "rows": [
+                            {"Name":"NoError","CollectionName":"Error Stats","Value":0,"DnsServerName":"SERVER1.EXAMPLE.COM"},
+                            {"Name":"FormError","CollectionName":"Error Stats","Value":0,"DnsServerName":"SERVER1.EXAMPLE.COM"},
+                            {"Name":"ServFail","CollectionName":"Error Stats","Value":0,"DnsServerName":"SERVER1.EXAMPLE.COM"},
+                            {"Name":"NxDomain","CollectionName":"Error Stats","Value":61,"DnsServerName":"SERVER1.EXAMPLE.COM"},
+                            {"Name":"NotImpl","CollectionName":"Error Stats","Value":0,"DnsServerName":"SERVER1.EXAMPLE.COM"},
+                            {"Name":"Refused","CollectionName":"Error Stats","Value":6,"DnsServerName":"SERVER1.EXAMPLE.COM"},
+                            {"Name":"YxDomain","CollectionName":"Error Stats","Value":0,"DnsServerName":"SERVER1.EXAMPLE.COM"},
+                            {"Name":"YxRRSet","CollectionName":"Error Stats","Value":0,"DnsServerName":"SERVER1.EXAMPLE.COM"},
+                            {"Name":"NxRRSet","CollectionName":"Error Stats","Value":0,"DnsServerName":"SERVER1.EXAMPLE.COM"},
+                            {"Name":"NotAuth","CollectionName":"Error Stats","Value":0,"DnsServerName":"SERVER1.EXAMPLE.COM"},
+                            {"Name":"NotZone","CollectionName":"Error Stats","Value":0,"DnsServerName":"SERVER1.EXAMPLE.COM"},
+                            {"Name":"Max","CollectionName":"Error Stats","Value":0,"DnsServerName":"SERVER1.EXAMPLE.COM"},
+                            {"Name":"BadSig","CollectionName":"Error Stats","Value":0,"DnsServerName":"SERVER1.EXAMPLE.COM"},
+                            {"Name":"BadKey","CollectionName":"Error Stats","Value":0,"DnsServerName":"SERVER1.EXAMPLE.COM"},
+                            {"Name":"BadTime","CollectionName":"Error Stats","Value":0,"DnsServerName":"SERVER1.EXAMPLE.COM"},
+                            {"Name":"UnknownError","CollectionName":"Error Stats","Value":0,"DnsServerName":"SERVER1.EXAMPLE.COM"}
+                        ]
+                    },
+                    {
+                        "rows": [
+                            {"Name":"NoError","CollectionName":"Error Stats","Value":0,"DnsServerName":"SERVER1.EXAMPLE.COM"},
+                            {"Name":"FormError","CollectionName":"Error Stats","Value":0,"DnsServerName":"SERVER1.EXAMPLE.COM"},
+                            {"Name":"ServFail","CollectionName":"Error Stats","Value":0,"DnsServerName":"SERVER1.EXAMPLE.COM"},
+                            {"Name":"NxDomain","CollectionName":"Error Stats","Value":61,"DnsServerName":"SERVER1.EXAMPLE.COM"},
+                            {"Name":"NotImpl","CollectionName":"Error Stats","Value":0,"DnsServerName":"SERVER1.EXAMPLE.COM"},
+                            {"Name":"Refused","CollectionName":"Error Stats","Value":6,"DnsServerName":"SERVER1.EXAMPLE.COM"},
+                            {"Name":"YxDomain","CollectionName":"Error Stats","Value":0,"DnsServerName":"SERVER1.EXAMPLE.COM"},
+                            {"Name":"YxRRSet","CollectionName":"Error Stats","Value":0,"DnsServerName":"SERVER1.EXAMPLE.COM"},
+                            {"Name":"NxRRSet","CollectionName":"Error Stats","Value":0,"DnsServerName":"SERVER1.EXAMPLE.COM"},
+                            {"Name":"NotAuth","CollectionName":"Error Stats","Value":0,"DnsServerName":"SERVER1.EXAMPLE.COM"},
+                            {"Name":"NotZone","CollectionName":"Error Stats","Value":0,"DnsServerName":"SERVER1.EXAMPLE.COM"},
+                            {"Name":"Max","CollectionName":"Error Stats","Value":0,"DnsServerName":"SERVER1.EXAMPLE.COM"},
+                            {"Name":"BadSig","CollectionName":"Error Stats","Value":0,"DnsServerName":"SERVER1.EXAMPLE.COM"},
+                            {"Name":"BadKey","CollectionName":"Error Stats","Value":0,"DnsServerName":"SERVER1.EXAMPLE.COM"},
+                            {"Name":"BadTime","CollectionName":"Error Stats","Value":0,"DnsServerName":"SERVER1.EXAMPLE.COM"},
+                            {"Name":"UnknownError","CollectionName":"Error Stats","Value":0,"DnsServerName":"SERVER1.EXAMPLE.COM"}
+                        ]
+                    }
+                ]
+            }
+        ]
+    }
+}

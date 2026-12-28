@@ -1,0 +1,677 @@
+{
+    "pdh": {
+        "objects": [
+            {
+                "name": "DFS Replicated Folders",
+                "counters": [
+                    {
+                        "name": "Bandwidth Savings Using DFS Replication",
+                        "instance": "*",
+                        "type": 65792,
+                        "raw": [
+                            [
+                                {"name":"SYSVOL Share-{DD658FCA-D7AE-487D-8E75-67481CEBE108}","first":91,"multiCount":1}
+                            ],
+                            [
+                                {"name":"SYSVOL Share-{DD658FCA-D7AE-487D-8E75-67481CEBE108}","first":91,"multiCount":1}
+                            ],
+                            [
+                                {"name":"SYSVOL Share-{DD658FCA-D7AE-487D-8E75-67481CEBE108}","first":91,"multiCount":1}
+                            ]
+                        ]
+                    },
+                    {
+                        "name": "Compressed Size of Files Received",
+                        "instance": "*",
+                        "type": 65792,
+                        "raw": [
+                            [
+                                {"name":"SYSVOL Share-{DD658FCA-D7AE-487D-8E75-67481CEBE108}","first":1940,"multiCount":1}
+                            ],
+                            [
+                                {"name":"SYSVOL Share-{DD658FCA-D7AE-487D-8E75-67481CEBE108}","first":1940,"multiCount":1}
+                            ],
+                            [
+                                {"name":"SYSVOL Share-{DD658FCA-D7AE-487D-8E75-67481CEBE108}","first":1940,"multiCount":1}
+                            ]
+                        ]
+                    },
+                    {
+                        "name": "Conflict Bytes Cleaned Up",
+                        "instance": "*",
+                        "type": 65792,
+                        "raw": [
+                            [
+                                {"name":"SYSVOL Share-{DD658FCA-D7AE-487D-8E75-67481CEBE108}","multiCount":1}
+                            ],
+                            [
+                                {"name":"SYSVOL Share-{DD658FCA-D7AE-487D-8E75-67481CEBE108}","multiCount":1}
+                            ],
+                            [
+                                {"name":"SYSVOL Share-{DD658FCA-D7AE-487D-8E75-67481CEBE108}","multiCount":1}
+                            ]
+                        ]
+                    },
+                    {
+                        "name": "Conflict Bytes Generated",
+                        "instance": "*",
+                        "type": 65792,
+                        "raw": [
+                            [
+                                {"name":"SYSVOL Share-{DD658FCA-D7AE-487D-8E75-67481CEBE108}","multiCount":1}
+                            ],
+                            [
+                                {"name":"SYSVOL Share-{DD658FCA-D7AE-487D-8E75-67481CEBE108}","multiCount":1}
+                            ],
+                            [
+                                {"name":"SYSVOL Share-{DD658FCA-D7AE-487D-8E75-67481CEBE108}","multiCount":1}
+                            ]
+                        ]
+                    },
+                    {
+                        "name": "Conflict Files Cleaned Up",
+                        "instance": "*",
+                        "type": 65792,
+                        "raw": [
+                            [
+                                {"name":"SYSVOL Share-{DD658FCA-D7AE-487D-8E75-67481CEBE108}","multiCount":1}
+                            ],
+                            [
+                                {"name":"SYSVOL Share-{DD658FCA-D7AE-487D-8E75-67481CEBE108}","multiCount":1}
+                            ],
+                            [
+                                {"name":"SYSVOL Share-{DD658FCA-D7AE-487D-8E75-67481CEBE108}","multiCount":1}
+                            ]
+                        ]
+                    },
+                    {
+                        "name": "Conflict Files Generated",
+                        "instance": "*",
+                        "type": 65792,
+                        "raw": [
+                            [
+                                {"name":"SYSVOL Share-{DD658FCA-D7AE-487D-8E75-67481CEBE108}","multiCount":1}
+                            ],
+                            [
+                                {"name":"SYSVOL Share-{DD658FCA-D7AE-487D-8E75-67481CEBE108}","multiCount":1}
+                            ],
+                            [
+                                {"name":"SYSVOL Share-{DD658FCA-D7AE-487D-8E75-67481CEBE108}","multiCount":1}
+                            ]
+                        ]
+                    },
+                    {
+                        "name": "Conflict Space In Use",
+                        "instance": "*",
+                        "type": 65792,
+                        "raw": [
+                            [
+                                {"name":"SYSVOL Share-{DD658FCA-D7AE-487D-8E75-67481CEBE108}","multiCount":1}
+                            ],
+                            [
+                                {"name":"SYSVOL Share-{DD658FCA-D7AE-487D-8E75-67481CEBE108}","multiCount":1}
+                            ],
+                            [
+                                {"name":"SYSVOL Share-{DD658FCA-D7AE-487D-8E75-67481CEBE108}","multiCount":1}
+                            ]
+                        ]
+                    },
+                    {
+                        "name": "Conflict folder Cleanups Completed",
+                        "instance": "*",
+                        "type": 65792,
+                        "raw": [
+                            [
+                                {"name":"SYSVOL Share-{DD658FCA-D7AE-487D-8E75-67481CEBE108}","multiCount":1}
+                            ],
+                            [
+                                {"name":"SYSVOL Share-{DD658FCA-D7AE-487D-8E75-67481CEBE108}","multiCount":1}
+                            ],
+                            [
+                                {"name":"SYSVOL Share-{DD658FCA-D7AE-487D-8E75-67481CEBE108}","multiCount":1}
+                            ]
+                        ]
+                    },
+                    {
+                        "name": "Deleted Bytes Cleaned Up",
+                        "instance": "*",
+                        "type": 65792,
+                        "raw": [
+                            [
+                                {"name":"SYSVOL Share-{DD658FCA-D7AE-487D-8E75-67481CEBE108}","multiCount":1}
+                            ],
+                            [
+                                {"name":"SYSVOL Share-{DD658FCA-D7AE-487D-8E75-67481CEBE108}","multiCount":1}
+                            ],
+                            [
+                                {"name":"SYSVOL Share-{DD658FCA-D7AE-487D-8E75-67481CEBE108}","multiCount":1}
+                            ]
+                        ]
+                    },
+                    {
+                        "name": "Deleted Bytes Generated",
+                        "instance": "*",
+                        "type": 65792,
+                        "raw": [
+                            [
+                                {"name":"SYSVOL Share-{DD658FCA-D7AE-487D-8E75-67481CEBE108}","first":20000,"multiCount":1}
+                            ],
+                            [
+                                {"name":"SYSVOL Share-{DD658FCA-D7AE-487D-8E75-67481CEBE108}","first":20000,"multiCount":1}
+                            ],
+                            [
+                                {"name":"SYSVOL Share-{DD658FCA-D7AE-487D-8E75-67481CEBE108}","first":20000,"multiCount":1}
+                            ]
+                        ]
+                    },
+                    {
+                        "name": "Deleted Files Cleaned Up",
+                        "instance": "*",
+                        "type": 65792,
+                        "raw": [
+                            [
+                                {"name":"SYSVOL Share-{DD658FCA-D7AE-487D-8E75-67481CEBE108}","multiCount":1}
+                            ],
+                            [
+                                {"name":"SYSVOL Share-{DD658FCA-D7AE-487D-8E75-67481CEBE108}","multiCount":1}
+                            ],
+                            [
+                                {"name":"SYSVOL Share-{DD658FCA-D7AE-487D-8E75-67481CEBE108}","multiCount":1}
+                            ]
+                        ]
+                    },
+                    {
+                        "name": "Deleted Files Generated",
+                        "instance": "*",
+                        "type": 65792,
+                        "raw": [
+                            [
+                                {"name":"SYSVOL Share-{DD658FCA-D7AE-487D-8E75-67481CEBE108}","first":5,"multiCount":1}
+                            ],
+                            [
+                                {"name":"SYSVOL Share-{DD658FCA-D7AE-487D-8E75-67481CEBE108}","first":5,"multiCount":1}
+                            ],
+                            [
+                                {"name":"SYSVOL Share-{DD658FCA-D7AE-487D-8E75-67481CEBE108}","first":5,"multiCount":1}
+                            ]
+                        ]
+                    },
+                    {
+                        "name": "Deleted Space In Use",
+                        "instance": "*",
+                        "type": 65792,
+                        "raw": [
+                            [
+                                {"name":"SYSVOL Share-{DD658FCA-D7AE-487D-8E75-67481CEBE108}","first":20000,"multiCount":1}
+                            ],
+                            [
+                                {"name":"SYSVOL Share-{DD658FCA-D7AE-487D-8E75-67481CEBE108}","first":20000,"multiCount":1}
+                            ],
+                            [
+                                {"name":"SYSVOL Share-{DD658FCA-D7AE-487D-8E75-67481CEBE108}","first":20000,"multiCount":1}
+                            ]
+                        ]
+                    },
+                    {
+                        "name": "File Installs Retried",
+                        "instance": "*",
+                        "type": 65792,
+                        "raw": [
+                            [
+                                {"name":"SYSVOL Share-{DD658FCA-D7AE-487D-8E75-67481CEBE108}","multiCount":1}
+                            ],
+                            [
+                                {"name":"SYSVOL Share-{DD658FCA-D7AE-487D-8E75-67481CEBE108}","multiCount":1}
+                            ],
+                            [
+                                {"name":"SYSVOL Share-{DD658FCA-D7AE-487D-8E75-67481CEBE108}","multiCount":1}
+                            ]
+                        ]
+                    },
+                    {
+                        "name": "File Installs Succeeded",
+                        "instance": "*",
+                        "type": 65792,
+                        "raw": [
+                            [
+                                {"name":"SYSVOL Share-{DD658FCA-D7AE-487D-8E75-67481CEBE108}","first":10,"multiCount":1}
+                            ],
+                            [
+                                {"name":"SYSVOL Share-{DD658FCA-D7AE-487D-8E75-67481CEBE108}","first":10,"multiCount":1}
+                            ],
+                            [
+                                {"name":"SYSVOL Share-{DD658FCA-D7AE-487D-8E75-67481CEBE108}","first":10,"multiCount":1}
+                            ]
+                        ]
+                    },
+                    {
+                        "name": "RDC Bytes Received",
+                        "instance": "*",
+                        "type": 65792,
+                        "raw": [
+                            [
+                                {"name":"SYSVOL Share-{DD658FCA-D7AE-487D-8E75-67481CEBE108}","multiCount":1}
+                            ],
+                            [
+                                {"name":"SYSVOL Share-{DD658FCA-D7AE-487D-8E75-67481CEBE108}","multiCount":1}
+                            ],
+                            [
+                                {"name":"SYSVOL Share-{DD658FCA-D7AE-487D-8E75-67481CEBE108}","multiCount":1}
+                            ]
+                        ]
+                    },
+                    {
+                        "name": "RDC Compressed Size of Files Received",
+                        "instance": "*",
+                        "type": 65792,
+                        "raw": [
+                            [
+                                {"name":"SYSVOL Share-{DD658FCA-D7AE-487D-8E75-67481CEBE108}","multiCount":1}
+                            ],
+                            [
+                                {"name":"SYSVOL Share-{DD658FCA-D7AE-487D-8E75-67481CEBE108}","multiCount":1}
+                            ],
+                            [
+                                {"name":"SYSVOL Share-{DD658FCA-D7AE-487D-8E75-67481CEBE108}","multiCount":1}
+                            ]
+                        ]
+                    },
+                    {
+                        "name": "RDC Number of Files Received",
+                        "instance": "*",
+                        "type": 65792,
+                        "raw": [
+                            [
+                                {"name":"SYSVOL Share-{DD658FCA-D7AE-487D-8E75-67481CEBE108}","multiCount":1}
+                            ],
+                            [
+                                {"name":"SYSVOL Share-{DD658FCA-D7AE-487D-8E75-67481CEBE108}","multiCount":1}
+                            ],
+                            [
+                                {"name":"SYSVOL Share-{DD658FCA-D7AE-487D-8E75-67481CEBE108}","multiCount":1}
+                            ]
+                        ]
+                    },
+                    {
+                        "name": "RDC Size of Files Received",
+                        "instance": "*",
+                        "type": 65792,
+                        "raw": [
+                            [
+                                {"name":"SYSVOL Share-{DD658FCA-D7AE-487D-8E75-67481CEBE108}","multiCount":1}
+                            ],
+                            [
+                                {"name":"SYSVOL Share-{DD658FCA-D7AE-487D-8E75-67481CEBE108}","multiCount":1}
+                            ],
+                            [
+                                {"name":"SYSVOL Share-{DD658FCA-D7AE-487D-8E75-67481CEBE108}","multiCount":1}
+                            ]
+                        ]
+                    },
+                    {
+                        "name": "Size of Files Received",
+                        "instance": "*",
+                        "type": 65792,
+                        "raw": [
+                            [
+                                {"name":"SYSVOL Share-{DD658FCA-D7AE-487D-8E75-67481CEBE108}","first":21440,"multiCount":1}
+                            ],
+                            [
+                                {"name":"SYSVOL Share-{DD658FCA-D7AE-487D-8E75-67481CEBE108}","first":21440,"multiCount":1}
+                            ],
+                            [
+                                {"name":"SYSVOL Share-{DD658FCA-D7AE-487D-8E75-67481CEBE108}","first":21440,"multiCount":1}
+                            ]
+                        ]
+                    },
+                    {
+                        "name": "Staging Bytes Cleaned Up",
+                        "instance": "*",
+                        "type": 65792,
+                        "raw": [
+                            [
+                                {"name":"SYSVOL Share-{DD658FCA-D7AE-487D-8E75-67481CEBE108}","multiCount":1}
+                            ],
+                            [
+                                {"name":"SYSVOL Share-{DD658FCA-D7AE-487D-8E75-67481CEBE108}","multiCount":1}
+                            ],
+                            [
+                                {"name":"SYSVOL Share-{DD658FCA-D7AE-487D-8E75-67481CEBE108}","multiCount":1}
+                            ]
+                        ]
+                    },
+                    {
+                        "name": "Staging Bytes Generated",
+                        "instance": "*",
+                        "type": 65792,
+                        "raw": [
+                            [
+                                {"name":"SYSVOL Share-{DD658FCA-D7AE-487D-8E75-67481CEBE108}","multiCount":1}
+                            ],
+                            [
+                                {"name":"SYSVOL Share-{DD658FCA-D7AE-487D-8E75-67481CEBE108}","multiCount":1}
+                            ],
+                            [
+                                {"name":"SYSVOL Share-{DD658FCA-D7AE-487D-8E75-67481CEBE108}","multiCount":1}
+                            ]
+                        ]
+                    },
+                    {
+                        "name": "Staging Files Cleaned Up",
+                        "instance": "*",
+                        "type": 65792,
+                        "raw": [
+                            [
+                                {"name":"SYSVOL Share-{DD658FCA-D7AE-487D-8E75-67481CEBE108}","multiCount":1}
+                            ],
+                            [
+                                {"name":"SYSVOL Share-{DD658FCA-D7AE-487D-8E75-67481CEBE108}","multiCount":1}
+                            ],
+                            [
+                                {"name":"SYSVOL Share-{DD658FCA-D7AE-487D-8E75-67481CEBE108}","multiCount":1}
+                            ]
+                        ]
+                    },
+                    {
+                        "name": "Staging Files Generated",
+                        "instance": "*",
+                        "type": 65792,
+                        "raw": [
+                            [
+                                {"name":"SYSVOL Share-{DD658FCA-D7AE-487D-8E75-67481CEBE108}","multiCount":1}
+                            ],
+                            [
+                                {"name":"SYSVOL Share-{DD658FCA-D7AE-487D-8E75-67481CEBE108}","multiCount":1}
+                            ],
+                            [
+                                {"name":"SYSVOL Share-{DD658FCA-D7AE-487D-8E75-67481CEBE108}","multiCount":1}
+                            ]
+                        ]
+                    },
+                    {
+                        "name": "Staging Space In Use",
+                        "instance": "*",
+                        "type": 65792,
+                        "raw": [
+                            [
+                                {"name":"SYSVOL Share-{DD658FCA-D7AE-487D-8E75-67481CEBE108}","multiCount":1}
+                            ],
+                            [
+                                {"name":"SYSVOL Share-{DD658FCA-D7AE-487D-8E75-67481CEBE108}","multiCount":1}
+                            ],
+                            [
+                                {"name":"SYSVOL Share-{DD658FCA-D7AE-487D-8E75-67481CEBE108}","multiCount":1}
+                            ]
+                        ]
+                    },
+                    {
+                        "name": "Total Files Received",
+                        "instance": "*",
+                        "type": 65792,
+                        "raw": [
+                            [
+                                {"name":"SYSVOL Share-{DD658FCA-D7AE-487D-8E75-67481CEBE108}","first":5,"multiCount":1}
+                            ],
+                            [
+                                {"name":"SYSVOL Share-{DD658FCA-D7AE-487D-8E75-67481CEBE108}","first":5,"multiCount":1}
+                            ],
+                            [
+                                {"name":"SYSVOL Share-{DD658FCA-D7AE-487D-8E75-67481CEBE108}","first":5,"multiCount":1}
+                            ]
+                        ]
+                    },
+                    {
+                        "name": "Updates Dropped",
+                        "instance": "*",
+                        "type": 65792,
+                        "raw": [
+                            [
+                                {"name":"SYSVOL Share-{DD658FCA-D7AE-487D-8E75-67481CEBE108}","multiCount":1}
+                            ],
+                            [
+                                {"name":"SYSVOL Share-{DD658FCA-D7AE-487D-8E75-67481CEBE108}","multiCount":1}
+                            ],
+                            [
+                                {"name":"SYSVOL Share-{DD658FCA-D7AE-487D-8E75-67481CEBE108}","multiCount":1}
+                            ]
+                        ]
+                    }
+                ]
+            },
+            {
+                "name": "DFS Replication Connections",
+                "counters": [
+                    {
+                        "name": "Bandwidth Savings Using DFS Replication",
+                        "instance": "*",
+                        "type": 65792,
+                        "raw": [
+                            [
+                                {"name":"SERVER2.EXAMPLE.COM-{DB6B1E5E-80BB-41EA-A80D-163B1DA1FC40}","first":91,"multiCount":1}
+                            ],
+                            [
+                                {"name":"SERVER2.EXAMPLE.COM-{DB6B1E5E-80BB-41EA-A80D-163B1DA1FC40}","first":91,"multiCount":1}
+                            ],
+                            [
+                                {"name":"SERVER2.EXAMPLE.COM-{DB6B1E5E-80BB-41EA-A80D-163B1DA1FC40}","first":91,"multiCount":1}
+                            ]
+                        ]
+                    },
+                    {
+                        "name": "Compressed Size of Files Received",
+                        "instance": "*",
+                        "type": 65792,
+                        "raw": [
+                            [
+                                {"name":"SERVER2.EXAMPLE.COM-{DB6B1E5E-80BB-41EA-A80D-163B1DA1FC40}","first":1940,"multiCount":1}
+                            ],
+                            [
+                                {"name":"SERVER2.EXAMPLE.COM-{DB6B1E5E-80BB-41EA-A80D-163B1DA1FC40}","first":1940,"multiCount":1}
+                            ],
+                            [
+                                {"name":"SERVER2.EXAMPLE.COM-{DB6B1E5E-80BB-41EA-A80D-163B1DA1FC40}","first":1940,"multiCount":1}
+                            ]
+                        ]
+                    },
+                    {
+                        "name": "RDC Bytes Received",
+                        "instance": "*",
+                        "type": 65792,
+                        "raw": [
+                            [
+                                {"name":"SERVER2.EXAMPLE.COM-{DB6B1E5E-80BB-41EA-A80D-163B1DA1FC40}","multiCount":1}
+                            ],
+                            [
+                                {"name":"SERVER2.EXAMPLE.COM-{DB6B1E5E-80BB-41EA-A80D-163B1DA1FC40}","multiCount":1}
+                            ],
+                            [
+                                {"name":"SERVER2.EXAMPLE.COM-{DB6B1E5E-80BB-41EA-A80D-163B1DA1FC40}","multiCount":1}
+                            ]
+                        ]
+                    },
+                    {
+                        "name": "RDC Compressed Size of Files Received",
+                        "instance": "*",
+                        "type": 65792,
+                        "raw": [
+                            [
+                                {"name":"SERVER2.EXAMPLE.COM-{DB6B1E5E-80BB-41EA-A80D-163B1DA1FC40}","multiCount":1}
+                            ],
+                            [
+                                {"name":"SERVER2.EXAMPLE.COM-{DB6B1E5E-80BB-41EA-A80D-163B1DA1FC40}","multiCount":1}
+                            ],
+                            [
+                                {"name":"SERVER2.EXAMPLE.COM-{DB6B1E5E-80BB-41EA-A80D-163B1DA1FC40}","multiCount":1}
+                            ]
+                        ]
+                    },
+                    {
+                        "name": "RDC Number of Files Received",
+                        "instance": "*",
+                        "type": 65792,
+                        "raw": [
+                            [
+                                {"name":"SERVER2.EXAMPLE.COM-{DB6B1E5E-80BB-41EA-A80D-163B1DA1FC40}","multiCount":1}
+                            ],
+                            [
+                                {"name":"SERVER2.EXAMPLE.COM-{DB6B1E5E-80BB-41EA-A80D-163B1DA1FC40}","multiCount":1}
+                            ],
+                            [
+                                {"name":"SERVER2.EXAMPLE.COM-{DB6B1E5E-80BB-41EA-A80D-163B1DA1FC40}","multiCount":1}
+                            ]
+                        ]
+                    },
+                    {
+                        "name": "RDC Size of Files Received",
+                        "instance": "*",
+                        "type": 65792,
+                        "raw": [
+                            [
+                                {"name":"SERVER2.EXAMPLE.COM-{DB6B1E5E-80BB-41EA-A80D-163B1DA1FC40}","multiCount":1}
+                            ],
+                            [
+                                {"name":"SERVER2.EXAMPLE.COM-{DB6B1E5E-80BB-41EA-A80D-163B1DA1FC40}","multiCount":1}
+                            ],
+                            [
+                                {"name":"SERVER2.EXAMPLE.COM-{DB6B1E5E-80BB-41EA-A80D-163B1DA1FC40}","multiCount":1}
+                            ]
+                        ]
+                    },
+                    {
+                        "name": "Size of Files Received",
+                        "instance": "*",
+                        "type": 65792,
+                        "raw": [
+                            [
+                                {"name":"SERVER2.EXAMPLE.COM-{DB6B1E5E-80BB-41EA-A80D-163B1DA1FC40}","first":21440,"multiCount":1}
+                            ],
+                            [
+                                {"name":"SERVER2.EXAMPLE.COM-{DB6B1E5E-80BB-41EA-A80D-163B1DA1FC40}","first":21440,"multiCount":1}
+                            ],
+                            [
+                                {"name":"SERVER2.EXAMPLE.COM-{DB6B1E5E-80BB-41EA-A80D-163B1DA1FC40}","first":21440,"multiCount":1}
+                            ]
+                        ]
+                    },
+                    {
+                        "name": "Total Bytes Received",
+                        "instance": "*",
+                        "type": 65792,
+                        "raw": [
+                            [
+                                {"name":"SERVER2.EXAMPLE.COM-{DB6B1E5E-80BB-41EA-A80D-163B1DA1FC40}","first":12684,"multiCount":1}
+                            ],
+                            [
+                                {"name":"SERVER2.EXAMPLE.COM-{DB6B1E5E-80BB-41EA-A80D-163B1DA1FC40}","first":12684,"multiCount":1}
+                            ],
+                            [
+                                {"name":"SERVER2.EXAMPLE.COM-{DB6B1E5E-80BB-41EA-A80D-163B1DA1FC40}","first":12684,"multiCount":1}
+                            ]
+                        ]
+                    },
+                    {
+                        "name": "Total Files Received",
+                        "instance": "*",
+                        "type": 65792,
+                        "raw": [
+                            [
+                                {"name":"SERVER2.EXAMPLE.COM-{DB6B1E5E-80BB-41EA-A80D-163B1DA1FC40}","first":5,"multiCount":1}
+                            ],
+                            [
+                                {"name":"SERVER2.EXAMPLE.COM-{DB6B1E5E-80BB-41EA-A80D-163B1DA1FC40}","first":5,"multiCount":1}
+                            ],
+                            [
+                                {"name":"SERVER2.EXAMPLE.COM-{DB6B1E5E-80BB-41EA-A80D-163B1DA1FC40}","first":5,"multiCount":1}
+                            ]
+                        ]
+                    }
+                ]
+            },
+            {
+                "name": "DFS Replication Service Volumes",
+                "counters": [
+                    {
+                        "name": "Database Commits",
+                        "instance": "*",
+                        "type": 65792,
+                        "raw": [
+                            [
+                                {"name":"C:","first":124732,"multiCount":1}
+                            ],
+                            [
+                                {"name":"C:","first":124801,"multiCount":1}
+                            ],
+                            [
+                                {"name":"C:","first":124801,"multiCount":1}
+                            ]
+                        ]
+                    },
+                    {
+                        "name": "Database Lookups",
+                        "instance": "*",
+                        "type": 65792,
+                        "raw": [
+                            [
+                                {"name":"C:","first":214046,"multiCount":1}
+                            ],
+                            [
+                                {"name":"C:","first":214126,"multiCount":1}
+                            ],
+                            [
+                                {"name":"C:","first":214126,"multiCount":1}
+                            ]
+                        ]
+                    },
+                    {
+                        "name": "USN Journal Records Accepted",
+                        "instance": "*",
+                        "type": 65792,
+                        "raw": [
+                            [
+                                {"name":"C:","multiCount":1}
+                            ],
+                            [
+                                {"name":"C:","multiCount":1}
+                            ],
+                            [
+                                {"name":"C:","multiCount":1}
+                            ]
+                        ]
+                    },
+                    {
+                        "name": "USN Journal Records Read",
+                        "instance": "*",
+                        "type": 65792,
+                        "raw": [
+                            [
+                                {"name":"C:","first":273073,"multiCount":1}
+                            ],
+                            [
+                                {"name":"C:","first":273214,"multiCount":1}
+                            ],
+                            [
+                                {"name":"C:","first":273214,"multiCount":1}
+                            ]
+                        ]
+                    },
+                    {
+                        "name": "USN Journal Unread Percentage",
+                        "instance": "*",
+                        "type": 65792,
+                        "raw": [
+                            [
+                                {"name":"C:","multiCount":1}
+                            ],
+                            [
+                                {"name":"C:","multiCount":1}
+                            ],
+                            [
+                                {"name":"C:","multiCount":1}
+                            ]
+                        ]
+                    }
+                ]
+            }
+        ]
+    }
+}

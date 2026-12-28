@@ -184,7 +184,7 @@ func (c *Collector) buildResourceDescriptors() {
 	)
 	c.resourceState = prometheus.NewDesc(
 		prometheus.BuildFQName(types.Namespace, nameResource, "state"),
-		"The current state of the resource. 4294967295: Unknown; 0: Inherited; 1: Initializing; 2: Online; 3: Offline; 4: Failed; 128: Pending; 129: Online Pending; 130: Offline Pending ",
+		"The current state of the resource. 4294967295: Unknown; 0: Inherited; 1: Initializing; 2: Online; 3: Offline; 4: Failed; 128: Pending; 129: Online Pending; 130: Offline Pending",
 		[]string{"type", "resource_group", "resource"},
 		nil,
 	)

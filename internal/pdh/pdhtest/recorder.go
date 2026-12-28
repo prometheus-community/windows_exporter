@@ -62,10 +62,15 @@ type RecorderOption func(*Recorder)
 // the recording match those of the replay. The names are compared
 // case-insensitively.
 func KeepInstances(names ...string) RecorderOption {
+	return KeepInstancesFunc(func(instance string) bool {
+		return slices.ContainsFunc(names, func(name string) bool { return strings.EqualFold(name, instance) })
+	})
+}
+
+// KeepInstancesFunc is [KeepInstances] for the instances for which keep returns true.
+func KeepInstancesFunc(keep func(instance string) bool) RecorderOption {
 	return func(r *Recorder) {
-		r.keep = func(instance string) bool {
-			return slices.ContainsFunc(names, func(name string) bool { return strings.EqualFold(name, instance) })
-		}
+		r.keep = keep
 	}
 }
 
@@ -231,6 +236,23 @@ func (r *Recorder) GetCounterTimeBase(counter pdh.CounterHandle, timeBase *int64
 	return ret
 }
 
+// recordTimeBase records the time base of an average timer that had none when
+// the collector asked for it. PDH reports 0 for some objects until the query
+// is collected for the first time, and the collector does not ask again. A
+// replay would use the performance counter frequency of its own host.
+func (r *Recorder) recordTimeBase(counter pdh.CounterHandle) {
+	r.mu.Lock()
+	h, ok := r.handles[counter]
+	missing := ok && h.counter.counter.Type == pdh.PERF_AVERAGE_TIMER && h.counter.counter.TimeBase == 0
+	r.mu.Unlock()
+
+	if missing {
+		var timeBase int64
+
+		r.GetCounterTimeBase(counter, &timeBase)
+	}
+}
+
 func (r *Recorder) GetRawCounterArray(counter pdh.CounterHandle, bufferSize, itemCount *uint32, buffer *byte) uint32 {
 	ret := r.next.GetRawCounterArray(counter, bufferSize, itemCount, buffer)
 	if ret != pdh.ErrorSuccess {
@@ -241,6 +263,7 @@ func (r *Recorder) GetRawCounterArray(counter pdh.CounterHandle, bufferSize, ite
 		return ret
 	}
 
+	r.recordTimeBase(counter)
 	r.filter(counter, buffer, itemCount, unsafe.Sizeof(pdh.RawCounterItem{}))
 
 	items := make([]Item, 0, *itemCount)

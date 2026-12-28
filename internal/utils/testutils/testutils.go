@@ -314,14 +314,18 @@ func noDataOnly(err error) bool {
 	return errors.Is(err, pdh.ErrNoData) || errors.Is(err, types.ErrNoData)
 }
 
-// RequireGolden compares the metric families with the text exposition format
-// in path. While [testfixture.Recording], it writes the families to path
-// instead, together with the fixture after the test passed. Call it inside
-// [testfixture.Run], so the metrics come from recorded data.
-func RequireGolden(t *testing.T, families map[string]*dto.MetricFamily, path string) {
+// RequireGolden compares the metric families with the metrics file of the
+// recording, see [testfixture.GoldenPath]. While [testfixture.Recording], it
+// writes the families to the file instead, together with the fixture after the
+// test passed. With [testfixture.UpdatingMetrics], it rewrites the file from
+// the replayed data. Call it inside [testfixture.Run], so the metrics come from
+// recorded data.
+func RequireGolden(t *testing.T, families map[string]*dto.MetricFamily) {
 	t.Helper()
 
 	require.True(t, testfixture.Active(), "RequireGolden needs testfixture.Run, or it compares live values")
+
+	path := testfixture.GoldenPath()
 
 	var buf bytes.Buffer
 
@@ -336,7 +340,13 @@ func RequireGolden(t *testing.T, families map[string]*dto.MetricFamily, path str
 		return
 	}
 
+	if testfixture.UpdatingMetrics() {
+		require.NoError(t, os.WriteFile(path, buf.Bytes(), 0o600))
+
+		return
+	}
+
 	want, err := os.ReadFile(path)
 	require.NoError(t, err)
-	require.Equal(t, string(want), buf.String(), "metrics differ from %s; set %s=1 to record it again", path, testfixture.UpdateEnv)
+	require.Equal(t, string(want), buf.String(), "metrics differ from %s; if the change is intended, set %s=metrics to update it", path, testfixture.UpdateEnv)
 }

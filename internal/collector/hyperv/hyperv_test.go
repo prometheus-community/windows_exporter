@@ -8,12 +8,19 @@ package hyperv_test
 
 import (
 	"log/slog"
+	"maps"
+	"regexp"
+	"slices"
 	"strings"
 	"testing"
 	"time"
 
 	"github.com/prometheus-community/windows_exporter/internal/collector/hyperv"
+	"github.com/prometheus-community/windows_exporter/internal/headers/apihook/apitest"
+	"github.com/prometheus-community/windows_exporter/internal/headers/hcs"
 	"github.com/prometheus-community/windows_exporter/internal/pdh"
+	"github.com/prometheus-community/windows_exporter/internal/pdh/pdhtest"
+	"github.com/prometheus-community/windows_exporter/internal/testfixture"
 	"github.com/prometheus-community/windows_exporter/internal/utils/testutils"
 	"github.com/prometheus/client_golang/prometheus"
 	dto "github.com/prometheus/client_model/go"
@@ -54,6 +61,124 @@ func TestCollector(t *testing.T) {
 	// The health query reports failures as 0 instead of an error, so check the value.
 	if metric := testutils.RequireFixtureMetric(t, metrics, hyperv.Name, "windows_hyperv_wmi_health", nil); metric != nil {
 		require.InDelta(t, 1, metric.GetGauge().GetValue(), 0, "Hyper-V WMI health query failed")
+	}
+}
+
+// TestCollectorFixture checks the metrics of data recorded on a real host.
+// To record it again, set WINDOWS_EXPORTER_UPDATE_FIXTURES=1 and run this
+// test as administrator on a Hyper-V host. AGENTS.md describes the virtual
+// machines of the recording. The performance counters and the processor counts
+// are kept only for virtual machines whose name starts with "lab-", and only
+// for the first two processors, to keep the recording small.
+func TestCollectorFixture(t *testing.T) {
+	var options []testfixture.Option
+
+	if testfixture.Updating() {
+		options = labOnly(t)
+	}
+
+	testfixture.Run(t, "testdata", func(t *testing.T) {
+		t.Helper()
+
+		families := testutils.TestCollector(t, hyperv.New, nil)
+
+		// The time of the refresh is the only value that is not recorded.
+		const lastRefresh = "windows_hyperv_virtual_hard_disk_last_refresh_timestamp_seconds"
+
+		require.Contains(t, families, lastRefresh)
+		require.WithinDuration(t, time.Now(), time.Unix(int64(families[lastRefresh].GetMetric()[0].GetGauge().GetValue()), 0), time.Minute)
+		delete(families, lastRefresh)
+
+		// The processors come from HCS and the pages from the performance counters.
+		vms := slices.Collect(maps.Keys(testutils.MetricValuesByLabel(families, "windows_hyperv_vm_processors", "vm")))
+		pages := testutils.MetricValuesByLabel(families, "windows_hyperv_vid_physical_pages_allocated", "vm")
+
+		require.NotEmpty(t, vms)
+		require.ElementsMatch(t, vms, slices.Collect(maps.Keys(pages)), "the counters and HCS list other virtual machines")
+
+		testutils.RequireGolden(t, families)
+	}, options...)
+}
+
+// labOnly limits a recording as described at [TestCollectorFixture].
+func labOnly(t *testing.T) []testfixture.Option {
+	t.Helper()
+
+	vms, err := hcs.GetVirtualMachines()
+	require.NoError(t, err)
+	require.True(t, slices.ContainsFunc(vms, isLab), "no running virtual machine whose name starts with lab-")
+
+	return []testfixture.Option{
+		testfixture.PDH(pdhtest.KeepInstancesFunc(labInstances(vms))),
+		testfixture.API(apitest.KeepElements("hcs.GetVirtualMachines", isLab)),
+	}
+}
+
+// isLab reports whether a recording keeps the counters of a virtual machine.
+func isLab(vm hcs.Properties) bool { return strings.HasPrefix(vm.Name, "lab-") }
+
+// labInstances returns a filter that keeps the counter instances of the lab
+// virtual machines and of the host. The instance names contain the name or the
+// ID of the virtual machine. An instance that names a lab virtual machine is
+// always kept, e.g. if another one is called "vm1".
+func labInstances(vms []hcs.Properties) func(instance string) bool {
+	// Counter sets replace the characters that a counter path reserves.
+	replacer := strings.NewReplacer(`\`, "-", "(", "[", ")", "]")
+	lab := make([]*regexp.Regexp, 0)
+	other := make([]*regexp.Regexp, 0)
+
+	for _, vm := range vms {
+		for _, name := range []string{vm.Name, replacer.Replace(vm.Name), vm.ID} {
+			if name == "" {
+				continue
+			}
+
+			word := regexp.MustCompile(`(?i)(^|[^\pL\pN])` + regexp.QuoteMeta(name) + `($|[^\pL\pN])`)
+
+			if isLab(vm) {
+				lab = append(lab, word)
+			} else {
+				other = append(other, word)
+			}
+		}
+	}
+
+	otherProcessor := regexp.MustCompile(`(LP|VP) ([2-9]|\d{2,})$`)
+
+	return func(instance string) bool {
+		matches := func(word *regexp.Regexp) bool { return word.MatchString(instance) }
+
+		return !otherProcessor.MatchString(instance) &&
+			(slices.ContainsFunc(lab, matches) || !slices.ContainsFunc(other, matches))
+	}
+}
+
+func TestLabInstances(t *testing.T) {
+	t.Parallel()
+
+	keep := labInstances([]hcs.Properties{
+		{ID: "09FF2E03-A2FC-4B82-A4BE-97C2B1FB4D3C", Name: "lab-vm1"},
+		{ID: "2F713ADB-4A60-4959-8986-949D88D9D6AC", Name: "vm1"},
+		{ID: "D50F6E7B-ED05-4C19-9A0C-7A610959F307", Name: "web (old)"},
+		{ID: "C2ED1692-8080-45F6-BC62-387FC29E8A28"},
+	})
+
+	for instance, want := range map[string]bool{
+		"lab-vm1":                                true,
+		"lab-vm1:Hv VP 0":                        true,
+		"lab-vm1:Hv VP 2":                        false,
+		"C:-LabVM-lab-vm1.vhdx":                  true,
+		"_Total":                                 true,
+		"Hv LP 1":                                true,
+		"Hv LP 10":                               false,
+		"vm1":                                    false,
+		"VM1:Hv VP 0":                            false,
+		"vm10 switch":                            true,
+		"web [old]_Network Adapter":              false,
+		"web (old)":                              false,
+		"x_c2ed1692-8080-45f6-bc62-387fc29e8a28": false,
+	} {
+		require.Equal(t, want, keep(instance), instance)
 	}
 }
 
