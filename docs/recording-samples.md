@@ -15,16 +15,18 @@ Windows version of the host, e.g. `server2025`:
 - `server2025.prom` holds the metrics that the collector built from those values.
 
 Performance counters, most WMI queries, the DHCP server API, the failover
-cluster API and the APIs that `hyperv` reads are recorded so far. Collectors
-that also read other Windows APIs still read those from the host during a test.
+cluster API and the APIs that `container` and `hyperv` read are recorded so far.
+Collectors that also read other Windows APIs still read those from the host
+during a test.
 
 A collector can have several recordings, and its test replays all of them.
 
 You can record a collector that has a `TestCollectorFixture` test in
-`internal/collector/<name>`: `adcs`, `adfs`, `cache`, `cpu`, `dfsr`, `dhcp`,
-`dns`, `hyperv`, `mscluster`, `msmq`, `nps`, `smb` and `smbclient`. If the
-collector you run has no such test, open an issue that names the collector and the role. A
-maintainer adds the test, and you run it as shown below.
+`internal/collector/<name>`: `adcs`, `adfs`, `cache`, `container`, `cpu`,
+`dfsr`, `dhcp`, `dns`, `hyperv`, `mscluster`, `msmq`, `nps`, `smb` and
+`smbclient`. If the collector you run has no such test, open an issue that names
+the collector and the role. A maintainer adds the test, and you run it as shown
+below.
 
 Read the comment of the test before you record: some collectors need a certain
 setup or traffic during the recording, e.g. `dhcp`, `smb` and `smbclient`.

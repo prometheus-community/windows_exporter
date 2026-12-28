@@ -25,7 +25,12 @@ var (
 	memoryQuery         = utils.Must(windows.UTF16PtrFromString(`{"PropertyTypes":["Memory"]}`))
 )
 
+// GetContainers lists the containers that the Host Compute Service knows.
 func GetContainers() ([]Properties, error) {
+	return apihook.Call("hcs.GetContainers", getContainers)
+}
+
+func getContainers() ([]Properties, error) {
 	operation, err := CreateOperation()
 	if err != nil {
 		return nil, fmt.Errorf("failed to create operation: %w", err)
@@ -55,6 +60,10 @@ func GetContainers() ([]Properties, error) {
 // GetContainerStatistics returns the statistics and the process list of a container.
 // The Statistics field is never nil if no error is returned.
 func GetContainerStatistics(containerID string) (Properties, error) {
+	return apihook.CallArg("hcs.GetContainerStatistics", containerID, func() (Properties, error) { return getContainerStatistics(containerID) })
+}
+
+func getContainerStatistics(containerID string) (Properties, error) {
 	computeSystem, err := OpenComputeSystem(containerID)
 	if err != nil {
 		return Properties{}, fmt.Errorf("failed to open compute system: %w", err)

@@ -1,0 +1,79 @@
+# HELP windows_container_available Available
+# TYPE windows_container_available gauge
+windows_container_available{container="",container_id="containerd://lab-nano",hostprocess="false",namespace="",pod=""} 1
+windows_container_available{container="hostprocess",container_id="containerd://e40df0f392910466c09ec09e8ec039a67b6654282859dacc7ab6a1dab6ae30c1",hostprocess="true",namespace="default",pod="lab-hostprocess"} 1
+# HELP windows_container_cpu_usage_kernelmode_seconds_total Run time in Kernel mode in Seconds
+# TYPE windows_container_cpu_usage_kernelmode_seconds_total counter
+windows_container_cpu_usage_kernelmode_seconds_total{container="",container_id="containerd://lab-nano",namespace="",pod=""} 1.09375
+windows_container_cpu_usage_kernelmode_seconds_total{container="hostprocess",container_id="containerd://e40df0f392910466c09ec09e8ec039a67b6654282859dacc7ab6a1dab6ae30c1",namespace="default",pod="lab-hostprocess"} 0.046875
+# HELP windows_container_cpu_usage_seconds_total Total Run time in Seconds
+# TYPE windows_container_cpu_usage_seconds_total counter
+windows_container_cpu_usage_seconds_total{container="",container_id="containerd://lab-nano",namespace="",pod=""} 1.875
+windows_container_cpu_usage_seconds_total{container="hostprocess",container_id="containerd://e40df0f392910466c09ec09e8ec039a67b6654282859dacc7ab6a1dab6ae30c1",namespace="default",pod="lab-hostprocess"} 0.046875
+# HELP windows_container_cpu_usage_usermode_seconds_total Run Time in User mode in Seconds
+# TYPE windows_container_cpu_usage_usermode_seconds_total counter
+windows_container_cpu_usage_usermode_seconds_total{container="",container_id="containerd://lab-nano",namespace="",pod=""} 0.78125
+windows_container_cpu_usage_usermode_seconds_total{container="hostprocess",container_id="containerd://e40df0f392910466c09ec09e8ec039a67b6654282859dacc7ab6a1dab6ae30c1",namespace="default",pod="lab-hostprocess"} 0
+# HELP windows_container_memory_page_faults_total Total number of page faults of the container processes. Only available for HostProcess containers.
+# TYPE windows_container_memory_page_faults_total counter
+windows_container_memory_page_faults_total{container="hostprocess",container_id="containerd://e40df0f392910466c09ec09e8ec039a67b6654282859dacc7ab6a1dab6ae30c1",namespace="default",pod="lab-hostprocess"} 2351
+# HELP windows_container_memory_usage_commit_bytes Memory Usage Commit Bytes
+# TYPE windows_container_memory_usage_commit_bytes gauge
+windows_container_memory_usage_commit_bytes{container="",container_id="containerd://lab-nano",namespace="",pod=""} 4.4142592e+07
+windows_container_memory_usage_commit_bytes{container="hostprocess",container_id="containerd://e40df0f392910466c09ec09e8ec039a67b6654282859dacc7ab6a1dab6ae30c1",namespace="default",pod="lab-hostprocess"} 2.883584e+06
+# HELP windows_container_memory_usage_commit_peak_bytes Memory Usage Commit Peak Bytes
+# TYPE windows_container_memory_usage_commit_peak_bytes gauge
+windows_container_memory_usage_commit_peak_bytes{container="",container_id="containerd://lab-nano",namespace="",pod=""} 6.3647744e+07
+windows_container_memory_usage_commit_peak_bytes{container="hostprocess",container_id="containerd://e40df0f392910466c09ec09e8ec039a67b6654282859dacc7ab6a1dab6ae30c1",namespace="default",pod="lab-hostprocess"} 3.91168e+06
+# HELP windows_container_memory_usage_private_working_set_bytes Memory Usage Private Working Set Bytes
+# TYPE windows_container_memory_usage_private_working_set_bytes gauge
+windows_container_memory_usage_private_working_set_bytes{container="",container_id="containerd://lab-nano",namespace="",pod=""} 1.5097856e+07
+windows_container_memory_usage_private_working_set_bytes{container="hostprocess",container_id="containerd://e40df0f392910466c09ec09e8ec039a67b6654282859dacc7ab6a1dab6ae30c1",namespace="default",pod="lab-hostprocess"} 749568
+# HELP windows_container_network_receive_bytes_total Bytes Received on Interface
+# TYPE windows_container_network_receive_bytes_total counter
+windows_container_network_receive_bytes_total{container="",container_id="containerd://lab-nano",interface="56AE92D5-5632-4F60-A3BA-C586C5F322BC",namespace="",pod=""} 1317
+# HELP windows_container_network_receive_packets_dropped_total Dropped Incoming Packets on Interface
+# TYPE windows_container_network_receive_packets_dropped_total counter
+windows_container_network_receive_packets_dropped_total{container="",container_id="containerd://lab-nano",interface="56AE92D5-5632-4F60-A3BA-C586C5F322BC",namespace="",pod=""} 0
+# HELP windows_container_network_receive_packets_total Packets Received on Interface
+# TYPE windows_container_network_receive_packets_total counter
+windows_container_network_receive_packets_total{container="",container_id="containerd://lab-nano",interface="56AE92D5-5632-4F60-A3BA-C586C5F322BC",namespace="",pod=""} 11
+# HELP windows_container_network_transmit_bytes_total Bytes Sent on Interface
+# TYPE windows_container_network_transmit_bytes_total counter
+windows_container_network_transmit_bytes_total{container="",container_id="containerd://lab-nano",interface="56AE92D5-5632-4F60-A3BA-C586C5F322BC",namespace="",pod=""} 3947
+# HELP windows_container_network_transmit_packets_dropped_total Dropped Outgoing Packets on Interface
+# TYPE windows_container_network_transmit_packets_dropped_total counter
+windows_container_network_transmit_packets_dropped_total{container="",container_id="containerd://lab-nano",interface="56AE92D5-5632-4F60-A3BA-C586C5F322BC",namespace="",pod=""} 0
+# HELP windows_container_network_transmit_packets_total Packets Sent on Interface
+# TYPE windows_container_network_transmit_packets_total counter
+windows_container_network_transmit_packets_total{container="",container_id="containerd://lab-nano",interface="56AE92D5-5632-4F60-A3BA-C586C5F322BC",namespace="",pod=""} 49
+# HELP windows_container_processes Number of processes running in the container
+# TYPE windows_container_processes gauge
+windows_container_processes{container="",container_id="containerd://lab-nano",namespace="",pod=""} 17
+windows_container_processes{container="hostprocess",container_id="containerd://e40df0f392910466c09ec09e8ec039a67b6654282859dacc7ab6a1dab6ae30c1",namespace="default",pod="lab-hostprocess"} 2
+# HELP windows_container_start_time_seconds Start time of the container since Unix epoch in seconds. HostProcess containers report their creation time.
+# TYPE windows_container_start_time_seconds gauge
+windows_container_start_time_seconds{container="",container_id="containerd://lab-nano",namespace="",pod=""} 1.7984755752765915e+09
+windows_container_start_time_seconds{container="hostprocess",container_id="containerd://e40df0f392910466c09ec09e8ec039a67b6654282859dacc7ab6a1dab6ae30c1",namespace="default",pod="lab-hostprocess"} 1.7984755532598088e+09
+# HELP windows_container_storage_read_count_normalized_total Read Count Normalized
+# TYPE windows_container_storage_read_count_normalized_total counter
+windows_container_storage_read_count_normalized_total{container="",container_id="containerd://lab-nano",namespace="",pod=""} 4793
+windows_container_storage_read_count_normalized_total{container="hostprocess",container_id="containerd://e40df0f392910466c09ec09e8ec039a67b6654282859dacc7ab6a1dab6ae30c1",namespace="default",pod="lab-hostprocess"} 0
+# HELP windows_container_storage_read_size_bytes_total Read Size Bytes
+# TYPE windows_container_storage_read_size_bytes_total counter
+windows_container_storage_read_size_bytes_total{container="",container_id="containerd://lab-nano",namespace="",pod=""} 3.7014528e+07
+windows_container_storage_read_size_bytes_total{container="hostprocess",container_id="containerd://e40df0f392910466c09ec09e8ec039a67b6654282859dacc7ab6a1dab6ae30c1",namespace="default",pod="lab-hostprocess"} 0
+# HELP windows_container_storage_writable_layer_usage_bytes Used bytes of the writable layer, as reported by the CRI endpoint
+# TYPE windows_container_storage_writable_layer_usage_bytes gauge
+windows_container_storage_writable_layer_usage_bytes{container="hostprocess",container_id="containerd://e40df0f392910466c09ec09e8ec039a67b6654282859dacc7ab6a1dab6ae30c1",namespace="default",pod="lab-hostprocess"} 3.7748736e+07
+# HELP windows_container_storage_write_count_normalized_total Write Count Normalized
+# TYPE windows_container_storage_write_count_normalized_total counter
+windows_container_storage_write_count_normalized_total{container="",container_id="containerd://lab-nano",namespace="",pod=""} 944
+windows_container_storage_write_count_normalized_total{container="hostprocess",container_id="containerd://e40df0f392910466c09ec09e8ec039a67b6654282859dacc7ab6a1dab6ae30c1",namespace="default",pod="lab-hostprocess"} 470
+# HELP windows_container_storage_write_size_bytes_total Write Size Bytes
+# TYPE windows_container_storage_write_size_bytes_total counter
+windows_container_storage_write_size_bytes_total{container="",container_id="containerd://lab-nano",namespace="",pod=""} 6.43072e+06
+windows_container_storage_write_size_bytes_total{container="hostprocess",container_id="containerd://e40df0f392910466c09ec09e8ec039a67b6654282859dacc7ab6a1dab6ae30c1",namespace="default",pod="lab-hostprocess"} 5777
+# HELP windows_containers Number of containers
+# TYPE windows_containers gauge
+windows_containers 1

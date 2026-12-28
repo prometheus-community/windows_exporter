@@ -11,6 +11,9 @@ import (
 	"time"
 
 	"github.com/prometheus-community/windows_exporter/internal/collector/container"
+	"github.com/prometheus-community/windows_exporter/internal/headers/apihook/apitest"
+	"github.com/prometheus-community/windows_exporter/internal/headers/cri"
+	"github.com/prometheus-community/windows_exporter/internal/testfixture"
 	"github.com/prometheus-community/windows_exporter/internal/utils/testutils"
 	"github.com/prometheus/client_golang/prometheus"
 	"github.com/stretchr/testify/require"
@@ -40,4 +43,26 @@ func TestCollector(t *testing.T) {
 	}
 
 	testutils.RequireFixtureMetric(t, metrics, container.Name, "windows_container_memory_page_faults_total", prometheus.Labels{"container": "hostprocess", "namespace": "default"})
+}
+
+// TestCollectorFixture checks the metrics of data recorded on a real host.
+// To record it again, set WINDOWS_EXPORTER_UPDATE_FIXTURES=1 and run this
+// test as administrator on a host with the containers that AGENTS.md describes.
+func TestCollectorFixture(t *testing.T) {
+	// The runtime also lists the sandboxes and containers of stopped pods.
+	readySandboxes := apitest.KeepElements("cri.ListPodSandboxes", func(sandbox cri.PodSandbox) bool {
+		return sandbox.State == cri.SandboxReady
+	})
+	runningStats := apitest.KeepElements("cri.ListContainerStats", func(stats cri.ContainerStats) bool {
+		return stats.CPU != nil
+	})
+
+	testfixture.Run(t, "testdata", func(t *testing.T) {
+		t.Helper()
+
+		families := testutils.TestCollector(t, container.New, nil)
+		require.Contains(t, families, "windows_container_network_receive_bytes_total", "no container has a network endpoint")
+		require.Contains(t, testutils.MetricValuesByLabel(families, "windows_container_available", "hostprocess"), "true", "no HostProcess container is running")
+		testutils.RequireGolden(t, families)
+	}, testfixture.API(readySandboxes, runningStats))
 }
