@@ -13,6 +13,7 @@ import (
 	"time"
 	"unsafe"
 
+	"github.com/prometheus-community/windows_exporter/internal/headers/lazyproc"
 	"golang.org/x/sys/windows"
 )
 
@@ -37,10 +38,8 @@ var (
 // Properties reads the cluster name, the 32-bit cluster common properties and
 // the quorum values (see readQuorum). A failed name read returns no object.
 func (c *Cluster) Properties(deadline time.Time) (_ Object, resultErr error) {
-	for _, proc := range []*windows.LazyProc{openCluster, clusterInformation, clusterControl, quorumResource, openResource, closeResource, resourceControl} {
-		if err := proc.Find(); err != nil {
-			return Object{}, fmt.Errorf("load ClusAPI: %w: %w", errors.ErrUnsupported, err)
-		}
+	if err := lazyproc.Find(dll, openCluster, clusterInformation, clusterControl, quorumResource, openResource, closeResource, resourceControl); err != nil {
+		return Object{}, fmt.Errorf("load ClusAPI: %w", err)
 	}
 
 	if err := c.begin(deadline); err != nil {
