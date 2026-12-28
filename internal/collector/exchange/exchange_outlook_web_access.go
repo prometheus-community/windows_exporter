@@ -43,7 +43,7 @@ func (c *Collector) buildOWA() error {
 	)
 	c.owaRequestsPerSec = prometheus.NewDesc(
 		prometheus.BuildFQName(types.Namespace, Name, "owa_requests_total"),
-		"Number of requests handled by Outlook Web App per second",
+		"Number of requests handled by Outlook Web App",
 		nil,
 		nil,
 	)

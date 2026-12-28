@@ -169,7 +169,7 @@ func (c *Collector) Build(logger *slog.Logger, _ *mi.Session) error {
 	)
 	c.pageFaultsTotal = prometheus.NewDesc(
 		prometheus.BuildFQName(types.Namespace, Name, "page_faults_total"),
-		"Overall rate at which faulted pages are handled by the processor (Page Faults/sec)",
+		"Number of faulted pages handled by the processor (Page Faults/sec)",
 		nil,
 		nil,
 	)
@@ -296,14 +296,14 @@ func (c *Collector) Build(logger *slog.Logger, _ *mi.Session) error {
 	)
 	c.transitionFaultsTotal = prometheus.NewDesc(
 		prometheus.BuildFQName(types.Namespace, Name, "transition_faults_total"),
-		"Number of faults rate at which page faults are resolved by recovering pages that were being used by another process sharing the page, or were on the "+
+		"Number of page faults resolved by recovering pages that were being used by another process sharing the page, or were on the "+
 			"modified page list or the standby list, or were being written to disk at the time of the page fault (TransitionFaultsPerSec)",
 		nil,
 		nil,
 	)
 	c.transitionPagesRepurposedTotal = prometheus.NewDesc(
 		prometheus.BuildFQName(types.Namespace, Name, "transition_pages_repurposed_total"),
-		"Transition Pages RePurposed is the rate at which the number of transition cache pages were reused for a different purpose (TransitionPagesRePurposedPerSec)",
+		"Number of transition cache pages reused for a different purpose (TransitionPagesRePurposedPerSec)",
 		nil,
 		nil,
 	)
