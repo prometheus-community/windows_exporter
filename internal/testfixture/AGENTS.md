@@ -5,13 +5,18 @@
   supported source without a section replays no data, so the test fails
   instead of reading live values. Sources without a seam yet (MI, header
   bindings) still read the host.
+- A recording is a pair `<name>.json` and `<name>.prom` in `testdata`. The name
+  is the Windows version of the host, e.g. `server2025`, or the value of
+  `WINDOWS_EXPORTER_FIXTURE_NAME`. `Run` replays all pairs, so a collector can
+  have one per Windows or role version. Keep other `.json` files out of the
+  directory. A change of the collector's metrics changes every `.prom` file.
 - `Run` swaps process-wide implementations and calls `t.Setenv`, so a test
   that calls `t.Parallel` panics. While a fixture replays or records,
   `testutils.TestCollector` treats the collector as required, so missing
   data fails instead of skipping, and a skipped recording fails.
 - With `WINDOWS_EXPORTER_UPDATE_FIXTURES=1` (any `strconv.ParseBool` true
-  value), `Run` runs the body in a "record" subtest and then a "replay"
-  subtest against the new file, so a recording that does not reproduce the
+  value), `Run` runs the body in a "record" subtest and then replays all
+  recordings with the new one, so a recording that does not reproduce the
   golden metrics fails right away.
 - To add a source: give it a seam that records and replays (see
   `internal/pdh/pdhtest`), a field in `file`, and the install and write steps

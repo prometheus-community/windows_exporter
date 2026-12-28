@@ -7,14 +7,17 @@ This guide is for users who run such a host and want to help.
 
 ## What a recording contains
 
-A recording is two files in the collector's `testdata` directory:
+A recording is two files in the collector's `testdata` directory, named after the
+Windows version of the host, e.g. `server2025`:
 
-- `fixture.json` holds the raw values that the collector read from Windows
+- `server2025.json` holds the raw values that the collector read from Windows
   performance counters, including the instance names.
-- `metrics.prom` holds the metrics that the collector built from those values.
+- `server2025.prom` holds the metrics that the collector built from those values.
 
 Only performance counters are recorded so far. Collectors that also read WMI or
 other Windows APIs still read those from the host during a test.
+
+A collector can have several recordings, and its test replays all of them.
 
 You can record a collector that has a `TestCollectorFixture` test in
 `internal/collector/<name>`: `adcs`, `adfs`, `cache`, `cpu`, `dfsr`, `msmq`, `nps`,
@@ -51,10 +54,13 @@ go test ./internal/collector/cpu -run TestCollectorFixture -count=1 -v
 Remove-Item Env:WINDOWS_EXPORTER_UPDATE_FIXTURES
 ```
 
-The test runs twice: the `record` subtest reads Windows and writes the two
-files, then the `replay` subtest checks that the new files give the same
-metrics. Both must report `PASS`. If the test fails, the files stay unchanged;
+The `record` subtest reads Windows and writes the two files. Then one subtest per
+recording, e.g. `server2025`, checks that the files give the same metrics. All
+must report `PASS`. If the test fails, the files stay unchanged;
 please share the output in an issue instead.
+
+To keep a second recording of the same Windows version, for example for another
+role version, set `$env:WINDOWS_EXPORTER_FIXTURE_NAME`, e.g. to `exchange2019`.
 
 `git status` lists the files that changed.
 

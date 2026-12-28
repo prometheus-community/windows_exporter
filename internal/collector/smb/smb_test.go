@@ -43,10 +43,10 @@ func TestCollector(t *testing.T) {
 // on it from another host while the test runs, because Windows does not count
 // earlier traffic.
 func TestCollectorFixture(t *testing.T) {
-	testfixture.Run(t, "testdata/fixture.json", func(t *testing.T) {
+	testfixture.Run(t, "testdata", func(t *testing.T) {
 		t.Helper()
 
 		families := testutils.TestCollector(t, smb.New, nil)
-		testutils.RequireGolden(t, families, "testdata/metrics.prom")
+		testutils.RequireGolden(t, families)
 	}, testfixture.PDH(pdhtest.KeepInstances(`\\*\Fixture`, `\\*\IPC$`, "_Total")))
 }
