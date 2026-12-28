@@ -294,7 +294,7 @@ windows_mscluster_node_status_information{node="SERVER1"} 0
 # TYPE windows_mscluster_resource_characteristics gauge
 windows_mscluster_resource_characteristics{resource="Cluster Name",resource_group="Cluster Group",type="Network Name"} 0
 windows_mscluster_resource_characteristics{resource="File Share Witness",resource_group="Cluster Group",type="File Share Witness"} 1
-windows_mscluster_resource_characteristics{resource="IP Address 100.64.0.254",resource_group="Cluster Group",type="IP Address"} 0
+windows_mscluster_resource_characteristics{resource="IP Address 192.0.2.10",resource_group="Cluster Group",type="IP Address"} 0
 windows_mscluster_resource_characteristics{resource="LabApp",resource_group="LabResources",type="Generic Application"} 0
 windows_mscluster_resource_characteristics{resource="LabAppOffline",resource_group="LabResources",type="Generic Application"} 0
 windows_mscluster_resource_characteristics{resource="User Manager",resource_group="User Manager Group",type="User Manager"} 64
@@ -305,7 +305,7 @@ windows_mscluster_resource_characteristics{resource="Virtual Machine lab-vm1",re
 # TYPE windows_mscluster_resource_deadlock_timeout_seconds gauge
 windows_mscluster_resource_deadlock_timeout_seconds{resource="Cluster Name",resource_group="Cluster Group",type="Network Name"} 300
 windows_mscluster_resource_deadlock_timeout_seconds{resource="File Share Witness",resource_group="Cluster Group",type="File Share Witness"} 300
-windows_mscluster_resource_deadlock_timeout_seconds{resource="IP Address 100.64.0.254",resource_group="Cluster Group",type="IP Address"} 300
+windows_mscluster_resource_deadlock_timeout_seconds{resource="IP Address 192.0.2.10",resource_group="Cluster Group",type="IP Address"} 300
 windows_mscluster_resource_deadlock_timeout_seconds{resource="LabApp",resource_group="LabResources",type="Generic Application"} 300
 windows_mscluster_resource_deadlock_timeout_seconds{resource="LabAppOffline",resource_group="LabResources",type="Generic Application"} 300
 windows_mscluster_resource_deadlock_timeout_seconds{resource="User Manager",resource_group="User Manager Group",type="User Manager"} 300
@@ -316,7 +316,7 @@ windows_mscluster_resource_deadlock_timeout_seconds{resource="Virtual Machine la
 # TYPE windows_mscluster_resource_embedded_failure_action gauge
 windows_mscluster_resource_embedded_failure_action{resource="Cluster Name",resource_group="Cluster Group",type="Network Name"} 2
 windows_mscluster_resource_embedded_failure_action{resource="File Share Witness",resource_group="Cluster Group",type="File Share Witness"} 2
-windows_mscluster_resource_embedded_failure_action{resource="IP Address 100.64.0.254",resource_group="Cluster Group",type="IP Address"} 2
+windows_mscluster_resource_embedded_failure_action{resource="IP Address 192.0.2.10",resource_group="Cluster Group",type="IP Address"} 2
 windows_mscluster_resource_embedded_failure_action{resource="LabApp",resource_group="LabResources",type="Generic Application"} 2
 windows_mscluster_resource_embedded_failure_action{resource="LabAppOffline",resource_group="LabResources",type="Generic Application"} 2
 windows_mscluster_resource_embedded_failure_action{resource="User Manager",resource_group="User Manager Group",type="User Manager"} 2
@@ -327,7 +327,7 @@ windows_mscluster_resource_embedded_failure_action{resource="Virtual Machine lab
 # TYPE windows_mscluster_resource_flags gauge
 windows_mscluster_resource_flags{resource="Cluster Name",resource_group="Cluster Group",type="Network Name"} 1
 windows_mscluster_resource_flags{resource="File Share Witness",resource_group="Cluster Group",type="File Share Witness"} 1
-windows_mscluster_resource_flags{resource="IP Address 100.64.0.254",resource_group="Cluster Group",type="IP Address"} 0
+windows_mscluster_resource_flags{resource="IP Address 192.0.2.10",resource_group="Cluster Group",type="IP Address"} 0
 windows_mscluster_resource_flags{resource="LabApp",resource_group="LabResources",type="Generic Application"} 0
 windows_mscluster_resource_flags{resource="LabAppOffline",resource_group="LabResources",type="Generic Application"} 0
 windows_mscluster_resource_flags{resource="User Manager",resource_group="User Manager Group",type="User Manager"} 0
@@ -338,7 +338,7 @@ windows_mscluster_resource_flags{resource="Virtual Machine lab-vm1",resource_gro
 # TYPE windows_mscluster_resource_monitor_process_id gauge
 windows_mscluster_resource_monitor_process_id{resource="Cluster Name",resource_group="Cluster Group",type="Network Name"} 8700
 windows_mscluster_resource_monitor_process_id{resource="File Share Witness",resource_group="Cluster Group",type="File Share Witness"} 8040
-windows_mscluster_resource_monitor_process_id{resource="IP Address 100.64.0.254",resource_group="Cluster Group",type="IP Address"} 8040
+windows_mscluster_resource_monitor_process_id{resource="IP Address 192.0.2.10",resource_group="Cluster Group",type="IP Address"} 8040
 windows_mscluster_resource_monitor_process_id{resource="LabApp",resource_group="LabResources",type="Generic Application"} 8040
 windows_mscluster_resource_monitor_process_id{resource="LabAppOffline",resource_group="LabResources",type="Generic Application"} 8040
 windows_mscluster_resource_monitor_process_id{resource="User Manager",resource_group="User Manager Group",type="User Manager"} 8040
@@ -349,7 +349,7 @@ windows_mscluster_resource_monitor_process_id{resource="Virtual Machine lab-vm1"
 # TYPE windows_mscluster_resource_owner_node gauge
 windows_mscluster_resource_owner_node{node="SERVER1",resource="Cluster Name",resource_group="Cluster Group",type="Network Name"} 1
 windows_mscluster_resource_owner_node{node="SERVER1",resource="File Share Witness",resource_group="Cluster Group",type="File Share Witness"} 1
-windows_mscluster_resource_owner_node{node="SERVER1",resource="IP Address 100.64.0.254",resource_group="Cluster Group",type="IP Address"} 1
+windows_mscluster_resource_owner_node{node="SERVER1",resource="IP Address 192.0.2.10",resource_group="Cluster Group",type="IP Address"} 1
 windows_mscluster_resource_owner_node{node="SERVER1",resource="LabApp",resource_group="LabResources",type="Generic Application"} 1
 windows_mscluster_resource_owner_node{node="SERVER1",resource="LabAppOffline",resource_group="LabResources",type="Generic Application"} 1
 windows_mscluster_resource_owner_node{node="SERVER1",resource="User Manager",resource_group="User Manager Group",type="User Manager"} 1
@@ -360,7 +360,7 @@ windows_mscluster_resource_owner_node{node="SERVER1",resource="Virtual Machine l
 # TYPE windows_mscluster_resource_pending_timeout_seconds gauge
 windows_mscluster_resource_pending_timeout_seconds{resource="Cluster Name",resource_group="Cluster Group",type="Network Name"} 180
 windows_mscluster_resource_pending_timeout_seconds{resource="File Share Witness",resource_group="Cluster Group",type="File Share Witness"} 180
-windows_mscluster_resource_pending_timeout_seconds{resource="IP Address 100.64.0.254",resource_group="Cluster Group",type="IP Address"} 180
+windows_mscluster_resource_pending_timeout_seconds{resource="IP Address 192.0.2.10",resource_group="Cluster Group",type="IP Address"} 180
 windows_mscluster_resource_pending_timeout_seconds{resource="LabApp",resource_group="LabResources",type="Generic Application"} 180
 windows_mscluster_resource_pending_timeout_seconds{resource="LabAppOffline",resource_group="LabResources",type="Generic Application"} 180
 windows_mscluster_resource_pending_timeout_seconds{resource="User Manager",resource_group="User Manager Group",type="User Manager"} 180
@@ -371,7 +371,7 @@ windows_mscluster_resource_pending_timeout_seconds{resource="Virtual Machine lab
 # TYPE windows_mscluster_resource_resource_class gauge
 windows_mscluster_resource_resource_class{resource="Cluster Name",resource_group="Cluster Group",type="Network Name"} 0
 windows_mscluster_resource_resource_class{resource="File Share Witness",resource_group="Cluster Group",type="File Share Witness"} 0
-windows_mscluster_resource_resource_class{resource="IP Address 100.64.0.254",resource_group="Cluster Group",type="IP Address"} 2
+windows_mscluster_resource_resource_class{resource="IP Address 192.0.2.10",resource_group="Cluster Group",type="IP Address"} 2
 windows_mscluster_resource_resource_class{resource="LabApp",resource_group="LabResources",type="Generic Application"} 0
 windows_mscluster_resource_resource_class{resource="LabAppOffline",resource_group="LabResources",type="Generic Application"} 0
 windows_mscluster_resource_resource_class{resource="User Manager",resource_group="User Manager Group",type="User Manager"} 0
@@ -382,7 +382,7 @@ windows_mscluster_resource_resource_class{resource="Virtual Machine lab-vm1",res
 # TYPE windows_mscluster_resource_restart_action gauge
 windows_mscluster_resource_restart_action{resource="Cluster Name",resource_group="Cluster Group",type="Network Name"} 0
 windows_mscluster_resource_restart_action{resource="File Share Witness",resource_group="Cluster Group",type="File Share Witness"} 2
-windows_mscluster_resource_restart_action{resource="IP Address 100.64.0.254",resource_group="Cluster Group",type="IP Address"} 2
+windows_mscluster_resource_restart_action{resource="IP Address 192.0.2.10",resource_group="Cluster Group",type="IP Address"} 2
 windows_mscluster_resource_restart_action{resource="LabApp",resource_group="LabResources",type="Generic Application"} 2
 windows_mscluster_resource_restart_action{resource="LabAppOffline",resource_group="LabResources",type="Generic Application"} 2
 windows_mscluster_resource_restart_action{resource="User Manager",resource_group="User Manager Group",type="User Manager"} 2
@@ -393,7 +393,7 @@ windows_mscluster_resource_restart_action{resource="Virtual Machine lab-vm1",res
 # TYPE windows_mscluster_resource_restart_delay_seconds gauge
 windows_mscluster_resource_restart_delay_seconds{resource="Cluster Name",resource_group="Cluster Group",type="Network Name"} 0.5
 windows_mscluster_resource_restart_delay_seconds{resource="File Share Witness",resource_group="Cluster Group",type="File Share Witness"} 0.5
-windows_mscluster_resource_restart_delay_seconds{resource="IP Address 100.64.0.254",resource_group="Cluster Group",type="IP Address"} 0.5
+windows_mscluster_resource_restart_delay_seconds{resource="IP Address 192.0.2.10",resource_group="Cluster Group",type="IP Address"} 0.5
 windows_mscluster_resource_restart_delay_seconds{resource="LabApp",resource_group="LabResources",type="Generic Application"} 0.5
 windows_mscluster_resource_restart_delay_seconds{resource="LabAppOffline",resource_group="LabResources",type="Generic Application"} 0.5
 windows_mscluster_resource_restart_delay_seconds{resource="User Manager",resource_group="User Manager Group",type="User Manager"} 0.5
@@ -404,7 +404,7 @@ windows_mscluster_resource_restart_delay_seconds{resource="Virtual Machine lab-v
 # TYPE windows_mscluster_resource_restart_period_seconds gauge
 windows_mscluster_resource_restart_period_seconds{resource="Cluster Name",resource_group="Cluster Group",type="Network Name"} 600
 windows_mscluster_resource_restart_period_seconds{resource="File Share Witness",resource_group="Cluster Group",type="File Share Witness"} 600
-windows_mscluster_resource_restart_period_seconds{resource="IP Address 100.64.0.254",resource_group="Cluster Group",type="IP Address"} 600
+windows_mscluster_resource_restart_period_seconds{resource="IP Address 192.0.2.10",resource_group="Cluster Group",type="IP Address"} 600
 windows_mscluster_resource_restart_period_seconds{resource="LabApp",resource_group="LabResources",type="Generic Application"} 600
 windows_mscluster_resource_restart_period_seconds{resource="LabAppOffline",resource_group="LabResources",type="Generic Application"} 600
 windows_mscluster_resource_restart_period_seconds{resource="User Manager",resource_group="User Manager Group",type="User Manager"} 600
@@ -415,7 +415,7 @@ windows_mscluster_resource_restart_period_seconds{resource="Virtual Machine lab-
 # TYPE windows_mscluster_resource_restart_threshold gauge
 windows_mscluster_resource_restart_threshold{resource="Cluster Name",resource_group="Cluster Group",type="Network Name"} 1
 windows_mscluster_resource_restart_threshold{resource="File Share Witness",resource_group="Cluster Group",type="File Share Witness"} 1
-windows_mscluster_resource_restart_threshold{resource="IP Address 100.64.0.254",resource_group="Cluster Group",type="IP Address"} 1
+windows_mscluster_resource_restart_threshold{resource="IP Address 192.0.2.10",resource_group="Cluster Group",type="IP Address"} 1
 windows_mscluster_resource_restart_threshold{resource="LabApp",resource_group="LabResources",type="Generic Application"} 1
 windows_mscluster_resource_restart_threshold{resource="LabAppOffline",resource_group="LabResources",type="Generic Application"} 1
 windows_mscluster_resource_restart_threshold{resource="User Manager",resource_group="User Manager Group",type="User Manager"} 1
@@ -426,7 +426,7 @@ windows_mscluster_resource_restart_threshold{resource="Virtual Machine lab-vm1",
 # TYPE windows_mscluster_resource_retry_period_on_failure_seconds gauge
 windows_mscluster_resource_retry_period_on_failure_seconds{resource="Cluster Name",resource_group="Cluster Group",type="Network Name"} 600
 windows_mscluster_resource_retry_period_on_failure_seconds{resource="File Share Witness",resource_group="Cluster Group",type="File Share Witness"} 600
-windows_mscluster_resource_retry_period_on_failure_seconds{resource="IP Address 100.64.0.254",resource_group="Cluster Group",type="IP Address"} 600
+windows_mscluster_resource_retry_period_on_failure_seconds{resource="IP Address 192.0.2.10",resource_group="Cluster Group",type="IP Address"} 600
 windows_mscluster_resource_retry_period_on_failure_seconds{resource="LabApp",resource_group="LabResources",type="Generic Application"} 600
 windows_mscluster_resource_retry_period_on_failure_seconds{resource="LabAppOffline",resource_group="LabResources",type="Generic Application"} 600
 windows_mscluster_resource_retry_period_on_failure_seconds{resource="User Manager",resource_group="User Manager Group",type="User Manager"} 600
@@ -437,7 +437,7 @@ windows_mscluster_resource_retry_period_on_failure_seconds{resource="Virtual Mac
 # TYPE windows_mscluster_resource_state gauge
 windows_mscluster_resource_state{resource="Cluster Name",resource_group="Cluster Group",type="Network Name"} 2
 windows_mscluster_resource_state{resource="File Share Witness",resource_group="Cluster Group",type="File Share Witness"} 2
-windows_mscluster_resource_state{resource="IP Address 100.64.0.254",resource_group="Cluster Group",type="IP Address"} 2
+windows_mscluster_resource_state{resource="IP Address 192.0.2.10",resource_group="Cluster Group",type="IP Address"} 2
 windows_mscluster_resource_state{resource="LabApp",resource_group="LabResources",type="Generic Application"} 2
 windows_mscluster_resource_state{resource="LabAppOffline",resource_group="LabResources",type="Generic Application"} 3
 windows_mscluster_resource_state{resource="User Manager",resource_group="User Manager Group",type="User Manager"} 2
@@ -448,7 +448,7 @@ windows_mscluster_resource_state{resource="Virtual Machine lab-vm1",resource_gro
 # TYPE windows_mscluster_resource_subclass gauge
 windows_mscluster_resource_subclass{resource="Cluster Name",resource_group="Cluster Group",type="Network Name"} 0
 windows_mscluster_resource_subclass{resource="File Share Witness",resource_group="Cluster Group",type="File Share Witness"} 0
-windows_mscluster_resource_subclass{resource="IP Address 100.64.0.254",resource_group="Cluster Group",type="IP Address"} 0
+windows_mscluster_resource_subclass{resource="IP Address 192.0.2.10",resource_group="Cluster Group",type="IP Address"} 0
 windows_mscluster_resource_subclass{resource="LabApp",resource_group="LabResources",type="Generic Application"} 0
 windows_mscluster_resource_subclass{resource="LabAppOffline",resource_group="LabResources",type="Generic Application"} 0
 windows_mscluster_resource_subclass{resource="User Manager",resource_group="User Manager Group",type="User Manager"} 0

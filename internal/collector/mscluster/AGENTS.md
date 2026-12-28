@@ -32,10 +32,15 @@
   result to `end`.
 - `closeSources` drops a source even when its `Close` fails, so `Build` can
   recreate it. Grafana Alloy calls `Build`/`Close` repeatedly.
-- `TestCollectorFixture` replays recordings of real clusters through `apihook`.
-  `server2025` is a single node with a file share witness, generic application
-  resources (one offline) and a clustered virtual machine, but without shared
-  storage, so the shared volume metrics are empty.
+- `TestCollectorFixture` replays recordings of two single-node clusters through
+  `apihook`. `server2025` has an administrative access point, a file share
+  witness, generic application resources (one offline) and a clustered virtual
+  machine. `server2019` has no administrative access point and also a failed
+  resource; its built-in group names are German. Neither has shared storage, so
+  the shared volume metrics are empty.
+- On Windows Server 2025, `TestResourceGroupNativeWMIParity` can fail on real
+  clusters: ClusAPI and `Get-ClusterGroup` list storage pool groups that WMI
+  leaves out, and WMI lists a `User Manager Group` that they leave out.
 - Every subcollector has a fixture test that checks gathered metric families
   and a parity test against its WMI class. The CI cluster (`setup-mscluster`
   in `.github/workflows/ci.yml`) is a single node without storage or
