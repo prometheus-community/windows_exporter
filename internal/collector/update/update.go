@@ -47,8 +47,10 @@ const searchCriteria = "IsInstalled=0 and IsHidden=0 and DeploymentAction='Insta
 	" or IsInstalled=0 and IsHidden=0 and DeploymentAction='OptionalInstallation'"
 
 var (
-	ErrNoUpdates             = errors.New("pending gather update metrics")
-	ErrUpdateServiceDisabled = errors.New("windows updates service is disabled")
+	ErrNoUpdates = errors.New("pending gather update metrics")
+	// ErrUpdateServiceDisabled has [errors.ErrUnsupported] as its only cause, so
+	// the exporter skips the collector instead of stopping.
+	ErrUpdateServiceDisabled = fmt.Errorf("windows updates service is disabled: %w", errors.ErrUnsupported)
 )
 
 type Collector struct {
@@ -313,7 +315,7 @@ func (c *Collector) scheduleUpdateStatus(ctx context.Context, logger *slog.Logge
 
 	// A local history query checks that the Windows Update service is enabled.
 	if _, err := searcher.GetTotalHistoryCount(); err != nil {
-		initErrCh <- fmt.Errorf("get update history count: %w", errors.Join(ErrUpdateServiceDisabled, err))
+		initErrCh <- historyCountError(err)
 
 		return
 	}
@@ -385,6 +387,16 @@ func (c *Collector) scheduleUpdateStatus(ctx context.Context, logger *slog.Logge
 			return
 		}
 	}
+}
+
+// historyCountError tells a disabled Windows Update service from other failures.
+func historyCountError(err error) error {
+	// HRESULT_FROM_WIN32(ERROR_SERVICE_DISABLED)
+	if errors.Is(err, ole.HRESULT(0x80070422)) {
+		return ErrUpdateServiceDisabled
+	}
+
+	return fmt.Errorf("get update history count: %w", err)
 }
 
 // fetchUpdates searches for pending updates. previousLen, the number of

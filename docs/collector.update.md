@@ -1,6 +1,6 @@
 # update collector
 
-The update collector exposes the Windows Update service metrics. Note that the Windows Update service (`wuauserv`) must be running, else metric collection will fail.
+The update collector exposes the Windows Update service metrics. If the Windows Update service (`wuauserv`) is disabled when the exporter starts, the exporter logs a warning and skips the collector.
 
 The Windows Update service is responsible for managing the installation of updates for the operating system and other Microsoft software. The service can be configured to automatically download and install updates, or to notify the user when updates are available.
 
