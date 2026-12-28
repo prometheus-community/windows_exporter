@@ -56,11 +56,16 @@ Remove-Item Env:WINDOWS_EXPORTER_UPDATE_FIXTURES
 
 The `record` subtest reads Windows and writes the two files. Then one subtest per
 recording, e.g. `server2025`, checks that the files give the same metrics. All
-must report `PASS`. If the test fails, the files stay unchanged;
-please share the output in an issue instead.
+must report `PASS`. If `record` fails, no file
+changes; please share the output in an issue instead. If a later subtest fails,
+the new files are already written; share them together with the output.
 
 To keep a second recording of the same Windows version, for example for another
 role version, set `$env:WINDOWS_EXPORTER_FIXTURE_NAME`, e.g. to `exchange2019`.
+Remove the variable afterwards with
+`Remove-Item Env:WINDOWS_EXPORTER_FIXTURE_NAME`, or the next recording gets the
+same name. Set it on Windows multi-session editions too, which can report
+themselves as a server.
 
 `git status` lists the files that changed.
 

@@ -9,7 +9,9 @@
   is the Windows version of the host, e.g. `server2025`, or the value of
   `WINDOWS_EXPORTER_FIXTURE_NAME`. `Run` replays all pairs, so a collector can
   have one per Windows or role version. Keep other `.json` files out of the
-  directory. A change of the collector's metrics changes every `.prom` file.
+  directory. After a change of the collector's metrics, run its
+  test with `WINDOWS_EXPORTER_UPDATE_FIXTURES=metrics`: it rewrites every
+  `.prom` file from the recorded data without reading Windows. Check the diff.
 - `Run` swaps process-wide implementations and calls `t.Setenv`, so a test
   that calls `t.Parallel` panics. While a fixture replays or records,
   `testutils.TestCollector` treats the collector as required, so missing

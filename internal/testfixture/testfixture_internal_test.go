@@ -86,3 +86,14 @@ func TestRun(t *testing.T) {
 	require.Equal(t, []string{"new.prom", "server2019.prom"}, replayed)
 	require.Empty(t, GoldenPath())
 }
+
+// TestUpdatingMetrics checks that the mode replays and does not record.
+func TestUpdatingMetrics(t *testing.T) {
+	t.Setenv(UpdateEnv, "metrics")
+	require.True(t, UpdatingMetrics())
+	require.False(t, Updating())
+
+	t.Setenv(UpdateEnv, "1")
+	require.False(t, UpdatingMetrics())
+	require.True(t, Updating())
+}
