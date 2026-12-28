@@ -17,7 +17,8 @@ Only performance counters are recorded so far. Collectors that also read WMI or
 other Windows APIs still read those from the host during a test.
 
 You can record a collector that has a `TestCollectorFixture` test in
-`internal/collector/<name>`, currently `cpu`. If the collector you run has no
+`internal/collector/<name>`: `adcs`, `adfs`, `cache`, `cpu`, `dfsr`, `msmq`, `nps`,
+`smb` and `smbclient`. If the collector you run has no
 such test, open an issue that names the collector and the role. A maintainer
 adds the test, and you run it as shown below.
 
