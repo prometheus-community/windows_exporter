@@ -22,7 +22,12 @@ func BenchmarkProcessCollector(b *testing.B) {
 }
 
 func TestCollector(t *testing.T) {
-	testutils.TestCollector(t, process.New, nil)
+	families := testutils.TestCollector(t, process.New, nil)
+
+	// The Idle process has no creation time, which must not become a start time in 1601.
+	for _, metric := range families["windows_process_start_time_seconds_timestamp"].GetMetric() {
+		require.Positive(t, metric.GetGauge().GetValue(), metric.String())
+	}
 }
 
 func TestCollectorCurrentProcess(t *testing.T) {
