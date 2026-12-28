@@ -7,6 +7,7 @@
 package file_test
 
 import (
+	"context"
 	"io/fs"
 	"log/slog"
 	"os"
@@ -289,4 +290,39 @@ func TestCollectorInvalidUTF16Names(t *testing.T) {
 		filepath.Join(dir, "dir\uFFFD", "b.log"),
 		filepath.Join(dir, "z.log"),
 	}, files)
+}
+
+// TestCollectorDeniedLink checks that a junction that denies access, such as
+// C:\Users\Default User, does not stop the walk.
+func TestCollectorDeniedLink(t *testing.T) {
+	// List only, and list with SYNCHRONIZE, without which it can't be opened.
+	// The test name is part of the temporary path, and cmd.exe splits at a comma.
+	for name, rights := range map[string]string{"list": "(RD)", "open": "(S,RD)"} {
+		t.Run(name, func(t *testing.T) {
+			target := t.TempDir()
+			users := t.TempDir()
+			link := filepath.Join(users, "a link")
+
+			require.NoError(t, os.Mkdir(filepath.Join(users, "user"), 0o700))
+			require.NoError(t, os.WriteFile(filepath.Join(users, "user", "a.log"), []byte("test"), 0o600))
+
+			output, err := exec.CommandContext(t.Context(), "cmd.exe", "/c", "mklink", "/J", link, target).CombinedOutput()
+			require.NoError(t, err, string(output))
+
+			// Everyone, on the junction itself and not on its target.
+			output, err = exec.CommandContext(t.Context(), "icacls.exe", link, "/deny", "*S-1-1-0:"+rights, "/L").CombinedOutput()
+			require.NoError(t, err, string(output))
+
+			t.Cleanup(func() {
+				output, err := exec.CommandContext(context.WithoutCancel(t.Context()), "icacls.exe", link, "/remove:d", "*S-1-1-0", "/L").CombinedOutput()
+				require.NoError(t, err, string(output))
+			})
+
+			_, err = os.ReadDir(link)
+			require.ErrorIs(t, err, os.ErrPermission)
+
+			metrics := testutils.TestCollector(t, file.New, &file.Config{FilePatterns: []string{filepath.Join(users, "*", "*.log")}})
+			require.Len(t, metrics["windows_file_size_bytes"].GetMetric(), 1)
+		})
+	}
 }
