@@ -7,6 +7,7 @@
 package hyperv
 
 import (
+	"errors"
 	"fmt"
 	"strings"
 
@@ -114,24 +115,34 @@ func assignVirtualProcessorVMs(rows []perfDataCounterValuesHypervisorVirtualProc
 	}
 }
 
+// parseVirtualProcessorName splits an instance name of the format
+// "<VM Name>:Hv VP <vcore id>". The VM name can contain colons itself.
+func parseVirtualProcessorName(name string) (string, string, error) {
+	vmName, coreID, ok := strings.CutLast(name, ":Hv VP ")
+	if !ok {
+		return "", "", fmt.Errorf("unexpected format of Name in Hyper-V Hypervisor Virtual Processor: %q, expected %q", name, "<VM Name>:Hv VP <vcore id>")
+	}
+
+	return vmName, coreID, nil
+}
+
 func (c *Collector) publishHypervisorVirtualProcessor(ch chan<- prometheus.Metric, scrape *labelcache.Scrape) error {
-	rows := c.perfDataObjectHypervisorVirtualProcessor
-	coreIDs := make([]string, len(rows))
+	rows := c.perfDataObjectHypervisorVirtualProcessor[:0]
+	coreIDs := make([]string, 0, len(c.perfDataObjectHypervisorVirtualProcessor))
 
-	for i := range rows {
-		// The name format is <VM Name>:Hv VP <vcore id>
-		parts := strings.Split(rows[i].Name, ":")
-		if len(parts) != 2 {
-			return fmt.Errorf("unexpected format of Name in Hyper-V Hypervisor Virtual Processor: %q, expected %q", rows[i].Name, "<VM Name>:Hv VP <vcore id>")
+	var errs []error
+
+	for _, row := range c.perfDataObjectHypervisorVirtualProcessor {
+		vmName, coreID, err := parseVirtualProcessorName(row.Name)
+		if err != nil {
+			errs = append(errs, err)
+
+			continue
 		}
 
-		coreParts := strings.Split(parts[1], " ")
-		if len(coreParts) != 3 {
-			return fmt.Errorf("unexpected format of core identifier in Hyper-V Hypervisor Virtual Processor: %q, expected %q", parts[1], "Hv VP <vcore id>")
-		}
-
-		rows[i].Name = parts[0]
-		coreIDs[i] = coreParts[2]
+		row.Name = vmName
+		rows = append(rows, row)
+		coreIDs = append(coreIDs, coreID)
 	}
 
 	assignVirtualProcessorVMs(rows, coreIDs)
@@ -189,5 +200,5 @@ func (c *Collector) publishHypervisorVirtualProcessor(ch chan<- prometheus.Metri
 		)
 	}
 
-	return nil
+	return errors.Join(errs...)
 }

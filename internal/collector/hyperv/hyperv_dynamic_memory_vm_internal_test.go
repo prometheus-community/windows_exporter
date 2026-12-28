@@ -11,6 +11,7 @@ import (
 
 	"github.com/prometheus-community/windows_exporter/internal/pdh"
 	"github.com/prometheus/client_golang/prometheus"
+	dto "github.com/prometheus/client_model/go"
 	"github.com/stretchr/testify/require"
 )
 
@@ -113,4 +114,42 @@ func TestVirtualProcessorDuplicateVMs(t *testing.T) {
 		"dup/0": 1, "dup/1": 2, "dup#1/0": 3, "other/0": 4,
 		"web/0": 5, "web#1/0": 6, "web#1/1": 7,
 	}, got)
+}
+
+// TestVirtualProcessorVMNames checks that a VM name with a colon is published
+// in full and that a malformed instance does not hide the other VMs.
+func TestVirtualProcessorVMNames(t *testing.T) {
+	t.Parallel()
+
+	c := New(nil)
+	c.buildHypervisorVirtualProcessorDescriptors()
+
+	c.perfDataObjectHypervisorVirtualProcessor = []perfDataCounterValuesHypervisorVirtualProcessor{
+		{Name: "malformed"},
+		{Name: "web:prod:Hv VP 0"},
+		{Name: "web:prod:Hv VP 1"},
+		{Name: "other:Hv VP 0"},
+	}
+
+	ch := make(chan prometheus.Metric, 100)
+	err := c.publishHypervisorVirtualProcessor(ch, nil)
+	close(ch)
+
+	require.ErrorContains(t, err, `"malformed"`)
+
+	got := map[string]struct{}{}
+
+	for metric := range ch {
+		var m dto.Metric
+		require.NoError(t, metric.Write(&m))
+
+		labels := map[string]string{}
+		for _, label := range m.GetLabel() {
+			labels[label.GetName()] = label.GetValue()
+		}
+
+		got[labels["vm"]+"/"+labels["core"]] = struct{}{}
+	}
+
+	require.Equal(t, map[string]struct{}{"web:prod/0": {}, "web:prod/1": {}, "other/0": {}}, got)
 }
