@@ -144,6 +144,13 @@ func (c *Collector) Collect(ch chan<- prometheus.Metric, _ time.Duration) error 
 
 func (c *Collector) collectGlobFilePath(ch chan<- prometheus.Metric, filePattern string) error {
 	basePath, pattern := doublestar.SplitPattern(filepath.ToSlash(filePattern))
+
+	// SplitPattern returns "C:" for C:\*.log. Joined with a file name, that is
+	// a path relative to the current directory of the drive, not to its root.
+	if strings.HasSuffix(basePath, ":") && filepath.VolumeName(basePath) == basePath {
+		basePath += "/"
+	}
+
 	basePathFS := os.DirFS(basePath)
 
 	// WithFailOnIOErrors reports unreadable directories instead of silently

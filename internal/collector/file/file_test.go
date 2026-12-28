@@ -11,6 +11,7 @@ import (
 	"log/slog"
 	"os"
 	"path/filepath"
+	"strings"
 	"testing"
 
 	"github.com/prometheus-community/windows_exporter/internal/collector/file"
@@ -73,6 +74,84 @@ func TestCollectorPatterns(t *testing.T) {
 			require.Len(t, metrics["windows_file_size_bytes"].GetMetric(), tc.count)
 		})
 	}
+}
+
+// TestCollectorDriveRoot checks patterns directly below a drive root. The
+// temporary directory is mapped to a free drive letter to control its content.
+func TestCollectorDriveRoot(t *testing.T) {
+	t.Parallel()
+
+	directory := t.TempDir()
+	require.NoError(t, os.Mkdir(filepath.Join(directory, "sub"), 0o700))
+	require.NoError(t, os.WriteFile(filepath.Join(directory, "first.txt"), []byte("first"), 0o600))
+	require.NoError(t, os.WriteFile(filepath.Join(directory, "sub", "second.txt"), []byte("second"), 0o600))
+
+	drive := mapFreeDrive(t, directory)
+
+	for _, tc := range []struct {
+		name    string
+		pattern string
+		files   []string
+	}{
+		{name: "literal", pattern: `\first.txt`, files: []string{`\first.txt`}},
+		{name: "wildcard", pattern: `\*.txt`, files: []string{`\first.txt`}},
+		{name: "recursive", pattern: `\**\*.txt`, files: []string{`\first.txt`, `\sub\second.txt`}},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			t.Parallel()
+
+			metrics := testutils.TestCollector(t, file.New, &file.Config{
+				FilePatterns: []string{drive + tc.pattern},
+			})
+			require.Contains(t, metrics, "windows_file_size_bytes")
+
+			var files []string
+
+			for _, metric := range metrics["windows_file_size_bytes"].GetMetric() {
+				for _, label := range metric.GetLabel() {
+					if label.GetName() == "file" {
+						files = append(files, strings.TrimPrefix(label.GetValue(), drive))
+					}
+				}
+			}
+
+			require.ElementsMatch(t, tc.files, files)
+		})
+	}
+}
+
+// mapFreeDrive maps directory to an unused drive letter for the duration of
+// the test, like the subst command, and returns the drive, for example "Z:".
+func mapFreeDrive(t *testing.T, directory string) string {
+	t.Helper()
+
+	used, err := windows.GetLogicalDrives()
+	require.NoError(t, err)
+
+	target, err := windows.UTF16PtrFromString(directory)
+	require.NoError(t, err)
+
+	for letter := 'Z'; letter >= 'D'; letter-- {
+		if used&(1<<(letter-'A')) != 0 {
+			continue
+		}
+
+		drive := string(letter) + ":"
+
+		device, err := windows.UTF16PtrFromString(drive)
+		require.NoError(t, err)
+		require.NoError(t, windows.DefineDosDevice(0, device, target))
+
+		t.Cleanup(func() {
+			require.NoError(t, windows.DefineDosDevice(windows.DDD_REMOVE_DEFINITION, device, target))
+		})
+
+		return drive
+	}
+
+	t.Skip("no free drive letter")
+
+	return ""
 }
 
 // TestCollectUnreadableDirectory verifies that a pattern whose directory cannot
