@@ -70,6 +70,8 @@ const (
 
 // printerInfo2 is PRINTER_INFO_2.
 // https://learn.microsoft.com/en-us/windows/win32/printdocs/printer-info-2
+//
+//nolint:unused
 type printerInfo2 struct {
 	pServerName         *uint16
 	pPrinterName        *uint16
@@ -96,6 +98,8 @@ type printerInfo2 struct {
 
 // jobInfo1 is JOB_INFO_1.
 // https://learn.microsoft.com/en-us/windows/win32/printdocs/job-info-1
+//
+//nolint:unused
 type jobInfo1 struct {
 	JobId        uint32
 	pPrinterName *uint16

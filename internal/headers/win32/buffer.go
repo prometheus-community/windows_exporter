@@ -27,18 +27,18 @@ func CheckBuffer(bufferSize int, offset, elementSize uintptr, count uint32) erro
 }
 
 // SliceBuffer returns the count elements of type T that a native call wrote to
-// buf, starting offset bytes into it. The result shares the memory of buf.
+// the start of buf. The result shares the memory of buf.
 //
 // Use it instead of [unsafe.Slice] for a count returned by Windows:
 // unsafe.Slice does not know the size of the buffer, so a wrong count would
 // read past its end.
-func SliceBuffer[T, B any](buf []B, offset uintptr, count uint32) ([]T, error) {
-	var (
-		bufferElement B
-		element       T
-	)
+//
+// Keep buf a []byte, not a []T, if T has pointers: Windows writes the strings
+// behind the elements, and the garbage collector would read them as pointers.
+func SliceBuffer[T any](buf []byte, count uint32) ([]T, error) {
+	var element T
 
-	if err := CheckBuffer(len(buf)*int(unsafe.Sizeof(bufferElement)), offset, unsafe.Sizeof(element), count); err != nil {
+	if err := CheckBuffer(len(buf), 0, unsafe.Sizeof(element), count); err != nil {
 		return nil, err
 	}
 
@@ -46,5 +46,5 @@ func SliceBuffer[T, B any](buf []B, offset uintptr, count uint32) ([]T, error) {
 		return nil, nil
 	}
 
-	return unsafe.Slice((*T)(unsafe.Add(unsafe.Pointer(unsafe.SliceData(buf)), offset)), count), nil
+	return unsafe.Slice((*T)(unsafe.Pointer(unsafe.SliceData(buf))), count), nil
 }

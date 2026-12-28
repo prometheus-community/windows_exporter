@@ -11,7 +11,6 @@ import (
 	"fmt"
 	"unsafe"
 
-	"github.com/prometheus-community/windows_exporter/internal/headers/win32"
 	"golang.org/x/sys/windows"
 )
 
@@ -84,7 +83,7 @@ func QueryJobObjectProcessIDs(job windows.Handle) ([]uint32, error) {
 			return nil, err
 		}
 
-		ids, err := win32.SliceBuffer[uintptr](buf, headerSize, list.NumberOfProcessIdsInList)
+		ids, err := list.ProcessIDs(len(buf) * int(unsafe.Sizeof(buf[0])))
 		if err != nil {
 			return nil, fmt.Errorf("QueryInformationJobObject: %w", err)
 		}
