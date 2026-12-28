@@ -28,6 +28,14 @@ func diskExtents(count uint32, diskIDs ...uint32) []byte {
 	return buf
 }
 
+func TestFormatSerialNumber(t *testing.T) {
+	t.Parallel()
+
+	require.Equal(t, "BC9D5FA8", formatSerialNumber(0xBC9D5FA8))
+	require.Equal(t, "0A1B2C3D", formatSerialNumber(0x0A1B2C3D))
+	require.Equal(t, "00000001", formatSerialNumber(1))
+}
+
 func TestParseDiskIDs(t *testing.T) {
 	t.Parallel()
 
