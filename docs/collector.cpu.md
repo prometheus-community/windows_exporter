@@ -143,5 +143,5 @@ avg by(instance) (
     < 1.1
   for: 1h
   annotations:
-    summary: "CPU Frequency on {{ $labels.instance }} is less than 110% of base frequency, suggesting it is not able to boost.
+    summary: "CPU Frequency on {{ $labels.instance }} is less than 110% of base frequency, suggesting it is not able to boost."
 ```
