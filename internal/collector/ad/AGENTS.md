@@ -1,7 +1,9 @@
 # `ad` collector
 
-The collector reads the PDH object `DirectoryServices` (instance `NTDS`, the
-only instance) with `pdh.CounterTypeRaw`. The object exists only on a domain
+The collector reads the PDH object `DirectoryServices` with
+`pdh.CounterTypeRaw` and publishes the instance `NTDS`, the domain service. It
+was the only instance on the recorded host; AD LDS on the same host may add
+others. The object exists only on a domain
 controller, so most development machines and CI runners cannot read it. The
 notes below were recorded on a Windows Server 2025 DC (forest with one DC,
 light lab traffic) so that changes can be checked without one. Re-check them on
