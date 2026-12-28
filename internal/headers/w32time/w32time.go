@@ -22,6 +22,7 @@ import (
 	"unsafe"
 
 	"github.com/prometheus-community/windows_exporter/internal/headers/lazyproc"
+	"github.com/prometheus-community/windows_exporter/internal/headers/win32"
 	"golang.org/x/sys/windows"
 )
 
@@ -185,7 +186,7 @@ func parseStatus(info *statusInfo) (Status, error) {
 	binary.NativeEndian.PutUint32(status.ReferenceID[:], info.refidSource)
 
 	if info.wszSource != nil {
-		status.Source = windows.UTF16PtrToString(info.wszSource)
+		status.Source = win32.UTF16PtrToString(info.wszSource)
 	}
 
 	if info.qwLastSyncTicks != 0 {
@@ -342,7 +343,7 @@ func parseNTPPeers(data *ntpProviderData) ([]Peer, error) {
 		}
 
 		if info.wszUniqueName != nil {
-			peer.Name = windows.UTF16PtrToString(info.wszUniqueName)
+			peer.Name = win32.UTF16PtrToString(info.wszUniqueName)
 		}
 
 		if info.ulHostPollInterval != 0 {

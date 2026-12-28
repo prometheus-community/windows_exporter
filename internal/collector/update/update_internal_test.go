@@ -9,6 +9,7 @@ package update
 import (
 	"bytes"
 	"context"
+	"errors"
 	"fmt"
 	"log/slog"
 	"math"
@@ -234,6 +235,18 @@ func TestAppendAutomaticUpdatesResults(t *testing.T) {
 			require.Empty(t, logs.String())
 		})
 	}
+}
+
+func TestHistoryCountError(t *testing.T) {
+	t.Parallel()
+
+	// The exporter only skips a collector whose error has no other cause.
+	require.Equal(t, ErrUpdateServiceDisabled, historyCountError(ole.HRESULT(0x80070422)))
+	require.ErrorIs(t, ErrUpdateServiceDisabled, errors.ErrUnsupported)
+
+	err := historyCountError(ole.HRESULT(0x80070005))
+	require.ErrorIs(t, err, ole.HRESULT(0x80070005))
+	require.NotErrorIs(t, err, errors.ErrUnsupported)
 }
 
 // fakeAutomaticUpdates returns IAutomaticUpdates2 results whose success dates

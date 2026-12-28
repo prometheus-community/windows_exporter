@@ -338,6 +338,43 @@ func TestBuildInvalidConfig(t *testing.T) {
 			buildErr: "object processor: counters % Processor Time and % User Time produce identical series windows_processor_time",
 		},
 		{
+			name: "invalid counter type",
+			objects: []performancecounter.Object{
+				{Name: "memory", Object: "Memory", Counters: []performancecounter.Counter{
+					{Name: "Available Bytes", Type: "Counter"},
+				}},
+			},
+			buildErr: `object memory: counter Available Bytes has invalid type "Counter"`,
+		},
+		{
+			name: "objects without instances with the same series",
+			objects: []performancecounter.Object{
+				{Name: "memory_a", Object: "Memory", Counters: []performancecounter.Counter{{Name: "Available Bytes"}}},
+				{Name: "memory_b", Object: "Memory", Counters: []performancecounter.Counter{{Name: "Available Bytes"}}},
+			},
+			buildErr: "object memory_b: counter Available Bytes produces the same series windows_performancecounter_memory_available_bytes as counter Available Bytes of object memory_a",
+		},
+		{
+			name: "objects with overlapping instances",
+			objects: []performancecounter.Object{
+				{Name: "processor_all", Object: "Processor Information", Instances: pdh.InstancesAll, Counters: []performancecounter.Counter{{Name: "% Processor Time"}}},
+				{Name: "processor_first", Object: "Processor Information", Instances: []string{"0,0"}, Counters: []performancecounter.Counter{{Name: "% Processor Time"}}},
+			},
+			buildErr: "object processor_first: counter % Processor Time produces the same series",
+		},
+		{
+			name: "shared metric name with different types",
+			objects: []performancecounter.Object{
+				{Name: "memory", Object: "Memory", Counters: []performancecounter.Counter{
+					{Name: "Available Bytes", Metric: "windows_memory_bytes", Type: "gauge", Labels: map[string]string{"state": "available"}},
+				}},
+				{Name: "memory_committed", Object: "Memory", Counters: []performancecounter.Counter{
+					{Name: "Committed Bytes", Metric: "windows_memory_bytes", Type: "counter", Labels: map[string]string{"state": "committed"}},
+				}},
+			},
+			buildErr: "object memory_committed: counter Committed Bytes: metric windows_memory_bytes must have the same type",
+		},
+		{
 			name: "invalid instance label",
 			objects: []performancecounter.Object{
 				{Name: "processor", Object: "Processor Information", Instances: pdh.InstancesAll, InstanceLabel: "__core", Counters: []performancecounter.Counter{
@@ -511,4 +548,26 @@ func TestBuildInvalidMultiplier(t *testing.T) {
 	t.Cleanup(func() { require.NoError(t, c.Close()) })
 
 	require.ErrorContains(t, c.Build(slog.New(slog.DiscardHandler), nil), "object memory: counter Commit Limit: multiplier must be a positive finite number, got -1")
+}
+
+// TestCollectorObjectsWithSharedMetric checks that objects can publish the same
+// metric as long as their series differ.
+func TestCollectorObjectsWithSharedMetric(t *testing.T) {
+	t.Parallel()
+
+	counters := func(labels map[string]string) []performancecounter.Counter {
+		return []performancecounter.Counter{{Name: "% Processor Time", Metric: "windows_processor_time", Labels: labels}}
+	}
+
+	for _, total := range []string{"_Total", "_total"} {
+		c := performancecounter.New(&performancecounter.Config{Objects: []performancecounter.Object{
+			{Name: "all", Object: "Processor Information", Instances: pdh.InstancesAll, Counters: counters(nil)},
+			{Name: "total", Object: "Processor Information", Instances: []string{total}, Counters: counters(nil)},
+			{Name: "labeled", Object: "Processor Information", Instances: []string{total}, Counters: counters(map[string]string{"source": "labeled"})},
+		}})
+
+		t.Cleanup(func() { require.NoError(t, c.Close()) })
+
+		require.NoError(t, c.Build(slog.New(slog.DiscardHandler), nil))
+	}
 }

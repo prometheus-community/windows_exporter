@@ -28,7 +28,7 @@ give up after a configurable number of failures, after which
 1. List the processes the service ran as:
 
    ```promql
-   count_over_time(windows_service_process{job="windows_exporter", service="<service>"}[15m])
+   last_over_time(windows_service_process{job="windows_exporter", service="<service>"}[15m])
    ```
 
    The value of each series is the start time of the process. If several

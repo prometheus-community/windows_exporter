@@ -15,6 +15,7 @@ import (
 	"unsafe"
 
 	"github.com/prometheus-community/windows_exporter/internal/headers/apihook"
+	"github.com/prometheus-community/windows_exporter/internal/headers/lazyproc"
 	"golang.org/x/sys/windows"
 )
 
@@ -157,10 +158,8 @@ func (c *Cluster) NodeNames(deadline time.Time) ([]string, error) {
 }
 
 func (c *Cluster) nodeNames(deadline time.Time) (_ []string, resultErr error) {
-	for _, proc := range []*windows.LazyProc{openCluster, openEnum, nextEnum, closeEnum} {
-		if err := proc.Find(); err != nil {
-			return nil, fmt.Errorf("load ClusAPI: %w: %w", errors.ErrUnsupported, err)
-		}
+	if err := lazyproc.Find(dll, openCluster, openEnum, nextEnum, closeEnum); err != nil {
+		return nil, fmt.Errorf("load ClusAPI: %w", err)
 	}
 
 	if err := c.begin(deadline); err != nil {
@@ -194,10 +193,8 @@ func (c *Cluster) groups(deadline time.Time) ([]Object, error) {
 }
 
 func (c *Cluster) objects(api *objectAPI, deadline time.Time) (_ []Object, resultErr error) {
-	for _, proc := range []*windows.LazyProc{openCluster, openEnum, nextEnum, closeEnum, api.open, api.close, api.control} {
-		if err := proc.Find(); err != nil {
-			return nil, fmt.Errorf("load ClusAPI: %w: %w", errors.ErrUnsupported, err)
-		}
+	if err := lazyproc.Find(dll, openCluster, openEnum, nextEnum, closeEnum, api.open, api.close, api.control); err != nil {
+		return nil, fmt.Errorf("load ClusAPI: %w", err)
 	}
 
 	if err := c.begin(deadline); err != nil {

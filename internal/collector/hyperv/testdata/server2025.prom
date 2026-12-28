@@ -608,7 +608,7 @@ windows_hyperv_dynamic_memory_vm_removed_bytes_total{vm="lab-vm2"} 0
 # HELP windows_hyperv_host_logical_processors Number of logical processors on the host
 # TYPE windows_hyperv_host_logical_processors gauge
 windows_hyperv_host_logical_processors 2
-# HELP windows_hyperv_hypervisor_logical_processor_context_switches_total The rate of virtual processor context switches on the processor.
+# HELP windows_hyperv_hypervisor_logical_processor_context_switches_total Number of virtual processor context switches on the processor.
 # TYPE windows_hyperv_hypervisor_logical_processor_context_switches_total counter
 windows_hyperv_hypervisor_logical_processor_context_switches_total{core="0"} 2.2516328e+07
 windows_hyperv_hypervisor_logical_processor_context_switches_total{core="1"} 1.9407829e+07
@@ -1190,7 +1190,7 @@ windows_hyperv_virtual_network_adapter_drop_reasons_total{adapter="lab-vm2_legac
 windows_hyperv_virtual_network_adapter_drop_reasons_total{adapter="lab-vm2_legacy_D50F6E7B-ED05-4C19-9A0C-7A610959F307--0",direction="outgoing",reason="UnauthorizedVLAN"} 0
 windows_hyperv_virtual_network_adapter_drop_reasons_total{adapter="lab-vm2_legacy_D50F6E7B-ED05-4C19-9A0C-7A610959F307--0",direction="outgoing",reason="Unknown"} 0
 windows_hyperv_virtual_network_adapter_drop_reasons_total{adapter="lab-vm2_legacy_D50F6E7B-ED05-4C19-9A0C-7A610959F307--0",direction="outgoing",reason="VirtualSubnetId"} 0
-# HELP windows_hyperv_virtual_network_adapter_incoming_dropped_packets_total Represents the total number of dropped packets per second in the incoming direction of the network adapter
+# HELP windows_hyperv_virtual_network_adapter_incoming_dropped_packets_total Represents the total number of dropped packets in the incoming direction of the network adapter
 # TYPE windows_hyperv_virtual_network_adapter_incoming_dropped_packets_total counter
 windows_hyperv_virtual_network_adapter_incoming_dropped_packets_total{adapter="DrPort 700EF58F-56E7-4982-9DC4-4BCD5FC2C56F_B3548C76-D68D-4199-B45F-5C9DE21BD03C"} 0
 windows_hyperv_virtual_network_adapter_incoming_dropped_packets_total{adapter="Ethernet_700EF58F-56E7-4982-9DC4-4BCD5FC2C56E"} 0
@@ -1200,7 +1200,7 @@ windows_hyperv_virtual_network_adapter_incoming_dropped_packets_total{adapter="W
 windows_hyperv_virtual_network_adapter_incoming_dropped_packets_total{adapter="lab-vm1_Network Adapter_09FF2E03-A2FC-4B82-A4BE-97C2B1FB4D3C--3760F712-AF1A-41AB-8226-E74B09EC41C0"} 0
 windows_hyperv_virtual_network_adapter_incoming_dropped_packets_total{adapter="lab-vm2_Network Adapter_D50F6E7B-ED05-4C19-9A0C-7A610959F307--E871902E-53C4-49DB-8667-162D7B6D1AE1"} 10
 windows_hyperv_virtual_network_adapter_incoming_dropped_packets_total{adapter="lab-vm2_legacy_D50F6E7B-ED05-4C19-9A0C-7A610959F307--0"} 0
-# HELP windows_hyperv_virtual_network_adapter_outgoing_dropped_packets_total Represents the total number of dropped packets per second in the outgoing direction of the network adapter
+# HELP windows_hyperv_virtual_network_adapter_outgoing_dropped_packets_total Represents the total number of dropped packets in the outgoing direction of the network adapter
 # TYPE windows_hyperv_virtual_network_adapter_outgoing_dropped_packets_total counter
 windows_hyperv_virtual_network_adapter_outgoing_dropped_packets_total{adapter="DrPort 700EF58F-56E7-4982-9DC4-4BCD5FC2C56F_B3548C76-D68D-4199-B45F-5C9DE21BD03C"} 21
 windows_hyperv_virtual_network_adapter_outgoing_dropped_packets_total{adapter="Ethernet_700EF58F-56E7-4982-9DC4-4BCD5FC2C56E"} 0
@@ -1210,7 +1210,7 @@ windows_hyperv_virtual_network_adapter_outgoing_dropped_packets_total{adapter="W
 windows_hyperv_virtual_network_adapter_outgoing_dropped_packets_total{adapter="lab-vm1_Network Adapter_09FF2E03-A2FC-4B82-A4BE-97C2B1FB4D3C--3760F712-AF1A-41AB-8226-E74B09EC41C0"} 0
 windows_hyperv_virtual_network_adapter_outgoing_dropped_packets_total{adapter="lab-vm2_Network Adapter_D50F6E7B-ED05-4C19-9A0C-7A610959F307--E871902E-53C4-49DB-8667-162D7B6D1AE1"} 0
 windows_hyperv_virtual_network_adapter_outgoing_dropped_packets_total{adapter="lab-vm2_legacy_D50F6E7B-ED05-4C19-9A0C-7A610959F307--0"} 0
-# HELP windows_hyperv_virtual_network_adapter_received_bytes_total Represents the total number of bytes received per second by the network adapter
+# HELP windows_hyperv_virtual_network_adapter_received_bytes_total Represents the total number of bytes received by the network adapter
 # TYPE windows_hyperv_virtual_network_adapter_received_bytes_total counter
 windows_hyperv_virtual_network_adapter_received_bytes_total{adapter="DrPort 700EF58F-56E7-4982-9DC4-4BCD5FC2C56F_B3548C76-D68D-4199-B45F-5C9DE21BD03C"} 0
 windows_hyperv_virtual_network_adapter_received_bytes_total{adapter="Ethernet_700EF58F-56E7-4982-9DC4-4BCD5FC2C56E"} 2.19052576e+08
@@ -1220,7 +1220,7 @@ windows_hyperv_virtual_network_adapter_received_bytes_total{adapter="WSL [Hyper-
 windows_hyperv_virtual_network_adapter_received_bytes_total{adapter="lab-vm1_Network Adapter_09FF2E03-A2FC-4B82-A4BE-97C2B1FB4D3C--3760F712-AF1A-41AB-8226-E74B09EC41C0"} 7626
 windows_hyperv_virtual_network_adapter_received_bytes_total{adapter="lab-vm2_Network Adapter_D50F6E7B-ED05-4C19-9A0C-7A610959F307--E871902E-53C4-49DB-8667-162D7B6D1AE1"} 0
 windows_hyperv_virtual_network_adapter_received_bytes_total{adapter="lab-vm2_legacy_D50F6E7B-ED05-4C19-9A0C-7A610959F307--0"} 1710
-# HELP windows_hyperv_virtual_network_adapter_received_packets_total Represents the total number of packets received per second by the network adapter
+# HELP windows_hyperv_virtual_network_adapter_received_packets_total Represents the total number of packets received by the network adapter
 # TYPE windows_hyperv_virtual_network_adapter_received_packets_total counter
 windows_hyperv_virtual_network_adapter_received_packets_total{adapter="DrPort 700EF58F-56E7-4982-9DC4-4BCD5FC2C56F_B3548C76-D68D-4199-B45F-5C9DE21BD03C"} 0
 windows_hyperv_virtual_network_adapter_received_packets_total{adapter="Ethernet_700EF58F-56E7-4982-9DC4-4BCD5FC2C56E"} 176648
@@ -1230,7 +1230,7 @@ windows_hyperv_virtual_network_adapter_received_packets_total{adapter="WSL [Hype
 windows_hyperv_virtual_network_adapter_received_packets_total{adapter="lab-vm1_Network Adapter_09FF2E03-A2FC-4B82-A4BE-97C2B1FB4D3C--3760F712-AF1A-41AB-8226-E74B09EC41C0"} 22
 windows_hyperv_virtual_network_adapter_received_packets_total{adapter="lab-vm2_Network Adapter_D50F6E7B-ED05-4C19-9A0C-7A610959F307--E871902E-53C4-49DB-8667-162D7B6D1AE1"} 0
 windows_hyperv_virtual_network_adapter_received_packets_total{adapter="lab-vm2_legacy_D50F6E7B-ED05-4C19-9A0C-7A610959F307--0"} 5
-# HELP windows_hyperv_virtual_network_adapter_sent_bytes_total Represents the total number of bytes sent per second by the network adapter
+# HELP windows_hyperv_virtual_network_adapter_sent_bytes_total Represents the total number of bytes sent by the network adapter
 # TYPE windows_hyperv_virtual_network_adapter_sent_bytes_total counter
 windows_hyperv_virtual_network_adapter_sent_bytes_total{adapter="DrPort 700EF58F-56E7-4982-9DC4-4BCD5FC2C56F_B3548C76-D68D-4199-B45F-5C9DE21BD03C"} 1274
 windows_hyperv_virtual_network_adapter_sent_bytes_total{adapter="Ethernet_700EF58F-56E7-4982-9DC4-4BCD5FC2C56E"} 9.70450253e+08
@@ -1240,7 +1240,7 @@ windows_hyperv_virtual_network_adapter_sent_bytes_total{adapter="WSL [Hyper-V fi
 windows_hyperv_virtual_network_adapter_sent_bytes_total{adapter="lab-vm1_Network Adapter_09FF2E03-A2FC-4B82-A4BE-97C2B1FB4D3C--3760F712-AF1A-41AB-8226-E74B09EC41C0"} 1806
 windows_hyperv_virtual_network_adapter_sent_bytes_total{adapter="lab-vm2_Network Adapter_D50F6E7B-ED05-4C19-9A0C-7A610959F307--E871902E-53C4-49DB-8667-162D7B6D1AE1"} 0
 windows_hyperv_virtual_network_adapter_sent_bytes_total{adapter="lab-vm2_legacy_D50F6E7B-ED05-4C19-9A0C-7A610959F307--0"} 2950
-# HELP windows_hyperv_virtual_network_adapter_sent_packets_total Represents the total number of packets sent per second by the network adapter
+# HELP windows_hyperv_virtual_network_adapter_sent_packets_total Represents the total number of packets sent by the network adapter
 # TYPE windows_hyperv_virtual_network_adapter_sent_packets_total counter
 windows_hyperv_virtual_network_adapter_sent_packets_total{adapter="DrPort 700EF58F-56E7-4982-9DC4-4BCD5FC2C56F_B3548C76-D68D-4199-B45F-5C9DE21BD03C"} 21
 windows_hyperv_virtual_network_adapter_sent_packets_total{adapter="Ethernet_700EF58F-56E7-4982-9DC4-4BCD5FC2C56E"} 748660
@@ -1370,57 +1370,57 @@ windows_hyperv_vm_state{state="unknown",vm="lab-vm1",vm_id="09FF2E03-A2FC-4B82-A
 windows_hyperv_vm_state{state="unknown",vm="lab-vm2",vm_id="D50F6E7B-ED05-4C19-9A0C-7A610959F307"} 0
 windows_hyperv_vm_state{state="unknown",vm="lab-vm3",vm_id="C2ED1692-8080-45F6-BC62-387FC29E8A28"} 0
 windows_hyperv_vm_state{state="unknown",vm="ubuntu",vm_id="2F713ADB-4A60-4959-8986-949D88D9D6AC"} 0
-# HELP windows_hyperv_vswitch_broadcast_packets_received_total Represents the total number of broadcast packets received per second by the virtual switch
+# HELP windows_hyperv_vswitch_broadcast_packets_received_total Represents the total number of broadcast packets received by the virtual switch
 # TYPE windows_hyperv_vswitch_broadcast_packets_received_total counter
 windows_hyperv_vswitch_broadcast_packets_received_total{vswitch="External"} 331
 windows_hyperv_vswitch_broadcast_packets_received_total{vswitch="Internal"} 64
 windows_hyperv_vswitch_broadcast_packets_received_total{vswitch="WSL [Hyper-V firewall]"} 31
-# HELP windows_hyperv_vswitch_broadcast_packets_sent_total Represents the total number of broadcast packets sent per second by the virtual switch
+# HELP windows_hyperv_vswitch_broadcast_packets_sent_total Represents the total number of broadcast packets sent by the virtual switch
 # TYPE windows_hyperv_vswitch_broadcast_packets_sent_total counter
 windows_hyperv_vswitch_broadcast_packets_sent_total{vswitch="External"} 320
 windows_hyperv_vswitch_broadcast_packets_sent_total{vswitch="Internal"} 81
 windows_hyperv_vswitch_broadcast_packets_sent_total{vswitch="WSL [Hyper-V firewall]"} 23
-# HELP windows_hyperv_vswitch_bytes_received_total Represents the total number of bytes received per second by the virtual switch
+# HELP windows_hyperv_vswitch_bytes_received_total Represents the total number of bytes received by the virtual switch
 # TYPE windows_hyperv_vswitch_bytes_received_total counter
 windows_hyperv_vswitch_bytes_received_total{vswitch="External"} 1.189504103e+09
 windows_hyperv_vswitch_bytes_received_total{vswitch="Internal"} 30843
 windows_hyperv_vswitch_bytes_received_total{vswitch="WSL [Hyper-V firewall]"} 54990
-# HELP windows_hyperv_vswitch_bytes_sent_total Represents the total number of bytes sent per second by the virtual switch
+# HELP windows_hyperv_vswitch_bytes_sent_total Represents the total number of bytes sent by the virtual switch
 # TYPE windows_hyperv_vswitch_bytes_sent_total counter
 windows_hyperv_vswitch_bytes_sent_total{vswitch="External"} 1.189490601e+09
 windows_hyperv_vswitch_bytes_sent_total{vswitch="Internal"} 39097
 windows_hyperv_vswitch_bytes_sent_total{vswitch="WSL [Hyper-V firewall]"} 37264
-# HELP windows_hyperv_vswitch_bytes_total Represents the total number of bytes per second traversing the virtual switch
+# HELP windows_hyperv_vswitch_bytes_total Represents the total number of bytes traversing the virtual switch
 # TYPE windows_hyperv_vswitch_bytes_total counter
 windows_hyperv_vswitch_bytes_total{vswitch="External"} 2.378994704e+09
 windows_hyperv_vswitch_bytes_total{vswitch="Internal"} 69940
 windows_hyperv_vswitch_bytes_total{vswitch="WSL [Hyper-V firewall]"} 92254
-# HELP windows_hyperv_vswitch_directed_packets_received_total Represents the total number of directed packets received per second by the virtual switch
+# HELP windows_hyperv_vswitch_directed_packets_received_total Represents the total number of directed packets received by the virtual switch
 # TYPE windows_hyperv_vswitch_directed_packets_received_total counter
 windows_hyperv_vswitch_directed_packets_received_total{vswitch="External"} 924179
 windows_hyperv_vswitch_directed_packets_received_total{vswitch="Internal"} 51
 windows_hyperv_vswitch_directed_packets_received_total{vswitch="WSL [Hyper-V firewall]"} 94
-# HELP windows_hyperv_vswitch_directed_packets_send_total Represents the total number of directed packets sent per second by the virtual switch
+# HELP windows_hyperv_vswitch_directed_packets_send_total Represents the total number of directed packets sent by the virtual switch
 # TYPE windows_hyperv_vswitch_directed_packets_send_total counter
 windows_hyperv_vswitch_directed_packets_send_total{vswitch="External"} 924178
 windows_hyperv_vswitch_directed_packets_send_total{vswitch="Internal"} 51
 windows_hyperv_vswitch_directed_packets_send_total{vswitch="WSL [Hyper-V firewall]"} 94
-# HELP windows_hyperv_vswitch_dropped_packets_incoming_total Represents the total number of packet dropped per second by the virtual switch in the incoming direction
+# HELP windows_hyperv_vswitch_dropped_packets_incoming_total Represents the total number of packets dropped by the virtual switch in the incoming direction
 # TYPE windows_hyperv_vswitch_dropped_packets_incoming_total counter
 windows_hyperv_vswitch_dropped_packets_incoming_total{vswitch="External"} 21
 windows_hyperv_vswitch_dropped_packets_incoming_total{vswitch="Internal"} 69
 windows_hyperv_vswitch_dropped_packets_incoming_total{vswitch="WSL [Hyper-V firewall]"} 0
-# HELP windows_hyperv_vswitch_dropped_packets_outcoming_total Represents the total number of packet dropped per second by the virtual switch in the outgoing direction
+# HELP windows_hyperv_vswitch_dropped_packets_outcoming_total Represents the total number of packets dropped by the virtual switch in the outgoing direction
 # TYPE windows_hyperv_vswitch_dropped_packets_outcoming_total counter
 windows_hyperv_vswitch_dropped_packets_outcoming_total{vswitch="External"} 0
 windows_hyperv_vswitch_dropped_packets_outcoming_total{vswitch="Internal"} 10
 windows_hyperv_vswitch_dropped_packets_outcoming_total{vswitch="WSL [Hyper-V firewall]"} 0
-# HELP windows_hyperv_vswitch_extensions_dropped_packets_incoming_total Represents the total number of packet dropped per second by the virtual switch extensions in the incoming direction
+# HELP windows_hyperv_vswitch_extensions_dropped_packets_incoming_total Represents the total number of packets dropped by the virtual switch extensions in the incoming direction
 # TYPE windows_hyperv_vswitch_extensions_dropped_packets_incoming_total counter
 windows_hyperv_vswitch_extensions_dropped_packets_incoming_total{vswitch="External"} 183
 windows_hyperv_vswitch_extensions_dropped_packets_incoming_total{vswitch="Internal"} 0
 windows_hyperv_vswitch_extensions_dropped_packets_incoming_total{vswitch="WSL [Hyper-V firewall]"} 193
-# HELP windows_hyperv_vswitch_extensions_dropped_packets_outcoming_total Represents the total number of packet dropped per second by the virtual switch extensions in the outgoing direction
+# HELP windows_hyperv_vswitch_extensions_dropped_packets_outcoming_total Represents the total number of packets dropped by the virtual switch extensions in the outgoing direction
 # TYPE windows_hyperv_vswitch_extensions_dropped_packets_outcoming_total counter
 windows_hyperv_vswitch_extensions_dropped_packets_outcoming_total{vswitch="External"} 0
 windows_hyperv_vswitch_extensions_dropped_packets_outcoming_total{vswitch="Internal"} 0
@@ -1430,22 +1430,22 @@ windows_hyperv_vswitch_extensions_dropped_packets_outcoming_total{vswitch="WSL [
 windows_hyperv_vswitch_learned_mac_addresses_total{vswitch="External"} 4
 windows_hyperv_vswitch_learned_mac_addresses_total{vswitch="Internal"} 5
 windows_hyperv_vswitch_learned_mac_addresses_total{vswitch="WSL [Hyper-V firewall]"} 1
-# HELP windows_hyperv_vswitch_multicast_packets_received_total Represents the total number of multicast packets received per second by the virtual switch
+# HELP windows_hyperv_vswitch_multicast_packets_received_total Represents the total number of multicast packets received by the virtual switch
 # TYPE windows_hyperv_vswitch_multicast_packets_received_total counter
 windows_hyperv_vswitch_multicast_packets_received_total{vswitch="External"} 819
 windows_hyperv_vswitch_multicast_packets_received_total{vswitch="Internal"} 149
 windows_hyperv_vswitch_multicast_packets_received_total{vswitch="WSL [Hyper-V firewall]"} 322
-# HELP windows_hyperv_vswitch_multicast_packets_sent_total Represents the total number of multicast packets sent per second by the virtual switch
+# HELP windows_hyperv_vswitch_multicast_packets_sent_total Represents the total number of multicast packets sent by the virtual switch
 # TYPE windows_hyperv_vswitch_multicast_packets_sent_total counter
 windows_hyperv_vswitch_multicast_packets_sent_total{vswitch="External"} 648
 windows_hyperv_vswitch_multicast_packets_sent_total{vswitch="Internal"} 102
 windows_hyperv_vswitch_multicast_packets_sent_total{vswitch="WSL [Hyper-V firewall]"} 137
-# HELP windows_hyperv_vswitch_number_of_send_channel_moves_total Represents the total number of send channel moves per second on this virtual switch
+# HELP windows_hyperv_vswitch_number_of_send_channel_moves_total Represents the total number of send channel moves on this virtual switch
 # TYPE windows_hyperv_vswitch_number_of_send_channel_moves_total counter
 windows_hyperv_vswitch_number_of_send_channel_moves_total{vswitch="External"} 0
 windows_hyperv_vswitch_number_of_send_channel_moves_total{vswitch="Internal"} 0
 windows_hyperv_vswitch_number_of_send_channel_moves_total{vswitch="WSL [Hyper-V firewall]"} 0
-# HELP windows_hyperv_vswitch_number_of_vmq_moves_total Represents the total number of VMQ moves per second on this virtual switch
+# HELP windows_hyperv_vswitch_number_of_vmq_moves_total Represents the total number of VMQ moves on this virtual switch
 # TYPE windows_hyperv_vswitch_number_of_vmq_moves_total counter
 windows_hyperv_vswitch_number_of_vmq_moves_total{vswitch="External"} 0
 windows_hyperv_vswitch_number_of_vmq_moves_total{vswitch="Internal"} 0
@@ -1455,17 +1455,17 @@ windows_hyperv_vswitch_number_of_vmq_moves_total{vswitch="WSL [Hyper-V firewall]
 windows_hyperv_vswitch_packets_flooded_total{vswitch="External"} 0
 windows_hyperv_vswitch_packets_flooded_total{vswitch="Internal"} 0
 windows_hyperv_vswitch_packets_flooded_total{vswitch="WSL [Hyper-V firewall]"} 0
-# HELP windows_hyperv_vswitch_packets_received_total Represents the total number of packets received per second by the virtual switch
+# HELP windows_hyperv_vswitch_packets_received_total Represents the total number of packets received by the virtual switch
 # TYPE windows_hyperv_vswitch_packets_received_total counter
 windows_hyperv_vswitch_packets_received_total{vswitch="External"} 925329
 windows_hyperv_vswitch_packets_received_total{vswitch="Internal"} 264
 windows_hyperv_vswitch_packets_received_total{vswitch="WSL [Hyper-V firewall]"} 447
-# HELP windows_hyperv_vswitch_packets_sent_total Represents the total number of packets send per second by the virtual switch
+# HELP windows_hyperv_vswitch_packets_sent_total Represents the total number of packets sent by the virtual switch
 # TYPE windows_hyperv_vswitch_packets_sent_total counter
 windows_hyperv_vswitch_packets_sent_total{vswitch="External"} 925146
 windows_hyperv_vswitch_packets_sent_total{vswitch="Internal"} 234
 windows_hyperv_vswitch_packets_sent_total{vswitch="WSL [Hyper-V firewall]"} 254
-# HELP windows_hyperv_vswitch_packets_total Represents the total number of packets per second traversing the virtual switch
+# HELP windows_hyperv_vswitch_packets_total Represents the total number of packets traversing the virtual switch
 # TYPE windows_hyperv_vswitch_packets_total counter
 windows_hyperv_vswitch_packets_total{vswitch="External"} 1.850475e+06
 windows_hyperv_vswitch_packets_total{vswitch="Internal"} 498

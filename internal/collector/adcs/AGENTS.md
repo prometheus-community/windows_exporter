@@ -11,6 +11,8 @@ Server 2025 enterprise root CA so that changes can be checked without one.
   `DomainController`, `DomainControllerAuthentication`, `EFS`, `EFSRecovery`,
   `KerberosAuthentication`, `Machine`, `SubCA`, `User` and `WebServer`. The
   collector publishes them as `cert_template` and drops `_Total`.
+- A standalone CA has no templates, so `_Total` is its only instance (seen on
+  Windows Server 2019). Only then the collector publishes `_Total`.
 - All 13 counters exist on every instance:
   - `Requests/sec`, `Retrievals/sec`, `Failed Requests/sec`,
     `Issued Requests/sec`, `Pending Requests/sec`, `Challenge Responses/sec`

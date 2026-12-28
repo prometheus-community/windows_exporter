@@ -143,7 +143,7 @@ The collector supports only english named counter. Localized counter-names are n
 The counter-type. The value can be `raw` or `formatted`. Optional and defaults to `raw`.
 
 - `raw` returns the raw value of the counter. This is the default.
-- `formatted` returns the formatted value of the counter. This is useful for counters like `Processor Information` where the value is a percentage.
+- `formatted` returns the formatted value of the counter. This is useful for counters like `Processor Information` where the value is a percentage. Percentages can exceed 100, for example `% Processor Time` of a `Process` that uses several cores.
 
 The difference between a raw Windows Performance Counter and a formatted Windows Performance Counter is about how the data is presented and processed:
 
@@ -204,8 +204,9 @@ This key is optional.
 
 ##### type
 
-It indicates the type of the counter. The value can be `counter` or `gauge`.
+It indicates the type of the counter. The value can be `counter` or `gauge`, any other value is rejected.
 If not specified, the windows_exporter will try to determine the type based on the counter type.
+All counters that share a metric name must have the same type, otherwise the collector fails to start.
 
 This key is optional.
 
@@ -247,6 +248,7 @@ If a label or metric name is invalid, the collector fails to start.
 
 Counters of the same object that share a metric name must differ in their labels, like `state` in the schema example above.
 Otherwise, they would produce identical series and the collector fails to start.
+The same applies to counters of different objects, unless the objects select different instances.
 
 ### Example
 

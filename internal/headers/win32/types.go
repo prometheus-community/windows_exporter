@@ -48,7 +48,7 @@ func (s *LPWSTR) Pointer() uintptr {
 
 // String converts the LPWSTR back to a string.
 func (s *LPWSTR) String() string {
-	return windows.UTF16PtrToString(s.uint16)
+	return UTF16PtrToString(s.uint16)
 }
 
 func (u *UINT) String() string {

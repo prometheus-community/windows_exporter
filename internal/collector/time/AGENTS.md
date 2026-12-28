@@ -140,3 +140,10 @@ Counters the collector reads:
 | `NTP Roundtrip Delay` | `PERF_COUNTER_RAWCOUNT` | 0 |  |
 | `NTP Server Incoming Requests` | `PERF_COUNTER_BULK_COUNT` | 0 |  |
 | `NTP Server Outgoing Responses` | `PERF_COUNTER_BULK_COUNT` | 0 |  |
+
+## `clock_source` (registry)
+
+The "Configure Windows NTP Client" policy stores `Type` below
+`HKLM\SOFTWARE\Policies\Microsoft\W32Time\Parameters`, and the service prefers
+it to its own `Parameters` key. The collector reads the policy key first and
+falls back when the key or the value is missing.

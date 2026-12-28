@@ -47,8 +47,10 @@ const searchCriteria = "IsInstalled=0 and IsHidden=0 and DeploymentAction='Insta
 	" or IsInstalled=0 and IsHidden=0 and DeploymentAction='OptionalInstallation'"
 
 var (
-	ErrNoUpdates             = errors.New("pending gather update metrics")
-	ErrUpdateServiceDisabled = errors.New("windows updates service is disabled")
+	ErrNoUpdates = errors.New("pending gather update metrics")
+	// ErrUpdateServiceDisabled has [errors.ErrUnsupported] as its only cause, so
+	// the exporter skips the collector instead of stopping.
+	ErrUpdateServiceDisabled = fmt.Errorf("windows updates service is disabled: %w", errors.ErrUnsupported)
 )
 
 type Collector struct {
@@ -76,6 +78,10 @@ type Collector struct {
 func New(config *Config) *Collector {
 	if config == nil {
 		config = &ConfigDefaults
+	}
+
+	if config.ScrapeInterval == 0 {
+		config.ScrapeInterval = ConfigDefaults.ScrapeInterval
 	}
 
 	c := &Collector{
@@ -140,6 +146,11 @@ func (c *Collector) Close() error {
 }
 
 func (c *Collector) Build(logger *slog.Logger, _ *mi.Session) error {
+	// The worker would search without a pause otherwise.
+	if c.config.ScrapeInterval <= 0 {
+		return fmt.Errorf("collector.update.scrape-interval must be positive, got %s", c.config.ScrapeInterval)
+	}
+
 	// A Build without a Close in between stops the worker of the earlier
 	// Build, which would otherwise keep searching until the process exits.
 	if c.ctxCancelFn != nil {
@@ -304,7 +315,7 @@ func (c *Collector) scheduleUpdateStatus(ctx context.Context, logger *slog.Logge
 
 	// A local history query checks that the Windows Update service is enabled.
 	if _, err := searcher.GetTotalHistoryCount(); err != nil {
-		initErrCh <- fmt.Errorf("get update history count: %w", errors.Join(ErrUpdateServiceDisabled, err))
+		initErrCh <- historyCountError(err)
 
 		return
 	}
@@ -376,6 +387,16 @@ func (c *Collector) scheduleUpdateStatus(ctx context.Context, logger *slog.Logge
 			return
 		}
 	}
+}
+
+// historyCountError tells a disabled Windows Update service from other failures.
+func historyCountError(err error) error {
+	// HRESULT_FROM_WIN32(ERROR_SERVICE_DISABLED)
+	if errors.Is(err, ole.HRESULT(0x80070422)) {
+		return ErrUpdateServiceDisabled
+	}
+
+	return fmt.Errorf("get update history count: %w", err)
 }
 
 // fetchUpdates searches for pending updates. previousLen, the number of

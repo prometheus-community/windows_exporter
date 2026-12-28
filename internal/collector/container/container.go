@@ -248,8 +248,10 @@ func (c *Collector) Build(logger *slog.Logger, _ *mi.Session) error {
 		}
 
 		if _, err := hcs.GetContainers(); errors.Is(err, hcs.ErrServiceNotAvailable) {
-			return fmt.Errorf("host compute service not available, is the Containers feature installed? %w: %w",
-				errors.ErrUnsupported, err)
+			// The native error is only kept as text. As a second cause, it
+			// would stop the exporter instead of skipping the collector.
+			return fmt.Errorf("host compute service not available, is the Containers feature installed? %w: %s",
+				errors.ErrUnsupported, err.Error())
 		}
 	}
 

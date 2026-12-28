@@ -8,6 +8,7 @@ package pdh_test
 
 import (
 	"log/slog"
+	"runtime"
 	"sync"
 	"testing"
 	"time"
@@ -416,6 +417,49 @@ func TestCollectorExplicitInstances(t *testing.T) {
 			require.ElementsMatch(t, instances, names)
 		})
 	}
+}
+
+// The _Total instance of Process includes the idle process, so its processor
+// time is about 100 percent per logical processor.
+func TestCollectorFormattedAbove100(t *testing.T) {
+	t.Parallel()
+
+	if runtime.NumCPU() < 2 {
+		t.Skip("needs at least 2 logical processors")
+	}
+
+	collector, err := pdh.NewDynamicCollector(slog.New(slog.DiscardHandler), pdh.CounterTypeFormatted, "Process",
+		[]string{pdh.InstanceTotal}, []string{"% Processor Time"})
+	require.NoError(t, err)
+
+	t.Cleanup(collector.Close)
+
+	var (
+		data    []pdh.Row
+		highest float64
+	)
+
+	// A process that exits takes its processor time out of the total, which
+	// lowers or invalidates a single sample on a busy host.
+	for deadline := time.Now().Add(30 * time.Second); highest <= 100 && time.Now().Before(deadline); {
+		time.Sleep(time.Second)
+
+		if err := collector.Collect(&data); err != nil {
+			require.ErrorIs(t, err, pdh.ErrNoData)
+
+			continue
+		}
+
+		require.Len(t, data, 1)
+		require.Len(t, data[0].Values, 1)
+
+		// An invalid sample is NaN, which max would keep.
+		if value := data[0].Values[0]; value > highest {
+			highest = value
+		}
+	}
+
+	require.Greater(t, highest, 100.0)
 }
 
 func TestNewCollectorNonStruct(t *testing.T) {

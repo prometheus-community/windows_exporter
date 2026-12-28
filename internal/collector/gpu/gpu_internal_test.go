@@ -13,6 +13,7 @@ import (
 	"time"
 
 	"github.com/prometheus-community/windows_exporter/internal/headers/gdi32"
+	"github.com/prometheus/client_golang/prometheus"
 	"github.com/stretchr/testify/require"
 	"golang.org/x/sys/windows"
 )
@@ -153,7 +154,7 @@ func TestGetGPUDevice(t *testing.T) {
 		t.Parallel()
 
 		c := newTestCollector(map[string]gpuDevice{"stale": {ID: "stale"}}, expired, func() ([]gdi32.GPUDevice, error) {
-			return nil, gdi32.ErrNoGPUDevices
+			return nil, errors.New("failed to enumerate adapters")
 		})
 
 		_, ok := c.getGPUDevice("unknown")
@@ -161,4 +162,46 @@ func TestGetGPUDevice(t *testing.T) {
 		require.True(t, c.gpuDeviceCacheLastRefresh.After(expired))
 		require.Contains(t, c.gpuDeviceCache, "stale")
 	})
+
+	t.Run("no adapter left clears the cache", func(t *testing.T) {
+		t.Parallel()
+
+		c := newTestCollector(map[string]gpuDevice{"stale": {ID: "stale"}}, expired, func() ([]gdi32.GPUDevice, error) {
+			return nil, gdi32.ErrNoGPUDevices
+		})
+
+		_, ok := c.getGPUDevice("unknown")
+		require.False(t, ok)
+		require.Empty(t, c.gpuDeviceCache)
+	})
+}
+
+// TestRemovedGPUDevice checks that a cached device that Windows can no longer
+// open is dropped with the next refresh.
+func TestRemovedGPUDevice(t *testing.T) {
+	t.Parallel()
+
+	const luid = "0x00000000_0x00000020"
+
+	expired := time.Now().Add(-2 * deviceCacheRefreshInterval)
+
+	// No real adapter has the LUID of the test device.
+	c := newTestCollector(map[string]gpuDevice{luid: {ID: "removed", gdi32: testHardwareDevice}}, expired, func() ([]gdi32.GPUDevice, error) {
+		return []gdi32.GPUDevice{testBasicRenderDevice}, nil
+	})
+
+	c.refreshStaleGPUDevices()
+	require.Contains(t, c.gpuDeviceCache, luid, "nothing marked the cache as stale yet")
+
+	c.collectGpuSensorMetrics(make(chan prometheus.Metric))
+	require.True(t, c.gpuDeviceCacheStale)
+
+	c.gpuDeviceCacheLastRefresh = time.Now()
+	c.refreshStaleGPUDevices()
+	require.Contains(t, c.gpuDeviceCache, luid, "the refresh interval has not passed")
+
+	c.gpuDeviceCacheLastRefresh = expired
+	c.refreshStaleGPUDevices()
+	require.NotContains(t, c.gpuDeviceCache, luid)
+	require.False(t, c.gpuDeviceCacheStale)
 }

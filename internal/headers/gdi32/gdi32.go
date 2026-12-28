@@ -11,6 +11,7 @@ import (
 	"fmt"
 	"unsafe"
 
+	"github.com/prometheus-community/windows_exporter/internal/headers/win32"
 	"golang.org/x/sys/windows"
 )
 
@@ -92,7 +93,7 @@ func GetGPUDevice(hAdapter D3DKMT_HANDLE) (GPUDevice, error) {
 		return gpuDevice, fmt.Errorf("D3DKMTQueryAdapterInfo (info) failed: %w", err)
 	}
 
-	gpuDevice.AdapterString = windows.UTF16ToString(info.AdapterString[:])
+	gpuDevice.AdapterString = win32.UTF16ToString(info.AdapterString[:])
 
 	var adapterType D3DKMT_ADAPTERTYPE
 
@@ -124,6 +125,7 @@ func GetGPUDevice(hAdapter D3DKMT_HANDLE) (GPUDevice, error) {
 // GetGPUDevices returns all GPU adapters known to the graphics kernel.
 // If a single adapter can't be queried, the remaining adapters are still
 // returned, together with an error describing the failed adapters.
+// ErrNoGPUDevices is returned only if Windows lists no adapter at all.
 func GetGPUDevices() ([]GPUDevice, error) {
 	gpuDevices := make([]GPUDevice, 0, 2)
 
@@ -181,10 +183,6 @@ func GetGPUDevices() ([]GPUDevice, error) {
 
 			gpuDevices = append(gpuDevices, gpuDevice)
 		}()
-	}
-
-	if len(gpuDevices) == 0 {
-		errs = append(errs, ErrNoGPUDevices)
 	}
 
 	return gpuDevices, errors.Join(errs...)
