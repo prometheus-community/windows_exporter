@@ -13,8 +13,10 @@ Edition (`PatchLevel` 16.0.1000.6), named instance `NONDEFAULT`.
 - Instance discovery: each value name under
   `HKLM\Software\Microsoft\Microsoft SQL Server\Instance Names\SQL` is an
   instance; its data (here `MSSQL16.NONDEFAULT`) names the `Setup` key with
-  `PatchLevel` and `Edition`. The `mssql_instance` label is the part after
-  the first dot (`NONDEFAULT`).
+  `PatchLevel` and `Edition`. The `mssql_instance` label is the value name.
+  Do not take the name from the data: its part after the first dot is the
+  instance ID, which only defaults to the instance name (setup option
+  `/INSTANCEID`, SysPrep images).
 - Object names: the value name `MSSQLSERVER` (default instance) gives
   `SQLServer:<object>`; every other instance gives `MSSQL$<name>:<object>`,
   for example `MSSQL$NONDEFAULT:Buffer Manager`. The tables below write

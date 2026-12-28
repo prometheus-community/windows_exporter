@@ -313,12 +313,12 @@ func (c *Collector) getMSSQLInstances() ([]mssqlInstance, error) {
 	sqlInstances := make([]mssqlInstance, 0, len(instanceNames))
 
 	for _, instanceName := range instanceNames {
-		instanceVersion, _, err := k.GetStringValue(instanceName)
+		instanceID, _, err := k.GetStringValue(instanceName)
 		if err != nil {
 			return nil, fmt.Errorf("couldn't get instance info: %w", err)
 		}
 
-		instance, err := newMssqlInstance(instanceName, instanceVersion)
+		instance, err := newMssqlInstance(instanceName, instanceID)
 		if err != nil {
 			return nil, err
 		}
