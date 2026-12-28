@@ -9,7 +9,8 @@
   replay if they use `apihook.Call`, so far only `dhcpsapi`; the other
   bindings still read the host. Hook the exported function that returns Go
   values, not the DLL call, and hook the package's `Load` too, or the replay
-  fails on a host without the DLL.
+  fails on a host without the DLL. Use `apihook.CallArg` for a function that is
+  called for several paths or IDs, so the order of the calls does not matter.
 - A recording is a pair `<name>.json` and `<name>.prom` in `testdata`. The name
   is the Windows version of the host, e.g. `server2025`, or the value of
   `WINDOWS_EXPORTER_FIXTURE_NAME`. `Run` replays all pairs, so a collector can

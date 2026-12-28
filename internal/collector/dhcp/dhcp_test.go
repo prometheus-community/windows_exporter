@@ -45,6 +45,7 @@ func TestCollectorFixture(t *testing.T) {
 		t.Helper()
 
 		families := testutils.TestCollector(t, dhcp.New, nil)
+		require.Contains(t, families, "windows_dhcp_scope_info", "the server has none of the scopes in AGENTS.md")
 		testutils.RequireGolden(t, families)
 	}, testfixture.API(labScopes))
 }

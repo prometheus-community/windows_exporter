@@ -11,7 +11,7 @@ A recording is two files in the collector's `testdata` directory, named after th
 Windows version of the host, e.g. `server2025`:
 
 - `server2025.json` holds the raw values that the collector read from Windows
-  performance counters and WMI, including the instance names.
+  performance counters, WMI and other Windows APIs, including the instance names.
 - `server2025.prom` holds the metrics that the collector built from those values.
 
 Performance counters, most WMI queries and the DHCP server API are recorded so
@@ -27,7 +27,7 @@ such test, open an issue that names the collector and the role. A maintainer
 adds the test, and you run it as shown below.
 
 Read the comment of the test before you record: some collectors need a certain
-setup or traffic during the recording, e.g. `smb` and `smbclient`.
+setup or traffic during the recording, e.g. `dhcp`, `smb` and `smbclient`.
 
 ## Requirements
 
@@ -72,9 +72,10 @@ themselves as a server.
 
 ## Check for private data
 
-Names are recorded as Windows reports them. A WMI result is recorded with every
-property that the collector reads, also those that are not in the `.prom` file,
-so it can contain host and domain names, file paths and IDs. Depending on the
+Names are recorded as Windows reports them. Results of WMI
+and other Windows APIs are recorded with every property that the collector reads
+and with the text of errors, also if that is not in the `.prom` file, so they can
+contain host and domain names, file paths and IDs. Depending on the
 collector, instance names can contain process, service, site, database, virtual machine,
 network adapter or volume names, and usernames. Some tests keep only a few
 instances, but check both files before you share them.

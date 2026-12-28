@@ -12,10 +12,10 @@ import "sync/atomic"
 
 // Hook replaces the functions that call [Call] or [Do].
 type Hook interface {
-	// Call handles one call of the function name. dst is the *T that
+	// Call handles one call of the function name with arg, see [CallArg]. dst is the *T that
 	// receives the result. run calls the function and stores its result in
 	// dst, also if it returns an error.
-	Call(name string, dst any, run func() error) error
+	Call(name, arg string, dst any, run func() error) error
 }
 
 //nolint:gochecknoglobals
@@ -37,6 +37,15 @@ func Set(hook Hook) func() {
 //
 //nolint:ireturn // T is the result type of fn.
 func Call[T any](name string, fn func() (T, error)) (T, error) {
+	return CallArg(name, "", fn)
+}
+
+// CallArg is [Call] for a function whose result depends on arg, e.g. a path or
+// an ID. A replay returns the result recorded for the same arg, in whatever
+// order the calls are made.
+//
+//nolint:ireturn // T is the result type of fn.
+func CallArg[T any](name, arg string, fn func() (T, error)) (T, error) {
 	hook := current.Load()
 	if hook == nil {
 		return fn()
@@ -44,7 +53,7 @@ func Call[T any](name string, fn func() (T, error)) (T, error) {
 
 	var result T
 
-	err := (*hook).Call(name, &result, func() error {
+	err := (*hook).Call(name, arg, &result, func() error {
 		var err error
 
 		result, err = fn()

@@ -328,7 +328,8 @@ func replay(tb testing.TB, path string) {
 
 	restorePDH := pdh.SetNativeAPI(pdhtest.NewFake(pdhData))
 	restoreMI := mi.SetQueryHook(mitest.NewReplay(miData))
-	restoreAPI := apihook.Set(apitest.NewReplay(apiData))
+	apiReplay := apitest.NewReplay(apiData)
+	restoreAPI := apihook.Set(apiReplay)
 
 	replaying.Add(1)
 	tb.Cleanup(func() {
@@ -336,6 +337,10 @@ func replay(tb testing.TB, path string) {
 		restoreAPI()
 		restoreMI()
 		restorePDH()
+
+		if unused := apiReplay.Unused(); len(unused) > 0 && !tb.Failed() {
+			tb.Errorf("fixture %s: recorded functions were not called, maybe one lost its hook: %v", path, unused)
+		}
 	})
 }
 
