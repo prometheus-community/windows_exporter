@@ -143,7 +143,7 @@ The collector supports only english named counter. Localized counter-names are n
 The counter-type. The value can be `raw` or `formatted`. Optional and defaults to `raw`.
 
 - `raw` returns the raw value of the counter. This is the default.
-- `formatted` returns the formatted value of the counter. This is useful for counters like `Processor Information` where the value is a percentage.
+- `formatted` returns the formatted value of the counter. This is useful for counters like `Processor Information` where the value is a percentage. Percentages can exceed 100, for example `% Processor Time` of a `Process` that uses several cores.
 
 The difference between a raw Windows Performance Counter and a formatted Windows Performance Counter is about how the data is presented and processed:
 
