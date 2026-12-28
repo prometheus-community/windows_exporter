@@ -215,9 +215,23 @@ func (c *Collector) getProcessInformation(pid uint32, createTime int64) (string,
 	return cmdLine, owner, processGroupID, ownerErr
 }
 
+// processBasicInformation mirrors PROCESS_BASIC_INFORMATION with PebBaseAddress as an integer.
+type processBasicInformation struct {
+	ExitStatus                   uint32
+	PebBaseAddress               uintptr
+	AffinityMask                 uintptr
+	BasePriority                 int32
+	UniqueProcessID              uintptr
+	InheritedFromUniqueProcessID uintptr
+}
+
+// getExtendedProcessInformation reads the command line and process group ID from the memory of a process.
+//
+// The addresses found there belong to the other process, so they are kept as integers and never stored in
+// pointer types.
 func (c *Collector) getExtendedProcessInformation(hProcess windows.Handle) (string, uint32, error) {
 	// Get the process environment block (PEB) address
-	var pbi windows.PROCESS_BASIC_INFORMATION
+	var pbi processBasicInformation
 
 	retLen := uint32(unsafe.Sizeof(pbi))
 	if err := windows.NtQueryInformationProcess(hProcess, windows.ProcessBasicInformation, unsafe.Pointer(&pbi), retLen, &retLen); err != nil {
@@ -225,58 +239,62 @@ func (c *Collector) getExtendedProcessInformation(hProcess windows.Handle) (stri
 	}
 
 	// Minimal processes like Registry and Memory Compression have no PEB.
-	if pbi.PebBaseAddress == nil {
+	if pbi.PebBaseAddress == 0 {
 		return "", 0, nil
 	}
 
-	peb := windows.PEB{}
+	var processParameters uintptr
 
-	err := windows.ReadProcessMemory(hProcess,
-		uintptr(unsafe.Pointer(pbi.PebBaseAddress)),
-		(*byte)(unsafe.Pointer(&peb)),
-		unsafe.Sizeof(peb),
-		nil,
-	)
+	err := readProcessMemory(hProcess, pbi.PebBaseAddress+unsafe.Offsetof(windows.PEB{}.ProcessParameters), &processParameters)
 	if err != nil {
-		return "", 0, fmt.Errorf("failed to read process memory: %w", err)
+		return "", 0, err
 	}
 
-	if peb.ProcessParameters == nil {
+	if processParameters == 0 {
 		return "", 0, nil
 	}
 
-	processParameters := windows.RTL_USER_PROCESS_PARAMETERS{}
+	var processGroupID uint32
 
-	err = windows.ReadProcessMemory(hProcess,
-		uintptr(unsafe.Pointer(peb.ProcessParameters)),
-		(*byte)(unsafe.Pointer(&processParameters)),
-		unsafe.Sizeof(processParameters),
-		nil,
-	)
+	err = readProcessMemory(hProcess, processParameters+unsafe.Offsetof(windows.RTL_USER_PROCESS_PARAMETERS{}.ProcessGroupId), &processGroupID)
 	if err != nil {
-		return "", 0, fmt.Errorf("failed to read process memory: %w", err)
+		return "", 0, err
 	}
 
-	var cmdLine string
-
-	// CommandLine.Length is in bytes.
-	if c.config.EnableCMDLine && processParameters.CommandLine.Length >= 2 && processParameters.CommandLine.Buffer != nil {
-		cmdLineUTF16 := make([]uint16, processParameters.CommandLine.Length/2)
-
-		err = windows.ReadProcessMemory(hProcess,
-			uintptr(unsafe.Pointer(processParameters.CommandLine.Buffer)),
-			(*byte)(unsafe.Pointer(&cmdLineUTF16[0])),
-			uintptr(len(cmdLineUTF16)*2),
-			nil,
-		)
-		if err != nil {
-			return "", processParameters.ProcessGroupId, fmt.Errorf("failed to read process memory: %w", err)
-		}
-
-		cmdLine = strings.TrimSpace(win32.UTF16ToString(cmdLineUTF16))
+	if !c.config.EnableCMDLine {
+		return "", processGroupID, nil
 	}
 
-	return cmdLine, processParameters.ProcessGroupId, nil
+	var commandLine unicodeStringHeader
+
+	err = readProcessMemory(hProcess, processParameters+unsafe.Offsetof(windows.RTL_USER_PROCESS_PARAMETERS{}.CommandLine), &commandLine)
+	if err != nil {
+		return "", processGroupID, err
+	}
+
+	// Length is in bytes.
+	if commandLine.Length < 2 || commandLine.Buffer == 0 {
+		return "", processGroupID, nil
+	}
+
+	cmdLineUTF16 := make([]uint16, commandLine.Length/2)
+
+	err = windows.ReadProcessMemory(hProcess, commandLine.Buffer, (*byte)(unsafe.Pointer(&cmdLineUTF16[0])), uintptr(len(cmdLineUTF16)*2), nil)
+	if err != nil {
+		return "", processGroupID, fmt.Errorf("failed to read process memory: %w", err)
+	}
+
+	return strings.TrimSpace(win32.UTF16ToString(cmdLineUTF16)), processGroupID, nil
+}
+
+// readProcessMemory reads a value from the memory of another process. The constraint allows only
+// types without pointers, see getExtendedProcessInformation.
+func readProcessMemory[T uint32 | uintptr | unicodeStringHeader](hProcess windows.Handle, address uintptr, value *T) error {
+	if err := windows.ReadProcessMemory(hProcess, address, (*byte)(unsafe.Pointer(value)), unsafe.Sizeof(*value), nil); err != nil {
+		return fmt.Errorf("failed to read process memory: %w", err)
+	}
+
+	return nil
 }
 
 func (c *Collector) getProcessOwner(logger *slog.Logger, hProcess windows.Handle) (string, error) {
