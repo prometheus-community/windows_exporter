@@ -5,7 +5,7 @@ Scoped notes for `internal/collector/container`. General rules are in the root
 
 ## Recording
 
-`TestCollectorFixture` replays `testdata/server2025.*`, recorded on a Windows
+`TestCollectorFixture` replays the recordings of a Windows Server 2019 and a Windows
 Server 2025 host with containerd and these containers:
 
 - `lab-nano`: process isolated, started with `ctr run --config`, so the CRI does
@@ -18,5 +18,5 @@ Server 2025 host with containerd and these containers:
 Stopped pods and their containers are left out. Everything else the CRI, HCS and
 HNS return is recorded, so check the IDs and pod names before you share it.
 
-The recording does not cover Hyper-V isolated containers, or process isolated
+The recordings do not cover Hyper-V isolated containers, or process isolated
 containers with Kubernetes labels.
