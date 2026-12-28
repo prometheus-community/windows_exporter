@@ -199,7 +199,7 @@ windows_mscluster_cluster_same_subnet_delay_seconds{cluster="MSCLUSTER"} 1
 # HELP windows_mscluster_cluster_same_subnet_threshold Controls how many Cluster Service heartbeats can be missed on the same subnet before it determines that Cluster Service has stopped responding.
 # TYPE windows_mscluster_cluster_same_subnet_threshold gauge
 windows_mscluster_cluster_same_subnet_threshold{cluster="MSCLUSTER"} 10
-# HELP windows_mscluster_cluster_security_level Controls the level of security that should apply to intracluster messages. 0: Clear Text; 1: Sign; 2: Encrypt 
+# HELP windows_mscluster_cluster_security_level Controls the level of security that should apply to intracluster messages. 0: Clear Text; 1: Sign; 2: Encrypt
 # TYPE windows_mscluster_cluster_security_level gauge
 windows_mscluster_cluster_security_level{cluster="MSCLUSTER"} 1
 # HELP windows_mscluster_cluster_security_level_for_storage (SecurityLevelForStorage)
@@ -228,7 +228,7 @@ windows_mscluster_cluster_witness_restart_interval_seconds{cluster="MSCLUSTER"} 
 windows_mscluster_network_characteristics{network="Cluster Network 1"} 0
 windows_mscluster_network_characteristics{network="Cluster Network 2"} 0
 windows_mscluster_network_characteristics{network="Cluster Network 3"} 0
-# HELP windows_mscluster_network_flags Provides access to the flags set for the node. 
+# HELP windows_mscluster_network_flags Provides access to the flags set for the node.
 # TYPE windows_mscluster_network_flags gauge
 windows_mscluster_network_flags{network="Cluster Network 1"} 0
 windows_mscluster_network_flags{network="Cluster Network 2"} 0
@@ -238,7 +238,7 @@ windows_mscluster_network_flags{network="Cluster Network 3"} 0
 windows_mscluster_network_metric{network="Cluster Network 1"} 30240
 windows_mscluster_network_metric{network="Cluster Network 2"} 70240
 windows_mscluster_network_metric{network="Cluster Network 3"} 70242
-# HELP windows_mscluster_network_role Provides access to the network's Role property. The Role property describes the role of the network in the cluster. 0: None; 1: Cluster; 2: Client; 3: Both 
+# HELP windows_mscluster_network_role Provides access to the network's Role property. The Role property describes the role of the network in the cluster. 0: None; 1: Cluster; 2: Client; 3: Both
 # TYPE windows_mscluster_network_role gauge
 windows_mscluster_network_role{network="Cluster Network 1"} 1
 windows_mscluster_network_role{network="Cluster Network 2"} 3
@@ -367,7 +367,7 @@ windows_mscluster_resource_pending_timeout_seconds{resource="User Manager",resou
 windows_mscluster_resource_pending_timeout_seconds{resource="Virtual Machine Cluster WMI",resource_group="Cluster Group",type="Virtual Machine Cluster WMI"} 180
 windows_mscluster_resource_pending_timeout_seconds{resource="Virtual Machine Configuration lab-vm1",resource_group="lab-vm1",type="Virtual Machine Configuration"} 180
 windows_mscluster_resource_pending_timeout_seconds{resource="Virtual Machine lab-vm1",resource_group="lab-vm1",type="Virtual Machine"} 180
-# HELP windows_mscluster_resource_resource_class Gets or sets the resource class of a resource. 0: Unknown; 1: Storage; 2: Network; 32768: Unknown 
+# HELP windows_mscluster_resource_resource_class Gets or sets the resource class of a resource. 0: Unknown; 1: Storage; 2: Network; 32768: Unknown
 # TYPE windows_mscluster_resource_resource_class gauge
 windows_mscluster_resource_resource_class{resource="Cluster Name",resource_group="Cluster Group",type="Network Name"} 0
 windows_mscluster_resource_resource_class{resource="File Share Witness",resource_group="Cluster Group",type="File Share Witness"} 0
@@ -433,7 +433,7 @@ windows_mscluster_resource_retry_period_on_failure_seconds{resource="User Manage
 windows_mscluster_resource_retry_period_on_failure_seconds{resource="Virtual Machine Cluster WMI",resource_group="Cluster Group",type="Virtual Machine Cluster WMI"} 600
 windows_mscluster_resource_retry_period_on_failure_seconds{resource="Virtual Machine Configuration lab-vm1",resource_group="lab-vm1",type="Virtual Machine Configuration"} 600
 windows_mscluster_resource_retry_period_on_failure_seconds{resource="Virtual Machine lab-vm1",resource_group="lab-vm1",type="Virtual Machine"} 600
-# HELP windows_mscluster_resource_state The current state of the resource. -1: Unknown; 0: Inherited; 1: Initializing; 2: Online; 3: Offline; 4: Failed; 128: Pending; 129: Online Pending; 130: Offline Pending 
+# HELP windows_mscluster_resource_state The current state of the resource. -1: Unknown; 0: Inherited; 1: Initializing; 2: Online; 3: Offline; 4: Failed; 128: Pending; 129: Online Pending; 130: Offline Pending
 # TYPE windows_mscluster_resource_state gauge
 windows_mscluster_resource_state{resource="Cluster Name",resource_group="Cluster Group",type="Network Name"} 2
 windows_mscluster_resource_state{resource="File Share Witness",resource_group="Cluster Group",type="File Share Witness"} 2
@@ -527,7 +527,7 @@ windows_mscluster_resourcegroup_failover_threshold{resource_group="Available Sto
 windows_mscluster_resourcegroup_failover_threshold{resource_group="Cluster Group"} 4.294967295e+09
 windows_mscluster_resourcegroup_failover_threshold{resource_group="LabResources"} 4.294967295e+09
 windows_mscluster_resourcegroup_failover_threshold{resource_group="lab-vm1"} 4.294967295e+09
-# HELP windows_mscluster_resourcegroup_flags Provides access to the flags set for the group. 
+# HELP windows_mscluster_resourcegroup_flags Provides access to the flags set for the group.
 # TYPE windows_mscluster_resourcegroup_flags gauge
 windows_mscluster_resourcegroup_flags{resource_group="3cc5e985-5282-4adb-8cce-7884b5395feb"} 0
 windows_mscluster_resourcegroup_flags{resource_group="89dcf6f1-14cc-4771-b460-802697d9471b"} 0

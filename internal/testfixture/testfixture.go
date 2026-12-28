@@ -145,7 +145,8 @@ func Active() bool {
 type file struct {
 	// OSBuild is the Windows build of the recorded host. A replay reports it as
 	// [osversion.Build], because some metrics exist only from a certain build on.
-	// Recordings without it replay with the build of their host.
+	// Recordings without it replay with the build of the host that
+	// runs the test.
 	OSBuild uint16 `json:"osBuild,omitempty"`
 
 	PDH json.RawMessage `json:"pdh,omitempty"`

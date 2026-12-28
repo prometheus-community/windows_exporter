@@ -148,7 +148,7 @@ func (c *Collector) buildResourceDescriptors() {
 	)
 	c.resourceResourceClass = prometheus.NewDesc(
 		prometheus.BuildFQName(types.Namespace, nameResource, "resource_class"),
-		"Gets or sets the resource class of a resource. 0: Unknown; 1: Storage; 2: Network; 32768: Unknown ",
+		"Gets or sets the resource class of a resource. 0: Unknown; 1: Storage; 2: Network; 32768: Unknown",
 		[]string{"type", "resource_group", "resource"},
 		nil,
 	)
@@ -184,7 +184,7 @@ func (c *Collector) buildResourceDescriptors() {
 	)
 	c.resourceState = prometheus.NewDesc(
 		prometheus.BuildFQName(types.Namespace, nameResource, "state"),
-		"The current state of the resource. -1: Unknown; 0: Inherited; 1: Initializing; 2: Online; 3: Offline; 4: Failed; 128: Pending; 129: Online Pending; 130: Offline Pending ",
+		"The current state of the resource. -1: Unknown; 0: Inherited; 1: Initializing; 2: Online; 3: Offline; 4: Failed; 128: Pending; 129: Online Pending; 130: Offline Pending",
 		[]string{"type", "resource_group", "resource"},
 		nil,
 	)

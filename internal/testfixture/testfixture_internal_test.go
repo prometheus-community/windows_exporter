@@ -11,6 +11,7 @@ import (
 	"path/filepath"
 	"testing"
 
+	"github.com/prometheus-community/windows_exporter/internal/osversion"
 	"github.com/stretchr/testify/require"
 )
 
@@ -53,7 +54,9 @@ func TestRun(t *testing.T) {
 	dir := t.TempDir()
 	other := filepath.Join(dir, "server2019.json")
 
-	require.NoError(t, os.WriteFile(other, []byte("{}"), 0o600))
+	require.NoError(t, os.WriteFile(other, []byte(`{"osBuild": 12345}`), 0o600))
+
+	build := osversion.Build()
 
 	var recorded, replayed []string
 
@@ -66,6 +69,12 @@ func TestRun(t *testing.T) {
 			WriteWithFixture(t, GoldenPath(), []byte("metrics"))
 		} else {
 			replayed = append(replayed, filepath.Base(GoldenPath()))
+
+			if GoldenPath() == filepath.Join(dir, "server2019.prom") {
+				require.Equal(t, uint16(12345), osversion.Build())
+			} else {
+				require.Equal(t, build, osversion.Build())
+			}
 		}
 	}
 
@@ -85,6 +94,7 @@ func TestRun(t *testing.T) {
 	require.Empty(t, recorded)
 	require.Equal(t, []string{"new.prom", "server2019.prom"}, replayed)
 	require.Empty(t, GoldenPath())
+	require.Equal(t, build, osversion.Build())
 }
 
 // TestUpdatingMetrics checks that the mode replays and does not record.
