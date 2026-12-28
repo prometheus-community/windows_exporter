@@ -15,9 +15,11 @@ import (
 	"slices"
 	"strings"
 	"time"
+	"unicode/utf8"
 
 	"github.com/alecthomas/kingpin/v2"
 	"github.com/bmatcuk/doublestar/v4"
+	"github.com/prometheus-community/windows_exporter/internal/headers/win32"
 	"github.com/prometheus-community/windows_exporter/internal/mi"
 	"github.com/prometheus-community/windows_exporter/internal/types"
 	"github.com/prometheus-community/windows_exporter/internal/utils/recovery"
@@ -159,11 +161,11 @@ func (c *Collector) collectGlobFilePath(ch chan<- prometheus.Metric, filePattern
 		basePath += "/"
 	}
 
-	basePathFS := os.DirFS(basePath)
+	basePathFS := dirFS{FS: os.DirFS(basePath), root: basePath}
 
 	// GlobWalk visits a file once for every way the pattern matches it, which
 	// can be more than one with several `**` or overlapping alternatives.
-	seen := make(map[string]struct{})
+	seen := make(map[string]string)
 
 	options := []doublestar.GlobOption{doublestar.WithFilesOnly(), doublestar.WithCaseInsensitive(), doublestar.WithFailOnIOErrors()}
 
@@ -181,11 +183,19 @@ func (c *Collector) collectGlobFilePath(ch chan<- prometheus.Metric, filePattern
 	err := doublestar.GlobWalk(basePathFS, pattern, func(path string, d fs.DirEntry) error {
 		filePath := filepath.Join(basePath, path)
 
-		if _, ok := seen[filePath]; ok {
+		fileLabel := win32.ValidString(filePath)
+
+		if seenPath, ok := seen[fileLabel]; ok {
+			if seenPath != filePath {
+				c.logger.Warn("skipping file, its name can't be told apart from another file",
+					slog.String("file", fileLabel),
+				)
+			}
+
 			return nil
 		}
 
-		seen[filePath] = struct{}{}
+		seen[fileLabel] = filePath
 
 		fileInfo, err := os.Stat(filePath)
 		if err != nil {
@@ -206,7 +216,7 @@ func (c *Collector) collectGlobFilePath(ch chan<- prometheus.Metric, filePattern
 			c.fileMTime,
 			prometheus.GaugeValue,
 			float64(fileInfo.ModTime().UTC().UnixMicro())/1e6,
-			filePath,
+			fileLabel,
 			filePattern,
 		)
 
@@ -214,7 +224,7 @@ func (c *Collector) collectGlobFilePath(ch chan<- prometheus.Metric, filePattern
 			c.fileSize,
 			prometheus.GaugeValue,
 			float64(fileInfo.Size()),
-			filePath,
+			fileLabel,
 			filePattern,
 		)
 
@@ -225,4 +235,29 @@ func (c *Collector) collectGlobFilePath(ch chan<- prometheus.Metric, filePattern
 	}
 
 	return nil
+}
+
+// dirFS is [os.DirFS] that also reads directories and files whose name is not
+// valid UTF-8, see [win32.ValidString]. The io/fs functions reject such paths,
+// which would end the walk at the first of them.
+type dirFS struct {
+	fs.FS
+
+	root string
+}
+
+func (d dirFS) ReadDir(name string) ([]fs.DirEntry, error) {
+	if utf8.ValidString(name) {
+		return fs.ReadDir(d.FS, name)
+	}
+
+	return os.ReadDir(filepath.Join(d.root, name))
+}
+
+func (d dirFS) Stat(name string) (fs.FileInfo, error) {
+	if utf8.ValidString(name) {
+		return fs.Stat(d.FS, name)
+	}
+
+	return os.Stat(filepath.Join(d.root, name))
 }

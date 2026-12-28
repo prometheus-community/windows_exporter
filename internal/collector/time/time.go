@@ -17,13 +17,13 @@ import (
 	"github.com/alecthomas/kingpin/v2"
 	"github.com/prometheus-community/windows_exporter/internal/headers/kernel32"
 	"github.com/prometheus-community/windows_exporter/internal/headers/w32time"
+	"github.com/prometheus-community/windows_exporter/internal/headers/win32"
 	"github.com/prometheus-community/windows_exporter/internal/mi"
 	"github.com/prometheus-community/windows_exporter/internal/osversion"
 	"github.com/prometheus-community/windows_exporter/internal/pdh"
 	"github.com/prometheus-community/windows_exporter/internal/types"
 	"github.com/prometheus-community/windows_exporter/internal/utils"
 	"github.com/prometheus/client_golang/prometheus"
-	"golang.org/x/sys/windows"
 	"golang.org/x/sys/windows/registry"
 )
 
@@ -437,7 +437,7 @@ func (c *Collector) collectTime(ch chan<- prometheus.Metric) error {
 	}
 
 	// timeZoneKeyName contains the english name of the timezone.
-	timezoneName := windows.UTF16ToString(timeZoneInfo.TimeZoneKeyName[:])
+	timezoneName := win32.UTF16ToString(timeZoneInfo.TimeZoneKeyName[:])
 
 	ch <- prometheus.MustNewConstMetric(
 		c.timezone,

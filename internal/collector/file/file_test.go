@@ -253,3 +253,40 @@ func TestCollectorDirectoryLinks(t *testing.T) {
 		require.Equal(t, []string{tc.expected}, files, tc.pattern)
 	}
 }
+
+// TestCollectorInvalidUTF16Names checks that names with an unpaired surrogate,
+// which NTFS accepts, neither stop the walk nor hide other files.
+func TestCollectorInvalidUTF16Names(t *testing.T) {
+	dir := t.TempDir()
+	// An unpaired high surrogate, 0xD83D, as Go decodes it.
+	const surrogate = "\xed\xa0\xbd"
+
+	broken := filepath.Join(dir, "dir"+surrogate)
+	require.NoError(t, os.Mkdir(broken, 0o700))
+
+	for _, path := range []string{
+		filepath.Join(dir, "a"+surrogate+".log"),
+		filepath.Join(broken, "b.log"),
+		filepath.Join(dir, "z.log"),
+	} {
+		require.NoError(t, os.WriteFile(path, []byte("test"), 0o600))
+	}
+
+	metrics := testutils.TestCollector(t, file.New, &file.Config{FilePatterns: []string{filepath.Join(dir, "**", "*.log")}})
+
+	var files []string
+
+	for _, metric := range metrics["windows_file_size_bytes"].GetMetric() {
+		for _, label := range metric.GetLabel() {
+			if label.GetName() == "file" {
+				files = append(files, label.GetValue())
+			}
+		}
+	}
+
+	require.ElementsMatch(t, []string{
+		filepath.Join(dir, "a\uFFFD.log"),
+		filepath.Join(dir, "dir\uFFFD", "b.log"),
+		filepath.Join(dir, "z.log"),
+	}, files)
+}

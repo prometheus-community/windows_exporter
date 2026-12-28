@@ -14,6 +14,7 @@ import (
 	"time"
 
 	"github.com/alecthomas/kingpin/v2"
+	"github.com/prometheus-community/windows_exporter/internal/headers/win32"
 	"github.com/prometheus-community/windows_exporter/internal/headers/winspool"
 	"github.com/prometheus-community/windows_exporter/internal/metriccache"
 	"github.com/prometheus-community/windows_exporter/internal/mi"
@@ -176,12 +177,15 @@ func (c *Collector) Collect(ch chan<- prometheus.Metric, _ time.Duration) error 
 			continue
 		}
 
+		// OpenPrinter needs the original name, the labels a valid one.
+		printerName := win32.ValidString(printer.Name)
+
 		// Win32_Printer JobCountSinceLastReset is PRINTER_INFO_2.cJobs, the number of queued jobs.
 		ch <- prometheus.MustNewConstMetric(
 			c.printerJobCount,
 			prometheus.GaugeValue,
 			float64(printer.Jobs),
-			printer.Name,
+			printerName,
 		)
 
 		jobs, err := printerJobs(printer)
@@ -196,7 +200,7 @@ func (c *Collector) Collect(ch chan<- prometheus.Metric, _ time.Duration) error 
 		}
 
 		for _, metric := range scrape.Get(printer.Name, values, func() []prometheus.Metric {
-			return c.printerStatusMetrics(printer.Name, values)
+			return c.printerStatusMetrics(printerName, values)
 		}) {
 			ch <- metric
 		}
@@ -206,7 +210,7 @@ func (c *Collector) Collect(ch chan<- prometheus.Metric, _ time.Duration) error 
 				c.printerJobStatus,
 				prometheus.GaugeValue,
 				float64(count),
-				printer.Name,
+				printerName,
 				status,
 			)
 		}

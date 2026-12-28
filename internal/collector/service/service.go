@@ -467,6 +467,9 @@ func (c *Collector) collectService(ch chan<- prometheus.Metric, scrape *metricca
 
 // serviceMetrics builds the metrics of a service.
 func (c *Collector) serviceMetrics(serviceName string, values serviceValues) []prometheus.Metric {
+	// OpenService needs the original name, the labels a valid one.
+	serviceName = win32.ValidString(serviceName)
+
 	metrics := make([]prometheus.Metric, 0, 2+len(c.apiStartModeValues)+len(c.apiStateValues))
 
 	metrics = append(metrics, prometheus.MustNewConstMetric(
@@ -760,10 +763,10 @@ func (c *Collector) getServiceConfig(service *mgr.Service) (serviceConfig, error
 	queryServiceConfig := (*windows.QUERY_SERVICE_CONFIG)(unsafe.Pointer(&(*buf)[0]))
 
 	config := serviceConfig{
-		BinaryPathName:   windows.UTF16PtrToString(queryServiceConfig.BinaryPathName),
-		DisplayName:      windows.UTF16PtrToString(queryServiceConfig.DisplayName),
+		BinaryPathName:   win32.UTF16PtrToString(queryServiceConfig.BinaryPathName),
+		DisplayName:      win32.UTF16PtrToString(queryServiceConfig.DisplayName),
 		StartType:        queryServiceConfig.StartType,
-		ServiceStartName: windows.UTF16PtrToString(queryServiceConfig.ServiceStartName),
+		ServiceStartName: win32.UTF16PtrToString(queryServiceConfig.ServiceStartName),
 	}
 
 	// A failure only leaves the delayed_start and trigger_start labels empty.

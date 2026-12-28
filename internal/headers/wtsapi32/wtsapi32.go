@@ -13,6 +13,7 @@ import (
 	"unsafe"
 
 	"github.com/prometheus-community/windows_exporter/internal/headers/lazyproc"
+	"github.com/prometheus-community/windows_exporter/internal/headers/win32"
 	"golang.org/x/sys/windows"
 )
 
@@ -205,11 +206,11 @@ func WTSEnumerateSessionsEx(server windows.Handle, logger *slog.Logger) ([]WTSSe
 			ExecEnvID:   data.ExecEnvID,
 			State:       WTSConnectState(data.State),
 			SessionID:   data.SessionID,
-			SessionName: windows.UTF16PtrToString(data.pSessionName),
-			HostName:    windows.UTF16PtrToString(data.pHostName),
-			UserName:    windows.UTF16PtrToString(data.pUserName),
-			DomainName:  windows.UTF16PtrToString(data.pDomainName),
-			FarmName:    windows.UTF16PtrToString(data.pFarmName),
+			SessionName: win32.UTF16PtrToString(data.pSessionName),
+			HostName:    win32.UTF16PtrToString(data.pHostName),
+			UserName:    win32.UTF16PtrToString(data.pUserName),
+			DomainName:  win32.UTF16PtrToString(data.pDomainName),
+			FarmName:    win32.UTF16PtrToString(data.pFarmName),
 		}
 		sessions = append(sessions, sessionInfo)
 	}

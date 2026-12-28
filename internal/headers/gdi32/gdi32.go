@@ -11,6 +11,7 @@ import (
 	"fmt"
 	"unsafe"
 
+	"github.com/prometheus-community/windows_exporter/internal/headers/win32"
 	"golang.org/x/sys/windows"
 )
 
@@ -92,7 +93,7 @@ func GetGPUDevice(hAdapter D3DKMT_HANDLE) (GPUDevice, error) {
 		return gpuDevice, fmt.Errorf("D3DKMTQueryAdapterInfo (info) failed: %w", err)
 	}
 
-	gpuDevice.AdapterString = windows.UTF16ToString(info.AdapterString[:])
+	gpuDevice.AdapterString = win32.UTF16ToString(info.AdapterString[:])
 
 	var adapterType D3DKMT_ADAPTERTYPE
 

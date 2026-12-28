@@ -19,6 +19,7 @@ import (
 	"time"
 	"unsafe"
 
+	"github.com/prometheus-community/windows_exporter/internal/headers/win32"
 	"golang.org/x/sys/windows"
 )
 
@@ -272,7 +273,7 @@ func (c *Collector) getExtendedProcessInformation(hProcess windows.Handle) (stri
 			return "", processParameters.ProcessGroupId, fmt.Errorf("failed to read process memory: %w", err)
 		}
 
-		cmdLine = strings.TrimSpace(windows.UTF16ToString(cmdLineUTF16))
+		cmdLine = strings.TrimSpace(win32.UTF16ToString(cmdLineUTF16))
 	}
 
 	return cmdLine, processParameters.ProcessGroupId, nil
@@ -317,7 +318,7 @@ func (c *Collector) getProcessOwner(logger *slog.Logger, hProcess windows.Handle
 
 	account, domain, _, err := tokenUser.User.Sid.LookupAccount("")
 	if err == nil {
-		lookup.owner = fmt.Sprintf(`%s\%s`, domain, account)
+		lookup.owner = win32.ValidString(fmt.Sprintf(`%s\%s`, domain, account))
 	} else {
 		// ERROR_NONE_MAPPED is returned for deleted accounts, but also if a network time-out prevents
 		// the lookup, so no error is final. The SID is the owner until a retry resolves it.

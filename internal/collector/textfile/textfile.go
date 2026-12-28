@@ -22,6 +22,7 @@ import (
 	"time"
 
 	"github.com/alecthomas/kingpin/v2"
+	"github.com/prometheus-community/windows_exporter/internal/headers/win32"
 	"github.com/prometheus-community/windows_exporter/internal/mi"
 	"github.com/prometheus-community/windows_exporter/internal/types"
 	"github.com/prometheus/client_golang/prometheus"
@@ -381,7 +382,9 @@ func (c *Collector) Collect(ch chan<- prometheus.Metric, _ time.Duration) error 
 				return nil
 			}
 
-			if _, hasName := mTimes[fileInfo.Name()]; hasName {
+			fileName := win32.ValidString(fileInfo.Name())
+
+			if _, hasName := mTimes[fileName]; hasName {
 				errs = append(errs, fmt.Errorf("duplicate filename detected: %q", path))
 
 				return nil
@@ -444,7 +447,7 @@ func (c *Collector) Collect(ch chan<- prometheus.Metric, _ time.Duration) error 
 			}
 
 			if !fileHasErrors {
-				mTimes[fileInfo.Name()] = fileInfo.ModTime()
+				mTimes[fileName] = fileInfo.ModTime()
 			}
 
 			return nil

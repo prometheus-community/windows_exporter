@@ -147,9 +147,9 @@ func EnumJobs(handle windows.Handle) ([]Job, error) {
 	for _, info := range infos {
 		jobs = append(jobs, Job{
 			ID:          info.JobId,
-			PrinterName: windows.UTF16PtrToString(info.pPrinterName),
+			PrinterName: win32.UTF16PtrToString(info.pPrinterName),
 			Status:      info.Status,
-			StatusText:  windows.UTF16PtrToString(info.pStatus),
+			StatusText:  win32.UTF16PtrToString(info.pStatus),
 		})
 	}
 
