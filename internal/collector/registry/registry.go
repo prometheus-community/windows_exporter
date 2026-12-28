@@ -278,6 +278,11 @@ func (c *Collector) Build(logger *slog.Logger, _ *mi.Session) error {
 				nil,
 				value.Labels,
 			)
+			if err := value.desc.Err(); err != nil {
+				errs = append(errs, fmt.Errorf("value %q of key %s: %w", value.Name, label, err))
+
+				continue
+			}
 
 			values = append(values, value)
 		}
