@@ -7,6 +7,8 @@
 package mssql
 
 import (
+	"bytes"
+	"log/slog"
 	"testing"
 
 	"github.com/stretchr/testify/require"
@@ -47,4 +49,35 @@ func TestInstanceNameWithCustomInstanceID(t *testing.T) {
 			require.Equal(t, tc.object, New(nil).mssqlGetPerfObjectName(instance, "Databases"))
 		})
 	}
+}
+
+// TestReadInstancesSkipsBroken checks that the leftover of a failed uninstall
+// does not disable the healthy instances.
+func TestReadInstancesSkipsBroken(t *testing.T) {
+	t.Parallel()
+
+	read := func(name string) (mssqlInstance, error) {
+		if name == "BROKEN" {
+			return mssqlInstance{}, registry.ErrNotExist
+		}
+
+		return mssqlInstance{name: name}, nil
+	}
+
+	var logs bytes.Buffer
+
+	c := New(nil)
+	c.logger = slog.New(slog.NewTextHandler(&logs, nil))
+
+	instances, err := c.readInstances([]string{"BROKEN", "PROD"}, read)
+	require.NoError(t, err)
+	require.Equal(t, []mssqlInstance{{name: "PROD"}}, instances)
+	require.Contains(t, logs.String(), "instance BROKEN")
+
+	_, err = c.readInstances([]string{"BROKEN"}, read)
+	require.ErrorIs(t, err, registry.ErrNotExist)
+
+	instances, err = c.readInstances(nil, read)
+	require.NoError(t, err)
+	require.Empty(t, instances)
 }
