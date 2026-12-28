@@ -92,5 +92,5 @@ Recorded results:
 - `SetQueryHook` lets tests record and replay `Query` and `QueryContext`, see
   [`mitest`](mitest/mitest.go) and `internal/testfixture`. The rows are stored
   as the exported Go fields of the row type, so a renamed field needs a new
-  recording. `QueryFunc` and `QueryUnmarshal` fail while a hook is installed,
-  so a replay never reads the host.
+  recording. `QueryFunc`, `QueryUnmarshal` and `QueryInstances` fail while a hook
+  is installed, so a replay never reads the host.

@@ -7,14 +7,17 @@ This guide is for users who run such a host and want to help.
 
 ## What a recording contains
 
-A recording is two files in the collector's `testdata` directory:
+A recording is two files in the collector's `testdata` directory, named after the
+Windows version of the host, e.g. `server2025`:
 
-- `fixture.json` holds the raw values that the collector read from Windows
+- `server2025.json` holds the raw values that the collector read from Windows
   performance counters and WMI, including the instance names.
-- `metrics.prom` holds the metrics that the collector built from those values.
+- `server2025.prom` holds the metrics that the collector built from those values.
 
 Only performance counters and most WMI queries are recorded so far. Collectors
 that also read other Windows APIs still read those from the host during a test.
+
+A collector can have several recordings, and its test replays all of them.
 
 You can record a collector that has a `TestCollectorFixture` test in
 `internal/collector/<name>`: `adcs`, `adfs`, `cache`, `cpu`, `dfsr`, `dns`, `msmq`, `nps`,
@@ -51,17 +54,22 @@ go test ./internal/collector/cpu -run TestCollectorFixture -count=1 -v
 Remove-Item Env:WINDOWS_EXPORTER_UPDATE_FIXTURES
 ```
 
-The test runs twice: the `record` subtest reads Windows and writes the two
-files, then the `replay` subtest checks that the new files give the same
-metrics. Both must report `PASS`. If the test fails, the files stay unchanged;
+The `record` subtest reads Windows and writes the two files. Then one subtest per
+recording, e.g. `server2025`, checks that the files give the same metrics. All
+must report `PASS`. If the test fails, the files stay unchanged;
 please share the output in an issue instead.
+
+To keep a second recording of the same Windows version, for example for another
+role version, set `$env:WINDOWS_EXPORTER_FIXTURE_NAME`, e.g. to `exchange2019`.
 
 `git status` lists the files that changed.
 
 ## Check for private data
 
-Instance names are recorded as Windows reports them. Depending on the
-collector, they can contain process, service, site, database, virtual machine,
+Names are recorded as Windows reports them. A WMI result is recorded with every
+property that the collector reads, also those that are not in the `.prom` file,
+so it can contain host and domain names, file paths and IDs. Depending on the
+collector, instance names can contain process, service, site, database, virtual machine,
 network adapter or volume names, and usernames. Some tests keep only a few
 instances, but check both files before you share them.
 

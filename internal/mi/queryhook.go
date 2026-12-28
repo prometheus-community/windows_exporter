@@ -9,8 +9,6 @@ package mi
 import (
 	"errors"
 	"sync/atomic"
-
-	"golang.org/x/sys/windows"
 )
 
 // ErrQueryNotSupported is returned by the queries a [QueryHook] cannot
@@ -42,15 +40,4 @@ func SetQueryHook(hook QueryHook) func() {
 	return func() {
 		queryHook.Store(previous)
 	}
-}
-
-// hookQuery passes a query to the installed hook. It returns false if there
-// is none.
-func hookQuery(namespaceName Namespace, queryExpression Query, dst any, run func() error) (bool, error) {
-	hook := queryHook.Load()
-	if hook == nil {
-		return false, nil
-	}
-
-	return true, (*hook).Query(windows.UTF16PtrToString(namespaceName), windows.UTF16PtrToString(queryExpression), dst, run)
 }

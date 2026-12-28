@@ -10,7 +10,8 @@
 //
 // A recording holds the decoded rows, not the native instances: every element
 // of the slice passed to [mi.Session.Query], encoded as JSON by its exported
-// fields.
+// fields. A replayed error has the recorded MI result code, but not the text of
+// the original error.
 package mitest
 
 import (
@@ -111,6 +112,12 @@ func (r *Recorder) Query(namespace, query string, dst any, run func() error) err
 
 	if runErr != nil && !errors.As(runErr, &result.Error) {
 		r.err = errors.Join(r.err, fmt.Errorf("query %q failed without an MI result: %w", query, runErr))
+	}
+
+	// A timeout says nothing about the data source, and a collector that only
+	// logs it would leave an incomplete recording behind.
+	if result.Error == mi.MI_RESULT_INVALID_OPERATION_TIMEOUT {
+		r.err = errors.Join(r.err, fmt.Errorf("query %q timed out: %w", query, runErr))
 	}
 
 	for i := before; i < rows.Len(); i++ {

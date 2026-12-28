@@ -23,7 +23,7 @@ guest.
 - Windows counts bytes and metadata requests only while a PDH query that
   includes the object is open; `Files Opened/sec` also counts earlier opens. A
   share had 26 opened files but 0 bytes and 0 metadata requests until files
-  were used during the test. In `testdata/fixture.json` the client was the
+  were used during the test. In `testdata/server2025.json` the client was the
   server itself: the bytes don't include the file contents, and the read and
   write requests stayed 0.
 - The sample instance `\\*\ADMIN$` had no traffic, so all its values are 0.

@@ -29,7 +29,7 @@ host has connected to. These notes were recorded on a Windows Server 2025
   object is open: of 196 write and read loops within 25 s, only the 8 that ran
   while the test had its query open were counted. Traffic from before the
   exporter starts is missing, and a recording needs traffic while it runs.
-  `testdata/fixture.json` was recorded that way against a share of a second
+  `testdata/server2025.json` was recorded that way against a share of a second
   server.
 
 ## Counter reference

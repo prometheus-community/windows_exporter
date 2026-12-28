@@ -43,8 +43,8 @@ collector (`NewDynamicCollector`).
 
 ## Recorded fixtures
 
-- `testfixture.Run(t, "testdata/fixture.json", body)` replays data recorded
-  on a real host, so a collector test sees the same values on every machine.
+- `testfixture.Run(t, "testdata", body)` replays the data recorded on real
+  hosts, so a collector test sees the same values on every machine.
   The PDH section is replayed through `pdhtest.Fake`. With
   `WINDOWS_EXPORTER_UPDATE_FIXTURES=1` the body first runs against pdh.dll,
   the file is written from what the collector read, and the body runs again
