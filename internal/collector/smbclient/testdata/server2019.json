@@ -1,0 +1,476 @@
+{
+    "pdh": {
+        "objects": [
+            {
+                "name": "SMB Client Shares",
+                "counters": [
+                    {
+                        "name": "Avg. Data Queue Length",
+                        "instance": "*",
+                        "type": 5571840,
+                        "raw": [
+                            [
+                                {"name":"\\SERVER1\\Fixture","second":134429476051851794,"multiCount":1},
+                                {"name":"\\SERVER1\\IPC$","second":134429476051851794,"multiCount":1},
+                                {"name":"_Total","second":134429476051851794,"multiCount":1}
+                            ],
+                            [
+                                {"name":"\\SERVER1\\Fixture","first":668907,"second":134429476061856447,"multiCount":1},
+                                {"name":"\\SERVER1\\IPC$","second":134429476061856447,"multiCount":1},
+                                {"name":"_Total","first":668907,"second":134429476061856447,"multiCount":1}
+                            ],
+                            [
+                                {"name":"\\SERVER1\\Fixture","first":668907,"second":134429476061867760,"multiCount":1},
+                                {"name":"\\SERVER1\\IPC$","second":134429476061867760,"multiCount":1},
+                                {"name":"_Total","first":668907,"second":134429476061867760,"multiCount":1}
+                            ]
+                        ]
+                    },
+                    {
+                        "name": "Avg. Read Queue Length",
+                        "instance": "*",
+                        "type": 5571840,
+                        "raw": [
+                            [
+                                {"name":"\\SERVER1\\Fixture","second":134429476051851794,"multiCount":1},
+                                {"name":"\\SERVER1\\IPC$","second":134429476051851794,"multiCount":1},
+                                {"name":"_Total","second":134429476051851794,"multiCount":1}
+                            ],
+                            [
+                                {"name":"\\SERVER1\\Fixture","first":386533,"second":134429476061856447,"multiCount":1},
+                                {"name":"\\SERVER1\\IPC$","second":134429476061856447,"multiCount":1},
+                                {"name":"_Total","first":386533,"second":134429476061856447,"multiCount":1}
+                            ],
+                            [
+                                {"name":"\\SERVER1\\Fixture","first":386533,"second":134429476061867760,"multiCount":1},
+                                {"name":"\\SERVER1\\IPC$","second":134429476061867760,"multiCount":1},
+                                {"name":"_Total","first":386533,"second":134429476061867760,"multiCount":1}
+                            ]
+                        ]
+                    },
+                    {
+                        "name": "Avg. Write Queue Length",
+                        "instance": "*",
+                        "type": 5571840,
+                        "raw": [
+                            [
+                                {"name":"\\SERVER1\\Fixture","second":134429476051851794,"multiCount":1},
+                                {"name":"\\SERVER1\\IPC$","second":134429476051851794,"multiCount":1},
+                                {"name":"_Total","second":134429476051851794,"multiCount":1}
+                            ],
+                            [
+                                {"name":"\\SERVER1\\Fixture","first":282374,"second":134429476061856447,"multiCount":1},
+                                {"name":"\\SERVER1\\IPC$","second":134429476061856447,"multiCount":1},
+                                {"name":"_Total","first":282374,"second":134429476061856447,"multiCount":1}
+                            ],
+                            [
+                                {"name":"\\SERVER1\\Fixture","first":282374,"second":134429476061867760,"multiCount":1},
+                                {"name":"\\SERVER1\\IPC$","second":134429476061867760,"multiCount":1},
+                                {"name":"_Total","first":282374,"second":134429476061867760,"multiCount":1}
+                            ]
+                        ]
+                    },
+                    {
+                        "name": "Avg. sec/Data Request",
+                        "instance": "*",
+                        "type": 805438464,
+                        "timeBase": 10000000,
+                        "raw": [
+                            [
+                                {"name":"\\SERVER1\\Fixture","multiCount":1},
+                                {"name":"\\SERVER1\\IPC$","multiCount":1},
+                                {"name":"_Total","multiCount":1}
+                            ],
+                            [
+                                {"name":"\\SERVER1\\Fixture","first":668907,"second":75,"multiCount":1},
+                                {"name":"\\SERVER1\\IPC$","multiCount":1},
+                                {"name":"_Total","first":668907,"second":75,"multiCount":1}
+                            ],
+                            [
+                                {"name":"\\SERVER1\\Fixture","first":668907,"second":75,"multiCount":1},
+                                {"name":"\\SERVER1\\IPC$","multiCount":1},
+                                {"name":"_Total","first":668907,"second":75,"multiCount":1}
+                            ]
+                        ]
+                    },
+                    {
+                        "name": "Avg. sec/Read",
+                        "instance": "*",
+                        "type": 805438464,
+                        "timeBase": 10000000,
+                        "raw": [
+                            [
+                                {"name":"\\SERVER1\\Fixture","multiCount":1},
+                                {"name":"\\SERVER1\\IPC$","multiCount":1},
+                                {"name":"_Total","multiCount":1}
+                            ],
+                            [
+                                {"name":"\\SERVER1\\Fixture","first":386533,"second":60,"multiCount":1},
+                                {"name":"\\SERVER1\\IPC$","multiCount":1},
+                                {"name":"_Total","first":386533,"second":60,"multiCount":1}
+                            ],
+                            [
+                                {"name":"\\SERVER1\\Fixture","first":386533,"second":60,"multiCount":1},
+                                {"name":"\\SERVER1\\IPC$","multiCount":1},
+                                {"name":"_Total","first":386533,"second":60,"multiCount":1}
+                            ]
+                        ]
+                    },
+                    {
+                        "name": "Avg. sec/Write",
+                        "instance": "*",
+                        "type": 805438464,
+                        "timeBase": 10000000,
+                        "raw": [
+                            [
+                                {"name":"\\SERVER1\\Fixture","multiCount":1},
+                                {"name":"\\SERVER1\\IPC$","multiCount":1},
+                                {"name":"_Total","multiCount":1}
+                            ],
+                            [
+                                {"name":"\\SERVER1\\Fixture","first":282374,"second":15,"multiCount":1},
+                                {"name":"\\SERVER1\\IPC$","multiCount":1},
+                                {"name":"_Total","first":282374,"second":15,"multiCount":1}
+                            ],
+                            [
+                                {"name":"\\SERVER1\\Fixture","first":282374,"second":15,"multiCount":1},
+                                {"name":"\\SERVER1\\IPC$","multiCount":1},
+                                {"name":"_Total","first":282374,"second":15,"multiCount":1}
+                            ]
+                        ]
+                    },
+                    {
+                        "name": "Credit Stalls/sec",
+                        "instance": "*",
+                        "type": 272696320,
+                        "raw": [
+                            [
+                                {"name":"\\SERVER1\\Fixture","first":11,"second":19019941664,"multiCount":1},
+                                {"name":"\\SERVER1\\IPC$","second":19019941664,"multiCount":1},
+                                {"name":"_Total","first":11,"second":19019941664,"multiCount":1}
+                            ],
+                            [
+                                {"name":"\\SERVER1\\Fixture","first":11,"second":19029947823,"multiCount":1},
+                                {"name":"\\SERVER1\\IPC$","second":19029947823,"multiCount":1},
+                                {"name":"_Total","first":11,"second":19029947823,"multiCount":1}
+                            ],
+                            [
+                                {"name":"\\SERVER1\\Fixture","first":11,"second":19029957785,"multiCount":1},
+                                {"name":"\\SERVER1\\IPC$","second":19029957785,"multiCount":1},
+                                {"name":"_Total","first":11,"second":19029957785,"multiCount":1}
+                            ]
+                        ]
+                    },
+                    {
+                        "name": "Current Data Queue Length",
+                        "instance": "*",
+                        "type": 65536,
+                        "raw": [
+                            [
+                                {"name":"\\SERVER1\\Fixture","multiCount":1},
+                                {"name":"\\SERVER1\\IPC$","multiCount":1},
+                                {"name":"_Total","multiCount":1}
+                            ],
+                            [
+                                {"name":"\\SERVER1\\Fixture","multiCount":1},
+                                {"name":"\\SERVER1\\IPC$","multiCount":1},
+                                {"name":"_Total","multiCount":1}
+                            ],
+                            [
+                                {"name":"\\SERVER1\\Fixture","multiCount":1},
+                                {"name":"\\SERVER1\\IPC$","multiCount":1},
+                                {"name":"_Total","multiCount":1}
+                            ]
+                        ]
+                    },
+                    {
+                        "name": "Data Bytes/sec",
+                        "instance": "*",
+                        "type": 272696576,
+                        "raw": [
+                            [
+                                {"name":"\\SERVER1\\Fixture","second":19019941664,"multiCount":1},
+                                {"name":"\\SERVER1\\IPC$","second":19019941664,"multiCount":1},
+                                {"name":"_Total","second":19019941664,"multiCount":1}
+                            ],
+                            [
+                                {"name":"\\SERVER1\\Fixture","first":7864320,"second":19029947823,"multiCount":1},
+                                {"name":"\\SERVER1\\IPC$","second":19029947823,"multiCount":1},
+                                {"name":"_Total","first":7864320,"second":19029947823,"multiCount":1}
+                            ],
+                            [
+                                {"name":"\\SERVER1\\Fixture","first":7864320,"second":19029957785,"multiCount":1},
+                                {"name":"\\SERVER1\\IPC$","second":19029957785,"multiCount":1},
+                                {"name":"_Total","first":7864320,"second":19029957785,"multiCount":1}
+                            ]
+                        ]
+                    },
+                    {
+                        "name": "Data Requests/sec",
+                        "instance": "*",
+                        "type": 272696320,
+                        "raw": [
+                            [
+                                {"name":"\\SERVER1\\Fixture","second":19019941664,"multiCount":1},
+                                {"name":"\\SERVER1\\IPC$","second":19019941664,"multiCount":1},
+                                {"name":"_Total","second":19019941664,"multiCount":1}
+                            ],
+                            [
+                                {"name":"\\SERVER1\\Fixture","first":75,"second":19029947823,"multiCount":1},
+                                {"name":"\\SERVER1\\IPC$","second":19029947823,"multiCount":1},
+                                {"name":"_Total","first":75,"second":19029947823,"multiCount":1}
+                            ],
+                            [
+                                {"name":"\\SERVER1\\Fixture","first":75,"second":19029957785,"multiCount":1},
+                                {"name":"\\SERVER1\\IPC$","second":19029957785,"multiCount":1},
+                                {"name":"_Total","first":75,"second":19029957785,"multiCount":1}
+                            ]
+                        ]
+                    },
+                    {
+                        "name": "Metadata Requests/sec",
+                        "instance": "*",
+                        "type": 272696320,
+                        "raw": [
+                            [
+                                {"name":"\\SERVER1\\Fixture","second":19019941664,"multiCount":1},
+                                {"name":"\\SERVER1\\IPC$","second":19019941664,"multiCount":1},
+                                {"name":"_Total","second":19019941664,"multiCount":1}
+                            ],
+                            [
+                                {"name":"\\SERVER1\\Fixture","first":122,"second":19029947823,"multiCount":1},
+                                {"name":"\\SERVER1\\IPC$","second":19029947823,"multiCount":1},
+                                {"name":"_Total","first":122,"second":19029947823,"multiCount":1}
+                            ],
+                            [
+                                {"name":"\\SERVER1\\Fixture","first":122,"second":19029957785,"multiCount":1},
+                                {"name":"\\SERVER1\\IPC$","second":19029957785,"multiCount":1},
+                                {"name":"_Total","first":122,"second":19029957785,"multiCount":1}
+                            ]
+                        ]
+                    },
+                    {
+                        "name": "Read Bytes transmitted via SMB Direct/sec",
+                        "instance": "*",
+                        "type": 272696576,
+                        "raw": [
+                            [
+                                {"name":"\\SERVER1\\Fixture","second":19019941664,"multiCount":1},
+                                {"name":"\\SERVER1\\IPC$","second":19019941664,"multiCount":1},
+                                {"name":"_Total","second":19019941664,"multiCount":1}
+                            ],
+                            [
+                                {"name":"\\SERVER1\\Fixture","second":19029947823,"multiCount":1},
+                                {"name":"\\SERVER1\\IPC$","second":19029947823,"multiCount":1},
+                                {"name":"_Total","second":19029947823,"multiCount":1}
+                            ],
+                            [
+                                {"name":"\\SERVER1\\Fixture","second":19029957785,"multiCount":1},
+                                {"name":"\\SERVER1\\IPC$","second":19029957785,"multiCount":1},
+                                {"name":"_Total","second":19029957785,"multiCount":1}
+                            ]
+                        ]
+                    },
+                    {
+                        "name": "Read Bytes/sec",
+                        "instance": "*",
+                        "type": 272696576,
+                        "raw": [
+                            [
+                                {"name":"\\SERVER1\\Fixture","second":19019941664,"multiCount":1},
+                                {"name":"\\SERVER1\\IPC$","second":19019941664,"multiCount":1},
+                                {"name":"_Total","second":19019941664,"multiCount":1}
+                            ],
+                            [
+                                {"name":"\\SERVER1\\Fixture","first":3932160,"second":19029947823,"multiCount":1},
+                                {"name":"\\SERVER1\\IPC$","second":19029947823,"multiCount":1},
+                                {"name":"_Total","first":3932160,"second":19029947823,"multiCount":1}
+                            ],
+                            [
+                                {"name":"\\SERVER1\\Fixture","first":3932160,"second":19029957785,"multiCount":1},
+                                {"name":"\\SERVER1\\IPC$","second":19029957785,"multiCount":1},
+                                {"name":"_Total","first":3932160,"second":19029957785,"multiCount":1}
+                            ]
+                        ]
+                    },
+                    {
+                        "name": "Read Requests transmitted via SMB Direct/sec",
+                        "instance": "*",
+                        "type": 272696320,
+                        "raw": [
+                            [
+                                {"name":"\\SERVER1\\Fixture","second":19019941664,"multiCount":1},
+                                {"name":"\\SERVER1\\IPC$","second":19019941664,"multiCount":1},
+                                {"name":"_Total","second":19019941664,"multiCount":1}
+                            ],
+                            [
+                                {"name":"\\SERVER1\\Fixture","second":19029947823,"multiCount":1},
+                                {"name":"\\SERVER1\\IPC$","second":19029947823,"multiCount":1},
+                                {"name":"_Total","second":19029947823,"multiCount":1}
+                            ],
+                            [
+                                {"name":"\\SERVER1\\Fixture","second":19029957785,"multiCount":1},
+                                {"name":"\\SERVER1\\IPC$","second":19029957785,"multiCount":1},
+                                {"name":"_Total","second":19029957785,"multiCount":1}
+                            ]
+                        ]
+                    },
+                    {
+                        "name": "Read Requests/sec",
+                        "instance": "*",
+                        "type": 272696320,
+                        "raw": [
+                            [
+                                {"name":"\\SERVER1\\Fixture","second":19019941664,"multiCount":1},
+                                {"name":"\\SERVER1\\IPC$","second":19019941664,"multiCount":1},
+                                {"name":"_Total","second":19019941664,"multiCount":1}
+                            ],
+                            [
+                                {"name":"\\SERVER1\\Fixture","first":60,"second":19029947823,"multiCount":1},
+                                {"name":"\\SERVER1\\IPC$","second":19029947823,"multiCount":1},
+                                {"name":"_Total","first":60,"second":19029947823,"multiCount":1}
+                            ],
+                            [
+                                {"name":"\\SERVER1\\Fixture","first":60,"second":19029957785,"multiCount":1},
+                                {"name":"\\SERVER1\\IPC$","second":19029957785,"multiCount":1},
+                                {"name":"_Total","first":60,"second":19029957785,"multiCount":1}
+                            ]
+                        ]
+                    },
+                    {
+                        "name": "Turbo I/O Reads/sec",
+                        "instance": "*",
+                        "type": 272696320,
+                        "raw": [
+                            [
+                                {"name":"\\SERVER1\\Fixture","second":19019941664,"multiCount":1},
+                                {"name":"\\SERVER1\\IPC$","second":19019941664,"multiCount":1},
+                                {"name":"_Total","second":19019941664,"multiCount":1}
+                            ],
+                            [
+                                {"name":"\\SERVER1\\Fixture","second":19029947823,"multiCount":1},
+                                {"name":"\\SERVER1\\IPC$","second":19029947823,"multiCount":1},
+                                {"name":"_Total","second":19029947823,"multiCount":1}
+                            ],
+                            [
+                                {"name":"\\SERVER1\\Fixture","second":19029957785,"multiCount":1},
+                                {"name":"\\SERVER1\\IPC$","second":19029957785,"multiCount":1},
+                                {"name":"_Total","second":19029957785,"multiCount":1}
+                            ]
+                        ]
+                    },
+                    {
+                        "name": "Turbo I/O Writes/sec",
+                        "instance": "*",
+                        "type": 272696320,
+                        "raw": [
+                            [
+                                {"name":"\\SERVER1\\Fixture","second":19019941664,"multiCount":1},
+                                {"name":"\\SERVER1\\IPC$","second":19019941664,"multiCount":1},
+                                {"name":"_Total","second":19019941664,"multiCount":1}
+                            ],
+                            [
+                                {"name":"\\SERVER1\\Fixture","second":19029947823,"multiCount":1},
+                                {"name":"\\SERVER1\\IPC$","second":19029947823,"multiCount":1},
+                                {"name":"_Total","second":19029947823,"multiCount":1}
+                            ],
+                            [
+                                {"name":"\\SERVER1\\Fixture","second":19029957785,"multiCount":1},
+                                {"name":"\\SERVER1\\IPC$","second":19029957785,"multiCount":1},
+                                {"name":"_Total","second":19029957785,"multiCount":1}
+                            ]
+                        ]
+                    },
+                    {
+                        "name": "Write Bytes transmitted via SMB Direct/sec",
+                        "instance": "*",
+                        "type": 272696576,
+                        "raw": [
+                            [
+                                {"name":"\\SERVER1\\Fixture","second":19019941664,"multiCount":1},
+                                {"name":"\\SERVER1\\IPC$","second":19019941664,"multiCount":1},
+                                {"name":"_Total","second":19019941664,"multiCount":1}
+                            ],
+                            [
+                                {"name":"\\SERVER1\\Fixture","second":19029947823,"multiCount":1},
+                                {"name":"\\SERVER1\\IPC$","second":19029947823,"multiCount":1},
+                                {"name":"_Total","second":19029947823,"multiCount":1}
+                            ],
+                            [
+                                {"name":"\\SERVER1\\Fixture","second":19029957785,"multiCount":1},
+                                {"name":"\\SERVER1\\IPC$","second":19029957785,"multiCount":1},
+                                {"name":"_Total","second":19029957785,"multiCount":1}
+                            ]
+                        ]
+                    },
+                    {
+                        "name": "Write Bytes/sec",
+                        "instance": "*",
+                        "type": 272696576,
+                        "raw": [
+                            [
+                                {"name":"\\SERVER1\\Fixture","second":19019941664,"multiCount":1},
+                                {"name":"\\SERVER1\\IPC$","second":19019941664,"multiCount":1},
+                                {"name":"_Total","second":19019941664,"multiCount":1}
+                            ],
+                            [
+                                {"name":"\\SERVER1\\Fixture","first":3932160,"second":19029947823,"multiCount":1},
+                                {"name":"\\SERVER1\\IPC$","second":19029947823,"multiCount":1},
+                                {"name":"_Total","first":3932160,"second":19029947823,"multiCount":1}
+                            ],
+                            [
+                                {"name":"\\SERVER1\\Fixture","first":3932160,"second":19029957785,"multiCount":1},
+                                {"name":"\\SERVER1\\IPC$","second":19029957785,"multiCount":1},
+                                {"name":"_Total","first":3932160,"second":19029957785,"multiCount":1}
+                            ]
+                        ]
+                    },
+                    {
+                        "name": "Write Requests transmitted via SMB Direct/sec",
+                        "instance": "*",
+                        "type": 272696320,
+                        "raw": [
+                            [
+                                {"name":"\\SERVER1\\Fixture","second":19019941664,"multiCount":1},
+                                {"name":"\\SERVER1\\IPC$","second":19019941664,"multiCount":1},
+                                {"name":"_Total","second":19019941664,"multiCount":1}
+                            ],
+                            [
+                                {"name":"\\SERVER1\\Fixture","second":19029947823,"multiCount":1},
+                                {"name":"\\SERVER1\\IPC$","second":19029947823,"multiCount":1},
+                                {"name":"_Total","second":19029947823,"multiCount":1}
+                            ],
+                            [
+                                {"name":"\\SERVER1\\Fixture","second":19029957785,"multiCount":1},
+                                {"name":"\\SERVER1\\IPC$","second":19029957785,"multiCount":1},
+                                {"name":"_Total","second":19029957785,"multiCount":1}
+                            ]
+                        ]
+                    },
+                    {
+                        "name": "Write Requests/sec",
+                        "instance": "*",
+                        "type": 272696320,
+                        "raw": [
+                            [
+                                {"name":"\\SERVER1\\Fixture","second":19019941664,"multiCount":1},
+                                {"name":"\\SERVER1\\IPC$","second":19019941664,"multiCount":1},
+                                {"name":"_Total","second":19019941664,"multiCount":1}
+                            ],
+                            [
+                                {"name":"\\SERVER1\\Fixture","first":15,"second":19029947823,"multiCount":1},
+                                {"name":"\\SERVER1\\IPC$","second":19029947823,"multiCount":1},
+                                {"name":"_Total","first":15,"second":19029947823,"multiCount":1}
+                            ],
+                            [
+                                {"name":"\\SERVER1\\Fixture","first":15,"second":19029957785,"multiCount":1},
+                                {"name":"\\SERVER1\\IPC$","second":19029957785,"multiCount":1},
+                                {"name":"_Total","first":15,"second":19029957785,"multiCount":1}
+                            ]
+                        ]
+                    }
+                ]
+            }
+        ]
+    }
+}

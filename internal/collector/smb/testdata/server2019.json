@@ -1,0 +1,187 @@
+{
+    "pdh": {
+        "objects": [
+            {
+                "name": "SMB Server Shares",
+                "counters": [
+                    {
+                        "name": "Current Open File Count",
+                        "instance": "*",
+                        "type": 65792,
+                        "raw": [
+                            [
+                                {"name":"\\\\*\\Fixture","first":1,"multiCount":1},
+                                {"name":"\\\\*\\IPC$","multiCount":1},
+                                {"name":"_Total","first":1,"multiCount":1}
+                            ],
+                            [
+                                {"name":"\\\\*\\Fixture","first":1,"multiCount":1},
+                                {"name":"\\\\*\\IPC$","multiCount":1},
+                                {"name":"_Total","first":1,"multiCount":1}
+                            ],
+                            [
+                                {"name":"\\\\*\\Fixture","first":1,"multiCount":1},
+                                {"name":"\\\\*\\IPC$","multiCount":1},
+                                {"name":"_Total","first":1,"multiCount":1}
+                            ]
+                        ]
+                    },
+                    {
+                        "name": "Files Opened/sec",
+                        "instance": "*",
+                        "type": 272696576,
+                        "raw": [
+                            [
+                                {"name":"\\\\*\\Fixture","first":89,"second":18956170389,"multiCount":1},
+                                {"name":"\\\\*\\IPC$","first":2,"second":18956170389,"multiCount":1},
+                                {"name":"_Total","first":199,"second":18956170389,"multiCount":1}
+                            ],
+                            [
+                                {"name":"\\\\*\\Fixture","first":118,"second":18966173449,"multiCount":1},
+                                {"name":"\\\\*\\IPC$","first":2,"second":18966173449,"multiCount":1},
+                                {"name":"_Total","first":228,"second":18966173449,"multiCount":1}
+                            ],
+                            [
+                                {"name":"\\\\*\\Fixture","first":118,"second":18966175205,"multiCount":1},
+                                {"name":"\\\\*\\IPC$","first":2,"second":18966175205,"multiCount":1},
+                                {"name":"_Total","first":228,"second":18966175205,"multiCount":1}
+                            ]
+                        ]
+                    },
+                    {
+                        "name": "Metadata Requests/sec",
+                        "instance": "*",
+                        "type": 272696576,
+                        "raw": [
+                            [
+                                {"name":"\\\\*\\Fixture","second":18956170389,"multiCount":1},
+                                {"name":"\\\\*\\IPC$","second":18956170389,"multiCount":1},
+                                {"name":"_Total","second":18956170389,"multiCount":1}
+                            ],
+                            [
+                                {"name":"\\\\*\\Fixture","first":71,"second":18966173449,"multiCount":1},
+                                {"name":"\\\\*\\IPC$","second":18966173449,"multiCount":1},
+                                {"name":"_Total","first":71,"second":18966173449,"multiCount":1}
+                            ],
+                            [
+                                {"name":"\\\\*\\Fixture","first":71,"second":18966175205,"multiCount":1},
+                                {"name":"\\\\*\\IPC$","second":18966175205,"multiCount":1},
+                                {"name":"_Total","first":71,"second":18966175205,"multiCount":1}
+                            ]
+                        ]
+                    },
+                    {
+                        "name": "Read Requests/sec",
+                        "instance": "*",
+                        "type": 272696320,
+                        "raw": [
+                            [
+                                {"name":"\\\\*\\Fixture","second":18956170389,"multiCount":1},
+                                {"name":"\\\\*\\IPC$","second":18956170389,"multiCount":1},
+                                {"name":"_Total","second":18956170389,"multiCount":1}
+                            ],
+                            [
+                                {"name":"\\\\*\\Fixture","first":14,"second":18966173449,"multiCount":1},
+                                {"name":"\\\\*\\IPC$","second":18966173449,"multiCount":1},
+                                {"name":"_Total","first":14,"second":18966173449,"multiCount":1}
+                            ],
+                            [
+                                {"name":"\\\\*\\Fixture","first":14,"second":18966175205,"multiCount":1},
+                                {"name":"\\\\*\\IPC$","second":18966175205,"multiCount":1},
+                                {"name":"_Total","first":14,"second":18966175205,"multiCount":1}
+                            ]
+                        ]
+                    },
+                    {
+                        "name": "Received Bytes/sec",
+                        "instance": "*",
+                        "type": 272696576,
+                        "raw": [
+                            [
+                                {"name":"\\\\*\\Fixture","second":18956170389,"multiCount":1},
+                                {"name":"\\\\*\\IPC$","second":18956170389,"multiCount":1},
+                                {"name":"_Total","second":18956170389,"multiCount":1}
+                            ],
+                            [
+                                {"name":"\\\\*\\Fixture","first":3948658,"second":18966173449,"multiCount":1},
+                                {"name":"\\\\*\\IPC$","second":18966173449,"multiCount":1},
+                                {"name":"_Total","first":3948658,"second":18966173449,"multiCount":1}
+                            ],
+                            [
+                                {"name":"\\\\*\\Fixture","first":3948658,"second":18966175205,"multiCount":1},
+                                {"name":"\\\\*\\IPC$","second":18966175205,"multiCount":1},
+                                {"name":"_Total","first":3948658,"second":18966175205,"multiCount":1}
+                            ]
+                        ]
+                    },
+                    {
+                        "name": "Sent Bytes/sec",
+                        "instance": "*",
+                        "type": 272696576,
+                        "raw": [
+                            [
+                                {"name":"\\\\*\\Fixture","second":18956170389,"multiCount":1},
+                                {"name":"\\\\*\\IPC$","second":18956170389,"multiCount":1},
+                                {"name":"_Total","second":18956170389,"multiCount":1}
+                            ],
+                            [
+                                {"name":"\\\\*\\Fixture","first":3687220,"second":18966173449,"multiCount":1},
+                                {"name":"\\\\*\\IPC$","second":18966173449,"multiCount":1},
+                                {"name":"_Total","first":3687220,"second":18966173449,"multiCount":1}
+                            ],
+                            [
+                                {"name":"\\\\*\\Fixture","first":3687220,"second":18966175205,"multiCount":1},
+                                {"name":"\\\\*\\IPC$","second":18966175205,"multiCount":1},
+                                {"name":"_Total","first":3687220,"second":18966175205,"multiCount":1}
+                            ]
+                        ]
+                    },
+                    {
+                        "name": "Tree Connect Count",
+                        "instance": "*",
+                        "type": 65792,
+                        "raw": [
+                            [
+                                {"name":"\\\\*\\Fixture","first":1,"multiCount":1},
+                                {"name":"\\\\*\\IPC$","first":1,"multiCount":1},
+                                {"name":"_Total","first":3,"multiCount":1}
+                            ],
+                            [
+                                {"name":"\\\\*\\Fixture","first":1,"multiCount":1},
+                                {"name":"\\\\*\\IPC$","first":1,"multiCount":1},
+                                {"name":"_Total","first":3,"multiCount":1}
+                            ],
+                            [
+                                {"name":"\\\\*\\Fixture","first":1,"multiCount":1},
+                                {"name":"\\\\*\\IPC$","first":1,"multiCount":1},
+                                {"name":"_Total","first":3,"multiCount":1}
+                            ]
+                        ]
+                    },
+                    {
+                        "name": "Write Requests/sec",
+                        "instance": "*",
+                        "type": 272696320,
+                        "raw": [
+                            [
+                                {"name":"\\\\*\\Fixture","second":18956170389,"multiCount":1},
+                                {"name":"\\\\*\\IPC$","second":18956170389,"multiCount":1},
+                                {"name":"_Total","second":18956170389,"multiCount":1}
+                            ],
+                            [
+                                {"name":"\\\\*\\Fixture","first":15,"second":18966173449,"multiCount":1},
+                                {"name":"\\\\*\\IPC$","second":18966173449,"multiCount":1},
+                                {"name":"_Total","first":15,"second":18966173449,"multiCount":1}
+                            ],
+                            [
+                                {"name":"\\\\*\\Fixture","first":15,"second":18966175205,"multiCount":1},
+                                {"name":"\\\\*\\IPC$","second":18966175205,"multiCount":1},
+                                {"name":"_Total","first":15,"second":18966175205,"multiCount":1}
+                            ]
+                        ]
+                    }
+                ]
+            }
+        ]
+    }
+}

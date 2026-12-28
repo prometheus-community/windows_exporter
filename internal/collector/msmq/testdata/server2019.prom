@@ -1,0 +1,24 @@
+# HELP windows_msmq_journal_queue_bytes Size of queue journal in bytes
+# TYPE windows_msmq_journal_queue_bytes gauge
+windows_msmq_journal_queue_bytes{queue="Computerwarteschlangen"} 0
+windows_msmq_journal_queue_bytes{queue="server2\\private$\\admin_queue$"} 0
+windows_msmq_journal_queue_bytes{queue="server2\\private$\\fixture"} 0
+windows_msmq_journal_queue_bytes{queue="server2\\private$\\order_queue$"} 0
+# HELP windows_msmq_messages_in_journal_queue Count messages in queue journal
+# TYPE windows_msmq_messages_in_journal_queue gauge
+windows_msmq_messages_in_journal_queue{queue="Computerwarteschlangen"} 0
+windows_msmq_messages_in_journal_queue{queue="server2\\private$\\admin_queue$"} 0
+windows_msmq_messages_in_journal_queue{queue="server2\\private$\\fixture"} 0
+windows_msmq_messages_in_journal_queue{queue="server2\\private$\\order_queue$"} 0
+# HELP windows_msmq_messages_in_queue Count messages in queue
+# TYPE windows_msmq_messages_in_queue gauge
+windows_msmq_messages_in_queue{queue="Computerwarteschlangen"} 0
+windows_msmq_messages_in_queue{queue="server2\\private$\\admin_queue$"} 0
+windows_msmq_messages_in_queue{queue="server2\\private$\\fixture"} 3
+windows_msmq_messages_in_queue{queue="server2\\private$\\order_queue$"} 0
+# HELP windows_msmq_queue_bytes Size of queue in bytes
+# TYPE windows_msmq_queue_bytes gauge
+windows_msmq_queue_bytes{queue="Computerwarteschlangen"} 0
+windows_msmq_queue_bytes{queue="server2\\private$\\admin_queue$"} 0
+windows_msmq_queue_bytes{queue="server2\\private$\\fixture"} 1524
+windows_msmq_queue_bytes{queue="server2\\private$\\order_queue$"} 0

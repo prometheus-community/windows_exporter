@@ -1,0 +1,586 @@
+{
+    "pdh": {
+        "objects": [
+            {
+                "name": "Processor Information",
+                "counters": [
+                    {
+                        "name": "% C1 Time",
+                        "instance": "*",
+                        "type": 542180608,
+                        "raw": [
+                            [
+                                {"name":"_Total","first":226613312,"second":134429475915913943,"multiCount":1},
+                                {"name":"0,_Total","first":226613312,"second":134429475915913943,"multiCount":1},
+                                {"name":"0,1","first":452597822,"second":134429475915913943,"multiCount":1},
+                                {"name":"0,0","first":510884348,"second":134429475915913943,"multiCount":1}
+                            ],
+                            [
+                                {"name":"_Total","first":226800484,"second":134429475925920537,"multiCount":1},
+                                {"name":"0,_Total","first":226800484,"second":134429475925920537,"multiCount":1},
+                                {"name":"0,1","first":453134625,"second":134429475925920537,"multiCount":1},
+                                {"name":"0,0","first":511470251,"second":134429475925920537,"multiCount":1}
+                            ],
+                            [
+                                {"name":"_Total","first":226800484,"second":134429475925934488,"multiCount":1},
+                                {"name":"0,_Total","first":226800484,"second":134429475925934488,"multiCount":1},
+                                {"name":"0,1","first":453134625,"second":134429475925934488,"multiCount":1},
+                                {"name":"0,0","first":511470251,"second":134429475925934488,"multiCount":1}
+                            ]
+                        ]
+                    },
+                    {
+                        "name": "% C2 Time",
+                        "instance": "*",
+                        "type": 542180608,
+                        "raw": [
+                            [
+                                {"name":"_Total","first":17451708053,"second":134429475915913943,"multiCount":1},
+                                {"name":"0,_Total","first":17451708053,"second":134429475915913943,"multiCount":1},
+                                {"name":"0,1","first":14768091454,"second":134429475915913943,"multiCount":1},
+                                {"name":"0,0","first":16232969185,"second":134429475915913943,"multiCount":1}
+                            ],
+                            [
+                                {"name":"_Total","first":17460217340,"second":134429475925920537,"multiCount":1},
+                                {"name":"0,_Total","first":17460217340,"second":134429475925920537,"multiCount":1},
+                                {"name":"0,1","first":14771647935,"second":134429475925920537,"multiCount":1},
+                                {"name":"0,0","first":16240645877,"second":134429475925920537,"multiCount":1}
+                            ],
+                            [
+                                {"name":"_Total","first":17460226360,"second":134429475925934488,"multiCount":1},
+                                {"name":"0,_Total","first":17460226360,"second":134429475925934488,"multiCount":1},
+                                {"name":"0,1","first":14771647935,"second":134429475925934488,"multiCount":1},
+                                {"name":"0,0","first":16240648006,"second":134429475925934488,"multiCount":1}
+                            ]
+                        ]
+                    },
+                    {
+                        "name": "% C3 Time",
+                        "instance": "*",
+                        "type": 542180608,
+                        "raw": [
+                            [
+                                {"name":"_Total","second":134429475915913943,"multiCount":1},
+                                {"name":"0,_Total","second":134429475915913943,"multiCount":1},
+                                {"name":"0,1","second":134429475915913943,"multiCount":1},
+                                {"name":"0,0","second":134429475915913943,"multiCount":1}
+                            ],
+                            [
+                                {"name":"_Total","second":134429475925920537,"multiCount":1},
+                                {"name":"0,_Total","second":134429475925920537,"multiCount":1},
+                                {"name":"0,1","second":134429475925920537,"multiCount":1},
+                                {"name":"0,0","second":134429475925920537,"multiCount":1}
+                            ],
+                            [
+                                {"name":"_Total","second":134429475925934488,"multiCount":1},
+                                {"name":"0,_Total","second":134429475925934488,"multiCount":1},
+                                {"name":"0,1","second":134429475925934488,"multiCount":1},
+                                {"name":"0,0","second":134429475925934488,"multiCount":1}
+                            ]
+                        ]
+                    },
+                    {
+                        "name": "% DPC Time",
+                        "instance": "*",
+                        "type": 542180608,
+                        "raw": [
+                            [
+                                {"name":"_Total","first":4791666,"second":134429475915913943,"multiCount":1},
+                                {"name":"0,_Total","first":4791666,"second":134429475915913943,"multiCount":1},
+                                {"name":"0,1","first":18281250,"second":134429475915913943,"multiCount":1},
+                                {"name":"0,0","first":2343750,"second":134429475915913943,"multiCount":1}
+                            ],
+                            [
+                                {"name":"_Total","first":4791666,"second":134429475925920537,"multiCount":1},
+                                {"name":"0,_Total","first":4791666,"second":134429475925920537,"multiCount":1},
+                                {"name":"0,1","first":18281250,"second":134429475925920537,"multiCount":1},
+                                {"name":"0,0","first":2343750,"second":134429475925920537,"multiCount":1}
+                            ],
+                            [
+                                {"name":"_Total","first":4791666,"second":134429475925934488,"multiCount":1},
+                                {"name":"0,_Total","first":4791666,"second":134429475925934488,"multiCount":1},
+                                {"name":"0,1","first":18281250,"second":134429475925934488,"multiCount":1},
+                                {"name":"0,0","first":2343750,"second":134429475925934488,"multiCount":1}
+                            ]
+                        ]
+                    },
+                    {
+                        "name": "% Idle Time",
+                        "instance": "*",
+                        "type": 542180608,
+                        "raw": [
+                            [
+                                {"name":"_Total","first":17718645833,"second":134429475915913943,"multiCount":1},
+                                {"name":"0,_Total","first":17718645833,"second":134429475915913943,"multiCount":1},
+                                {"name":"0,1","first":15320156250,"second":134429475915913943,"multiCount":1},
+                                {"name":"0,0","first":16823437500,"second":134429475915913943,"multiCount":1}
+                            ],
+                            [
+                                {"name":"_Total","first":17727369791,"second":134429475925920537,"multiCount":1},
+                                {"name":"0,_Total","first":17727369791,"second":134429475925920537,"multiCount":1},
+                                {"name":"0,1","first":15324218750,"second":134429475925920537,"multiCount":1},
+                                {"name":"0,0","first":16831718750,"second":134429475925920537,"multiCount":1}
+                            ],
+                            [
+                                {"name":"_Total","first":17727369791,"second":134429475925934488,"multiCount":1},
+                                {"name":"0,_Total","first":17727369791,"second":134429475925934488,"multiCount":1},
+                                {"name":"0,1","first":15324218750,"second":134429475925934488,"multiCount":1},
+                                {"name":"0,0","first":16831718750,"second":134429475925934488,"multiCount":1}
+                            ]
+                        ]
+                    },
+                    {
+                        "name": "% Interrupt Time",
+                        "instance": "*",
+                        "type": 542180608,
+                        "raw": [
+                            [
+                                {"name":"_Total","first":1979166,"second":134429475915913943,"multiCount":1},
+                                {"name":"0,_Total","first":1979166,"second":134429475915913943,"multiCount":1},
+                                {"name":"0,1","first":3906250,"second":134429475915913943,"multiCount":1},
+                                {"name":"0,0","first":4375000,"second":134429475915913943,"multiCount":1}
+                            ],
+                            [
+                                {"name":"_Total","first":1979166,"second":134429475925920537,"multiCount":1},
+                                {"name":"0,_Total","first":1979166,"second":134429475925920537,"multiCount":1},
+                                {"name":"0,1","first":3906250,"second":134429475925920537,"multiCount":1},
+                                {"name":"0,0","first":4375000,"second":134429475925920537,"multiCount":1}
+                            ],
+                            [
+                                {"name":"_Total","first":1979166,"second":134429475925934488,"multiCount":1},
+                                {"name":"0,_Total","first":1979166,"second":134429475925934488,"multiCount":1},
+                                {"name":"0,1","first":3906250,"second":134429475925934488,"multiCount":1},
+                                {"name":"0,0","first":4375000,"second":134429475925934488,"multiCount":1}
+                            ]
+                        ]
+                    },
+                    {
+                        "name": "% Performance Limit",
+                        "instance": "*",
+                        "type": 65536,
+                        "raw": [
+                            [
+                                {"name":"_Total","first":100,"multiCount":1},
+                                {"name":"0,_Total","first":100,"multiCount":1},
+                                {"name":"0,1","first":100,"multiCount":1},
+                                {"name":"0,0","first":100,"multiCount":1}
+                            ],
+                            [
+                                {"name":"_Total","first":100,"multiCount":1},
+                                {"name":"0,_Total","first":100,"multiCount":1},
+                                {"name":"0,1","first":100,"multiCount":1},
+                                {"name":"0,0","first":100,"multiCount":1}
+                            ],
+                            [
+                                {"name":"_Total","first":100,"multiCount":1},
+                                {"name":"0,_Total","first":100,"multiCount":1},
+                                {"name":"0,1","first":100,"multiCount":1},
+                                {"name":"0,0","first":100,"multiCount":1}
+                            ]
+                        ]
+                    },
+                    {
+                        "name": "% Priority Time",
+                        "instance": "*",
+                        "type": 558957824,
+                        "raw": [
+                            [
+                                {"name":"_Total","first":18328281250,"second":134429475915913943,"multiCount":1},
+                                {"name":"0,_Total","first":18328281250,"second":134429475915913943,"multiCount":1},
+                                {"name":"0,1","first":17729531250,"second":134429475915913943,"multiCount":1},
+                                {"name":"0,0","first":17738906250,"second":134429475915913943,"multiCount":1}
+                            ],
+                            [
+                                {"name":"_Total","first":18338255208,"second":134429475925920537,"multiCount":1},
+                                {"name":"0,_Total","first":18338255208,"second":134429475925920537,"multiCount":1},
+                                {"name":"0,1","first":17739375000,"second":134429475925920537,"multiCount":1},
+                                {"name":"0,0","first":17748750000,"second":134429475925920537,"multiCount":1}
+                            ],
+                            [
+                                {"name":"_Total","first":18338255208,"second":134429475925934488,"multiCount":1},
+                                {"name":"0,_Total","first":18338255208,"second":134429475925934488,"multiCount":1},
+                                {"name":"0,1","first":17739375000,"second":134429475925934488,"multiCount":1},
+                                {"name":"0,0","first":17748750000,"second":134429475925934488,"multiCount":1}
+                            ]
+                        ]
+                    },
+                    {
+                        "name": "% Privileged Time",
+                        "instance": "*",
+                        "type": 542180608,
+                        "raw": [
+                            [
+                                {"name":"_Total","first":308828125,"second":134429475915913943,"multiCount":1},
+                                {"name":"0,_Total","first":308828125,"second":134429475915913943,"multiCount":1},
+                                {"name":"0,1","first":695468750,"second":134429475915913943,"multiCount":1},
+                                {"name":"0,0","first":590625000,"second":134429475915913943,"multiCount":1}
+                            ],
+                            [
+                                {"name":"_Total","first":308906250,"second":134429475925920537,"multiCount":1},
+                                {"name":"0,_Total","first":308906250,"second":134429475925920537,"multiCount":1},
+                                {"name":"0,1","first":695781250,"second":134429475925920537,"multiCount":1},
+                                {"name":"0,0","first":590781250,"second":134429475925920537,"multiCount":1}
+                            ],
+                            [
+                                {"name":"_Total","first":308906250,"second":134429475925934488,"multiCount":1},
+                                {"name":"0,_Total","first":308906250,"second":134429475925934488,"multiCount":1},
+                                {"name":"0,1","first":695781250,"second":134429475925934488,"multiCount":1},
+                                {"name":"0,0","first":590781250,"second":134429475925934488,"multiCount":1}
+                            ]
+                        ]
+                    },
+                    {
+                        "name": "% Privileged Utility",
+                        "instance": "*",
+                        "type": 1073874176,
+                        "raw": [
+                            [
+                                {"name":"_Total","first":1382497432,"second":1180250382,"multiCount":1},
+                                {"name":"0,_Total","first":1382497432,"second":1180250382,"multiCount":1},
+                                {"name":"0,1","first":2613695287,"second":1180250383,"multiCount":1},
+                                {"name":"0,0","first":2911401400,"second":1180250382,"multiCount":1}
+                            ],
+                            [
+                                {"name":"_Total","first":1382717624,"second":1180875877,"multiCount":1},
+                                {"name":"0,_Total","first":1382717624,"second":1180875877,"multiCount":1},
+                                {"name":"0,1","first":2614664931,"second":1180875875,"multiCount":1},
+                                {"name":"0,0","first":2911580037,"second":1180875873,"multiCount":1}
+                            ],
+                            [
+                                {"name":"_Total","first":1382717624,"second":1180876708,"multiCount":1},
+                                {"name":"0,_Total","first":1382717624,"second":1180876708,"multiCount":1},
+                                {"name":"0,1","first":2614664931,"second":1180876707,"multiCount":1},
+                                {"name":"0,0","first":2911580037,"second":1180876705,"multiCount":1}
+                            ]
+                        ]
+                    },
+                    {
+                        "name": "% Processor Performance",
+                        "instance": "*",
+                        "type": 1073874176,
+                        "raw": [
+                            [
+                                {"name":"_Total","first":7533403157,"second":75334033,"multiCount":1},
+                                {"name":"0,_Total","first":7533403157,"second":75334033,"multiCount":1},
+                                {"name":"0,1","first":22895730350,"second":228957306,"multiCount":1},
+                                {"name":"0,0","first":13363201706,"second":133632022,"multiCount":1}
+                            ],
+                            [
+                                {"name":"_Total","first":7541589056,"second":75415893,"multiCount":1},
+                                {"name":"0,_Total","first":7541589056,"second":75415893,"multiCount":1},
+                                {"name":"0,1","first":22932697118,"second":229326977,"multiCount":1},
+                                {"name":"0,0","first":13374102193,"second":133741030,"multiCount":1}
+                            ],
+                            [
+                                {"name":"_Total","first":7541619281,"second":75416195,"multiCount":1},
+                                {"name":"0,_Total","first":7541619281,"second":75416195,"multiCount":1},
+                                {"name":"0,1","first":22932780225,"second":229327808,"multiCount":1},
+                                {"name":"0,0","first":13374182218,"second":133741832,"multiCount":1}
+                            ]
+                        ]
+                    },
+                    {
+                        "name": "% Processor Time",
+                        "instance": "*",
+                        "type": 558957824,
+                        "raw": [
+                            [
+                                {"name":"_Total","first":17718645833,"second":134429475915913943,"multiCount":1},
+                                {"name":"0,_Total","first":17718645833,"second":134429475915913943,"multiCount":1},
+                                {"name":"0,1","first":15320156250,"second":134429475915913943,"multiCount":1},
+                                {"name":"0,0","first":16823437500,"second":134429475915913943,"multiCount":1}
+                            ],
+                            [
+                                {"name":"_Total","first":17727369791,"second":134429475925920537,"multiCount":1},
+                                {"name":"0,_Total","first":17727369791,"second":134429475925920537,"multiCount":1},
+                                {"name":"0,1","first":15324218750,"second":134429475925920537,"multiCount":1},
+                                {"name":"0,0","first":16831718750,"second":134429475925920537,"multiCount":1}
+                            ],
+                            [
+                                {"name":"_Total","first":17727369791,"second":134429475925934488,"multiCount":1},
+                                {"name":"0,_Total","first":17727369791,"second":134429475925934488,"multiCount":1},
+                                {"name":"0,1","first":15324218750,"second":134429475925934488,"multiCount":1},
+                                {"name":"0,0","first":16831718750,"second":134429475925934488,"multiCount":1}
+                            ]
+                        ]
+                    },
+                    {
+                        "name": "% Processor Utility",
+                        "instance": "*",
+                        "type": 1073874176,
+                        "raw": [
+                            [
+                                {"name":"_Total","first":7533403216,"second":1180250382,"multiCount":1},
+                                {"name":"0,_Total","first":7533403216,"second":1180250382,"multiCount":1},
+                                {"name":"0,1","first":22895730706,"second":1180250383,"multiCount":1},
+                                {"name":"0,0","first":13363201706,"second":1180250382,"multiCount":1}
+                            ],
+                            [
+                                {"name":"_Total","first":7541590189,"second":1180875877,"multiCount":1},
+                                {"name":"0,_Total","first":7541590189,"second":1180875877,"multiCount":1},
+                                {"name":"0,1","first":22932701325,"second":1180875875,"multiCount":1},
+                                {"name":"0,0","first":13374104781,"second":1180875873,"multiCount":1}
+                            ],
+                            [
+                                {"name":"_Total","first":7541620741,"second":1180876708,"multiCount":1},
+                                {"name":"0,_Total","first":7541620741,"second":1180876708,"multiCount":1},
+                                {"name":"0,1","first":22932784212,"second":1180876707,"multiCount":1},
+                                {"name":"0,0","first":13374186043,"second":1180876705,"multiCount":1}
+                            ]
+                        ]
+                    },
+                    {
+                        "name": "% User Time",
+                        "instance": "*",
+                        "type": 542180608,
+                        "raw": [
+                            [
+                                {"name":"_Total","first":855911458,"second":134429475915913943,"multiCount":1},
+                                {"name":"0,_Total","first":855911458,"second":134429475915913943,"multiCount":1},
+                                {"name":"0,1","first":2868125000,"second":134429475915913943,"multiCount":1},
+                                {"name":"0,0","first":1469687500,"second":134429475915913943,"multiCount":1}
+                            ],
+                            [
+                                {"name":"_Total","first":857135416,"second":134429475925920537,"multiCount":1},
+                                {"name":"0,_Total","first":857135416,"second":134429475925920537,"multiCount":1},
+                                {"name":"0,1","first":2873750000,"second":134429475925920537,"multiCount":1},
+                                {"name":"0,0","first":1471250000,"second":134429475925920537,"multiCount":1}
+                            ],
+                            [
+                                {"name":"_Total","first":857135416,"second":134429475925934488,"multiCount":1},
+                                {"name":"0,_Total","first":857135416,"second":134429475925934488,"multiCount":1},
+                                {"name":"0,1","first":2873750000,"second":134429475925934488,"multiCount":1},
+                                {"name":"0,0","first":1471250000,"second":134429475925934488,"multiCount":1}
+                            ]
+                        ]
+                    },
+                    {
+                        "name": "C1 Transitions/sec",
+                        "instance": "*",
+                        "type": 272696576,
+                        "raw": [
+                            [
+                                {"name":"_Total","first":423072,"second":18884005783,"multiCount":1},
+                                {"name":"0,_Total","first":423072,"second":18884005783,"multiCount":1},
+                                {"name":"0,1","first":118913,"second":18884005783,"multiCount":1},
+                                {"name":"0,0","first":139910,"second":18884005783,"multiCount":1}
+                            ],
+                            [
+                                {"name":"_Total","first":423101,"second":18894010770,"multiCount":1},
+                                {"name":"0,_Total","first":423101,"second":18894010770,"multiCount":1},
+                                {"name":"0,1","first":118928,"second":18894010770,"multiCount":1},
+                                {"name":"0,0","first":139923,"second":18894010770,"multiCount":1}
+                            ],
+                            [
+                                {"name":"_Total","first":423101,"second":18894024641,"multiCount":1},
+                                {"name":"0,_Total","first":423101,"second":18894024641,"multiCount":1},
+                                {"name":"0,1","first":118928,"second":18894024641,"multiCount":1},
+                                {"name":"0,0","first":139923,"second":18894024641,"multiCount":1}
+                            ]
+                        ]
+                    },
+                    {
+                        "name": "C2 Transitions/sec",
+                        "instance": "*",
+                        "type": 272696576,
+                        "raw": [
+                            [
+                                {"name":"_Total","first":1424229,"second":18884005783,"multiCount":1},
+                                {"name":"0,_Total","first":1424229,"second":18884005783,"multiCount":1},
+                                {"name":"0,1","first":432846,"second":18884005783,"multiCount":1},
+                                {"name":"0,0","first":596834,"second":18884005783,"multiCount":1}
+                            ],
+                            [
+                                {"name":"_Total","first":1424459,"second":18894010770,"multiCount":1},
+                                {"name":"0,_Total","first":1424459,"second":18894010770,"multiCount":1},
+                                {"name":"0,1","first":432898,"second":18894010770,"multiCount":1},
+                                {"name":"0,0","first":596888,"second":18894010770,"multiCount":1}
+                            ],
+                            [
+                                {"name":"_Total","first":1424488,"second":18894024641,"multiCount":1},
+                                {"name":"0,_Total","first":1424488,"second":18894024641,"multiCount":1},
+                                {"name":"0,1","first":432898,"second":18894024641,"multiCount":1},
+                                {"name":"0,0","first":596899,"second":18894024641,"multiCount":1}
+                            ]
+                        ]
+                    },
+                    {
+                        "name": "C3 Transitions/sec",
+                        "instance": "*",
+                        "type": 272696576,
+                        "raw": [
+                            [
+                                {"name":"_Total","second":18884005783,"multiCount":1},
+                                {"name":"0,_Total","second":18884005783,"multiCount":1},
+                                {"name":"0,1","second":18884005783,"multiCount":1},
+                                {"name":"0,0","second":18884005783,"multiCount":1}
+                            ],
+                            [
+                                {"name":"_Total","second":18894010770,"multiCount":1},
+                                {"name":"0,_Total","second":18894010770,"multiCount":1},
+                                {"name":"0,1","second":18894010770,"multiCount":1},
+                                {"name":"0,0","second":18894010770,"multiCount":1}
+                            ],
+                            [
+                                {"name":"_Total","second":18894024641,"multiCount":1},
+                                {"name":"0,_Total","second":18894024641,"multiCount":1},
+                                {"name":"0,1","second":18894024641,"multiCount":1},
+                                {"name":"0,0","second":18894024641,"multiCount":1}
+                            ]
+                        ]
+                    },
+                    {
+                        "name": "Clock Interrupts/sec",
+                        "instance": "*",
+                        "type": 272696320,
+                        "raw": [
+                            [
+                                {"name":"_Total","first":227806,"second":18884005783,"multiCount":1},
+                                {"name":"0,_Total","first":227806,"second":18884005783,"multiCount":1},
+                                {"name":"0,1","first":83177,"second":18884005783,"multiCount":1},
+                                {"name":"0,0","first":84245,"second":18884005783,"multiCount":1}
+                            ],
+                            [
+                                {"name":"_Total","first":227978,"second":18894010770,"multiCount":1},
+                                {"name":"0,_Total","first":227978,"second":18894010770,"multiCount":1},
+                                {"name":"0,1","first":83237,"second":18894010770,"multiCount":1},
+                                {"name":"0,0","first":84283,"second":18894010770,"multiCount":1}
+                            ],
+                            [
+                                {"name":"_Total","first":228035,"second":18894024641,"multiCount":1},
+                                {"name":"0,_Total","first":228035,"second":18894024641,"multiCount":1},
+                                {"name":"0,1","first":83256,"second":18894024641,"multiCount":1},
+                                {"name":"0,0","first":84302,"second":18894024641,"multiCount":1}
+                            ]
+                        ]
+                    },
+                    {
+                        "name": "DPCs Queued/sec",
+                        "instance": "*",
+                        "type": 272696320,
+                        "raw": [
+                            [
+                                {"name":"_Total","first":444214,"second":18884005783,"multiCount":1},
+                                {"name":"0,_Total","first":444214,"second":18884005783,"multiCount":1},
+                                {"name":"0,1","first":321869,"second":18884005783,"multiCount":1},
+                                {"name":"0,0","first":41820,"second":18884005783,"multiCount":1}
+                            ],
+                            [
+                                {"name":"_Total","first":444361,"second":18894010770,"multiCount":1},
+                                {"name":"0,_Total","first":444361,"second":18894010770,"multiCount":1},
+                                {"name":"0,1","first":321968,"second":18894010770,"multiCount":1},
+                                {"name":"0,0","first":41831,"second":18894010770,"multiCount":1}
+                            ],
+                            [
+                                {"name":"_Total","first":444379,"second":18894024641,"multiCount":1},
+                                {"name":"0,_Total","first":444379,"second":18894024641,"multiCount":1},
+                                {"name":"0,1","first":321984,"second":18894024641,"multiCount":1},
+                                {"name":"0,0","first":41832,"second":18894024641,"multiCount":1}
+                            ]
+                        ]
+                    },
+                    {
+                        "name": "Idle Break Events/sec",
+                        "instance": "*",
+                        "type": 272696576,
+                        "raw": [
+                            [
+                                {"name":"_Total","first":1847301,"second":18884005783,"multiCount":1},
+                                {"name":"0,_Total","first":1847301,"second":18884005783,"multiCount":1},
+                                {"name":"0,1","first":551759,"second":18884005783,"multiCount":1},
+                                {"name":"0,0","first":736744,"second":18884005783,"multiCount":1}
+                            ],
+                            [
+                                {"name":"_Total","first":1847562,"second":18894010770,"multiCount":1},
+                                {"name":"0,_Total","first":1847562,"second":18894010770,"multiCount":1},
+                                {"name":"0,1","first":551826,"second":18894010770,"multiCount":1},
+                                {"name":"0,0","first":736813,"second":18894010770,"multiCount":1}
+                            ],
+                            [
+                                {"name":"_Total","first":1847590,"second":18894024641,"multiCount":1},
+                                {"name":"0,_Total","first":1847590,"second":18894024641,"multiCount":1},
+                                {"name":"0,1","first":551826,"second":18894024641,"multiCount":1},
+                                {"name":"0,0","first":736822,"second":18894024641,"multiCount":1}
+                            ]
+                        ]
+                    },
+                    {
+                        "name": "Interrupts/sec",
+                        "instance": "*",
+                        "type": 272696320,
+                        "raw": [
+                            [
+                                {"name":"_Total","first":2339046,"second":18884005783,"multiCount":1},
+                                {"name":"0,_Total","first":2339046,"second":18884005783,"multiCount":1},
+                                {"name":"0,1","first":714128,"second":18884005783,"multiCount":1},
+                                {"name":"0,0","first":929086,"second":18884005783,"multiCount":1}
+                            ],
+                            [
+                                {"name":"_Total","first":2339651,"second":18894010770,"multiCount":1},
+                                {"name":"0,_Total","first":2339651,"second":18894010770,"multiCount":1},
+                                {"name":"0,1","first":714310,"second":18894010770,"multiCount":1},
+                                {"name":"0,0","first":929375,"second":18894010770,"multiCount":1}
+                            ],
+                            [
+                                {"name":"_Total","first":2339762,"second":18894024641,"multiCount":1},
+                                {"name":"0,_Total","first":2339762,"second":18894024641,"multiCount":1},
+                                {"name":"0,1","first":714360,"second":18894024641,"multiCount":1},
+                                {"name":"0,0","first":929416,"second":18894024641,"multiCount":1}
+                            ]
+                        ]
+                    },
+                    {
+                        "name": "Parking Status",
+                        "instance": "*",
+                        "type": 65536,
+                        "raw": [
+                            [
+                                {"name":"_Total","multiCount":1},
+                                {"name":"0,_Total","multiCount":1},
+                                {"name":"0,1","multiCount":1},
+                                {"name":"0,0","multiCount":1}
+                            ],
+                            [
+                                {"name":"_Total","multiCount":1},
+                                {"name":"0,_Total","multiCount":1},
+                                {"name":"0,1","multiCount":1},
+                                {"name":"0,0","multiCount":1}
+                            ],
+                            [
+                                {"name":"_Total","multiCount":1},
+                                {"name":"0,_Total","multiCount":1},
+                                {"name":"0,1","multiCount":1},
+                                {"name":"0,0","multiCount":1}
+                            ]
+                        ]
+                    },
+                    {
+                        "name": "Processor Frequency",
+                        "instance": "*",
+                        "type": 65536,
+                        "raw": [
+                            [
+                                {"name":"_Total","first":3700,"multiCount":1},
+                                {"name":"0,_Total","first":3700,"multiCount":1},
+                                {"name":"0,1","first":3700,"multiCount":1},
+                                {"name":"0,0","first":3700,"multiCount":1}
+                            ],
+                            [
+                                {"name":"_Total","first":3700,"multiCount":1},
+                                {"name":"0,_Total","first":3700,"multiCount":1},
+                                {"name":"0,1","first":3700,"multiCount":1},
+                                {"name":"0,0","first":3700,"multiCount":1}
+                            ],
+                            [
+                                {"name":"_Total","first":3700,"multiCount":1},
+                                {"name":"0,_Total","first":3700,"multiCount":1},
+                                {"name":"0,1","first":3700,"multiCount":1},
+                                {"name":"0,0","first":3700,"multiCount":1}
+                            ]
+                        ]
+                    }
+                ]
+            }
+        ]
+    }
+}

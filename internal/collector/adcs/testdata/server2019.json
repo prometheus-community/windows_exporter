@@ -1,0 +1,297 @@
+{
+    "pdh": {
+        "objects": [
+            {
+                "name": "Certification Authority",
+                "counters": [
+                    {
+                        "name": "Challenge Response processing time (ms)",
+                        "instance": "*",
+                        "type": 65536,
+                        "raw": [
+                            [
+                                {"name":"_Total"},
+                                {"name":"WebServer"},
+                                {"name":"User"}
+                            ],
+                            [
+                                {"name":"_Total"},
+                                {"name":"WebServer"},
+                                {"name":"User"}
+                            ],
+                            [
+                                {"name":"_Total"},
+                                {"name":"WebServer"},
+                                {"name":"User"}
+                            ]
+                        ]
+                    },
+                    {
+                        "name": "Challenge Responses/sec",
+                        "instance": "*",
+                        "type": 272696320,
+                        "raw": [
+                            [
+                                {"name":"_Total","second":20465308403},
+                                {"name":"WebServer","second":20465308403},
+                                {"name":"User","second":20465308403}
+                            ],
+                            [
+                                {"name":"_Total","second":20475315263},
+                                {"name":"WebServer","second":20475315263},
+                                {"name":"User","second":20475315263}
+                            ],
+                            [
+                                {"name":"_Total","second":20475326827},
+                                {"name":"WebServer","second":20475326827},
+                                {"name":"User","second":20475326827}
+                            ]
+                        ]
+                    },
+                    {
+                        "name": "Failed Requests/sec",
+                        "instance": "*",
+                        "type": 272696320,
+                        "raw": [
+                            [
+                                {"name":"_Total","second":20465308403},
+                                {"name":"WebServer","second":20465308403},
+                                {"name":"User","second":20465308403}
+                            ],
+                            [
+                                {"name":"_Total","second":20475315263},
+                                {"name":"WebServer","second":20475315263},
+                                {"name":"User","second":20475315263}
+                            ],
+                            [
+                                {"name":"_Total","second":20475326827},
+                                {"name":"WebServer","second":20475326827},
+                                {"name":"User","second":20475326827}
+                            ]
+                        ]
+                    },
+                    {
+                        "name": "Issued Requests/sec",
+                        "instance": "*",
+                        "type": 272696320,
+                        "raw": [
+                            [
+                                {"name":"_Total","second":20465308403},
+                                {"name":"WebServer","second":20465308403},
+                                {"name":"User","second":20465308403}
+                            ],
+                            [
+                                {"name":"_Total","second":20475315263},
+                                {"name":"WebServer","second":20475315263},
+                                {"name":"User","second":20475315263}
+                            ],
+                            [
+                                {"name":"_Total","second":20475326827},
+                                {"name":"WebServer","second":20475326827},
+                                {"name":"User","second":20475326827}
+                            ]
+                        ]
+                    },
+                    {
+                        "name": "Pending Requests/sec",
+                        "instance": "*",
+                        "type": 272696320,
+                        "raw": [
+                            [
+                                {"name":"_Total","second":20465308403},
+                                {"name":"WebServer","second":20465308403},
+                                {"name":"User","second":20465308403}
+                            ],
+                            [
+                                {"name":"_Total","second":20475315263},
+                                {"name":"WebServer","second":20475315263},
+                                {"name":"User","second":20475315263}
+                            ],
+                            [
+                                {"name":"_Total","second":20475326827},
+                                {"name":"WebServer","second":20475326827},
+                                {"name":"User","second":20475326827}
+                            ]
+                        ]
+                    },
+                    {
+                        "name": "Request cryptographic signing time (ms)",
+                        "instance": "*",
+                        "type": 65536,
+                        "raw": [
+                            [
+                                {"name":"_Total"},
+                                {"name":"WebServer"},
+                                {"name":"User"}
+                            ],
+                            [
+                                {"name":"_Total"},
+                                {"name":"WebServer"},
+                                {"name":"User"}
+                            ],
+                            [
+                                {"name":"_Total"},
+                                {"name":"WebServer"},
+                                {"name":"User"}
+                            ]
+                        ]
+                    },
+                    {
+                        "name": "Request policy module processing time (ms)",
+                        "instance": "*",
+                        "type": 65536,
+                        "raw": [
+                            [
+                                {"name":"_Total"},
+                                {"name":"WebServer"},
+                                {"name":"User"}
+                            ],
+                            [
+                                {"name":"_Total"},
+                                {"name":"WebServer"},
+                                {"name":"User"}
+                            ],
+                            [
+                                {"name":"_Total"},
+                                {"name":"WebServer"},
+                                {"name":"User"}
+                            ]
+                        ]
+                    },
+                    {
+                        "name": "Request processing time (ms)",
+                        "instance": "*",
+                        "type": 65536,
+                        "raw": [
+                            [
+                                {"name":"_Total"},
+                                {"name":"WebServer"},
+                                {"name":"User"}
+                            ],
+                            [
+                                {"name":"_Total"},
+                                {"name":"WebServer"},
+                                {"name":"User"}
+                            ],
+                            [
+                                {"name":"_Total"},
+                                {"name":"WebServer"},
+                                {"name":"User"}
+                            ]
+                        ]
+                    },
+                    {
+                        "name": "Requests/sec",
+                        "instance": "*",
+                        "type": 272696320,
+                        "raw": [
+                            [
+                                {"name":"_Total","second":20465308403},
+                                {"name":"WebServer","second":20465308403},
+                                {"name":"User","second":20465308403}
+                            ],
+                            [
+                                {"name":"_Total","second":20475315263},
+                                {"name":"WebServer","second":20475315263},
+                                {"name":"User","second":20475315263}
+                            ],
+                            [
+                                {"name":"_Total","second":20475326827},
+                                {"name":"WebServer","second":20475326827},
+                                {"name":"User","second":20475326827}
+                            ]
+                        ]
+                    },
+                    {
+                        "name": "Retrieval processing time (ms)",
+                        "instance": "*",
+                        "type": 65536,
+                        "raw": [
+                            [
+                                {"name":"_Total"},
+                                {"name":"WebServer"},
+                                {"name":"User"}
+                            ],
+                            [
+                                {"name":"_Total"},
+                                {"name":"WebServer"},
+                                {"name":"User"}
+                            ],
+                            [
+                                {"name":"_Total"},
+                                {"name":"WebServer"},
+                                {"name":"User"}
+                            ]
+                        ]
+                    },
+                    {
+                        "name": "Retrievals/sec",
+                        "instance": "*",
+                        "type": 272696320,
+                        "raw": [
+                            [
+                                {"name":"_Total","second":20465308403},
+                                {"name":"WebServer","second":20465308403},
+                                {"name":"User","second":20465308403}
+                            ],
+                            [
+                                {"name":"_Total","second":20475315263},
+                                {"name":"WebServer","second":20475315263},
+                                {"name":"User","second":20475315263}
+                            ],
+                            [
+                                {"name":"_Total","second":20475326827},
+                                {"name":"WebServer","second":20475326827},
+                                {"name":"User","second":20475326827}
+                            ]
+                        ]
+                    },
+                    {
+                        "name": "Signed Certificate Timestamp List processing time (ms)",
+                        "instance": "*",
+                        "type": 65536,
+                        "raw": [
+                            [
+                                {"name":"_Total"},
+                                {"name":"WebServer"},
+                                {"name":"User"}
+                            ],
+                            [
+                                {"name":"_Total"},
+                                {"name":"WebServer"},
+                                {"name":"User"}
+                            ],
+                            [
+                                {"name":"_Total"},
+                                {"name":"WebServer"},
+                                {"name":"User"}
+                            ]
+                        ]
+                    },
+                    {
+                        "name": "Signed Certificate Timestamp Lists/sec",
+                        "instance": "*",
+                        "type": 272696320,
+                        "raw": [
+                            [
+                                {"name":"_Total","second":20465308403},
+                                {"name":"WebServer","second":20465308403},
+                                {"name":"User","second":20465308403}
+                            ],
+                            [
+                                {"name":"_Total","second":20475315263},
+                                {"name":"WebServer","second":20475315263},
+                                {"name":"User","second":20475315263}
+                            ],
+                            [
+                                {"name":"_Total","second":20475326827},
+                                {"name":"WebServer","second":20475326827},
+                                {"name":"User","second":20475326827}
+                            ]
+                        ]
+                    }
+                ]
+            }
+        ]
+    }
+}
