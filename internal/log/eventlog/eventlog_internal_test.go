@@ -11,6 +11,7 @@ import (
 	"sync"
 	"testing"
 
+	"github.com/prometheus/common/promslog"
 	"github.com/stretchr/testify/require"
 )
 
@@ -65,6 +66,37 @@ func TestWriterLevels(t *testing.T) {
 	}
 
 	require.Equal(t, []string{"info: msg=started", "warning: msg=slow", "error: msg=failed"}, handle.events)
+}
+
+// TestWriterLoggerLevels checks the event types of both log formats as written
+// by the logger that the exporter uses.
+func TestWriterLoggerLevels(t *testing.T) {
+	t.Parallel()
+
+	for _, format := range []string{"logfmt", "json"} {
+		t.Run(format, func(t *testing.T) {
+			t.Parallel()
+
+			logFormat := promslog.NewFormat()
+			require.NoError(t, logFormat.Set(format))
+
+			handle := &fakeEventLog{}
+			logger := promslog.New(&promslog.Config{
+				Format: logFormat,
+				Style:  promslog.SlogStyle,
+				Writer: &Writer{handle: handle},
+			})
+
+			logger.Info(`mentions level=ERROR and "level":"ERROR"`)
+			logger.Warn("slow")
+			logger.Error("failed")
+
+			require.Len(t, handle.events, 3)
+			require.Regexp(t, "^info: ", handle.events[0])
+			require.Regexp(t, "^warning: .*slow", handle.events[1])
+			require.Regexp(t, "^error: .*failed", handle.events[2])
+		})
+	}
 }
 
 func TestWriterWriteAfterClose(t *testing.T) {
