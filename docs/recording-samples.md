@@ -13,11 +13,12 @@ A recording is two files in the collector's `testdata` directory:
   performance counters and WMI, including the instance names.
 - `metrics.prom` holds the metrics that the collector built from those values.
 
-Only performance counters and most WMI queries are recorded so far. Collectors
-that also read other Windows APIs still read those from the host during a test.
+Performance counters, most WMI queries and the DHCP server API are recorded so
+far. Collectors that also read other Windows APIs still read those from the host
+during a test.
 
 You can record a collector that has a `TestCollectorFixture` test in
-`internal/collector/<name>`: `adcs`, `adfs`, `cache`, `cpu`, `dfsr`, `dns`, `msmq`, `nps`,
+`internal/collector/<name>`: `adcs`, `adfs`, `cache`, `cpu`, `dfsr`, `dhcp`, `dns`, `msmq`, `nps`,
 `smb` and `smbclient`. If the collector you run has no
 such test, open an issue that names the collector and the role. A maintainer
 adds the test, and you run it as shown below.

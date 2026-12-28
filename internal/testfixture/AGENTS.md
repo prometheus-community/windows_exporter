@@ -5,8 +5,11 @@
   supported source without a section replays no data, so the test fails
   instead of reading live values. MI queries through
   `mi.Session.Query` replay through `internal/mi/mitest`; `QueryFunc` and
-  `QueryUnmarshal` fail instead. Sources without a seam yet (header bindings)
-  still read the host.
+  `QueryUnmarshal` fail instead. Functions of
+  `internal/headers` replay if they use `apihook.Call`, so far only `dhcpsapi`;
+  the other bindings still read the host. Hook the exported function that
+  returns Go values, not the DLL call, and hook the package's `Load` too, or
+  the replay fails on a host without the DLL.
 - `Run` swaps process-wide implementations and calls `t.Setenv`, so a test
   that calls `t.Parallel` panics. While a fixture replays or records,
   `testutils.TestCollector` treats the collector as required, so missing

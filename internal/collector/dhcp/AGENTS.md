@@ -65,6 +65,17 @@ The scope metrics come from the DHCP Server Management API in
   `DHCPServer`, `GetProcessMemoryInfo`). 20000 calls per API are enough; the
   host moves by about 1 MB up and down on its own.
 
+## Recorded fixture
+
+`TestCollectorFixture` replays data of a DHCP server in two failover
+relationships. It records only scopes whose name starts with `lab-`. To record
+it again, authorize two DHCP servers in the same domain and create on the first:
+
+- `lab-failover-lb`, `10.250.1.0/24`, range `.10` to `.200`, with one
+  reservation, in a load balance relationship (60 percent on this server);
+- `lab-failover-hs`, `10.250.2.0/24`, range `.10` to `.200`, in a hot standby
+  relationship with this server active and 10 percent reserved for the partner.
+
 ## Counter reference
 
 Recorded on Windows Server 2025 (build 26100). `Raw` and `Base` are the first and second

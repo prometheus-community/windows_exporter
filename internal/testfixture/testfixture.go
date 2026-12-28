@@ -19,11 +19,13 @@
 //
 // The file has one section per data source. While a fixture replays, a
 // supported source without a section has no data, so the test cannot read it
-// from the host by accident. Sources without support, e.g. the bindings in
+// from the host by accident. Sources without support, e.g. most bindings in
 // internal/headers, still read the host. Supported sources:
 //
 //   - pdh: performance counters, see the package pdhtest.
 //   - mi: WMI queries through mi.Session.Query, see the package mitest.
+//   - api: functions of internal/headers that use apihook.Call, see the
+//     package apitest.
 //
 // Run changes the data sources for the whole test binary, so a test that
 // calls it cannot call t.Parallel.
@@ -42,6 +44,8 @@ import (
 	"sync/atomic"
 	"testing"
 
+	"github.com/prometheus-community/windows_exporter/internal/headers/apihook"
+	"github.com/prometheus-community/windows_exporter/internal/headers/apihook/apitest"
 	"github.com/prometheus-community/windows_exporter/internal/mi"
 	"github.com/prometheus-community/windows_exporter/internal/mi/mitest"
 	"github.com/prometheus-community/windows_exporter/internal/pdh"
@@ -106,10 +110,12 @@ func Active() bool {
 type file struct {
 	PDH json.RawMessage `json:"pdh,omitempty"`
 	MI  json.RawMessage `json:"mi,omitempty"`
+	API json.RawMessage `json:"api,omitempty"`
 }
 
 type options struct {
 	pdh []pdhtest.RecorderOption
+	api []apitest.RecorderOption
 }
 
 // Option configures the recording of a fixture.
@@ -119,6 +125,14 @@ type Option func(*options)
 func PDH(opts ...pdhtest.RecorderOption) Option {
 	return func(o *options) {
 		o.pdh = append(o.pdh, opts...)
+	}
+}
+
+// API passes options to the recorder of API functions, e.g.
+// [apitest.KeepElements].
+func API(opts ...apitest.RecorderOption) Option {
+	return func(o *options) {
+		o.api = append(o.api, opts...)
 	}
 }
 
@@ -191,12 +205,22 @@ func replay(tb testing.TB, path string) {
 		}
 	}
 
+	apiData := &apitest.Data{}
+
+	if f.API != nil {
+		if apiData, err = apitest.Parse(f.API); err != nil {
+			tb.Fatalf("fixture %s: %v", path, err)
+		}
+	}
+
 	restorePDH := pdh.SetNativeAPI(pdhtest.NewFake(pdhData))
 	restoreMI := mi.SetQueryHook(mitest.NewReplay(miData))
+	restoreAPI := apihook.Set(apitest.NewReplay(apiData))
 
 	replaying.Add(1)
 	tb.Cleanup(func() {
 		replaying.Add(-1)
+		restoreAPI()
 		restoreMI()
 		restorePDH()
 	})
@@ -216,6 +240,9 @@ func record(tb testing.TB, path string, opts []Option) {
 	miRecorder := mitest.NewRecorder()
 	restoreMI := mi.SetQueryHook(miRecorder)
 
+	apiRecorder := apitest.NewRecorder(o.api...)
+	restoreAPI := apihook.Set(apiRecorder)
+
 	recording.Add(1)
 
 	pending.mu.Lock()
@@ -226,6 +253,7 @@ func record(tb testing.TB, path string, opts []Option) {
 	// closed before the recording is written.
 	tb.Cleanup(func() {
 		recording.Add(-1)
+		restoreAPI()
 		restoreMI()
 		restorePDH()
 
@@ -253,7 +281,14 @@ func record(tb testing.TB, path string, opts []Option) {
 			return
 		}
 
-		if err := write(path, pdhRecorder.Data(), miData); err != nil {
+		apiData, err := apiRecorder.Data()
+		if err != nil {
+			tb.Errorf("failed to record API data: %v", err)
+
+			return
+		}
+
+		if err := write(path, pdhRecorder.Data(), miData, apiData); err != nil {
 			tb.Error(err)
 
 			return
@@ -279,26 +314,39 @@ func writeFile(path string, b []byte) error {
 	return nil
 }
 
-func write(path string, pdhData *pdhtest.Data, miData *mitest.Data) error {
+func write(path string, pdhData *pdhtest.Data, miData *mitest.Data, apiData *apitest.Data) error {
 	var buf bytes.Buffer
 
-	buf.WriteString("{")
+	separator := "{"
+	section := func(name string) {
+		fmt.Fprintf(&buf, "%s\n    %q: ", separator, name)
+
+		separator = ","
+	}
 
 	if len(pdhData.Objects) > 0 {
-		buf.WriteString("\n    \"pdh\": ")
+		section("pdh")
 		pdhData.AppendJSON(&buf, "    ")
 	}
 
 	if len(miData.Queries) > 0 {
-		if len(pdhData.Objects) > 0 {
-			buf.WriteByte(',')
-		}
-
-		buf.WriteString("\n    \"mi\": ")
+		section("mi")
 
 		if err := miData.AppendJSON(&buf, "    "); err != nil {
 			return err
 		}
+	}
+
+	if len(apiData.Functions) > 0 {
+		section("api")
+
+		if err := apiData.AppendJSON(&buf, "    "); err != nil {
+			return err
+		}
+	}
+
+	if buf.Len() == 0 {
+		buf.WriteString("{")
 	}
 
 	buf.WriteString("\n}\n")
