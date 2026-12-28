@@ -475,6 +475,26 @@ try {
     Assert-ForeignAlive -Operation 'the removal of the firewall exception'
     Write-Host '::endgroup::'
 
+    Write-Step 'Upgrade over an executable with a higher file version'
+    # Stands for a release that is replaced by its beta, whose executable has a
+    # lower file version. Any Windows binary has a higher one than the exporter.
+    Invoke-Msiexec -Name 'install-higher-file' -Arguments @('/i', "`"$Msi`"")
+    Assert-ServiceRunning | Out-Null
+    $servicePid = (Get-CimInstance -ClassName Win32_Service -Filter "Name='$serviceName'").ProcessId
+    Stop-Service -Name $serviceName
+    Wait-Process -Id $servicePid -Timeout 30 -ErrorAction SilentlyContinue
+    Copy-Item -Force (Join-Path $env:SystemRoot 'System32\where.exe') $installedExe
+
+    Invoke-Msiexec -Name 'upgrade-higher-file' -Arguments @('/i', "`"$HigherMsi`"")
+    Assert-ServiceRunning | Out-Null
+    Assert-InstalledExecutable
+
+    Invoke-Msiexec -Name 'uninstall-higher-file' -Arguments @('/x', "`"$HigherMsi`"")
+    Assert-ServiceRemoved
+    Assert-InstallDirRemoved
+    Assert-ForeignAlive -Operation 'the upgrade over a higher file version'
+    Write-Host '::endgroup::'
+
     Write-Step 'Upgrade an install in another folder without settings'
     # Without the remembered folder, a major upgrade moved the installation
     # back to Program Files and left config.yaml behind. Windows Installer

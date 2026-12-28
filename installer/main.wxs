@@ -150,6 +150,11 @@
         <CustomAction Id="CheckExtraFlags"
             Error="The parameter '--config.file' must not be included in EXTRA_FLAGS. Use CONFIG_FILE instead. Please remove it and try again." />
 
+        <!-- Install the executable also over one with a higher file version. Packages with the same first three
+            version fields replace each other in both directions, for example a release and its beta. By default,
+            Windows Installer then skips the executable, and the removal of the old product deletes the old one. -->
+        <Property Id="REINSTALLMODE" Value="amus" />
+
         <CustomAction Id="set_maintenance" Property="MAINTENANCE" Value="true" />
 
         <!-- Set to reinstall all features. -->
