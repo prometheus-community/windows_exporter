@@ -247,6 +247,7 @@ If a label or metric name is invalid, the collector fails to start.
 
 Counters of the same object that share a metric name must differ in their labels, like `state` in the schema example above.
 Otherwise, they would produce identical series and the collector fails to start.
+The same applies to counters of different objects, unless the objects select different instances.
 
 ### Example
 
