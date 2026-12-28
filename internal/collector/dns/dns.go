@@ -131,6 +131,8 @@ func (c *Collector) Build(logger *slog.Logger, miSession *mi.Session) error {
 		}
 	}
 
+	c.buildDescriptors()
+
 	if slices.Contains(c.config.CollectorsEnabled, subCollectorMetrics) {
 		if err := c.buildMetricsCollector(logger); err != nil {
 			return err
@@ -147,8 +149,6 @@ func (c *Collector) Build(logger *slog.Logger, miSession *mi.Session) error {
 }
 
 func (c *Collector) buildMetricsCollector(logger *slog.Logger) error {
-	c.buildDescriptors()
-
 	var err error
 
 	c.perfDataCollector, err = pdh.NewCollector[perfDataCounterValues](logger.With(slog.String("collector", Name)), pdh.CounterTypeRaw, "DNS", pdh.InstancesAll)
