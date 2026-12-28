@@ -16,28 +16,43 @@ import (
 	"golang.org/x/sys/windows"
 )
 
-func TestTableRows(t *testing.T) {
+func TestMIBTableRows(t *testing.T) {
 	t.Parallel()
 
+	testMIBTableRows[MIB_TCPROW_OWNER_PID](t)
+	testMIBTableRows[MIB_TCP6ROW_OWNER_PID](t)
+	testMIBTableRows[MIB_UDPROW_OWNER_PID](t)
+	testMIBTableRows[MIB_UDP6ROW_OWNER_PID](t)
+}
+
+func testMIBTableRows[T any](t *testing.T) {
+	t.Helper()
+
+	// Windows writes the first row right after the 32-bit number of rows.
+	const headerSize = 4
+
+	rowSize := int(unsafe.Sizeof(*new(T)))
+
 	// A table with room for two rows.
-	buf := make([]byte, 4+2*unsafe.Sizeof(MIB_TCPROW_OWNER_PID{}))
+	buf := make([]byte, headerSize+2*rowSize)
+	table := (*mibTable[T])(unsafe.Pointer(&buf[0]))
+
+	rows, err := table.rows(len(buf))
+	require.NoError(t, err)
+	require.Empty(t, rows)
 
 	binary.LittleEndian.PutUint32(buf, 2)
 
-	rows, err := tableRows[MIB_TCPROW_OWNER_PID](buf)
+	rows, err = table.rows(len(buf))
 	require.NoError(t, err)
 	require.Len(t, rows, 2)
+	require.Same(t, (*T)(unsafe.Pointer(&buf[headerSize])), &rows[0])
+	require.Same(t, (*T)(unsafe.Pointer(&buf[headerSize+rowSize])), &rows[1])
 
 	binary.LittleEndian.PutUint32(buf, 3)
 
-	_, err = tableRows[MIB_TCPROW_OWNER_PID](buf)
+	_, err = table.rows(len(buf))
 	require.ErrorIs(t, err, win32.ErrBufferTooSmall)
-
-	// Too short for the number of rows.
-	for _, buf := range [][]byte{nil, make([]byte, 3)} {
-		_, err = tableRows[MIB_TCPROW_OWNER_PID](buf)
-		require.ErrorIs(t, err, win32.ErrBufferTooSmall)
-	}
 }
 
 func TestReadTable(t *testing.T) {

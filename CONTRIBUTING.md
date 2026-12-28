@@ -75,7 +75,8 @@ every scrape use `syscall.SyscallN(proc.Addr(), ...)` instead of `proc.Call`:
 the variadic `Call` moves the values its pointer arguments point to onto the
 heap, `SyscallN` keeps them on the stack. Some bindings, e.g. dhcpsapi and
 clusapi, still use `Call`. Before slicing a buffer by an element count that Windows
-returned, check the count with `win32.SliceBuffer` or `win32.CheckBuffer`. Mirrors of native structs
+returned, check the count with `win32.SliceBuffer` or, for a struct with a header in front of
+the elements, with `win32.CheckBuffer` in a method of that struct. Mirrors of native structs
 that MI or COM read by offset need `unsafe.Sizeof`/`Offsetof` checks, see
 [`internal/mi/layout.go`](internal/mi/layout.go).
 

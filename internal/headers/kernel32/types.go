@@ -7,6 +7,9 @@
 package kernel32
 
 import (
+	"unsafe"
+
+	"github.com/prometheus-community/windows_exporter/internal/headers/win32"
 	"golang.org/x/sys/windows"
 )
 
@@ -43,6 +46,16 @@ type JobObjectBasicProcessIDList struct {
 	NumberOfAssignedProcesses uint32
 	NumberOfProcessIdsInList  uint32
 	ProcessIdList             [1]uintptr
+}
+
+// ProcessIDs returns all process IDs of a list that was read into a buffer of
+// bufferSize bytes. The result shares the memory of the buffer.
+func (l *JobObjectBasicProcessIDList) ProcessIDs(bufferSize int) ([]uintptr, error) {
+	if err := win32.CheckBuffer(bufferSize, unsafe.Offsetof(l.ProcessIdList), unsafe.Sizeof(l.ProcessIdList[0]), l.NumberOfProcessIdsInList); err != nil {
+		return nil, err
+	}
+
+	return unsafe.Slice(&l.ProcessIdList[0], l.NumberOfProcessIdsInList), nil
 }
 
 // VM_COUNTERS_EX2 is the ProcessVmCounters layout used by NtQueryInformationProcess.

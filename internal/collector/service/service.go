@@ -632,7 +632,7 @@ func (c *Collector) queryAllServices() ([]serviceEntry, error) {
 
 // appendServiceEntries copies servicesReturned services out of the enumeration buffer.
 func (c *Collector) appendServiceEntries(entries []serviceEntry, servicesReturned uint32) ([]serviceEntry, error) {
-	services, err := win32.SliceBuffer[windows.ENUM_SERVICE_STATUS_PROCESS](c.queryAllServicesBuffer, 0, servicesReturned)
+	services, err := win32.SliceBuffer[windows.ENUM_SERVICE_STATUS_PROCESS](c.queryAllServicesBuffer, servicesReturned)
 	if err != nil {
 		return nil, err
 	}

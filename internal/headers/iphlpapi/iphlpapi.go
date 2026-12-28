@@ -13,7 +13,6 @@ import (
 	"unsafe"
 
 	"github.com/prometheus-community/windows_exporter/internal/headers/lazyproc"
-	"github.com/prometheus-community/windows_exporter/internal/headers/win32"
 	"golang.org/x/sys/windows"
 )
 
@@ -202,7 +201,8 @@ func readTable[T any](query func(buf *byte, size *uint32) uintptr) ([]T, error) 
 
 		switch ret := query(unsafe.SliceData(buf), &size); ret {
 		case 0:
-			return tableRows[T](buf)
+			// The room for more rows makes buf larger than the struct.
+			return (*mibTable[T])(unsafe.Pointer(unsafe.SliceData(buf))).rows(len(buf))
 		case uintptr(windows.ERROR_INSUFFICIENT_BUFFER):
 			continue
 		default:
@@ -211,21 +211,4 @@ func readTable[T any](query func(buf *byte, size *uint32) uintptr) ([]T, error) 
 	}
 
 	return nil, errors.New("data query failed: the table kept growing")
-}
-
-// tableRows returns the rows of a table that starts with the 32-bit number of rows.
-func tableRows[T any](buf []byte) ([]T, error) {
-	const headerSize = unsafe.Sizeof(uint32(0))
-
-	header, err := win32.SliceBuffer[uint32](buf, 0, 1)
-	if err != nil {
-		return nil, fmt.Errorf("table header: %w", err)
-	}
-
-	rows, err := win32.SliceBuffer[T](buf, headerSize, header[0])
-	if err != nil {
-		return nil, fmt.Errorf("table rows: %w", err)
-	}
-
-	return rows, nil
 }
