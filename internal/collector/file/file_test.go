@@ -16,6 +16,7 @@ import (
 
 	"github.com/prometheus-community/windows_exporter/internal/collector/file"
 	"github.com/prometheus-community/windows_exporter/internal/utils/testutils"
+	"github.com/prometheus-community/windows_exporter/internal/utils/testutils/testacl"
 	"github.com/prometheus/client_golang/prometheus"
 	"github.com/stretchr/testify/require"
 	"golang.org/x/sys/windows"
@@ -196,7 +197,7 @@ func TestCollectUnreadableDirectory(t *testing.T) {
 	t.Parallel()
 
 	unreadable := t.TempDir()
-	denyAllAccess(t, unreadable)
+	testacl.DenyAll(t, unreadable)
 
 	readable := filepath.Join(t.TempDir(), "readable.txt")
 	require.NoError(t, os.WriteFile(readable, []byte("readable"), 0o600))
@@ -213,35 +214,4 @@ func TestCollectUnreadableDirectory(t *testing.T) {
 	require.ErrorIs(t, err, fs.ErrPermission)
 	require.ErrorContains(t, err, unreadable)
 	require.Len(t, ch, 2, "metrics of the readable pattern must still be exported")
-}
-
-// denyAllAccess replaces the DACL of path with an empty, protected one, so it
-// can no longer be read. As the owner, the test keeps the right to change the
-// DACL, which the cleanup uses to restore access so the directory can be removed.
-func denyAllAccess(t *testing.T, path string) {
-	t.Helper()
-
-	original, err := windows.GetNamedSecurityInfo(path, windows.SE_FILE_OBJECT, windows.DACL_SECURITY_INFORMATION)
-	require.NoError(t, err)
-
-	originalDACL, _, err := original.DACL()
-	require.NoError(t, err)
-
-	denyAll, err := windows.SecurityDescriptorFromString("D:P")
-	require.NoError(t, err)
-
-	denyAllDACL, _, err := denyAll.DACL()
-	require.NoError(t, err)
-
-	require.NoError(t, windows.SetNamedSecurityInfo(path, windows.SE_FILE_OBJECT,
-		windows.DACL_SECURITY_INFORMATION|windows.PROTECTED_DACL_SECURITY_INFORMATION, nil, nil, denyAllDACL, nil))
-
-	t.Cleanup(func() {
-		require.NoError(t, windows.SetNamedSecurityInfo(path, windows.SE_FILE_OBJECT,
-			windows.DACL_SECURITY_INFORMATION|windows.UNPROTECTED_DACL_SECURITY_INFORMATION, nil, nil, originalDACL, nil))
-	})
-
-	if _, err := os.ReadDir(path); err == nil {
-		t.Skip("directory is still readable with an empty DACL, e.g. because the backup privilege is enabled")
-	}
 }

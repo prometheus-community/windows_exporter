@@ -7,12 +7,15 @@
 package textfile
 
 import (
+	"io/fs"
 	"log/slog"
 	"os"
 	"os/exec"
 	"path/filepath"
+	"strconv"
 	"testing"
 
+	"github.com/prometheus-community/windows_exporter/internal/utils/testutils/testacl"
 	"github.com/prometheus/client_golang/prometheus"
 	"github.com/stretchr/testify/require"
 )
@@ -71,4 +74,32 @@ func TestCollectJunctionDirectory(t *testing.T) {
 
 	_, err = collectProbes(t, junction)
 	require.ErrorIs(t, err, os.ErrNotExist, "a link without its target must not look like an empty directory")
+}
+
+// TestCollectUnreadableSubdirectory checks that a subdirectory without read
+// access is reported but does not hide the files that follow it.
+func TestCollectUnreadableSubdirectory(t *testing.T) {
+	t.Parallel()
+
+	directory := t.TempDir()
+	require.NoError(t, os.WriteFile(filepath.Join(directory, "a.prom"), []byte("probe{source=\"a\"} 1\n"), 0o600))
+	require.NoError(t, os.WriteFile(filepath.Join(directory, "z.prom"), []byte("probe{source=\"z\"} 1\n"), 0o600))
+
+	unreadable := filepath.Join(directory, "m")
+	require.NoError(t, os.Mkdir(unreadable, 0o700))
+	testacl.DenyAll(t, unreadable)
+
+	files, err := collectProbes(t, directory)
+	require.ErrorIs(t, err, fs.ErrPermission)
+	require.ErrorContains(t, err, strconv.Quote(unreadable))
+	require.ElementsMatch(t, []string{"a.prom", "z.prom"}, files)
+}
+
+// TestCollectMissingDirectory checks that a missing directory is an error.
+func TestCollectMissingDirectory(t *testing.T) {
+	t.Parallel()
+
+	files, err := collectProbes(t, filepath.Join(t.TempDir(), "missing"))
+	require.ErrorIs(t, err, fs.ErrNotExist)
+	require.Empty(t, files)
 }
