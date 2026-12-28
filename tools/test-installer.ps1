@@ -346,8 +346,8 @@ try {
     # Each install remembers its settings, so later runs without the
     # properties keep them instead of falling back to the defaults.
     $settingsPort = 9183
-    $settingsFlags = @("--web.listen-address=`":$settingsPort`"", '--collectors.enabled os,service', '--log.level=debug')
-    Invoke-Msiexec -Name 'install-settings' -Arguments @('/i', "`"$Msi`"", "LISTEN_PORT=$settingsPort", 'ENABLED_COLLECTORS=os,service', 'EXTRA_FLAGS="--log.level=debug"')
+    $settingsFlags = @("--web.listen-address=`":$settingsPort`"", '--collectors.enabled os,service', '--collector.textfile.directories="C:\custom_metrics\\" --log.level=debug')
+    Invoke-Msiexec -Name 'install-settings' -Arguments @('/i', "`"$Msi`"", "LISTEN_PORT=$settingsPort", 'ENABLED_COLLECTORS=os,service', 'TEXTFILE_DIRS=C:\custom_metrics\', 'EXTRA_FLAGS="--log.level=debug"')
     Assert-ServiceRunning -Port $settingsPort | Out-Null
     Assert-ServiceFlags -Operation 'the install with settings' -Expected $settingsFlags
     $remembered = Get-ItemProperty -Path $settingsKey
@@ -395,12 +395,12 @@ try {
     Invoke-Msiexec -Name 'reset-settings' -Arguments @('/i', "`"$HigherMsi`"", 'RESET_SETTINGS=1')
     Assert-ServiceRunning | Out-Null
     Assert-ServiceFlags -Operation 'the reset' -Expected @('--config.file=') `
-        -Unexpected @('--web.listen-address', '--collectors.enabled', '--log.level')
+        -Unexpected @('--web.listen-address', '--collectors.enabled', '--collector.textfile.directories', '--log.level')
 
     # The reset must also forget the earlier values, or the next run without
     # properties would bring them back.
     $remembered = Get-ItemProperty -Path $settingsKey
-    foreach ($name in 'ENABLED_COLLECTORS', 'EXTRA_FLAGS') {
+    foreach ($name in 'ENABLED_COLLECTORS', 'EXTRA_FLAGS', 'TEXTFILE_DIRS') {
         $value = $remembered.PSObject.Properties[$name]
         if ($null -ne $value -and $value.Value) {
             throw "$settingsKey still remembers $name=$($value.Value) after the reset"
@@ -414,7 +414,7 @@ try {
     Invoke-Msiexec -Name 'rerun-reset' -Arguments @('/i', "`"$HigherMsi`"")
     Assert-ServiceRunning | Out-Null
     Assert-ServiceFlags -Operation 'the run after the reset' -Expected @('--config.file=') `
-        -Unexpected @('--web.listen-address', '--collectors.enabled', '--log.level')
+        -Unexpected @('--web.listen-address', '--collectors.enabled', '--collector.textfile.directories', '--log.level')
     Write-Host '::endgroup::'
 
     Write-Step 'Uninstall the install with settings'
