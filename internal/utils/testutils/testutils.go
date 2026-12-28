@@ -316,8 +316,10 @@ func noDataOnly(err error) bool {
 
 // RequireGolden compares the metric families with the metrics file of the
 // recording, see [testfixture.GoldenPath]. While [testfixture.Recording], it
-// writes the families to the file instead, together with the fixture after the test passed. Call it inside
-// [testfixture.Run], so the metrics come from recorded data.
+// writes the families to the file instead, together with the fixture after the
+// test passed. With [testfixture.UpdatingMetrics], it rewrites the file from
+// the replayed data. Call it inside [testfixture.Run], so the metrics come from
+// recorded data.
 func RequireGolden(t *testing.T, families map[string]*dto.MetricFamily) {
 	t.Helper()
 
@@ -338,7 +340,13 @@ func RequireGolden(t *testing.T, families map[string]*dto.MetricFamily) {
 		return
 	}
 
+	if testfixture.UpdatingMetrics() {
+		require.NoError(t, os.WriteFile(path, buf.Bytes(), 0o600))
+
+		return
+	}
+
 	want, err := os.ReadFile(path)
 	require.NoError(t, err)
-	require.Equal(t, string(want), buf.String(), "metrics differ from %s; set %s=1 to record it again", path, testfixture.UpdateEnv)
+	require.Equal(t, string(want), buf.String(), "metrics differ from %s; if the change is intended, set %s=metrics to update it", path, testfixture.UpdateEnv)
 }
