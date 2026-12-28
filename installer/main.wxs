@@ -172,9 +172,10 @@
             Property="REINSTALLMODE"
             Value="amus" />
         <!-- START CUSTOM ACTION FOR CONFIG FILE CREATION -->
+        <!-- An existing file is not opened, because it can be read-only. -->
         <SetProperty
             Id="CreateConfigFile"
-            Value="&quot;[WindowsFolder]System32\cmd.exe&quot; /c TYPE NUL >>&quot;[ConfigFile_NonDefault][ConfigFile_Default]&quot;"
+            Value="&quot;[WindowsFolder]System32\cmd.exe&quot; /c if not exist &quot;[ConfigFile_NonDefault][ConfigFile_Default]&quot; TYPE NUL >&quot;[ConfigFile_NonDefault][ConfigFile_Default]&quot;"
             Before="CreateConfigFile"
             Sequence="execute"
         />

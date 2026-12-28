@@ -384,6 +384,13 @@ try {
     Assert-ServiceFlags -Operation 'the repair' -Expected $settingsFlags
     Write-Host '::endgroup::'
 
+    Write-Step 'Repair this build with a read-only config.yaml'
+    Set-ItemProperty -Path $configFile -Name IsReadOnly -Value $true
+    Invoke-Msiexec -Name 'repair-read-only' -Arguments @('/fa', "`"$Msi`"")
+    Assert-ServiceRunning -Port $settingsPort | Out-Null
+    Set-ItemProperty -Path $configFile -Name IsReadOnly -Value $false
+    Write-Host '::endgroup::'
+
     # A major upgrade removes the service of $Msi and creates it again.
     Write-Step 'Upgrade without settings'
     Invoke-Msiexec -Name 'upgrade-settings' -Arguments @('/i', "`"$HigherMsi`"")
