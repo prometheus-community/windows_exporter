@@ -265,11 +265,17 @@ func (s *collectorState) close(ctx context.Context, collector Collector) (err er
 		return nil
 	}
 
+	// The slot is never released, so no call starts after Close.
 	select {
 	case s.slot <- struct{}{}:
-		// The slot is never released, so no call starts after Close.
-	case <-ctx.Done():
-		return errCollectorBusy
+	default:
+		// Only a running collector depends on ctx. An idle one is also closed if another collector
+		// has used up the time.
+		select {
+		case s.slot <- struct{}{}:
+		case <-ctx.Done():
+			return errCollectorBusy
+		}
 	}
 
 	s.mu.Lock()
