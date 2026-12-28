@@ -6,7 +6,7 @@ metadata:
   name: windows-exporter
   namespace: monitoring
 spec:
-  jobLabel: windows-exporter
+  jobLabel: app
   selector:
     matchLabels:
       app: windows-exporter

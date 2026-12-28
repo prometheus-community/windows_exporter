@@ -154,7 +154,7 @@ Multiply by the number of threads per core to get the ratio per **physical** cor
 |----------------------------------------------------------------------|------------------------------------------------------------------------|---------|----------------|
 | `windows_hyperv_hypervisor_logical_processor_time_seconds_total`             | Time that processor spent in different modes (hypervisor, guest, idle) | counter | `core`,`state` |
 | `windows_hyperv_hypervisor_logical_processor_total_run_time_seconds_total`   | Time that processor spent                                              | counter | `core`         |
-| `windows_hyperv_hypervisor_logical_processor_context_switches_total` | The rate of virtual processor context switches on the processor.       | counter | `core`         |
+| `windows_hyperv_hypervisor_logical_processor_context_switches_total` | Number of virtual processor context switches on the processor.         | counter | `core`         |
 
 ### Hyper-V Hypervisor Root Partition
 
@@ -291,12 +291,12 @@ Example alert:
 
 | Name                                                                    | Description                                                                                                | Type    | Labels    |
 |-------------------------------------------------------------------------|------------------------------------------------------------------------------------------------------------|---------|-----------|
-| `windows_hyperv_virtual_network_adapter_received_bytes_total`           | Represents the total number of bytes received per second by the network adapter                            | counter | `adapter` |
-| `windows_hyperv_virtual_network_adapter_sent_bytes_total`               | Represents the total number of bytes sent per second by the network adapter                                | counter | `adapter` |
-| `windows_hyperv_virtual_network_adapter_incoming_dropped_packets_total` | Represents the total number of dropped packets per second in the incoming direction of the network adapter | counter | `adapter` |
-| `windows_hyperv_virtual_network_adapter_outgoing_dropped_packets_total` | Represents the total number of dropped packets per second in the outgoing direction of the network adapter | counter | `adapter` |
-| `windows_hyperv_virtual_network_adapter_received_packets_total`         | Represents the total number of packets received per second by the network adapter                          | counter | `adapter` |
-| `windows_hyperv_virtual_network_adapter_sent_packets_total`             | Represents the total number of packets sent per second by the network adapter                              | counter | `adapter` |
+| `windows_hyperv_virtual_network_adapter_received_bytes_total`           | Represents the total number of bytes received by the network adapter                                       | counter | `adapter` |
+| `windows_hyperv_virtual_network_adapter_sent_bytes_total`               | Represents the total number of bytes sent by the network adapter                                           | counter | `adapter` |
+| `windows_hyperv_virtual_network_adapter_incoming_dropped_packets_total` | Represents the total number of dropped packets in the incoming direction of the network adapter            | counter | `adapter` |
+| `windows_hyperv_virtual_network_adapter_outgoing_dropped_packets_total` | Represents the total number of dropped packets in the outgoing direction of the network adapter            | counter | `adapter` |
+| `windows_hyperv_virtual_network_adapter_received_packets_total`         | Represents the total number of packets received by the network adapter                                     | counter | `adapter` |
+| `windows_hyperv_virtual_network_adapter_sent_packets_total`             | Represents the total number of packets sent by the network adapter                                         | counter | `adapter` |
 
 ### Hyper-V Virtual Network Adapter Drop Reasons
 
@@ -333,26 +333,26 @@ The `vm` label holds the instance name of the `Hyper-V Virtual SMB` performance 
 
 | Name                                                                | Description                                                                                                         | Type    | Labels    |
 |---------------------------------------------------------------------|---------------------------------------------------------------------------------------------------------------------|---------|-----------|
-| `windows_hyperv_vswitch_broadcast_packets_received_total`           | Represents the total number of broadcast packets received per second by the virtual switch                          | counter | `vswitch` |
-| `windows_hyperv_vswitch_broadcast_packets_sent_total`               | Represents the total number of broadcast packets sent per second by the virtual switch                              | counter | `vswitch` |
-| `windows_hyperv_vswitch_bytes_total`                                | Represents the total number of bytes per second traversing the virtual switch                                       | counter | `vswitch` |
-| `windows_hyperv_vswitch_bytes_received_total`                       | Represents the total number of bytes received per second by the virtual switch                                      | counter | `vswitch` |
-| `windows_hyperv_vswitch_bytes_sent_total`                           | Represents the total number of bytes sent per second by the virtual switch                                          | counter | `vswitch` |
-| `windows_hyperv_vswitch_directed_packets_received_total`            | Represents the total number of directed packets received per second by the virtual switch                           | counter | `vswitch` |
-| `windows_hyperv_vswitch_directed_packets_send_total`                | Represents the total number of directed packets sent per second by the virtual switch                               | counter | `vswitch` |
-| `windows_hyperv_vswitch_dropped_packets_incoming_total`             | Represents the total number of packet dropped per second by the virtual switch in the incoming direction            | counter | `vswitch` |
-| `windows_hyperv_vswitch_dropped_packets_outcoming_total`            | Represents the total number of packet dropped per second by the virtual switch in the outgoing direction            | counter | `vswitch` |
-| `windows_hyperv_vswitch_extensions_dropped_packets_incoming_total`  | Represents the total number of packet dropped per second by the virtual switch extensions in the incoming direction | counter | `vswitch` |
-| `windows_hyperv_vswitch_extensions_dropped_packets_outcoming_total` | Represents the total number of packet dropped per second by the virtual switch extensions in the outgoing direction | counter | `vswitch` |
+| `windows_hyperv_vswitch_broadcast_packets_received_total`           | Represents the total number of broadcast packets received by the virtual switch                                     | counter | `vswitch` |
+| `windows_hyperv_vswitch_broadcast_packets_sent_total`               | Represents the total number of broadcast packets sent by the virtual switch                                         | counter | `vswitch` |
+| `windows_hyperv_vswitch_bytes_total`                                | Represents the total number of bytes traversing the virtual switch                                                  | counter | `vswitch` |
+| `windows_hyperv_vswitch_bytes_received_total`                       | Represents the total number of bytes received by the virtual switch                                                 | counter | `vswitch` |
+| `windows_hyperv_vswitch_bytes_sent_total`                           | Represents the total number of bytes sent by the virtual switch                                                     | counter | `vswitch` |
+| `windows_hyperv_vswitch_directed_packets_received_total`            | Represents the total number of directed packets received by the virtual switch                                      | counter | `vswitch` |
+| `windows_hyperv_vswitch_directed_packets_send_total`                | Represents the total number of directed packets sent by the virtual switch                                          | counter | `vswitch` |
+| `windows_hyperv_vswitch_dropped_packets_incoming_total`             | Represents the total number of packets dropped by the virtual switch in the incoming direction                      | counter | `vswitch` |
+| `windows_hyperv_vswitch_dropped_packets_outcoming_total`            | Represents the total number of packets dropped by the virtual switch in the outgoing direction                      | counter | `vswitch` |
+| `windows_hyperv_vswitch_extensions_dropped_packets_incoming_total`  | Represents the total number of packets dropped by the virtual switch extensions in the incoming direction           | counter | `vswitch` |
+| `windows_hyperv_vswitch_extensions_dropped_packets_outcoming_total` | Represents the total number of packets dropped by the virtual switch extensions in the outgoing direction           | counter | `vswitch` |
 | `windows_hyperv_vswitch_learned_mac_addresses_total`                | Represents the total number of learned MAC addresses of the virtual switch                                          | counter | `vswitch` |
-| `windows_hyperv_vswitch_multicast_packets_received_total`           | Represents the total number of multicast packets received per second by the virtual switch                          | counter | `vswitch` |
-| `windows_hyperv_vswitch_multicast_packets_sent_total`               | Represents the total number of multicast packets sent per second by the virtual switch                              | counter | `vswitch` |
-| `windows_hyperv_vswitch_number_of_send_channel_moves_total`         | Represents the total number of send channel moves per second on this virtual switch                                 | counter | `vswitch` |
-| `windows_hyperv_vswitch_number_of_vmq_moves_total`                  | Represents the total number of VMQ moves per second on this virtual switch                                          | counter | `vswitch` |
+| `windows_hyperv_vswitch_multicast_packets_received_total`           | Represents the total number of multicast packets received by the virtual switch                                     | counter | `vswitch` |
+| `windows_hyperv_vswitch_multicast_packets_sent_total`               | Represents the total number of multicast packets sent by the virtual switch                                         | counter | `vswitch` |
+| `windows_hyperv_vswitch_number_of_send_channel_moves_total`         | Represents the total number of send channel moves on this virtual switch                                            | counter | `vswitch` |
+| `windows_hyperv_vswitch_number_of_vmq_moves_total`                  | Represents the total number of VMQ moves on this virtual switch                                                     | counter | `vswitch` |
 | `windows_hyperv_vswitch_packets_flooded_total`                      | Represents the total number of packets flooded by the virtual switch                                                | counter | `vswitch` |
-| `windows_hyperv_vswitch_packets_total`                              | Represents the total number of packets per second traversing the virtual switch                                     | counter | `vswitch` |
-| `windows_hyperv_vswitch_packets_received_total`                     | Represents the total number of packets received per second by the virtual switch                                    | counter | `vswitch` |
-| `windows_hyperv_vswitch_packets_sent_total`                         | Represents the total number of packets send per second by the virtual switch                                        | counter | `vswitch` |
+| `windows_hyperv_vswitch_packets_total`                              | Represents the total number of packets traversing the virtual switch                                                | counter | `vswitch` |
+| `windows_hyperv_vswitch_packets_received_total`                     | Represents the total number of packets received by the virtual switch                                               | counter | `vswitch` |
+| `windows_hyperv_vswitch_packets_sent_total`                         | Represents the total number of packets sent by the virtual switch                                                   | counter | `vswitch` |
 | `windows_hyperv_vswitch_purged_mac_addresses_total`                 | Represents the total number of purged MAC addresses of the virtual switch                                           | counter | `vswitch` |
 
 ### Hyper-V Virtual Storage Device

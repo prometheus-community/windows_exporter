@@ -80,67 +80,67 @@ func (c *Collector) buildVirtualSwitch() error {
 
 	c.virtualSwitchBroadcastPacketsReceived = prometheus.NewDesc(
 		prometheus.BuildFQName(types.Namespace, Name, "vswitch_broadcast_packets_received_total"),
-		"Represents the total number of broadcast packets received per second by the virtual switch",
+		"Represents the total number of broadcast packets received by the virtual switch",
 		[]string{"vswitch"},
 		nil,
 	)
 	c.virtualSwitchBroadcastPacketsSent = prometheus.NewDesc(
 		prometheus.BuildFQName(types.Namespace, Name, "vswitch_broadcast_packets_sent_total"),
-		"Represents the total number of broadcast packets sent per second by the virtual switch",
+		"Represents the total number of broadcast packets sent by the virtual switch",
 		[]string{"vswitch"},
 		nil,
 	)
 	c.virtualSwitchBytes = prometheus.NewDesc(
 		prometheus.BuildFQName(types.Namespace, Name, "vswitch_bytes_total"),
-		"Represents the total number of bytes per second traversing the virtual switch",
+		"Represents the total number of bytes traversing the virtual switch",
 		[]string{"vswitch"},
 		nil,
 	)
 	c.virtualSwitchBytesReceived = prometheus.NewDesc(
 		prometheus.BuildFQName(types.Namespace, Name, "vswitch_bytes_received_total"),
-		"Represents the total number of bytes received per second by the virtual switch",
+		"Represents the total number of bytes received by the virtual switch",
 		[]string{"vswitch"},
 		nil,
 	)
 	c.virtualSwitchBytesSent = prometheus.NewDesc(
 		prometheus.BuildFQName(types.Namespace, Name, "vswitch_bytes_sent_total"),
-		"Represents the total number of bytes sent per second by the virtual switch",
+		"Represents the total number of bytes sent by the virtual switch",
 		[]string{"vswitch"},
 		nil,
 	)
 	c.virtualSwitchDirectedPacketsReceived = prometheus.NewDesc(
 		prometheus.BuildFQName(types.Namespace, Name, "vswitch_directed_packets_received_total"),
-		"Represents the total number of directed packets received per second by the virtual switch",
+		"Represents the total number of directed packets received by the virtual switch",
 		[]string{"vswitch"},
 		nil,
 	)
 	c.virtualSwitchDirectedPacketsSent = prometheus.NewDesc(
 		prometheus.BuildFQName(types.Namespace, Name, "vswitch_directed_packets_send_total"),
-		"Represents the total number of directed packets sent per second by the virtual switch",
+		"Represents the total number of directed packets sent by the virtual switch",
 		[]string{"vswitch"},
 		nil,
 	)
 	c.virtualSwitchDroppedPacketsIncoming = prometheus.NewDesc(
 		prometheus.BuildFQName(types.Namespace, Name, "vswitch_dropped_packets_incoming_total"),
-		"Represents the total number of packet dropped per second by the virtual switch in the incoming direction",
+		"Represents the total number of packets dropped by the virtual switch in the incoming direction",
 		[]string{"vswitch"},
 		nil,
 	)
 	c.virtualSwitchDroppedPacketsOutgoing = prometheus.NewDesc(
 		prometheus.BuildFQName(types.Namespace, Name, "vswitch_dropped_packets_outcoming_total"),
-		"Represents the total number of packet dropped per second by the virtual switch in the outgoing direction",
+		"Represents the total number of packets dropped by the virtual switch in the outgoing direction",
 		[]string{"vswitch"},
 		nil,
 	)
 	c.virtualSwitchExtensionsDroppedPacketsIncoming = prometheus.NewDesc(
 		prometheus.BuildFQName(types.Namespace, Name, "vswitch_extensions_dropped_packets_incoming_total"),
-		"Represents the total number of packet dropped per second by the virtual switch extensions in the incoming direction",
+		"Represents the total number of packets dropped by the virtual switch extensions in the incoming direction",
 		[]string{"vswitch"},
 		nil,
 	)
 	c.virtualSwitchExtensionsDroppedPacketsOutgoing = prometheus.NewDesc(
 		prometheus.BuildFQName(types.Namespace, Name, "vswitch_extensions_dropped_packets_outcoming_total"),
-		"Represents the total number of packet dropped per second by the virtual switch extensions in the outgoing direction",
+		"Represents the total number of packets dropped by the virtual switch extensions in the outgoing direction",
 		[]string{"vswitch"},
 		nil,
 	)
@@ -152,25 +152,25 @@ func (c *Collector) buildVirtualSwitch() error {
 	)
 	c.virtualSwitchMulticastPacketsReceived = prometheus.NewDesc(
 		prometheus.BuildFQName(types.Namespace, Name, "vswitch_multicast_packets_received_total"),
-		"Represents the total number of multicast packets received per second by the virtual switch",
+		"Represents the total number of multicast packets received by the virtual switch",
 		[]string{"vswitch"},
 		nil,
 	)
 	c.virtualSwitchMulticastPacketsSent = prometheus.NewDesc(
 		prometheus.BuildFQName(types.Namespace, Name, "vswitch_multicast_packets_sent_total"),
-		"Represents the total number of multicast packets sent per second by the virtual switch",
+		"Represents the total number of multicast packets sent by the virtual switch",
 		[]string{"vswitch"},
 		nil,
 	)
 	c.virtualSwitchNumberOfSendChannelMoves = prometheus.NewDesc(
 		prometheus.BuildFQName(types.Namespace, Name, "vswitch_number_of_send_channel_moves_total"),
-		"Represents the total number of send channel moves per second on this virtual switch",
+		"Represents the total number of send channel moves on this virtual switch",
 		[]string{"vswitch"},
 		nil,
 	)
 	c.virtualSwitchNumberOfVMQMoves = prometheus.NewDesc(
 		prometheus.BuildFQName(types.Namespace, Name, "vswitch_number_of_vmq_moves_total"),
-		"Represents the total number of VMQ moves per second on this virtual switch",
+		"Represents the total number of VMQ moves on this virtual switch",
 		[]string{"vswitch"},
 		nil,
 	)
@@ -182,19 +182,19 @@ func (c *Collector) buildVirtualSwitch() error {
 	)
 	c.virtualSwitchPackets = prometheus.NewDesc(
 		prometheus.BuildFQName(types.Namespace, Name, "vswitch_packets_total"),
-		"Represents the total number of packets per second traversing the virtual switch",
+		"Represents the total number of packets traversing the virtual switch",
 		[]string{"vswitch"},
 		nil,
 	)
 	c.virtualSwitchPacketsReceived = prometheus.NewDesc(
 		prometheus.BuildFQName(types.Namespace, Name, "vswitch_packets_received_total"),
-		"Represents the total number of packets received per second by the virtual switch",
+		"Represents the total number of packets received by the virtual switch",
 		[]string{"vswitch"},
 		nil,
 	)
 	c.virtualSwitchPacketsSent = prometheus.NewDesc(
 		prometheus.BuildFQName(types.Namespace, Name, "vswitch_packets_sent_total"),
-		"Represents the total number of packets send per second by the virtual switch",
+		"Represents the total number of packets sent by the virtual switch",
 		[]string{"vswitch"},
 		nil,
 	)

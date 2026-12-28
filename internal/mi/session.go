@@ -17,6 +17,7 @@ import (
 	"time"
 	"unsafe"
 
+	"github.com/prometheus-community/windows_exporter/internal/headers/win32"
 	"golang.org/x/sys/windows"
 )
 
@@ -340,7 +341,7 @@ func setField(miTag string, field reflect.Value, element *Element) error {
 			return nil
 		}
 
-		field.SetString(windows.UTF16PtrToString((*uint16)(unsafe.Pointer(element.value))))
+		field.SetString(win32.UTF16PtrToString((*uint16)(unsafe.Pointer(element.value))))
 	case ValueTypeCHAR16:
 		// A CHAR16 is a single UTF-16 code unit, not a pointer to a string.
 		// Note: lone UTF-16 surrogates (0xD800–0xDFFF) are replaced with U+FFFD

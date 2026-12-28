@@ -62,7 +62,7 @@ func (c *Collector) buildHypervisorLogicalProcessor() error {
 
 	c.hypervisorLogicalProcessorContextSwitches = prometheus.NewDesc(
 		prometheus.BuildFQName(types.Namespace, Name, "hypervisor_logical_processor_context_switches_total"),
-		"The rate of virtual processor context switches on the processor.",
+		"Number of virtual processor context switches on the processor.",
 		[]string{"core"},
 		nil,
 	)

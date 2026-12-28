@@ -507,6 +507,55 @@ func TestCollectionClose(t *testing.T) {
 		require.Equal(t, int32(0), test.calls.Load())
 	})
 
+	t.Run("Build after Close", func(t *testing.T) {
+		t.Parallel()
+
+		synctest.Test(t, func(t *testing.T) {
+			test := &fakeCollector{name: "test"}
+			collection := collector.New(collector.Map{"test": test})
+			require.NoError(t, collection.Build(t.Context(), slog.New(slog.DiscardHandler)))
+			require.NoError(t, collection.Close())
+
+			ctx, cancel := context.WithTimeout(t.Context(), time.Minute)
+			defer cancel()
+
+			require.ErrorContains(t, collection.Build(ctx, slog.New(slog.DiscardHandler)), "collection is closed")
+			require.NoError(t, collection.Close())
+			require.Equal(t, int32(1), test.closes.Load())
+		})
+	})
+
+	t.Run("Build waiting during Close", func(t *testing.T) {
+		t.Parallel()
+
+		synctest.Test(t, func(t *testing.T) {
+			slow := &fakeCollector{name: "slow", delay: 10 * time.Second}
+			collection := collector.New(collector.Map{"slow": slow})
+			require.NoError(t, collection.Build(t.Context(), slog.New(slog.DiscardHandler)))
+
+			handler, err := collection.NewHandler(100*time.Millisecond, slog.New(slog.DiscardHandler), nil)
+			require.NoError(t, err)
+			scrape(t, handler)
+
+			ctx, cancel := context.WithTimeout(t.Context(), time.Minute)
+			defer cancel()
+
+			buildErr := make(chan error, 1)
+
+			// The second Build waits for the running Collect, like Close.
+			go func() { buildErr <- collection.Build(ctx, slog.New(slog.DiscardHandler)) }()
+
+			synctest.Wait()
+
+			require.ErrorContains(t, collection.Close(), "still running")
+			require.ErrorContains(t, <-buildErr, "collection is closed")
+
+			// The rejected Build must not make Close skip the collector.
+			require.NoError(t, collection.Close())
+			require.Equal(t, int32(1), slow.closes.Load())
+		})
+	})
+
 	t.Run("waits for a running Collect", func(t *testing.T) {
 		t.Parallel()
 
@@ -547,6 +596,44 @@ func TestCollectionClose(t *testing.T) {
 			require.NoError(t, collection.Close())
 			require.Equal(t, int32(1), hung.closes.Load())
 			require.Equal(t, int32(0), hung.closedWhileActive.Load())
+		})
+	})
+
+	t.Run("closes idle collectors next to a hung one", func(t *testing.T) {
+		t.Parallel()
+
+		synctest.Test(t, func(t *testing.T) {
+			// Close uses a random order, so many idle collectors make sure that some follow the hung one.
+			idle := make([]*fakeCollector, 100)
+			collectors := collector.Map{"hung": &fakeCollector{name: "hung", delay: time.Minute}}
+
+			for i := range idle {
+				idle[i] = &fakeCollector{name: "idle" + strconv.Itoa(i)}
+				collectors[idle[i].name] = idle[i]
+			}
+
+			collection := collector.New(collectors)
+			require.NoError(t, collection.Build(t.Context(), slog.New(slog.DiscardHandler)))
+
+			handler, err := collection.NewHandler(100*time.Millisecond, slog.New(slog.DiscardHandler), nil)
+			require.NoError(t, err)
+
+			// The hung call must return before the bubble ends, also if an assertion fails.
+			defer func() {
+				time.Sleep(time.Minute)
+				synctest.Wait()
+				require.NoError(t, collection.Close())
+			}()
+
+			scrape(t, handler)
+
+			err = collection.Close()
+			require.ErrorContains(t, err, "error from close collector hung: collector is still running")
+			require.NotContains(t, err.Error(), "idle")
+
+			for _, c := range idle {
+				require.Equal(t, int32(1), c.closes.Load(), c.name)
+			}
 		})
 	})
 }

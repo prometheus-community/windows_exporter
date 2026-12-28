@@ -385,3 +385,18 @@ func BenchmarkResourceGroupPublication(b *testing.B) {
 		}
 	}
 }
+
+// The default ResiliencyPeriod of a group stands for the cluster default.
+func TestResourceGroupDefaultResiliencyPeriod(t *testing.T) {
+	group := resourceGroupFixture()
+	group.Values["ResiliencyPeriod"] = ^uint32(0)
+
+	families, err := gatherResourceGroups(t, []clusapi.Object{group}, nil, osversion.LTSC2022)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	if _, exists := families["windows_mscluster_resourcegroup_resiliency_period_seconds"]; exists {
+		t.Fatal("published 0xFFFFFFFF as a duration")
+	}
+}

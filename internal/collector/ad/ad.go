@@ -637,9 +637,22 @@ func (c *Collector) collectPerfData(ch chan<- prometheus.Metric) error {
 		return fmt.Errorf("failed to collect DirectoryServices (AD) metrics: %w", types.ErrNoDataUnexpected)
 	}
 
-	c.collectMetrics(ch, c.perfDataObject[0])
+	c.collectMetrics(ch, domainServiceSample(c.perfDataObject))
 
 	return nil
+}
+
+// domainServiceSample returns the sample of the domain service. AD LDS instances
+// on the same host can add instances of their own to the object. Without the
+// domain service, the first sample is used.
+func domainServiceSample(samples []perfDataCounterValues) perfDataCounterValues {
+	for _, sample := range samples {
+		if strings.EqualFold(sample.Name, "NTDS") {
+			return sample
+		}
+	}
+
+	return samples[0]
 }
 
 // collectMetrics publishes the metrics of one DirectoryServices sample.

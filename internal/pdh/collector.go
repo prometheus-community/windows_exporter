@@ -24,7 +24,6 @@ import (
 	"github.com/prometheus-community/windows_exporter/internal/headers/win32"
 	"github.com/prometheus-community/windows_exporter/internal/osversion"
 	"github.com/prometheus/client_golang/prometheus"
-	"golang.org/x/sys/windows"
 )
 
 //nolint:gochecknoglobals
@@ -1223,7 +1222,7 @@ func (cache *instanceNameCache) decode(p *uint16) string {
 		cache.names = map[string]*cachedInstanceName{}
 	}
 
-	name := windows.UTF16ToString(unsafe.Slice(p, n))
+	name := win32.UTF16ToString(unsafe.Slice(p, n))
 	cache.names[string(raw)] = &cachedInstanceName{name: name, sample: cache.sample}
 
 	return name
