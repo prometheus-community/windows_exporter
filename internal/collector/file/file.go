@@ -12,6 +12,7 @@ import (
 	"log/slog"
 	"os"
 	"path/filepath"
+	"slices"
 	"strings"
 	"time"
 
@@ -37,6 +38,9 @@ var ConfigDefaults = Config{
 // A Collector is a Prometheus Collector for collecting file times.
 type Collector struct {
 	config Config
+
+	// filePatterns are the configured patterns without repetitions.
+	filePatterns []string
 
 	logger    *slog.Logger
 	fileMTime *prometheus.Desc
@@ -111,14 +115,18 @@ func (c *Collector) Build(logger *slog.Logger, _ *mi.Session) error {
 		nil,
 	)
 
+	c.filePatterns = make([]string, 0, len(c.config.FilePatterns))
+
 	for _, filePattern := range c.config.FilePatterns {
-		if filePattern == "" {
+		if filePattern == "" || slices.Contains(c.filePatterns, filePattern) {
 			continue
 		}
 
 		if !doublestar.ValidatePattern(filepath.ToSlash(filePattern)) {
 			return fmt.Errorf("invalid glob pattern: %s", filePattern)
 		}
+
+		c.filePatterns = append(c.filePatterns, filePattern)
 	}
 
 	return nil
@@ -129,7 +137,7 @@ func (c *Collector) Build(logger *slog.Logger, _ *mi.Session) error {
 func (c *Collector) Collect(ch chan<- prometheus.Metric, _ time.Duration) error {
 	var g recovery.Group
 
-	for _, filePattern := range c.config.FilePatterns {
+	for _, filePattern := range c.filePatterns {
 		g.Go(func() error {
 			if err := c.collectGlobFilePath(ch, filePattern); err != nil {
 				return fmt.Errorf("failed collecting metrics for file pattern %s: %w", filePattern, err)
@@ -153,11 +161,21 @@ func (c *Collector) collectGlobFilePath(ch chan<- prometheus.Metric, filePattern
 
 	basePathFS := os.DirFS(basePath)
 
+	// GlobWalk visits a file once for every way the pattern matches it, which
+	// can be more than one with several `**` or overlapping alternatives.
+	seen := make(map[string]struct{})
+
 	// WithFailOnIOErrors reports unreadable directories instead of silently
 	// skipping them, so the collector is marked as failed. Paths that do not
 	// exist still count as patterns without matches.
 	err := doublestar.GlobWalk(basePathFS, pattern, func(path string, d fs.DirEntry) error {
 		filePath := filepath.Join(basePath, path)
+
+		if _, ok := seen[filePath]; ok {
+			return nil
+		}
+
+		seen[filePath] = struct{}{}
 
 		fileInfo, err := os.Stat(filePath)
 		if err != nil {

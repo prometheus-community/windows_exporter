@@ -40,6 +40,41 @@ func TestCollector(t *testing.T) {
 	require.Positive(t, metrics["windows_file_mtime_timestamp_seconds"].GetMetric()[0].GetGauge().GetValue())
 }
 
+// TestCollectorDuplicateMatches checks that a file is exported once per pattern,
+// even if the pattern matches it in several ways or is configured repeatedly.
+func TestCollectorDuplicateMatches(t *testing.T) {
+	t.Parallel()
+
+	directory := t.TempDir()
+	nested := filepath.Join(directory, "s", "s")
+	require.NoError(t, os.MkdirAll(nested, 0o700))
+	require.NoError(t, os.WriteFile(filepath.Join(nested, "f.log"), []byte("content"), 0o600))
+
+	for _, tc := range []struct {
+		name     string
+		patterns []string
+		count    int
+	}{
+		{name: "two recursive wildcards", patterns: []string{"**/s/**/*.log"}, count: 1},
+		{name: "overlapping alternatives", patterns: []string{"{s,**}/**/*.log"}, count: 1},
+		{name: "repeated pattern", patterns: []string{"**/*.log", "**/*.log"}, count: 1},
+		{name: "different patterns", patterns: []string{"**/*.log", "**/f.*"}, count: 2},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			t.Parallel()
+
+			patterns := make([]string, 0, len(tc.patterns))
+			for _, pattern := range tc.patterns {
+				patterns = append(patterns, filepath.Join(directory, pattern))
+			}
+
+			metrics := testutils.TestCollector(t, file.New, &file.Config{FilePatterns: patterns})
+			require.Contains(t, metrics, "windows_file_size_bytes")
+			require.Len(t, metrics["windows_file_size_bytes"].GetMetric(), tc.count)
+		})
+	}
+}
+
 func TestCollectorPatterns(t *testing.T) {
 	t.Parallel()
 
