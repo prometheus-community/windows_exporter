@@ -10,6 +10,7 @@ import (
 	"io/fs"
 	"log/slog"
 	"os"
+	"os/exec"
 	"path/filepath"
 	"strings"
 	"testing"
@@ -214,4 +215,41 @@ func TestCollectUnreadableDirectory(t *testing.T) {
 	require.ErrorIs(t, err, fs.ErrPermission)
 	require.ErrorContains(t, err, unreadable)
 	require.Len(t, ch, 2, "metrics of the readable pattern must still be exported")
+}
+
+// TestCollectorDirectoryLinks checks that a recursive pattern does not follow a
+// junction to a directory above it, while other patterns still follow links.
+func TestCollectorDirectoryLinks(t *testing.T) {
+	dir := t.TempDir()
+	logs := filepath.Join(dir, "logs")
+	loop := filepath.Join(logs, "loop.log")
+
+	require.NoError(t, os.Mkdir(logs, 0o700))
+	require.NoError(t, os.WriteFile(filepath.Join(logs, "a.log"), []byte("test"), 0o600))
+
+	output, err := exec.CommandContext(t.Context(), "cmd.exe", "/c", "mklink", "/J", loop, dir).CombinedOutput()
+	require.NoError(t, err, string(output))
+
+	for _, tc := range []struct {
+		pattern  string
+		expected string
+	}{
+		{pattern: filepath.Join(dir, "**", "*.log"), expected: filepath.Join(logs, "a.log")},
+		{pattern: filepath.Join(loop, "**", "*.log"), expected: filepath.Join(loop, "logs", "a.log")},
+		{pattern: filepath.Join(logs, "*", "logs", "a.log"), expected: filepath.Join(loop, "logs", "a.log")},
+	} {
+		metrics := testutils.TestCollector(t, file.New, &file.Config{FilePatterns: []string{tc.pattern}})
+
+		var files []string
+
+		for _, metric := range metrics["windows_file_size_bytes"].GetMetric() {
+			for _, label := range metric.GetLabel() {
+				if label.GetName() == "file" {
+					files = append(files, label.GetValue())
+				}
+			}
+		}
+
+		require.Equal(t, []string{tc.expected}, files, tc.pattern)
+	}
 }

@@ -165,6 +165,16 @@ func (c *Collector) collectGlobFilePath(ch chan<- prometheus.Metric, filePattern
 	// can be more than one with several `**` or overlapping alternatives.
 	seen := make(map[string]struct{})
 
+	options := []doublestar.GlobOption{doublestar.WithFilesOnly(), doublestar.WithCaseInsensitive(), doublestar.WithFailOnIOErrors()}
+
+	// A link can point to a directory above it, so a recursive walk that follows
+	// links can visit the same files again and again. Windows itself has such
+	// junctions, for example C:\ProgramData\Application Data, and denies to list
+	// them. Links before the first wildcard are still followed.
+	if strings.Contains(pattern, "**") {
+		options = append(options, doublestar.WithNoFollow())
+	}
+
 	// WithFailOnIOErrors reports unreadable directories instead of silently
 	// skipping them, so the collector is marked as failed. Paths that do not
 	// exist still count as patterns without matches.
@@ -187,6 +197,11 @@ func (c *Collector) collectGlobFilePath(ch chan<- prometheus.Metric, filePattern
 			return nil
 		}
 
+		// With WithNoFollow, WithFilesOnly doesn't leave out links to directories.
+		if fileInfo.IsDir() {
+			return nil
+		}
+
 		ch <- prometheus.MustNewConstMetric(
 			c.fileMTime,
 			prometheus.GaugeValue,
@@ -204,7 +219,7 @@ func (c *Collector) collectGlobFilePath(ch chan<- prometheus.Metric, filePattern
 		)
 
 		return nil
-	}, doublestar.WithFilesOnly(), doublestar.WithCaseInsensitive(), doublestar.WithFailOnIOErrors())
+	}, options...)
 	if err != nil {
 		return fmt.Errorf("failed to glob: %w", err)
 	}
