@@ -295,6 +295,8 @@ func TestCollectorInvalidUTF16Names(t *testing.T) {
 // TestCollectorDeniedLink checks that a junction that denies access, such as
 // C:\Users\Default User, does not stop the walk.
 func TestCollectorDeniedLink(t *testing.T) {
+	testacl.DisableBackupPrivileges(t)
+
 	// List only, and list with SYNCHRONIZE, without which it can't be opened.
 	// The test name is part of the temporary path, and cmd.exe splits at a comma.
 	for name, rights := range map[string]string{"list": "(RD)", "open": "(S,RD)"} {
