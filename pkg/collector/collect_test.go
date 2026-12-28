@@ -507,6 +507,55 @@ func TestCollectionClose(t *testing.T) {
 		require.Equal(t, int32(0), test.calls.Load())
 	})
 
+	t.Run("Build after Close", func(t *testing.T) {
+		t.Parallel()
+
+		synctest.Test(t, func(t *testing.T) {
+			test := &fakeCollector{name: "test"}
+			collection := collector.New(collector.Map{"test": test})
+			require.NoError(t, collection.Build(t.Context(), slog.New(slog.DiscardHandler)))
+			require.NoError(t, collection.Close())
+
+			ctx, cancel := context.WithTimeout(t.Context(), time.Minute)
+			defer cancel()
+
+			require.ErrorContains(t, collection.Build(ctx, slog.New(slog.DiscardHandler)), "collection is closed")
+			require.NoError(t, collection.Close())
+			require.Equal(t, int32(1), test.closes.Load())
+		})
+	})
+
+	t.Run("Build waiting during Close", func(t *testing.T) {
+		t.Parallel()
+
+		synctest.Test(t, func(t *testing.T) {
+			slow := &fakeCollector{name: "slow", delay: 10 * time.Second}
+			collection := collector.New(collector.Map{"slow": slow})
+			require.NoError(t, collection.Build(t.Context(), slog.New(slog.DiscardHandler)))
+
+			handler, err := collection.NewHandler(100*time.Millisecond, slog.New(slog.DiscardHandler), nil)
+			require.NoError(t, err)
+			scrape(t, handler)
+
+			ctx, cancel := context.WithTimeout(t.Context(), time.Minute)
+			defer cancel()
+
+			buildErr := make(chan error, 1)
+
+			// The second Build waits for the running Collect, like Close.
+			go func() { buildErr <- collection.Build(ctx, slog.New(slog.DiscardHandler)) }()
+
+			synctest.Wait()
+
+			require.ErrorContains(t, collection.Close(), "still running")
+			require.ErrorContains(t, <-buildErr, "collection is closed")
+
+			// The rejected Build must not make Close skip the collector.
+			require.NoError(t, collection.Close())
+			require.Equal(t, int32(1), slow.closes.Load())
+		})
+	})
+
 	t.Run("waits for a running Collect", func(t *testing.T) {
 		t.Parallel()
 
