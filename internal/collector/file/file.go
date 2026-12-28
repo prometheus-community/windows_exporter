@@ -7,6 +7,7 @@
 package file
 
 import (
+	"errors"
 	"fmt"
 	"io/fs"
 	"log/slog"
@@ -24,6 +25,7 @@ import (
 	"github.com/prometheus-community/windows_exporter/internal/types"
 	"github.com/prometheus-community/windows_exporter/internal/utils/recovery"
 	"github.com/prometheus/client_golang/prometheus"
+	"golang.org/x/sys/windows"
 )
 
 const Name = "file"
@@ -161,7 +163,7 @@ func (c *Collector) collectGlobFilePath(ch chan<- prometheus.Metric, filePattern
 		basePath += "/"
 	}
 
-	basePathFS := dirFS{FS: os.DirFS(basePath), root: basePath}
+	basePathFS := dirFS{FS: os.DirFS(basePath), root: basePath, logger: c.logger}
 
 	// GlobWalk visits a file once for every way the pattern matches it, which
 	// can be more than one with several `**` or overlapping alternatives.
@@ -240,24 +242,97 @@ func (c *Collector) collectGlobFilePath(ch chan<- prometheus.Metric, filePattern
 // dirFS is [os.DirFS] that also reads directories and files whose name is not
 // valid UTF-8, see [win32.ValidString]. The io/fs functions reject such paths,
 // which would end the walk at the first of them.
+//
+// Links that deny access are skipped. Windows denies to list its compatibility
+// junctions, for example C:\Users\Default User.
 type dirFS struct {
 	fs.FS
 
-	root string
+	root   string
+	logger *slog.Logger
 }
 
 func (d dirFS) ReadDir(name string) ([]fs.DirEntry, error) {
+	var (
+		entries []fs.DirEntry
+		err     error
+	)
+
+	path := filepath.Join(d.root, name)
+
 	if utf8.ValidString(name) {
-		return fs.ReadDir(d.FS, name)
+		entries, err = fs.ReadDir(d.FS, name)
+	} else {
+		entries, err = os.ReadDir(path)
 	}
 
-	return os.ReadDir(filepath.Join(d.root, name))
+	if d.isDeniedLink(name, err) {
+		return nil, nil
+	}
+
+	return entries, err
+}
+
+// isLink reports whether path is a symbolic link, a junction or a mounted folder.
+// It reads the entry of the parent directory, because os.Lstat opens the link,
+// which can be denied as well.
+func isLink(path string) bool {
+	// Set in the reparse tag if the file stands for another one, see
+	// IsReparseTagNameSurrogate.
+	const nameSurrogate = 0x20000000
+
+	pathPtr, err := windows.UTF16PtrFromString(path)
+	if err != nil {
+		return false
+	}
+
+	var data windows.Win32finddata
+
+	handle, err := windows.FindFirstFile(pathPtr, &data)
+	if err != nil {
+		return false
+	}
+
+	_ = windows.FindClose(handle)
+
+	return data.FileAttributes&windows.FILE_ATTRIBUTE_REPARSE_POINT != 0 && data.Reserved0&nameSurrogate != 0
 }
 
 func (d dirFS) Stat(name string) (fs.FileInfo, error) {
+	var (
+		info fs.FileInfo
+		err  error
+	)
+
 	if utf8.ValidString(name) {
-		return fs.Stat(d.FS, name)
+		info, err = fs.Stat(d.FS, name)
+	} else {
+		info, err = os.Stat(filepath.Join(d.root, name))
 	}
 
-	return os.Stat(filepath.Join(d.root, name))
+	if d.isDeniedLink(name, err) {
+		return nil, &fs.PathError{Op: "stat", Path: name, Err: fs.ErrNotExist}
+	}
+
+	return info, err
+}
+
+// isDeniedLink reports whether err is a denied access to a link. The directory
+// that the pattern starts with is named by the user, so its error is kept.
+func (d dirFS) isDeniedLink(name string, err error) bool {
+	if name == "." || !errors.Is(err, fs.ErrPermission) {
+		return false
+	}
+
+	path := filepath.Join(d.root, name)
+	if !isLink(path) {
+		return false
+	}
+
+	d.logger.Debug("skipping link, access denied",
+		slog.String("path", win32.ValidString(path)),
+		slog.Any("err", err),
+	)
+
+	return true
 }
