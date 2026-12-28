@@ -19,6 +19,9 @@ which files and folders need protection.
 [Installer](installer.md) describes how the MSI keeps its settings across
 upgrades and repairs.
 
+[Verifying releases](verify-releases.md) describes how to check where
+release assets and container images come from.
+
 # Collectors
 - [`ad`](collector.ad.md)
 - [`adcs`](collector.adcs.md)

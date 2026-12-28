@@ -340,6 +340,9 @@ changing the installer or the release workflow.
   published, so never upload assets after publishing, and never let a second
   run build the same tag. Start releases only with that workflow or a tag push,
   never by creating a release with a new tag in the GitHub UI.
+- The `docker` job attests the build provenance (`actions/attest`) of each pushed
+  image by its digest. The release assets need no such step: GitHub attests the
+  assets of an immutable release when it is published.
 - The repository variable `SIGNPATH_ENABLED` selects the release signer. Set
   to `true`, releases are signed by SignPath as described below. Otherwise the
   package job of a `v*` tag build signs both executables and then both MSIs
