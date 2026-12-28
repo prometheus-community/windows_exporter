@@ -20,7 +20,12 @@ import (
 // Interface guard.
 var _ io.WriteCloser = (*Writer)(nil)
 
-var reStripTimeAndLevel = regexp.MustCompile(`^time=\S+ level=\S+ `)
+var (
+	reStripTimeAndLevel = regexp.MustCompile(`^time=\S+ level=\S+ `)
+	// reLevel matches the level at the start of a logfmt or JSON line, so that
+	// a level inside the message is ignored.
+	reLevel = regexp.MustCompile(`^(?:time=\S+ level=|\{"time":"[^"]*","level":")([A-Z]+)`)
+)
 
 // Writer writes log lines to the Windows event log. It is safe for concurrent
 // use. After Close, Write returns os.ErrClosed.
@@ -59,10 +64,15 @@ func (w *Writer) Write(p []byte) (int, error) {
 	msg := strings.TrimSpace(string(p))
 	eventLogMsg := reStripTimeAndLevel.ReplaceAllString(msg, "")
 
-	switch {
-	case strings.Contains(msg, " level=ERROR") || strings.Contains(msg, `"level":"error"`):
+	var level string
+	if match := reLevel.FindStringSubmatch(msg); match != nil {
+		level = match[1]
+	}
+
+	switch level {
+	case "ERROR":
 		err = w.handle.Error(102, eventLogMsg)
-	case strings.Contains(msg, " level=WARN") || strings.Contains(msg, `"level":"warn"`):
+	case "WARN":
 		err = w.handle.Warning(101, eventLogMsg)
 	default:
 		err = w.handle.Info(100, eventLogMsg)
