@@ -156,6 +156,16 @@
         <CustomAction Id="set_reinstall_all_property"
             Property="REINSTALL"
             Value="ALL" />
+        <!-- Set to reinstall the exporter while the firewall feature is removed. Windows Installer evaluates
+            REINSTALL after REMOVE, so ALL would bring the firewall feature back. -->
+        <CustomAction Id="set_reinstall_default_property"
+            Property="REINSTALL"
+            Value="DefaultFeature" />
+        <!-- On a new installation or an upgrade, REMOVE alone selects no feature to install. ADDLOCAL is evaluated
+            before REMOVE, so the firewall feature stays out. -->
+        <CustomAction Id="set_addlocal_default_property"
+            Property="ADDLOCAL"
+            Value="DefaultFeature" />
         <!-- "amus" will force reinstall all files.
             See https://docs.microsoft.com/en-us/windows/desktop/Msi/reinstallmode -->
         <CustomAction Id="set_reinstallmode_property"
@@ -257,13 +267,17 @@
 
         <InstallExecuteSequence>
             <!-- Set REINSTALL=all and REINSTALLMODE=amus if the user reruns the
-                MSI, which will force reinstalling all files and services.  -->
+                MSI, which will force reinstalling all files and services. REMOVE is
+                not always an uninstall: it can hold only the firewall feature. -->
             <Custom Action="set_maintenance" Before="set_reinstall_all_property"
-                    Condition="Installed AND (NOT REMOVE) AND (NOT UPGRADINGPRODUCTCODE)"/>
-            <Custom Action="set_reinstall_all_property" Before="set_reinstallmode_property" Condition="MAINTENANCE"/>
+                    Condition="Installed AND (NOT REMOVE OR REMOVE~=&quot;FirewallException&quot;) AND (NOT UPGRADINGPRODUCTCODE)"/>
+            <Custom Action="set_reinstall_all_property" Before="set_reinstall_default_property" Condition="MAINTENANCE AND NOT REMOVE"/>
+            <Custom Action="set_reinstall_default_property" Before="set_reinstallmode_property" Condition="MAINTENANCE AND REMOVE"/>
             <Custom Action="set_reinstallmode_property" Before="LaunchConditions" Condition="MAINTENANCE"/>
+            <Custom Action="set_addlocal_default_property" Before="LaunchConditions"
+                    Condition="NOT Installed AND REMOVE~=&quot;FirewallException&quot; AND NOT ADDLOCAL"/>
             <Custom Action="CreateConfigFile" Before="InstallServices" Condition="ConfigFile_Default AND NOT REMOVE~=&quot;ALL&quot;" />
-            <Custom Action="ConfigureServiceRecovery" After="InstallServices" Condition="NOT REMOVE" />
+            <Custom Action="ConfigureServiceRecovery" After="InstallServices" Condition="NOT (REMOVE~=&quot;ALL&quot;)" />
             <Custom Action="KillProcess" After="StopServices" />
             <Custom Action="RestoreEmptyConfigFile" Before="RemoveEmptyConfigFile" Condition="REMOVE~=&quot;ALL&quot; AND NOT UPGRADINGPRODUCTCODE" />
             <Custom Action="RemoveEmptyConfigFile" Before="RemoveFiles" Condition="REMOVE~=&quot;ALL&quot; AND NOT UPGRADINGPRODUCTCODE" />

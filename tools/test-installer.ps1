@@ -187,6 +187,21 @@ function Assert-ServiceFlags([String] $Operation, [String[]] $Expected, [String[
     }
 }
 
+function Assert-FirewallRule([String] $Operation, [Boolean] $Exists) {
+    $rules = @(Get-NetFirewallRule -DisplayName $serviceName -ErrorAction SilentlyContinue)
+    if (($rules.Count -gt 0) -ne $Exists) {
+        throw "found $($rules.Count) firewall rules named $serviceName after $Operation"
+    }
+}
+
+# Windows restarts the service also when it ends with an error code.
+function Assert-ServiceRecovery([String] $Operation) {
+    $flag = (Get-ItemProperty -Path "HKLM:\SYSTEM\CurrentControlSet\Services\$serviceName").PSObject.Properties['FailureActionsOnNonCrashFailures']
+    if ($null -eq $flag -or $flag.Value -ne 1) {
+        throw "the recovery flag of the service is not set after $Operation"
+    }
+}
+
 # Add/Remove Programs shows where the package is installed.
 function Assert-InstallLocation {
     $location = @(Get-ChildItem 'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall' |
@@ -426,6 +441,31 @@ try {
     }
 
     Assert-ForeignAlive -Operation 'uninstall of the install with settings'
+    Write-Host '::endgroup::'
+
+    Write-Step 'Remove the firewall exception and change a setting'
+    # REMOVE=FirewallException is not an uninstall: the other properties of the
+    # run apply, and the service is configured as in any other run.
+    Invoke-Msiexec -Name 'install-firewall' -Arguments @('/i', "`"$Msi`"", 'ADDLOCAL=FirewallException', "LISTEN_PORT=$settingsPort")
+    Assert-ServiceRunning -Port $settingsPort | Out-Null
+    Assert-FirewallRule -Operation 'the install with the firewall exception' -Exists $true
+
+    Invoke-Msiexec -Name 'remove-firewall' -Arguments @('/i', "`"$Msi`"", 'REMOVE=FirewallException', "LISTEN_PORT=$changedPort")
+    Assert-ServiceRunning -Port $changedPort | Out-Null
+    Assert-ServiceFlags -Operation 'the removal of the firewall exception' `
+        -Expected @("--web.listen-address=`":$changedPort`"") -Unexpected @(":$settingsPort")
+    Assert-FirewallRule -Operation 'the removal of the firewall exception' -Exists $false
+    Assert-ServiceRecovery -Operation 'the removal of the firewall exception'
+
+    Invoke-Msiexec -Name 'upgrade-remove-firewall' -Arguments @('/i', "`"$HigherMsi`"", 'REMOVE=FirewallException')
+    Assert-ServiceRunning -Port $changedPort | Out-Null
+    Assert-FirewallRule -Operation 'the upgrade without the firewall exception' -Exists $false
+    Assert-ServiceRecovery -Operation 'the upgrade without the firewall exception'
+
+    Invoke-Msiexec -Name 'uninstall-firewall' -Arguments @('/x', "`"$HigherMsi`"")
+    Assert-ServiceRemoved
+    Assert-InstallDirRemoved
+    Assert-ForeignAlive -Operation 'the removal of the firewall exception'
     Write-Host '::endgroup::'
 
     Write-Step 'Upgrade an install in another folder without settings'
