@@ -33,7 +33,7 @@ This creates a pod on every Windows node. A ConfigMap holds the configuration of
 kubectl apply -f docs/kubernetes/windows-exporter-daemonset.yaml
 ```
 
-> Note: This example manifest deploys the latest bleeding edge image `ghcr.io/prometheus-community/windows-exporter:latest` built from the main branch.  You should update this to use a released version which you can find at https://github.com/prometheus-community/windows_exporter/releases
+> Note: This example manifest deploys the image `ghcr.io/prometheus-community/windows-exporter:latest` of the latest release. Images built from the main branch have the tag `main`. You should pin a released version, which you can find at https://github.com/prometheus-community/windows_exporter/releases
 
 #### Configuring the firewall
 The firewall on the node needs to be configured to allow connections on the node: `New-NetFirewallRule -DisplayName 'windows-exporter' -Direction inbound -Profile Any -Action Allow -LocalPort 9182 -Protocol TCP`
@@ -48,7 +48,7 @@ spec:
     spec:
       initContainers:
         - name: configure-firewall
-          image: mcr.microsoft.com/windows/powershell:lts-nanoserver-1809
+          image: mcr.microsoft.com/powershell:lts-nanoserver-1809
           command: ["powershell"]
           args:
             - -Command
@@ -65,6 +65,8 @@ Create the [Pod Monitor](https://prometheus-operator.dev/docs/getting-started/de
 ```bash
 kubectl apply -f docs/kubernetes/windows-exporter-podmonitor.yaml
 ```
+
+The metrics get the label `job="windows-exporter"`, from the `app` label of the pods. The [Prometheus rules](../../contrib/mixin/README.md) of this repository select `job="windows_exporter"` by default, so adjust `windowsExporterSelector` if you use them.
 
 ### View Metrics
 
