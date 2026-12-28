@@ -7,12 +7,18 @@
 package eventlog
 
 import (
+	"fmt"
 	"os"
+	"os/exec"
+	"strings"
 	"sync"
 	"testing"
+	"time"
 
 	"github.com/prometheus/common/promslog"
+	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
+	"golang.org/x/sys/windows/svc/eventlog"
 )
 
 // fakeEventLog records the events it receives and fails every use after Close,
@@ -97,6 +103,67 @@ func TestWriterLoggerLevels(t *testing.T) {
 			require.Regexp(t, "^error: .*failed", handle.events[2])
 		})
 	}
+}
+
+// TestWriterLongMessage checks that a message never exceeds maxMessageLength,
+// which counts UTF-16 code units.
+func TestWriterLongMessage(t *testing.T) {
+	t.Parallel()
+
+	const room = maxMessageLength - len(truncatedSuffix)
+
+	for _, tc := range []struct {
+		name     string
+		msg      string
+		expected string
+	}{
+		{"at the limit", strings.Repeat("a", maxMessageLength), strings.Repeat("a", maxMessageLength)},
+		{"above the limit", strings.Repeat("a", maxMessageLength+1), strings.Repeat("a", room) + truncatedSuffix},
+		{"more bytes than code units", strings.Repeat("€", maxMessageLength), strings.Repeat("€", maxMessageLength)},
+		// The room is an odd number, so its end is inside a surrogate pair.
+		{"surrogate pairs", strings.Repeat("😀", maxMessageLength), strings.Repeat("😀", room/2) + truncatedSuffix},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			t.Parallel()
+
+			handle := &fakeEventLog{}
+			writer := &Writer{handle: handle}
+			line := "time=2026-10-15T14:03:05Z level=ERROR " + tc.msg + "\n"
+
+			n, err := writer.Write([]byte(line))
+			require.NoError(t, err)
+			require.Equal(t, len(line), n)
+
+			require.Len(t, handle.events, 1)
+			require.Equal(t, "error: "+tc.expected, handle.events[0])
+		})
+	}
+}
+
+// TestWriterLongMessageStored reads a shortened message back from the event log,
+// because Windows can drop a message that is too long without an error.
+func TestWriterLongMessageStored(t *testing.T) {
+	t.Parallel()
+
+	source := fmt.Sprintf("windows_exporter_test_%d", os.Getpid())
+
+	handle, err := eventlog.Open(source)
+	require.NoError(t, err)
+
+	writer := NewEventLogWriter(handle)
+
+	t.Cleanup(func() { require.NoError(t, writer.Close()) })
+
+	_, err = writer.Write([]byte("level=INFO msg=" + strings.Repeat("a", 2*maxMessageLength)))
+	require.NoError(t, err)
+
+	query := fmt.Sprintf("*[System[Provider[@Name='%s']]]", source)
+
+	require.EventuallyWithT(t, func(c *assert.CollectT) {
+		out, err := exec.CommandContext(t.Context(), "wevtutil.exe", "query-events", "Application", "/query:"+query, "/format:xml").CombinedOutput() //nolint:gosec // The only variable is the process ID.
+		assert.NoError(c, err)
+		assert.Contains(c, string(out), "aaa"+truncatedSuffix)
+	}, 30*time.Second, 500*time.Millisecond)
 }
 
 func TestWriterWriteAfterClose(t *testing.T) {
