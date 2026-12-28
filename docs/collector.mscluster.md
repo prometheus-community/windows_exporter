@@ -270,19 +270,19 @@ count(windows_mscluster_resource_state{type="Network Name"})
 ```yaml
 # Alerts if volume has less then 20% free space
 - alert: LowCSVFreeSpace
-    expr: |
-        (
-        max by (shared_volume, cluster) (windows_mscluster_shared_volumes_free_bytes{shared_volume!="ClusterPerformanceHistory"})
-        /
-        max by (shared_volume, cluster) (windows_mscluster_shared_volumes_total_bytes{shared_volume!="ClusterPerformanceHistory"})
-        ) * 100 < 20
-    for: 10m
-    labels:
-        severity: warning
-    annotations:
-        summary: "Low CSV free space on {{ $labels.shared_volume }}"
-        description: |
-        Cluster Shared Volume {{ $labels.shared_volume }} on cluster {{ $labels.cluster }} has less than 20% free space (current: {{ printf "%.2f" $value }}%)
+  expr: |
+    (
+      max by (shared_volume, cluster) (windows_mscluster_shared_volumes_free_bytes{shared_volume!="ClusterPerformanceHistory"})
+      /
+      max by (shared_volume, cluster) (windows_mscluster_shared_volumes_total_bytes{shared_volume!="ClusterPerformanceHistory"})
+    ) * 100 < 20
+  for: 10m
+  labels:
+    severity: warning
+  annotations:
+    summary: "Low CSV free space on {{ $labels.shared_volume }}"
+    description: |
+      Cluster Shared Volume {{ $labels.shared_volume }} on cluster {{ $labels.cluster }} has less than 20% free space (current: {{ printf "%.2f" $value }}%)
 ```
 
 #### Cluster Shared Volume paused or unavailable

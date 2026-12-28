@@ -43,9 +43,9 @@ The time sums wrap after 2^32 ticks, about 430 seconds of summed request time, a
 ## Useful queries
 ```
 # Average request queue length (includes read and write).
-irate(windows_smbclient_data_queue_seconds_total)
+irate(windows_smbclient_data_queue_seconds_total[5m])
 # Request latency milliseconds (includes read and write).
-irate(windows_smbclient_request_seconds_total) / irate(windows_smbclient_requests_total) * 1000
+irate(windows_smbclient_request_seconds_total[5m]) / irate(windows_smbclient_requests_total[5m]) * 1000
 ```
 ## Alerting examples
 _This collector does not yet have alerting examples, we would appreciate your help adding them!_
