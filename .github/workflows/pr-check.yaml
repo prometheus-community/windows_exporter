@@ -42,7 +42,7 @@ jobs:
       - name: check
         run: |
           # semrel reads the type, and "!" as the mark of a breaking change.
-          PATTERN='^(feat|fix|docs|ci|chore|revert)(\([^():]+\))?!?: [^ ]'
+          PATTERN='^((feat|fix)\([^():]+\)|(docs|ci|chore|revert)(\([^():]+\))?)!?: [^ ]'
           if [[ "$PR_TITLE" =~ $PATTERN ]]; then
             exit 0
           fi
@@ -58,7 +58,7 @@ jobs:
           fi
 
           echo "PR title must have the format 'type(scope): description'"
-          echo "Types: feat, fix, docs, ci, chore, revert. The scope is optional; add '!' before the colon for a breaking change"
+          echo "Types: feat, fix, docs, ci, chore, revert. Only feat and fix need a scope; add '!' before the colon for a breaking change"
           echo "Examples: 'fix(logical_disk): description', 'feat(mixin): description', 'docs: description'"
           exit 1
         env:

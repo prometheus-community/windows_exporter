@@ -1,7 +1,7 @@
 
 
 <!--
-    Please give your PR a title in the form "type(scope): short description".  For example "fix(cpu): reduce usage by 95%" or "docs: fix typo in installation.md". The types are feat, fix, docs, ci, chore and revert.
+    Please give your PR a title in the form "type(scope): short description".  For example "fix(cpu): reduce usage by 95%" or "docs: fix typo in installation.md". The types are feat, fix, docs, ci, chore and revert. Only feat and fix need a scope.
 
     If your PR is to fix an issue, put "Fixes #issue-number" in the description.
 

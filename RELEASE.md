@@ -35,8 +35,8 @@ in the GitHub UI.
 
 To change the next version before the release, merge a pull request with a
 matching title. The release pull request lists the features, fixes and
-breaking changes since the last release and changes no files. The notes of the GitHub release are generated from the pull
-request labels.
+breaking changes since the last release and changes no files. The notes of the
+GitHub release are generated from the pull request labels.
 
 ## Release branches and prereleases
 
