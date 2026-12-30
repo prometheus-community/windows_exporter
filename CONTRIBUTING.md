@@ -409,7 +409,7 @@ source layout, debugging and live validation is in the root
 
 * Commits should be as small as possible, while ensuring that each commit is correct independently (i.e., each commit should compile and pass tests).
 
-* The PR title should be of the format `type(scope): what this PR does`, for example `feat(cpu): add support for thing`, `fix(logical_disk): skip offline disks` or `docs: fix typo`. The type is `feat` for new functionality, `fix` for bug fixes, or one of `docs`, `ci`, `chore` and `revert`. The scope names the collector, the package or another area such as `mixin` or `installer`. Only `feat` and `fix` need one. Add `!` before the colon for a breaking change, such as `feat(cpu)!:`. The [next version](RELEASE.md#version) depends on the title.
+* The PR title should be of the format `type(scope): what this PR does`, for example `feat(cpu): add support for thing`, `fix(logical_disk): skip offline disks` or `docs: fix typo`. The type is `feat` for new functionality, `fix` for corrected behavior, or one of `docs`, `ci`, `chore` and `revert`. The scope names the collector, the package or another area such as `mixin` or `installer`. Only `feat` and `fix` need one. Add `!` before the colon for a breaking change, such as `feat(cpu)!:`. The [next version](RELEASE.md#version) depends on the title.
 
 * If your patch is not getting reviewed or you need a specific person to review it, you can @-reply a reviewer asking for a review in the pull request or a comment.
 
