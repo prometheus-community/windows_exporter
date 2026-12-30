@@ -24,14 +24,14 @@ in the GitHub UI.
 
 ## Version
 
-`.semrel.yaml` maps the start of a pull request title to the next version:
+`.semrel.yaml` maps the type in a pull request title to the next version:
 
 | Title | Next version |
 |---|---|
-| `feat: ...`, `feat(cpu): ...` | minor |
-| `cpu: ...` or another collector or package, `fix: ...`, `revert: ...` | patch |
-| `cpu!: ...`, `feat(cpu)!: ...` (breaking change) | minor before 1.0.0, then major |
-| `chore`, `ci`, `docs`, `mixin` | no release |
+| `feat(cpu): ...` | minor |
+| `fix(cpu): ...`, `revert(cpu): ...` | patch |
+| `feat(cpu)!: ...`, `fix(cpu)!: ...` (breaking change) | minor before 1.0.0, then major |
+| `docs`, `ci`, `chore` | no release |
 
 To change the next version before the release, merge a pull request with a
 matching title. The release pull request lists the changes since the last release

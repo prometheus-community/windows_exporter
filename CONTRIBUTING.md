@@ -341,9 +341,8 @@ changing the installer or the release workflow.
   run build the same tag. Start releases only by merging the release pull
   request, with that workflow or with a tag push, never by creating a release
   with a new tag in the GitHub UI. See [RELEASE.md](RELEASE.md).
-- The next version comes from the pull request titles
-  ([RELEASE.md](RELEASE.md#version)). A new collector or package needs a rule in
-  [`.semrel.yaml`](.semrel.yaml).
+- The next version comes from the pull request titles, see
+  [RELEASE.md](RELEASE.md#version).
 - The `docker` job attests the build provenance (`actions/attest`) of each pushed
   image by its digest. The release assets need no such step: GitHub attests the
   assets of an immutable release when it is published.
@@ -410,7 +409,7 @@ source layout, debugging and live validation is in the root
 
 * Commits should be as small as possible, while ensuring that each commit is correct independently (i.e., each commit should compile and pass tests).
 
-* The PR title should be of the format: `subsystem: what this PR does` (for example, `cpu: Add support for thing` or `docs: fix typo`). The subsystem is a collector or package directory name or one of `docs`, `ci`, `fix`, `feat`, `chore`, `mixin` and `revert`, optionally with a scope such as `mixin(dashboard):`. Use `feat(cpu):` for new functionality and add `!` for a breaking change, such as `cpu!:`; the [next version](RELEASE.md#version) depends on it.
+* The PR title should be of the format `type(scope): what this PR does`, for example `feat(cpu): add support for thing`, `fix(logical_disk): skip offline disks` or `docs: fix typo`. The type is `feat` for new functionality, `fix` for bug fixes, or one of `docs`, `ci`, `chore` and `revert`. The scope is optional and names the collector, the package or another area such as `mixin` or `installer`. Add `!` before the colon for a breaking change, such as `feat(cpu)!:`. The [next version](RELEASE.md#version) depends on the title.
 
 * If your patch is not getting reviewed or you need a specific person to review it, you can @-reply a reviewer asking for a review in the pull request or a comment.
 

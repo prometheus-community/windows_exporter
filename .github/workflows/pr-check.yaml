@@ -38,40 +38,25 @@ jobs:
   title:
     name: check title prefix
     runs-on: ubuntu-slim
-    permissions:
-      contents: read
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: 'false'
-
       - name: check
         run: |
-          # semrel needs the space after the colon to read the prefix. "!" before
-          # the colon marks a breaking change.
-          PR_TITLE_PREFIX="$PR_TITLE"
-          PREFIX_PATTERN='^([^():]+)(\(.*\))?!?(: |$)'
-          if [[ "$PR_TITLE" =~ $PREFIX_PATTERN ]]; then
-            PR_TITLE_PREFIX="${BASH_REMATCH[1]%!}"
+          # semrel reads the type, and "!" as the mark of a breaking change.
+          PATTERN='^(feat|fix|docs|ci|chore|revert)(\([^()]+\))?!?: [^ ]'
+          if [[ "$PR_TITLE" =~ $PATTERN ]]; then
+            exit 0
           fi
 
-          # .semrel.yaml has rules for directory names, not for paths.
-          if [[ -n "$PR_TITLE_PREFIX" && "$PR_TITLE_PREFIX" != */* ]]; then
-            for directory in internal/collector internal pkg .; do
-              if [[ -d "$directory/$PR_TITLE_PREFIX" ]]; then
-                exit 0
-              fi
-            done
-          fi
-
-          case "$PR_TITLE_PREFIX" in
-            docs|ci|revert|fix|feat|chore|mixin|main|'*'|Release*|'Synchronize common files from prometheus/prometheus'|'[0.'*|'[1.'*)
+          # Backports and the file sync of the Prometheus organization.
+          case "$PR_TITLE" in
+            '[0.'*|'[1.'*|'Synchronize common files from prometheus/prometheus'*)
               exit 0
               ;;
           esac
 
-          echo "PR title must start with a package name or an allowed prefix, optionally followed by a scope"
-          echo "Examples: 'logical_disk: description', 'mixin(dashboard): description', 'chore(github-action): description'"
+          echo "PR title must have the format 'type(scope): description'"
+          echo "Types: feat, fix, docs, ci, chore, revert. The scope is optional; add '!' before the colon for a breaking change"
+          echo "Examples: 'fix(logical_disk): description', 'feat(mixin): description', 'docs: description'"
           exit 1
         env:
           PR_TITLE: ${{ github.event.pull_request.title }}

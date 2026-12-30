@@ -2191,21 +2191,6 @@ jobs:
           persist-credentials: 'false'
           fetch-depth: '0'
 
-      - name: Check that every collector and package has a release rule
-        run: |
-          missing=0
-          for directory in internal/*/ internal/collector/*/; do
-            name="$(basename "$directory")"
-            case "$name" in
-              metriccontract|testfixture) continue ;; # Only used by tests.
-            esac
-            if ! grep -qx "  - type: $name" .semrel.yaml; then
-              echo "::error file=.semrel.yaml::Add a rule for $name, or its changes will not cause a release"
-              missing=1
-            fi
-          done
-          exit "$missing"
-
       - name: semrel release --dry-run
         uses: SemRels/semrel@b7b407d697afdfe21b323d445c61456d88d0dd88 # v0.32.1
         with:
