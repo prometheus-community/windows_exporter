@@ -11,8 +11,8 @@ in the GitHub UI.
    after every CI run on `main` that passes. Select **Approve workflows to run**
    on it first, because GitHub holds back the checks of pull requests that a
    workflow opened. Keep the title: semrel recognizes the merged release by it.
-   Merge only while no CI run on `main` is pending, or the version and the
-   changelog miss the latest changes. The next CI run on `main` that passes tags
+   Merge only while no CI run on `main` is pending, or the version
+   misses the latest changes. The next CI run on `main` that passes tags
    the merged commit and starts CI on the tag.
 2. Wait for the [CI run](https://github.com/prometheus-community/windows_exporter/actions/workflows/ci.yml)
    of that tag. It builds and signs the binaries, **pushes the container
@@ -34,8 +34,9 @@ in the GitHub UI.
 | `chore`, `ci`, `docs`, `mixin` | no release |
 
 To change the next version before the release, merge a pull request with a
-matching title. The titles also become the entry in `CHANGELOG.md`, while the
-notes of the GitHub release are generated from the pull request labels.
+matching title. The release pull request lists the titles since the last release
+and changes no files. The notes of the GitHub release are generated from the pull
+request labels.
 
 ## Release branches and prereleases
 

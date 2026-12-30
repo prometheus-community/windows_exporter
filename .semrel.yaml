@@ -161,20 +161,12 @@ rules:
     bump: patch
   - type: utils
     bump: patch
-# Keeps the collector names in the changelog. The script writes CHANGELOG.md, so
-# semrel must not do it as well.
+# There is no CHANGELOG.md, so the release pull request has an empty commit. The
+# script writes its description and keeps the collector names in it.
 commit_changelog: false
 plugins:
   - path: ./tools/semrel/changelog.sh
-    name: changelog-generate
     phase: generator
-    args:
-      mode: generate
-  - path: ./tools/semrel/changelog.sh
-    name: changelog-write
-    phase: pre-tag
-    args:
-      mode: write
 release_pr:
   enabled: true
   # Satisfies the required label check and keeps the release pull request out of

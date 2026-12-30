@@ -2138,8 +2138,6 @@ jobs:
           ENABLE_GITHUB_PULL_REQUEST_SUMMARY_COMMENT: false
           SAVE_SUPER_LINTER_SUMMARY: true
           VALIDATE_ALL_CODEBASE: false
-          # Generated from pull request titles.
-          FILTER_REGEX_EXCLUDE: '.*/CHANGELOG\.md$'
           VALIDATE_BASH: true
           VALIDATE_BASH_EXEC: true
           VALIDATE_EDITORCONFIG: true
