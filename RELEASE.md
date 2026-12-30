@@ -30,12 +30,12 @@ in the GitHub UI.
 |---|---|
 | `feat(cpu): ...` | minor |
 | `fix(cpu): ...`, `revert(cpu): ...` | patch |
-| `feat(cpu)!: ...`, `fix(cpu)!: ...` (breaking change) | minor before 1.0.0, then major |
-| `docs`, `ci`, `chore` | no release |
+| `feat(cpu)!: ...` or any other type with `!` (breaking change) | minor before 1.0.0, then major |
+| `docs`, `ci`, `chore` without `!` | no release |
 
 To change the next version before the release, merge a pull request with a
-matching title. The release pull request lists the changes since the last release
-and changes no files. The notes of the GitHub release are generated from the pull
+matching title. The release pull request lists the features, fixes and
+breaking changes since the last release and changes no files. The notes of the GitHub release are generated from the pull
 request labels.
 
 ## Release branches and prereleases

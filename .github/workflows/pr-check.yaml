@@ -42,21 +42,25 @@ jobs:
       - name: check
         run: |
           # semrel reads the type, and "!" as the mark of a breaking change.
-          PATTERN='^(feat|fix|docs|ci|chore|revert)(\([^()]+\))?!?: [^ ]'
+          PATTERN='^(feat|fix|docs|ci|chore|revert)(\([^():]+\))?!?: [^ ]'
           if [[ "$PR_TITLE" =~ $PATTERN ]]; then
             exit 0
           fi
 
-          # Backports and the file sync of the Prometheus organization.
-          case "$PR_TITLE" in
-            '[0.'*|'[1.'*|'Synchronize common files from prometheus/prometheus'*)
-              exit 0
-              ;;
-          esac
+          # Backports to release branches, which semrel does not release.
+          if [[ "$BASE_REF" != "main" && "$PR_TITLE" == '['[01].* ]]; then
+            exit 0
+          fi
+
+          # File sync of the Prometheus organization.
+          if [[ "$PR_TITLE" == 'Synchronize common files from prometheus/prometheus'* ]]; then
+            exit 0
+          fi
 
           echo "PR title must have the format 'type(scope): description'"
           echo "Types: feat, fix, docs, ci, chore, revert. The scope is optional; add '!' before the colon for a breaking change"
           echo "Examples: 'fix(logical_disk): description', 'feat(mixin): description', 'docs: description'"
           exit 1
         env:
+          BASE_REF: ${{ github.base_ref }}
           PR_TITLE: ${{ github.event.pull_request.title }}
