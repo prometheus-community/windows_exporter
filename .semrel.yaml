@@ -161,12 +161,8 @@ rules:
     bump: patch
   - type: utils
     bump: patch
-# There is no CHANGELOG.md, so the release pull request has an empty commit. The
-# script writes its description and keeps the collector names in it.
+# There is no CHANGELOG.md, so the release pull request has an empty commit.
 commit_changelog: false
-plugins:
-  - path: ./tools/semrel/changelog.sh
-    phase: generator
 release_pr:
   enabled: true
   # Satisfies the required label check and keeps the release pull request out of

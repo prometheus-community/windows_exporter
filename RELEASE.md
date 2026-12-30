@@ -34,7 +34,7 @@ in the GitHub UI.
 | `chore`, `ci`, `docs`, `mixin` | no release |
 
 To change the next version before the release, merge a pull request with a
-matching title. The release pull request lists the titles since the last release
+matching title. The release pull request lists the changes since the last release
 and changes no files. The notes of the GitHub release are generated from the pull
 request labels.
 
