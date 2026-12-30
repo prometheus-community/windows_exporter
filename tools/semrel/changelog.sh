@@ -12,7 +12,7 @@ set -euo pipefail
 
 # Titles without changes for users.
 internal='^((chore|ci|docs|metriccontract|testfixture)(\(.*\))?:|Synchronize common files from prometheus/prometheus)'
-breaking='^[^:]*!:'
+breaking='^([^:]|:[^ ])*!: '
 dependencies='^fix\(deps\):'
 
 section() {

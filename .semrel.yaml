@@ -13,7 +13,7 @@ version_ceiling: "1.0.0"
 ceiling_strategy: clamp
 # A title starts with the directory of the change (see CONTRIBUTING.md), and
 # semrel has no wildcard for types. The semrel-dry-run job of CI fails if a
-# directory below internal/collector is missing here.
+# collector or a directory below internal is missing here.
 rules:
   - type: feat
     bump: minor

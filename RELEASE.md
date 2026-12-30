@@ -11,7 +11,9 @@ in the GitHub UI.
    after every CI run on `main` that passes. Select **Approve workflows to run**
    on it first, because GitHub holds back the checks of pull requests that a
    workflow opened. Keep the title: semrel recognizes the merged release by it.
-   After CI passed on the merged commit, semrel tags it and starts CI on the tag.
+   Merge only while no CI run on `main` is pending, or the version and the
+   changelog miss the latest changes. The next CI run on `main` that passes tags
+   the merged commit and starts CI on the tag.
 2. Wait for the [CI run](https://github.com/prometheus-community/windows_exporter/actions/workflows/ci.yml)
    of that tag. It builds and signs the binaries, **pushes the container
    images** and creates a **draft** release with generated notes. The images
@@ -48,6 +50,10 @@ continue with step 2.
 After a prerelease on `main`, create the tag of its final version with that
 workflow too. semrel counts from the prerelease and would skip that version.
 
+semrel only counts the tags on `main`. If a release branch already used the next
+version, the `semrel` job fails. Merge a pull request titled `feat: ...` on
+`main` to continue with the next minor version.
+
 ## Signing
 
 The repository variable `SIGNPATH_ENABLED` selects the signer: `true` uses
@@ -72,6 +78,8 @@ and `CODE_SIGN_PASSWORD`). The SignPath settings are described in
 ### Disaster recovery
 
 Until the release is published, its tag is not locked. If a version must not
-be skipped, delete the draft release and the tag, merge the fix and create the
-tag again on the fixed commit. The new CI run overwrites the container images
+be skipped, merge the fix first and wait until CI on `main` has finished. Then
+delete the draft release and the tag, and create the tag again on the fixed
+commit with the Create tag workflow before anything else is merged. Without the
+tag, the next CI run on `main` would tag the old release commit again. The new CI run overwrites the container images
 already pushed for that version.

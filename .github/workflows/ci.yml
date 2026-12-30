@@ -2193,13 +2193,16 @@ jobs:
           persist-credentials: 'false'
           fetch-depth: '0'
 
-      - name: Check that every collector has a release rule
+      - name: Check that every collector and package has a release rule
         run: |
           missing=0
-          for directory in internal/collector/*/; do
-            collector="$(basename "$directory")"
-            if ! grep -qx "  - type: $collector" .semrel.yaml; then
-              echo "::error file=.semrel.yaml::Add a rule for $collector, or its changes will not cause a release"
+          for directory in internal/*/ internal/collector/*/; do
+            name="$(basename "$directory")"
+            case "$name" in
+              metriccontract|testfixture) continue ;; # Only used by tests.
+            esac
+            if ! grep -qx "  - type: $name" .semrel.yaml; then
+              echo "::error file=.semrel.yaml::Add a rule for $name, or its changes will not cause a release"
               missing=1
             fi
           done
@@ -2300,6 +2303,15 @@ jobs:
           fi
 
           "$RUNNER_TEMP/semrel" plugin restore
+
+          # semrel only knows the tags on main. A version that a release branch
+          # already used would be proposed again and never released.
+          version="$("$RUNNER_TEMP/semrel" release-pr --dry-run -o json | jq -r '.version // empty')"
+          if [[ -n "$version" && -n "$(git ls-remote origin "refs/tags/$version")" ]]; then
+            echo "::error::$version already exists on another branch, see \"Release branches and prereleases\" in RELEASE.md"
+            exit 1
+          fi
+
           "$RUNNER_TEMP/semrel" release-pr
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

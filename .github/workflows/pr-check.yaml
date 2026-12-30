@@ -47,19 +47,22 @@ jobs:
 
       - name: check
         run: |
-          PR_TITLE_PREFIX="${PR_TITLE%%:*}"
-          # "!" before the colon marks a breaking change.
-          PR_TITLE_PREFIX="${PR_TITLE_PREFIX%!}"
-          SCOPED_PREFIX_PATTERN='^([^():]+)\(.*\)!?(:|$)'
-          if [[ "$PR_TITLE" =~ $SCOPED_PREFIX_PATTERN ]]; then
-            PR_TITLE_PREFIX="${BASH_REMATCH[1]}"
+          # semrel needs the space after the colon to read the prefix. "!" before
+          # the colon marks a breaking change.
+          PR_TITLE_PREFIX="$PR_TITLE"
+          PREFIX_PATTERN='^([^():]+)(\(.*\))?!?(: |$)'
+          if [[ "$PR_TITLE" =~ $PREFIX_PATTERN ]]; then
+            PR_TITLE_PREFIX="${BASH_REMATCH[1]%!}"
           fi
 
-          for directory in internal/collector internal pkg .; do
-            if [[ -d "$directory/$PR_TITLE_PREFIX" ]]; then
-              exit 0
-            fi
-          done
+          # .semrel.yaml has rules for directory names, not for paths.
+          if [[ -n "$PR_TITLE_PREFIX" && "$PR_TITLE_PREFIX" != */* ]]; then
+            for directory in internal/collector internal pkg .; do
+              if [[ -d "$directory/$PR_TITLE_PREFIX" ]]; then
+                exit 0
+              fi
+            done
+          fi
 
           case "$PR_TITLE_PREFIX" in
             docs|ci|revert|fix|feat|chore|mixin|main|'*'|Release*|'Synchronize common files from prometheus/prometheus'|'[0.'*|'[1.'*)
