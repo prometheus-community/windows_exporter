@@ -24,3 +24,7 @@ local/
 !/.idea/vcs.xml
 !/.idea/go.imports.xml
 /.go-overlay/
+
+# semrel plugins and local usage data
+/.semrel/
+/.semrel-analytics.jsonl

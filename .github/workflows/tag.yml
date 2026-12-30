@@ -1,6 +1,9 @@
 name: Create tag
 run-name: ${{ inputs.tag }}
 
+# Releases normally come from the release pull request of semrel (RELEASE.md). This
+# workflow is for release branches and prereleases.
+#
 # Creates a release tag on the commit the workflow runs on and starts CI for it.
 # A tag created with GITHUB_TOKEN does not trigger the tag push run, but a
 # workflow_dispatch does, so CI runs exactly once for the tag. That run builds

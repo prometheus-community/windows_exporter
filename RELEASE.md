@@ -6,12 +6,12 @@ in the GitHub UI.
 
 ## Steps
 
-1. Run the [Create tag](https://github.com/prometheus-community/windows_exporter/actions/workflows/tag.yml)
-   workflow on `main` (or a release branch such as `0.32`) with the new tag. It
-   refuses any other branch. Alternatively, push a `v*` tag on the release
-   commit. Allowed forms are `v1.2.3`, `v1.2.3-alpha.N`, `v1.2.3-beta.N` (N up
-   to 99) and `v1.2.3-rc.N` (N up to 899); tags with a suffix become
-   prereleases.
+1. Merge the release pull request `chore(release): vX.Y.Z`.
+   [semrel](https://www.semrel.io/guide/release-pr/) opens it and updates it
+   after every CI run on `main` that passes. Select **Approve workflows to run**
+   on it first, because GitHub holds back the checks of pull requests that a
+   workflow opened. Keep the title: semrel recognizes the merged release by it.
+   After CI passed on the merged commit, semrel tags it and starts CI on the tag.
 2. Wait for the [CI run](https://github.com/prometheus-community/windows_exporter/actions/workflows/ci.yml)
    of that tag. It builds and signs the binaries, **pushes the container
    images** and creates a **draft** release with generated notes. The images
@@ -19,6 +19,34 @@ in the GitHub UI.
 3. With SignPath signing on, approve the signing request in the SignPath
    portal. The run waits for it up to about 6 hours.
 4. Review the draft release and publish it.
+
+## Version
+
+`.semrel.yaml` maps the start of a pull request title to the next version:
+
+| Title | Next version |
+|---|---|
+| `feat: ...`, `feat(cpu): ...` | minor |
+| `cpu: ...` or another collector or package, `fix: ...`, `revert: ...` | patch |
+| `cpu!: ...`, `feat(cpu)!: ...` (breaking change) | minor before 1.0.0, then major |
+| `chore`, `ci`, `docs`, `mixin` | no release |
+
+To change the next version before the release, merge a pull request with a
+matching title. The titles also become the entry in `CHANGELOG.md`, while the
+notes of the GitHub release are generated from the pull request labels.
+
+## Release branches and prereleases
+
+semrel only releases final versions from `main`. For anything else, run the
+[Create tag](https://github.com/prometheus-community/windows_exporter/actions/workflows/tag.yml)
+workflow on `main` or a release branch such as `0.32` with the new tag. It
+refuses any other branch. Alternatively, push a `v*` tag on the release commit.
+Allowed forms are `v1.2.3`, `v1.2.3-alpha.N`, `v1.2.3-beta.N` (N up to 99) and
+`v1.2.3-rc.N` (N up to 899); tags with a suffix become prereleases. Then
+continue with step 2.
+
+After a prerelease on `main`, create the tag of its final version with that
+workflow too. semrel counts from the prerelease and would skip that version.
 
 ## Signing
 
@@ -33,6 +61,8 @@ and `CODE_SIGN_PASSWORD`). The SignPath settings are described in
 - A failure that needs no code change (a flaky job, a missed or rejected
   SignPath approval, a missing secret): re-run the failed jobs of the same CI
   run. A re-run replaces the assets of its draft.
+- The tag exists, but CI did not start on it: run the CI workflow on that tag by
+  hand.
 - A failure that needs a code change: a re-run builds the old commit again,
   so merge the fix and release a new version, such as the next `-rc.N` or
   patch version.

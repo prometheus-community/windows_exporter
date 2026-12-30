@@ -1,0 +1,19 @@
+{
+  "semrelLockVersion": 1,
+  "updatedAt": "2026-12-30T22:15:34Z",
+  "plugins": [
+    {
+      "binaryName": "semrel-plugin-github",
+      "ref": "@semrel/provider-github",
+      "version": "0.8.2",
+      "checksums": {
+        "darwin_amd64": "9961b91a3cf20907f0388542575fef7ca2b0a8f03ea8214b2f3096883df46efe",
+        "darwin_arm64": "3640e353b215cfdef6244260600036fc76d7ca8fcf75d63412102fed826a52b6",
+        "linux_amd64": "7c75d1637326dda183ede42eaaae48c383cc4dc9d89ff7b3b5f41aa1fe040c53",
+        "linux_arm64": "c6ea998d07716a68485d78d2d9ebf28c281d8667d47b0ada02c24f2171cd6ed0",
+        "windows_amd64": "066b14ab71f3591bccc0f700173d347f565efc01308155c4d6a7b4aa640cfc6d",
+        "windows_arm64": "c10d9be2170ccf8a3342c7cc9c65e25b8c4205234fcda952e77d101d792471ec"
+      }
+    }
+  ]
+}

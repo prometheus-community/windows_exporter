@@ -16,9 +16,12 @@ jobs:
     name: required labels missing
     runs-on: ubuntu-slim
     steps:
+      # semrel labels its release pull request only after opening it, and a label
+      # added with GITHUB_TOKEN starts no new run.
       - name: check
         if: >-
-          !contains(github.event.pull_request.labels.*.name, '💥 breaking-change')
+          !(github.head_ref == 'semrel/release-main' && github.event.pull_request.head.repo.full_name == github.repository)
+          && !contains(github.event.pull_request.labels.*.name, '💥 breaking-change')
           && !contains(github.event.pull_request.labels.*.name, '✨ enhancement')
           && !contains(github.event.pull_request.labels.*.name, '🐞 bug')
           && !contains(github.event.pull_request.labels.*.name, '📖 docs')
@@ -45,7 +48,9 @@ jobs:
       - name: check
         run: |
           PR_TITLE_PREFIX="${PR_TITLE%%:*}"
-          SCOPED_PREFIX_PATTERN='^([^():]+)\(.*\)(:|$)'
+          # "!" before the colon marks a breaking change.
+          PR_TITLE_PREFIX="${PR_TITLE_PREFIX%!}"
+          SCOPED_PREFIX_PATTERN='^([^():]+)\(.*\)!?(:|$)'
           if [[ "$PR_TITLE" =~ $SCOPED_PREFIX_PATTERN ]]; then
             PR_TITLE_PREFIX="${BASH_REMATCH[1]}"
           fi
