@@ -248,13 +248,13 @@ func (c *Collector) collectDynamicPortRange(ch chan<- prometheus.Metric) error {
 }
 
 func (c *Collector) collect(ch chan<- prometheus.Metric) error {
-	if err := c.perfDataQuery.Collect(); err != nil {
+	if err := pdh.RequireData(c.perfDataQuery.Collect()); err != nil {
 		return fmt.Errorf("failed to collect UDP metrics: %w", err)
 	}
 
 	errs := make([]error, 0)
 
-	if err := c.perfDataCollector4.Collect(&c.perfDataObject4); err != nil {
+	if err := pdh.RequireData(c.perfDataCollector4.Collect(&c.perfDataObject4)); err != nil {
 		errs = append(errs, fmt.Errorf("failed to collect UDPv4 metrics: %w", err))
 	} else if len(c.perfDataObject4) == 0 {
 		errs = append(errs, fmt.Errorf("failed to collect UDPv4 metrics: %w", types.ErrNoDataUnexpected))
@@ -262,7 +262,7 @@ func (c *Collector) collect(ch chan<- prometheus.Metric) error {
 		c.writeUDPCounters(ch, c.perfDataObject4, "ipv4")
 	}
 
-	if err := c.perfDataCollector6.Collect(&c.perfDataObject6); err != nil {
+	if err := pdh.RequireData(c.perfDataCollector6.Collect(&c.perfDataObject6)); err != nil {
 		errs = append(errs, fmt.Errorf("failed to collect UDPv6 metrics: %w", err))
 	} else if len(c.perfDataObject6) == 0 {
 		errs = append(errs, fmt.Errorf("failed to collect UDPv6 metrics: %w", types.ErrNoDataUnexpected))

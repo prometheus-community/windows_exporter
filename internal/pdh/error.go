@@ -6,7 +6,11 @@
 
 package pdh
 
-import "errors"
+import (
+	"errors"
+
+	"github.com/prometheus-community/windows_exporter/internal/types"
+)
 
 var (
 	ErrNoData                           = NewPdhError(NoData)
@@ -33,6 +37,17 @@ func (m *Error) Is(err error) bool {
 
 func (m *Error) Error() string {
 	return m.errorText
+}
+
+// RequireData replaces [ErrNoData] with [types.ErrNoDataUnexpected]. Use it for
+// objects that have data on every host, so that a scrape without data fails.
+// ErrNoData alone counts as success, because many objects can be empty.
+func RequireData(err error) error {
+	if errors.Is(err, ErrNoData) {
+		return types.ErrNoDataUnexpected
+	}
+
+	return err
 }
 
 func NewPdhError(code uint32) error {

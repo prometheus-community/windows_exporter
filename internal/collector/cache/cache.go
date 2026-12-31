@@ -279,7 +279,7 @@ func (c *Collector) Build(logger *slog.Logger, _ *mi.Session) error {
 
 // Collect implements the Collector interface.
 func (c *Collector) Collect(ch chan<- prometheus.Metric, _ time.Duration) error {
-	err := c.perfDataCollector.Collect(&c.perfDataObject)
+	err := pdh.RequireData(c.perfDataCollector.Collect(&c.perfDataObject))
 	if err != nil {
 		return fmt.Errorf("failed to collect Cache metrics: %w", err)
 	} else if len(c.perfDataObject) == 0 {

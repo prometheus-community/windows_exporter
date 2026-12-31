@@ -20,6 +20,13 @@ collector (`NewDynamicCollector`).
   the locks or be the only user. `Close` takes the locks and calls it.
 - Close collectors of a `Query` before the query itself.
 
+## Missing data
+
+- `Collect` returns `ErrNoData` for a sample without rows, and the scrape still
+  counts as success, because many objects can be empty. Wrap the call with
+  `RequireData` for an object that has data on every host, such as `Memory` or
+  `TCPv4`, so that the collector fails instead of dropping its metrics.
+
 ## Struct tags
 
 - `perfdata:"Counter"` marks a `float64` field; `perfdata:"Counter,secondvalue"`
