@@ -62,6 +62,10 @@ var nicNameReplacer = strings.NewReplacer("(", "[", ")", "]", "#", "_", "/", "_"
 // A Collector is a Prometheus Collector for Perflib Network Interface metrics.
 type Collector struct {
 	config Config
+	logger *slog.Logger
+
+	// ambiguousLogged has the names logAmbiguousNIC logged.
+	ambiguousLogged map[string]struct{}
 
 	perfDataCollector *pdh.Collector[perfDataCounterValues]
 	perfDataObject    []perfDataCounterValues
@@ -188,6 +192,8 @@ func (c *Collector) Close() error {
 }
 
 func (c *Collector) Build(logger *slog.Logger, _ *mi.Session) error {
+	c.logger = logger.With(slog.String("collector", Name))
+
 	for _, collector := range c.config.CollectorsEnabled {
 		if !slices.Contains([]string{subCollectorMetrics, subCollectorNicInfo}, collector) {
 			return fmt.Errorf("unknown sub collector: %s. Possible values: %s", collector,
@@ -449,7 +455,40 @@ func (c *Collector) collectNICInfo(ch chan<- prometheus.Metric) error {
 		return err
 	}
 
+	c.collectNICAdapters(ch, nicAdapters)
+
+	return nil
+}
+
+// ambiguousNICNames returns the names that several adapters of the list have.
+// Windows keeps descriptions unique, but nicNameReplacer can make them equal,
+// for example "Adapter #2" and "Adapter _2".
+func ambiguousNICNames(nicAdapters *windows.IpAdapterAddresses) map[string]struct{} {
+	var ambiguous map[string]struct{}
+
+	seen := make(map[string]struct{})
+
+	for nicAdapter := nicAdapters; nicAdapter != nil; nicAdapter = nicAdapter.Next {
+		nicName := nicNameReplacer.Replace(win32.UTF16PtrToString(nicAdapter.Description))
+
+		if _, ok := seen[nicName]; ok {
+			if ambiguous == nil {
+				ambiguous = make(map[string]struct{})
+			}
+
+			ambiguous[nicName] = struct{}{}
+		}
+
+		seen[nicName] = struct{}{}
+	}
+
+	return ambiguous
+}
+
+// collectNICAdapters publishes the info metrics of a list of adapters.
+func (c *Collector) collectNICAdapters(ch chan<- prometheus.Metric, nicAdapters *windows.IpAdapterAddresses) {
 	scrape := c.nicMetricCache.Scrape()
+	ambiguous := ambiguousNICNames(nicAdapters)
 
 	var addresses []byte
 
@@ -477,6 +516,20 @@ func (c *Collector) collectNICInfo(ch chan<- prometheus.Metric) error {
 			addresses:    string(addresses),
 		}
 
+		if _, ok := ambiguous[nicName]; ok {
+			c.logAmbiguousNIC(nicName)
+
+			// The status has no label that tells the adapters apart, and
+			// duplicate series would fail the scrape.
+			for _, metric := range c.nicMetrics(nicName, nicAdapter, values) {
+				if metric.Desc() != c.nicOperStatus {
+					ch <- metric
+				}
+			}
+
+			continue
+		}
+
 		metrics := scrape.Get(nicName, values, func() []prometheus.Metric {
 			return c.nicMetrics(nicName, nicAdapter, values)
 		})
@@ -485,8 +538,23 @@ func (c *Collector) collectNICInfo(ch chan<- prometheus.Metric) error {
 			ch <- metric
 		}
 	}
+}
 
-	return nil
+// logAmbiguousNIC logs once per name that its operational status is omitted.
+func (c *Collector) logAmbiguousNIC(nicName string) {
+	if _, ok := c.ambiguousLogged[nicName]; ok {
+		return
+	}
+
+	if c.ambiguousLogged == nil {
+		c.ambiguousLogged = make(map[string]struct{})
+	}
+
+	c.ambiguousLogged[nicName] = struct{}{}
+
+	c.logger.Warn("several network adapters have the same nic label, omitting their operational status",
+		slog.String("nic", nicName),
+	)
 }
 
 // appendNICAddresses appends the encoding of the global unicast and anycast
