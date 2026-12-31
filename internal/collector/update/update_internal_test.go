@@ -126,6 +126,7 @@ func TestFetchUpdatesPartialCollection(t *testing.T) {
 				logger:                     logger,
 				pendingUpdate:              prometheus.NewDesc("test_pending", "", []string{"id", "revision", "category", "severity", "title", "deployment_action"}, nil),
 				pendingUpdateLastPublished: prometheus.NewDesc("test_published", "", []string{"id", "revision"}, nil),
+				pendingKBInfo:              prometheus.NewDesc("test_pending_kb", "", []string{"id", "revision", "kb"}, nil),
 				queryDurationSeconds:       prometheus.NewDesc("test_duration", "", nil, nil),
 				lastScrapeMetric:           prometheus.NewDesc("test_timestamp", "", nil, nil),
 			}
@@ -154,31 +155,51 @@ func TestFetchUpdatesPartialCollection(t *testing.T) {
 			require.NoError(t, err)
 			require.Equal(t, searchCriteria, *criteria)
 			require.Equal(t, []int32{0, 1, 2, 3}, *attempted)
-			require.Len(t, metrics, 6, "two distinct readable updates retain info and publication metrics plus scrape metrics")
+			require.Len(t, metrics, 8, "two distinct readable updates retain info and publication metrics plus scrape metrics")
 
 			ids := []string{}
 			actions := []string{}
+			kbEntries := []string{}
 
 			for _, metric := range metrics {
-				if metric.Desc() != c.pendingUpdate {
-					continue
-				}
+				switch metric.Desc() {
+				case c.pendingUpdate:
+					var sample dto.Metric
+					require.NoError(t, metric.Write(&sample))
 
-				var sample dto.Metric
-				require.NoError(t, metric.Write(&sample))
-
-				for _, label := range sample.GetLabel() {
-					switch label.GetName() {
-					case "id":
-						ids = append(ids, label.GetValue())
-					case "deployment_action":
-						actions = append(actions, label.GetValue())
+					for _, label := range sample.GetLabel() {
+						switch label.GetName() {
+						case "id":
+							ids = append(ids, label.GetValue())
+						case "deployment_action":
+							actions = append(actions, label.GetValue())
+						}
 					}
+				case c.pendingKBInfo:
+					var sample dto.Metric
+					require.NoError(t, metric.Write(&sample))
+
+					var id, revision, kb string
+
+					for _, label := range sample.GetLabel() {
+						switch label.GetName() {
+						case "id":
+							id = label.GetValue()
+						case "revision":
+							revision = label.GetValue()
+						case "kb":
+							kb = label.GetValue()
+						}
+					}
+
+					kbEntries = append(kbEntries, fmt.Sprintf("%s/%s/%s", id, revision, kb))
 				}
 			}
 
 			require.Equal(t, []string{"update-0", "update-2"}, ids)
 			require.Equal(t, []string{"installation", "optional_installation"}, actions)
+			require.Equal(t, []string{"update-0/1/KB5007651", "update-2/1/KB5007651"}, kbEntries)
+
 			require.Contains(t, logs.String(), "failed to fetch Windows Update history item")
 			require.Contains(t, logs.String(), "get collection item 1")
 
@@ -351,6 +372,25 @@ func fakeUpdateSearch(countError bool, resultCode wuapi.OperationResultCode) (*w
 
 		return 0
 	})
+	var kbMethods [11]uintptr
+
+	kbMethods[2] = release
+	kbMethods[7] = windows.NewCallback(func(_ uintptr, _ uintptr, out **uint16) uintptr {
+		return fakeBSTR("5007651", out)
+	})
+	kbMethods[10] = windows.NewCallback(func(_ uintptr, out *int32) uintptr {
+		*out = 1
+
+		return 0
+	})
+	kbArticles := &wuapi.StringCollection{VTable: &kbMethods[0]}
+
+	updateMethods[46] = windows.NewCallback(func(_ uintptr, out **wuapi.StringCollection) uintptr {
+		*out = kbArticles
+
+		return 0
+	})
+
 	update := &wuapi.Update{VTable: &updateMethods[0]}
 
 	var collectionMethods [11]uintptr
@@ -421,4 +461,75 @@ func fakeBSTR(value string, out **uint16) uintptr {
 	*out = (*uint16)(unsafe.Pointer(ptr))
 
 	return 0
+}
+
+func TestGetKBArticleIDs(t *testing.T) {
+	t.Run("normalizes, deduplicates, and skips invalid or unreadable items", func(t *testing.T) {
+		update := fakeKBUpdate(false, false, []string{
+			"5007651",
+			"<error>",
+			" kb5007652 ",
+			"KB5007651",
+			"",
+			"KB",
+			"KB 5007653",
+		})
+
+		ids, err := getKBArticleIDs(update)
+		require.NoError(t, err)
+		require.Equal(t, []string{"KB5007651", "KB5007652", "KB5007653"}, ids)
+	})
+
+	t.Run("getter error", func(t *testing.T) {
+		ids, err := getKBArticleIDs(fakeKBUpdate(true, false, nil))
+		require.ErrorIs(t, err, ole.HRESULT(0x80070005))
+		require.Nil(t, ids)
+	})
+
+	t.Run("count error", func(t *testing.T) {
+		ids, err := getKBArticleIDs(fakeKBUpdate(false, true, nil))
+		require.ErrorIs(t, err, ole.HRESULT(0x80070005))
+		require.Nil(t, ids)
+	})
+}
+
+func fakeKBUpdate(getterErr, countErr bool, items []string) *wuapi.Update {
+	release := windows.NewCallback(func(uintptr) uintptr { return 0 })
+
+	var kbMethods [11]uintptr
+
+	kbMethods[2] = release
+	kbMethods[7] = windows.NewCallback(func(_ uintptr, index uintptr, out **uint16) uintptr {
+		i := int(index)
+		if items[i] == "<error>" {
+			return 0x80070005
+		}
+
+		return fakeBSTR(items[i], out)
+	})
+	kbMethods[10] = windows.NewCallback(func(_ uintptr, out *int32) uintptr {
+		if countErr {
+			return 0x80070005
+		}
+
+		*out = int32(len(items))
+
+		return 0
+	})
+	kbCollection := &wuapi.StringCollection{VTable: &kbMethods[0]}
+
+	var updateMethods [47]uintptr
+
+	updateMethods[2] = release
+	updateMethods[46] = windows.NewCallback(func(_ uintptr, out **wuapi.StringCollection) uintptr {
+		if getterErr {
+			return 0x80070005
+		}
+
+		*out = kbCollection
+
+		return 0
+	})
+
+	return &wuapi.Update{VTable: &updateMethods[0]}
 }
