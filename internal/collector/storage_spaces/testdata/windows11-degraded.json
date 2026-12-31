@@ -1,0 +1,55 @@
+{
+    "osBuild": 26300,
+    "mi": {
+        "queries": [
+            {
+                "namespace": "root/Microsoft/Windows/Storage",
+                "query": "SELECT FriendlyName,UniqueId,HealthStatus,Size,AllocatedSize,FootprintOnPool,OperationalStatus FROM MSFT_VirtualDisk",
+                "results": [
+                    {
+                        "rows": [
+                            {"FriendlyName":"CIMirror","UniqueId":"139CACE34DADB9489B7670EC43F63ECA","HealthStatus":1,"Size":1073741824,"AllocatedSize":1073741824,"FootprintOnPool":2684354560,"OperationalStatus":[3,53251]},
+                            {"FriendlyName":"CIVirtualDisk","UniqueId":"9E058BF670099D47BA78B1B61C6FCA85","HealthStatus":2,"Size":3221225472,"AllocatedSize":3221225472,"FootprintOnPool":3221225472,"OperationalStatus":[53284,3]}
+                        ]
+                    },
+                    {
+                        "rows": [
+                            {"FriendlyName":"CIMirror","UniqueId":"139CACE34DADB9489B7670EC43F63ECA","HealthStatus":1,"Size":1073741824,"AllocatedSize":1073741824,"FootprintOnPool":2684354560,"OperationalStatus":[3,53251]},
+                            {"FriendlyName":"CIVirtualDisk","UniqueId":"9E058BF670099D47BA78B1B61C6FCA85","HealthStatus":2,"Size":3221225472,"AllocatedSize":3221225472,"FootprintOnPool":3221225472,"OperationalStatus":[53284,3]}
+                        ]
+                    },
+                    {
+                        "rows": [
+                            {"FriendlyName":"CIMirror","UniqueId":"139CACE34DADB9489B7670EC43F63ECA","HealthStatus":1,"Size":1073741824,"AllocatedSize":1073741824,"FootprintOnPool":2684354560,"OperationalStatus":[3,53251]},
+                            {"FriendlyName":"CIVirtualDisk","UniqueId":"9E058BF670099D47BA78B1B61C6FCA85","HealthStatus":2,"Size":3221225472,"AllocatedSize":3221225472,"FootprintOnPool":3221225472,"OperationalStatus":[53284,3]}
+                        ]
+                    }
+                ]
+            },
+            {
+                "namespace": "root/Microsoft/Windows/Storage",
+                "query": "SELECT FriendlyName,UniqueId,IsPrimordial,HealthStatus,Size,AllocatedSize,OperationalStatus,ThinProvisioningAlertThresholds FROM MSFT_StoragePool",
+                "results": [
+                    {
+                        "rows": [
+                            {"FriendlyName":"Primordial","UniqueId":"{82e1bd04-bdee-11f1-a4bc-806e6f6e6963}","IsPrimordial":true,"HealthStatus":0,"Size":90194313216,"AllocatedSize":21439184896,"OperationalStatus":[2],"ThinProvisioningAlertThresholds":[70]},
+                            {"FriendlyName":"GitHubActions","UniqueId":"{e526f3bd-7d7f-4aee-81aa-3a479bc35292}","IsPrimordial":false,"HealthStatus":1,"Size":30548164608,"AllocatedSize":6710886400,"OperationalStatus":[3],"ThinProvisioningAlertThresholds":[70]}
+                        ]
+                    },
+                    {
+                        "rows": [
+                            {"FriendlyName":"Primordial","UniqueId":"{82e1bd04-bdee-11f1-a4bc-806e6f6e6963}","IsPrimordial":true,"HealthStatus":0,"Size":90194313216,"AllocatedSize":21439184896,"OperationalStatus":[2],"ThinProvisioningAlertThresholds":[70]},
+                            {"FriendlyName":"GitHubActions","UniqueId":"{e526f3bd-7d7f-4aee-81aa-3a479bc35292}","IsPrimordial":false,"HealthStatus":1,"Size":30548164608,"AllocatedSize":6710886400,"OperationalStatus":[3],"ThinProvisioningAlertThresholds":[70]}
+                        ]
+                    },
+                    {
+                        "rows": [
+                            {"FriendlyName":"Primordial","UniqueId":"{82e1bd04-bdee-11f1-a4bc-806e6f6e6963}","IsPrimordial":true,"HealthStatus":0,"Size":90194313216,"AllocatedSize":21439184896,"OperationalStatus":[2],"ThinProvisioningAlertThresholds":[70]},
+                            {"FriendlyName":"GitHubActions","UniqueId":"{e526f3bd-7d7f-4aee-81aa-3a479bc35292}","IsPrimordial":false,"HealthStatus":1,"Size":30548164608,"AllocatedSize":6710886400,"OperationalStatus":[3],"ThinProvisioningAlertThresholds":[70]}
+                        ]
+                    }
+                ]
+            }
+        ]
+    }
+}

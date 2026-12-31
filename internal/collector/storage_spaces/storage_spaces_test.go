@@ -10,6 +10,7 @@ import (
 	"testing"
 
 	"github.com/prometheus-community/windows_exporter/internal/collector/storage_spaces"
+	"github.com/prometheus-community/windows_exporter/internal/testfixture"
 	"github.com/prometheus-community/windows_exporter/internal/utils/testutils"
 	"github.com/prometheus/client_golang/prometheus"
 	"github.com/stretchr/testify/require"
@@ -38,6 +39,11 @@ func TestCollector(t *testing.T) {
 		if metric := testutils.RequireFixtureMetric(t, metrics, storage_spaces.Name, tc.metric, tc.labels); metric != nil {
 			require.InDelta(t, 0, metric.GetGauge().GetValue(), 0, "%s: expected healthy", tc.metric)
 		}
+	}
+
+	// OK (2) is the operational status of a healthy virtual disk.
+	if metric := testutils.RequireFixtureMetric(t, metrics, storage_spaces.Name, "windows_storage_spaces_virtual_disk_operational_status", prometheus.Labels{"virtual_disk": "CIVirtualDisk", "status": "2"}); metric != nil {
+		require.InDelta(t, 1, metric.GetGauge().GetValue(), 0)
 	}
 
 	// The fixture pool consists of two 10 GiB disks.
@@ -69,4 +75,21 @@ func TestCollector(t *testing.T) {
 		require.Len(t, primordial, 1, "pool info metric %s", metric)
 		require.Contains(t, []string{"true", "false"}, primordial[0], "pool info metric %s", metric)
 	}
+}
+
+// TestCollectorFixture checks the metrics of data recorded on a real host.
+// To record it again, set WINDOWS_EXPORTER_UPDATE_FIXTURES=1 and run this
+// test on a host with a storage pool and a virtual disk.
+//
+// windows11-degraded is a pool like the one of the CI fixture, with a third
+// disk and the two-way mirror CIMirror. It was recorded after one of the three
+// disks was detached, so both virtual disks report two operational status
+// values.
+func TestCollectorFixture(t *testing.T) {
+	testfixture.Run(t, "testdata", func(t *testing.T) {
+		t.Helper()
+
+		families := testutils.TestCollector(t, storage_spaces.New, nil)
+		testutils.RequireGolden(t, families)
+	})
 }
