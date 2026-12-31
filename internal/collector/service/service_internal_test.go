@@ -367,3 +367,55 @@ func TestCollectorPublishesServiceWithDeniedConfig(t *testing.T) {
 		assert.NotContains(t, series, "windows_service_start_mode", "the start mode is part of the configuration")
 	}
 }
+
+// TestCollectServicesReportsConfigErrors checks that an unexpected error of one
+// service fails the collector, but keeps its state and the other services. A name
+// with a NUL character can't be passed to OpenService.
+func TestCollectServicesReportsConfigErrors(t *testing.T) {
+	t.Parallel()
+
+	const invalidName = "invalid\x00name"
+
+	for _, tc := range []struct {
+		name       string
+		startModes []string
+		states     int
+	}{
+		{name: "all start modes", startModes: ConfigDefaults.ServiceStartModeInclude, states: 2},
+		{name: "filtered start modes", startModes: []string{"auto"}, states: 1},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			t.Parallel()
+
+			config := ConfigDefaults
+			config.ServiceStartModeInclude = tc.startModes
+
+			c := New(&config)
+			require.NoError(t, c.Build(slog.New(slog.DiscardHandler), nil))
+			t.Cleanup(func() { require.NoError(t, c.Close()) })
+
+			ch := make(chan prometheus.Metric, 100)
+			running := windows.SERVICE_STATUS_PROCESS{CurrentState: windows.SERVICE_RUNNING}
+
+			err := c.collectServices(ch, []serviceEntry{
+				{name: invalidName, status: running},
+				{name: "does-not-exist", status: running},
+				{name: "EventLog", status: running},
+			})
+			close(ch)
+
+			require.ErrorContains(t, err, "invalid service name")
+			require.NotErrorIs(t, err, errServiceDeleted)
+
+			states := 0
+
+			for metric := range ch {
+				if metric.Desc() == c.state {
+					states++
+				}
+			}
+
+			require.Equal(t, tc.states*len(c.apiStateValues), states)
+		})
+	}
+}

@@ -50,6 +50,10 @@
   (`TestCollectorPublishesServiceWithDeniedConfig`); the second skips the
   service with a debug log.
 
+- Any other error of a service's configuration fails the collector. The state
+  of the service is still published, like with a denied configuration, unless
+  the start mode filter needs the configuration.
+
 ## Protocol specifications
 
 Behind the calls:
