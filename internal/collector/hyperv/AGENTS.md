@@ -121,6 +121,18 @@ memory) on a host with 12 logical processors.
   `pdhtypes.Collector` fixture) and gather through a registry, as in
   `hyperv_metric_types_internal_test.go`.
 
+## Protocol specifications
+
+Behind the calls:
+
+- [`MS-VHDX`](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-vhdx) VHDX file format: the sizes read through `internal/headers/virtdisk`; VHDX only, not VHD or VHD Set.
+
+Behind the counters, matched by counter name (background only, the collector
+does not use these protocols itself):
+
+- [`MS-SMB2`](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-smb2) SMB 2 and 3: virtual SMB.
+- [`MS-SMBD`](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-smbd) SMB Direct: virtual SMB over RDMA.
+
 ## Counter reference
 
 Recorded on Windows Server 2025 (build 26100). `Raw` and `Base` are the first and second

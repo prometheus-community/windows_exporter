@@ -50,6 +50,13 @@ below comes from a CI probe.
   suffix and are applied before the suffixes are added, so all objects of a
   sample get the same suffixes.
 
+## Protocol specifications
+
+Behind the counters, matched by counter name (background only, the collector
+does not use these protocols itself):
+
+- [`MS-NRTP`](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-nrtp) .NET Remoting: the remoting counters.
+
 ## Counter reference
 
 Recorded on the `windows-2022` GitHub Actions runner. `Raw` and `Base` are the

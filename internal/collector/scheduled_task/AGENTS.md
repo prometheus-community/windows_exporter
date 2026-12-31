@@ -96,3 +96,9 @@ of them empty), about 150 ms per scrape without filters.
 - Profiling the exporter with pprof on Windows attributes the time blocked in
   these COM calls to `runtime.cgocall`; that is waiting, not exporter CPU. The
   Schedule service's own CPU needs an elevated reader of its process times.
+
+## Protocol specifications
+
+Behind the calls:
+
+- [`MS-TSCH`](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-tsch) Task Scheduler: task state, last result and missed runs.

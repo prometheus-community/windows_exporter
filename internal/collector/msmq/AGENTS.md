@@ -17,6 +17,14 @@ installed. It is multi-instance. These notes were recorded on Windows Server
   and `Messages/Bytes in Journal Queue` is the computer journal.
 - All values were 0 on the recording host.
 
+## Protocol specifications
+
+Behind the counters, matched by counter name (background only, the collector
+does not use these protocols itself):
+
+- [`MS-MQMQ`](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-mqmq) Message Queuing data structures: queues and journal queues.
+- [`MS-MQDMPR`](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-mqdmpr) Message Queuing data model: queues and journal queues.
+
 ## Counter reference
 
 Recorded on Windows Server 2025 (build 26100). `Raw` and `Base` are the first and second

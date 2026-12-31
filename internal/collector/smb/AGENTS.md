@@ -28,6 +28,13 @@ guest.
   write requests stayed 0.
 - The sample instance `\\*\ADMIN$` had no traffic, so all its values are 0.
 
+## Protocol specifications
+
+Behind the counters, matched by counter name (background only, the collector
+does not use these protocols itself):
+
+- [`MS-SMB2`](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-smb2) SMB 2 and 3: tree connects, open files and requests.
+
 ## Counter reference
 
 Recorded on Windows Server 2025 (build 26100). `Raw` and `Base` are the first and second

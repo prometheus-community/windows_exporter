@@ -132,6 +132,23 @@ through a registry. The mapping from struct field to metric and label is the
 part most likely to be wrong: compare each `MustNewConstMetric` call with the
 `perfdata` tag of the field it reads.
 
+## Protocol specifications
+
+Behind the calls:
+
+- [`MS-DRSR`](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-drsr) Directory Replication: `DsReplicaGetInfoW` neighbors (`internal/headers/ntdsapi`) and the `DRA` counters.
+
+Behind the counters, matched by counter name (background only, the collector
+does not use these protocols itself):
+
+- [`MS-ADTS`](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-adts) Active Directory: LDAP operations, tombstones, RID pool.
+- [`MS-SAMR`](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-samr) Security Account Manager, client to server: SAM operations.
+- [`MS-SAMS`](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-sams) Security Account Manager, server to server: password updates sent to the PDC.
+- [`MS-NSPI`](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-nspi) Name Service Provider Interface: address book counters.
+- [`MS-NLMP`](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-nlmp) NTLM: NTLM binds.
+- [`MS-SPNG`](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-spng) SPNEGO: negotiated binds.
+- [`MS-DPSP`](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-dpsp) Digest: digest binds.
+
 ## Counter reference
 
 Recorded on Windows Server 2025 (build 26100). `Raw` and `Base` are the first and second

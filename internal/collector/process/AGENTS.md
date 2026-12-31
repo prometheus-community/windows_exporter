@@ -51,3 +51,9 @@ IIS application pool names (`--collector.process.iis`) come from two sources.
   `IIS APPPOOL\<pool>` process owner.
 - Don't create or change IIS application pools on a development machine to
   test edge cases; use suspended processes with crafted command lines.
+
+## Protocol specifications
+
+Behind the calls:
+
+- [`MS-LSAT`](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-lsat) LSA name translation: the owner lookup from SID to account name.
