@@ -2175,9 +2175,11 @@ jobs:
             exit 1
           fi
 
-  # Shows what semrel would do after the merge.
-  semrel-dry-run:
-    name: semrel dry run
+  # Shows what semrel would do after the merge, and builds that version with
+  # GoReleaser as the CI run on its tag does. The build job of a pull request only
+  # builds a snapshot.
+  goreleaser:
+    name: Test goreleaser
     if: ${{ github.event_name == 'pull_request' }}
     runs-on: ubuntu-26.04
     permissions:
@@ -2191,15 +2193,42 @@ jobs:
           persist-credentials: 'false'
           fetch-depth: '0'
 
+      # Runs before setup-go, because the action installs its own version of Go.
       - name: semrel release --dry-run
         uses: SemRels/semrel@b7b407d697afdfe21b323d445c61456d88d0dd88 # v0.32.1
         with:
           dry-run: 'true'
 
       - name: semrel release-pr --dry-run
+        id: semrel
         run: |
           "$RUNNER_TEMP/semrel" plugin restore
-          "$RUNNER_TEMP/semrel" release-pr --dry-run
+          "$RUNNER_TEMP/semrel" release-pr --dry-run --github-output
+
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with: # zizmor: ignore[cache-poisoning] No release artifacts.
+          # renovate: golang=go
+          go-version: '1.27.5'
+
+      # The tag exists only in this job. Without a releasable change, any version
+      # does.
+      - name: Tag the next version
+        id: tag
+        run: |
+          tag="${VERSION:-v99.0.0}"
+          git tag --force "$tag"
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
+        env:
+          VERSION: ${{ steps.semrel.outputs.version }}
+
+      - name: goreleaser build
+        uses: goreleaser/goreleaser-action@a4f02ab5355a589de60d917a659ce617ed19b3de # v7.3.0
+        with:
+          # renovate: github=goreleaser/goreleaser
+          version: v2.20.7
+          args: build --clean
+        env:
+          GORELEASER_CURRENT_TAG: ${{ steps.tag.outputs.tag }}
 
   # Require this job in the merge rules. It is skipped, which counts as passing,
   # unless a needed job failed or was cancelled.
@@ -2215,7 +2244,7 @@ jobs:
       - windows-arm64-test
       - lint
       - super-linter
-      - semrel-dry-run
+      - goreleaser
     runs-on: ubuntu-26.04
     steps:
       - name: Verify checks passed
