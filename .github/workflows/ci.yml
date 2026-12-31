@@ -2175,9 +2175,9 @@ jobs:
             exit 1
           fi
 
-  # Shows what semrel would do after the merge, and builds that version with
-  # GoReleaser as the CI run on its tag does. The build job of a pull request only
-  # builds a snapshot.
+  # Shows what semrel would do after the merge, and builds that version with the
+  # GoReleaser command of the CI run on its tag, but without the Windows resources.
+  # The build job of a pull request only builds a snapshot.
   goreleaser:
     name: Test goreleaser
     if: ${{ github.event_name == 'pull_request' }}
