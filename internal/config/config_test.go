@@ -684,3 +684,40 @@ func TestParseFlagValues(t *testing.T) {
 		})
 	}
 }
+
+func TestNewConfigFileResolverDocuments(t *testing.T) {
+	t.Parallel()
+
+	const first = "collectors:\n  enabled: cpu\n"
+
+	for _, tc := range []struct {
+		name    string
+		content string
+		err     string
+	}{
+		{name: "start marker", content: "# comment\n---\n" + first},
+		{name: "trailing marker", content: first + "---\n"},
+		{name: "end marker", content: first + "...\n"},
+		{name: "trailing comment", content: first + "---\n# comment\n"},
+		{name: "second document", content: first + "---\ncollectors:\n  enabled: memory\n", err: "only one YAML document is supported"},
+		{name: "third document", content: first + "---\n---\nlog:\n  level: debug\n", err: "only one YAML document is supported"},
+		{name: "first document empty", content: "---\n---\n" + first, err: "only one YAML document is supported"},
+		{name: "malformed second document", content: first + "---\ncollectors: [\n", err: "yaml: "},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			t.Parallel()
+
+			path := filepath.Join(t.TempDir(), "config.yaml")
+			require.NoError(t, os.WriteFile(path, []byte(tc.content), 0o600))
+
+			_, err := config.NewConfigFileResolver(path)
+			if tc.err == "" {
+				require.NoError(t, err)
+
+				return
+			}
+
+			require.ErrorContains(t, err, tc.err)
+		})
+	}
+}

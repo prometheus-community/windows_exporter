@@ -133,12 +133,18 @@ func NewConfigFileResolver(filePath string) (*Resolver, error) {
 
 	var document yaml.Node
 
-	if err = yaml.NewDecoder(file).Decode(&document); err != nil {
+	decoder := yaml.NewDecoder(file)
+
+	if err = decoder.Decode(&document); err != nil {
 		// Handle EOF error gracefully, indicating no configuration was found.
 		if errors.Is(err, io.EOF) {
 			return &Resolver{flags: flags}, nil
 		}
 
+		return nil, fmt.Errorf("configuration file validation error: %w", err)
+	}
+
+	if err = rejectMoreDocuments(decoder); err != nil {
 		return nil, fmt.Errorf("configuration file validation error: %w", err)
 	}
 
@@ -166,6 +172,30 @@ func NewConfigFileResolver(filePath string) (*Resolver, error) {
 	keyLines(&document, "", lines)
 
 	return &Resolver{flags: flags, lines: lines}, nil
+}
+
+// rejectMoreDocuments returns an error if the file has another YAML document
+// after the first one. Its settings would be ignored. Empty documents, for
+// example after a trailing "---", are accepted.
+func rejectMoreDocuments(decoder *yaml.Decoder) error {
+	for {
+		var document yaml.Node
+
+		err := decoder.Decode(&document)
+		if errors.Is(err, io.EOF) {
+			return nil
+		}
+
+		if err != nil {
+			return err
+		}
+
+		if len(document.Content) == 1 && document.Content[0].Tag == "!!null" {
+			continue
+		}
+
+		return fmt.Errorf("line %d: only one YAML document is supported", document.Line)
+	}
 }
 
 func (c *Resolver) setDefault(v getFlagger) error {
