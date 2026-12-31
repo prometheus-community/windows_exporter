@@ -31,7 +31,8 @@ type collectorStatus struct {
 type collectorStatusCode int
 
 const (
-	// pending means the collector timed out, or was skipped because an earlier call is still running.
+	// pending means the collector timed out, was skipped because an earlier call is still running,
+	// or did not start because the time of the scrape was used up before.
 	pending collectorStatusCode = iota
 	success
 	failed
@@ -47,22 +48,37 @@ const (
 func (c *Collection) collectAll(ctx context.Context, ch chan<- prometheus.Metric, logger *slog.Logger) {
 	collectorStartTime := time.Now()
 
-	if err := c.state.acquireScrapeSlot(ctx); err != nil {
+	if queued, err := c.state.acquireScrapeSlot(ctx); err != nil {
+		// A canceled scrape, for example at shutdown or after the client went away, did not time out.
+		timedOut := errors.Is(err, context.DeadlineExceeded)
+
 		level := slog.LevelWarn
-		if errors.Is(err, context.Canceled) {
+		if !timedOut {
 			level = slog.LevelDebug
 		}
 
-		logger.LogAttrs(ctx, level, "scrape not started, because an earlier scrape was still running",
+		message := "scrape not started, because an earlier scrape was still running"
+		statusCode := notStarted
+
+		if !queued {
+			message = "scrape not started, because its time was used up before"
+
+			// No other scrape is to blame, so report the collectors as timed out,
+			// like collectors that don't start in time after the scrape got the slot.
+			if timedOut {
+				statusCode = pending
+			}
+		}
+
+		logger.LogAttrs(ctx, level, message,
 			slog.Any("err", err),
 		)
 
 		for name := range c.collectors {
-			c.sendCollectorStatus(ch, collectorStatus{name: name, statusCode: notStarted})
+			c.sendCollectorStatus(ch, collectorStatus{name: name, statusCode: statusCode})
 		}
 
-		// A canceled scrape, for example at shutdown or after the client went away, did not time out.
-		c.sendScrapeQueueTimeout(ch, errors.Is(err, context.DeadlineExceeded))
+		c.sendScrapeQueueTimeout(ch, queued && timedOut)
 		c.sendScrapeDuration(ch, collectorStartTime)
 
 		return

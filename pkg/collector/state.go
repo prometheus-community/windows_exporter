@@ -53,25 +53,31 @@ func newCollectionState() *collectionState {
 }
 
 // acquireScrapeSlot waits for the scrape slot until ctx is done.
-func (s *collectionState) acquireScrapeSlot(ctx context.Context) error {
-	if err := ctx.Err(); err != nil {
-		return err
-	}
+// It also reports whether an earlier scrape held the slot.
+func (s *collectionState) acquireScrapeSlot(ctx context.Context) (bool, error) {
+	queued := false
 
 	select {
 	case s.scrapeSlot <- struct{}{}:
-	case <-ctx.Done():
-		return ctx.Err()
+	default:
+		queued = true
+
+		select {
+		case s.scrapeSlot <- struct{}{}:
+		case <-ctx.Done():
+			return queued, ctx.Err()
+		}
 	}
 
-	// Both cases may have been ready. Don't start a scrape that nobody waits for anymore.
+	// The time may have been used up before the scrape got the slot.
+	// Don't start a scrape that nobody waits for anymore.
 	if err := ctx.Err(); err != nil {
 		<-s.scrapeSlot
 
-		return err
+		return queued, err
 	}
 
-	return nil
+	return queued, nil
 }
 
 // releaseScrapeSlot releases the slot acquired by acquireScrapeSlot.
