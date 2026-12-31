@@ -207,7 +207,8 @@ func (c *Collection) Build(ctx context.Context, logger *slog.Logger) error {
 // Collection owns the shared collectors and MI resources and must be closed.
 //
 // Close is safe to call after a failed or partial Build and more than once.
-// Collectors that were never built are not closed. A closed collector is never built or collected again,
+// Collectors that were never built are not closed. Collectors that Enable or Disable removed after
+// they were built are closed as well. A closed collector is never built or collected again,
 // and Build returns an error after Close.
 func (c *Collection) Close() error {
 	if c.isView {
@@ -222,14 +223,15 @@ func (c *Collection) Close() error {
 	ctx, cancel := context.WithTimeout(context.Background(), closeTimeout)
 	defer cancel()
 
-	errs := make([]error, 0, len(c.collectors))
+	states := c.state.all()
+	errs := make([]error, 0, len(states))
 	collectorBusy := false
 
-	for name, collector := range c.collectors {
-		if err := c.state.collector(name).close(ctx, collector); err != nil {
+	for name, state := range states {
+		if err := state.close(ctx); err != nil {
 			collectorBusy = collectorBusy || errors.Is(err, errCollectorBusy)
 
-			errs = append(errs, fmt.Errorf("error from close collector %s: %w", collector.GetName(), err))
+			errs = append(errs, fmt.Errorf("error from close collector %s: %w", name, err))
 		}
 	}
 
