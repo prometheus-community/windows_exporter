@@ -343,6 +343,12 @@ func (c *Collector) Collect(ch chan<- prometheus.Metric, _ time.Duration) error 
 		)
 	}
 
+	return c.collectServices(ch, services)
+}
+
+// collectServices publishes the metrics of services. An error of one service
+// does not stop the others.
+func (c *Collector) collectServices(ch chan<- prometheus.Metric, services []serviceEntry) error {
 	scrape := c.metricCache.Scrape()
 
 	servicesCh := make(chan serviceEntry, len(services))
@@ -358,46 +364,46 @@ func (c *Collector) Collect(ch chan<- prometheus.Metric, _ time.Duration) error 
 
 	for range 4 {
 		g.Go(func() error {
+			var errs []error
+
 			for service := range servicesCh {
-				c.collectWorker(ch, scrape, service)
+				if err := c.collectWorker(ch, scrape, service); err != nil {
+					errs = append(errs, fmt.Errorf("failed collecting service %s: %w", service.name, err))
+				}
 			}
 
-			return nil
+			return errors.Join(errs...)
 		})
 	}
 
-	err = g.Wait()
+	return g.Wait()
+}
+
+func (c *Collector) collectWorker(ch chan<- prometheus.Metric, scrape *metriccache.Scrape[string, serviceValues], service serviceEntry) error {
+	if c.config.ServiceExclude.MatchString(service.name) || !c.config.ServiceInclude.MatchString(service.name) {
+		return nil
+	}
+
+	err := c.collectService(ch, scrape, service)
+	if errors.Is(err, errServiceDeleted) {
+		c.logger.Log(context.Background(), slog.LevelDebug, "service deleted during the scrape",
+			slog.String("service", service.name),
+		)
+
+		return nil
+	}
 
 	return err
 }
 
-func (c *Collector) collectWorker(ch chan<- prometheus.Metric, scrape *metriccache.Scrape[string, serviceValues], service serviceEntry) {
-	if c.config.ServiceExclude.MatchString(service.name) || !c.config.ServiceInclude.MatchString(service.name) {
-		return
-	}
-
-	if err := c.collectService(ch, scrape, service); err != nil {
-		if errors.Is(err, errServiceDeleted) {
-			c.logger.Log(context.Background(), slog.LevelDebug, "service deleted during the scrape",
-				slog.String("service", service.name),
-			)
-
-			return
-		}
-
-		c.logger.Log(context.Background(), slog.LevelWarn, "failed collecting service info",
-			slog.Any("err", err),
-			slog.String("service", service.name),
-		)
-	}
-}
-
+// collectService publishes the metrics of a service. If its configuration can't
+// be read, it still publishes the state from the enumeration and returns the error.
 func (c *Collector) collectService(ch chan<- prometheus.Metric, scrape *metriccache.Scrape[string, serviceValues], service serviceEntry) error {
 	serviceName := service.name
 
-	serviceConfig, configAvailable, err := c.getCachedServiceConfig(serviceName)
-	if err != nil {
-		return err
+	serviceConfig, configAvailable, configErr := c.getCachedServiceConfig(serviceName)
+	if errors.Is(configErr, errServiceDeleted) {
+		return configErr
 	}
 
 	// serviceStartMode stays empty if the service configuration is not available.
@@ -431,7 +437,7 @@ func (c *Collector) collectService(ch chan<- prometheus.Metric, scrape *metricca
 			slog.String("service", serviceName),
 		)
 
-		return nil
+		return configErr
 	}
 
 	values := serviceValues{
@@ -462,7 +468,7 @@ func (c *Collector) collectService(ch chan<- prometheus.Metric, scrape *metricca
 		ch <- metric
 	}
 
-	return nil
+	return configErr
 }
 
 // serviceMetrics builds the metrics of a service.
