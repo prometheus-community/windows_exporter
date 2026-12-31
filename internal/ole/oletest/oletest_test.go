@@ -235,6 +235,56 @@ func TestReplayReportsMissingCalls(t *testing.T) {
 	require.ErrorIs(t, err, oletest.ErrNoData)
 }
 
+// TestNativeObjectBypassesHook checks that an object of a worker that outlived
+// its test is still called and released natively.
+func TestNativeObjectBypassesHook(t *testing.T) {
+	released := 0
+	native := newTestObject(&released, nil)
+	replay := oletest.NewReplay(&oletest.Data{})
+	recorder := oletest.NewRecorder()
+
+	for _, hook := range []ole.Hook{replay, recorder} {
+		restore := ole.SetHook(hook)
+		_, err := native.Get[int32](slotNumber)
+
+		native.Release()
+		restore()
+		require.NoError(t, err)
+	}
+
+	require.Equal(t, 2, released)
+	require.NoError(t, replay.Err())
+
+	_, err := recorder.Data()
+	require.NoError(t, err)
+}
+
+func TestDoubleRelease(t *testing.T) {
+	released := 0
+	native := newTestObject(&released, nil)
+	replay := oletest.NewReplay(&oletest.Data{Objects: []*oletest.Call{{Class: "{a}"}}})
+	recorder := oletest.NewRecorder()
+
+	for _, hook := range []ole.Hook{replay, recorder} {
+		restore := ole.SetHook(hook)
+
+		object, err := hook.Create("{a}", "", func() (*ole.Object, error) { return &native.Object, nil })
+		if err == nil {
+			object.Release()
+			object.Release()
+		}
+
+		restore()
+		require.NoError(t, err)
+	}
+
+	require.Equal(t, 1, released)
+	require.ErrorContains(t, replay.Err(), "already released")
+
+	_, err := recorder.Data()
+	require.ErrorContains(t, err, "already released")
+}
+
 func TestParseRejectsUnknownFields(t *testing.T) {
 	t.Parallel()
 

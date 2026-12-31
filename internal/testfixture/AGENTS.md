@@ -17,7 +17,7 @@
   `internal/ole/oletest`. A recording identifies a call by its vtable slot and
   its input, so changing a slot, or reading one more property, needs a new
   recording. A replay fails if a call was not recorded, also if the
-  collector only logs the error, or if an object was not released. It cannot
+  collector only logs the error, or if an object was not released exactly once. It cannot
   notice a wrong slot, only a recording on a real host can. A method with
   pointer arguments must not use `GetObjectArg`; use `Invoke` or add a getter
   that records the input. `oletest.ReplaceStrings` hides private names.

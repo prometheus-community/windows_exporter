@@ -49,6 +49,18 @@ func SetHook(hook Hook) func() {
 	}
 }
 
+// hook returns the installed hook if o is one of its objects. A native object
+// that was created before the hook, e.g. by a worker that outlived its test,
+// has a vtable and keeps making native calls.
+func (o *Object) hook() *Hook {
+	hook := currentHook.Load()
+	if hook == nil || o == nil || o.VTable != nil {
+		return nil
+	}
+
+	return hook
+}
+
 // hookValue passes a call that returns a T to hook.
 //
 //nolint:ireturn // T is the result type of run.

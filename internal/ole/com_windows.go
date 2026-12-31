@@ -115,7 +115,7 @@ func (o *Object) Method(slot uintptr) (uintptr, error) {
 // iterator items. Like IUnknown::Release, it does not return an HRESULT, and
 // releasing a nil interface does nothing.
 func (o *Object) Release() {
-	if hook := currentHook.Load(); hook != nil && o != nil {
+	if hook := o.hook(); hook != nil {
 		(*hook).Release(o, (*Object).release)
 
 		return
@@ -140,7 +140,7 @@ func (o *Object) release() {
 //
 //nolint:ireturn // T is a native scalar output, not a Go interface.
 func (o *Object) Get[T nativeScalar](slot uintptr) (T, error) {
-	if hook := currentHook.Load(); hook != nil {
+	if hook := o.hook(); hook != nil {
 		return hookValue(*hook, o, slot, "", func(native *Object) (T, error) { return native.get[T](slot) })
 	}
 
@@ -168,7 +168,7 @@ func (o *Object) get[T nativeScalar](slot uintptr) (T, error) {
 //nolint:ireturn // T is a native scalar output, not a Go interface.
 //go:uintptrescapes
 func (o *Object) GetArg[T nativeScalar](slot, arg uintptr) (T, error) {
-	if hook := currentHook.Load(); hook != nil {
+	if hook := o.hook(); hook != nil {
 		return hookValue(*hook, o, slot, scalarArg(arg), func(native *Object) (T, error) { return native.getArg[T](slot, arg) })
 	}
 
@@ -199,7 +199,7 @@ func (o *Object) getArg[T nativeScalar](slot, arg uintptr) (T, error) {
 // GetObject calls a native interface getter and returns an owned reference.
 // Successful calls must return a non-nil interface pointer.
 func (o *Object) GetObject[T nativeObject](slot uintptr) (*T, error) {
-	if hook := currentHook.Load(); hook != nil {
+	if hook := o.hook(); hook != nil {
 		return hookObject(*hook, o, slot, "", func(native *Object) (*T, error) { return native.getObject[T](slot) })
 	}
 
@@ -236,7 +236,7 @@ func (o *Object) getObject[T nativeObject](slot uintptr) (*T, error) {
 //
 //go:uintptrescapes
 func (o *Object) GetObjectArg[T nativeObject](slot, arg uintptr) (*T, error) {
-	if hook := currentHook.Load(); hook != nil {
+	if hook := o.hook(); hook != nil {
 		return hookObject(*hook, o, slot, scalarArg(arg), func(native *Object) (*T, error) { return native.getObjectArg[T](slot, arg) })
 	}
 
@@ -246,7 +246,7 @@ func (o *Object) GetObjectArg[T nativeObject](slot, arg uintptr) (*T, error) {
 // GetObjectInt32VariantArg calls a native interface getter with one VT_I4
 // VARIANT input and returns an owned reference.
 func (o *Object) GetObjectInt32VariantArg[T nativeObject](slot uintptr, input int32) (*T, error) {
-	if hook := currentHook.Load(); hook != nil {
+	if hook := o.hook(); hook != nil {
 		return hookObject(*hook, o, slot, strconv.FormatInt(int64(input), 10), func(native *Object) (*T, error) {
 			return native.getObjectInt32VariantArg[T](slot, input)
 		})
@@ -295,7 +295,7 @@ func (o *Object) getObjectArg[T nativeObject](slot, arg uintptr) (*T, error) {
 // and without output, which a recording could not hold. The inputs are not
 // recorded either.
 func (o *Object) Invoke(slot uintptr, call func(native *Object, fn uintptr) error) error {
-	if hook := currentHook.Load(); hook != nil {
+	if hook := o.hook(); hook != nil {
 		return (*hook).Value(o, slot, "", nil, func(native *Object) error { return native.invoke(slot, call) })
 	}
 
@@ -313,7 +313,7 @@ func (o *Object) invoke(slot uintptr, call func(native *Object, fn uintptr) erro
 
 // Put calls a native setter with a scalar argument.
 func (o *Object) Put(slot, arg uintptr) error {
-	if hook := currentHook.Load(); hook != nil {
+	if hook := o.hook(); hook != nil {
 		return (*hook).Value(o, slot, scalarArg(arg), nil, func(native *Object) error { return native.put(slot, arg) })
 	}
 
@@ -411,7 +411,7 @@ func (b bstr) string() string {
 
 // String calls a BSTR getter, copies its value, and frees the native string.
 func (o *Object) String(slot uintptr) (string, error) {
-	if hook := currentHook.Load(); hook != nil {
+	if hook := o.hook(); hook != nil {
 		return hookValue(*hook, o, slot, "", func(native *Object) (string, error) { return native.getString(slot) })
 	}
 
@@ -454,7 +454,7 @@ func (s *variantStorage) variant() *Variant {
 // GetObjectStringArg calls a native interface getter with one BSTR input and
 // returns an owned reference. The temporary BSTR is freed before returning.
 func (o *Object) GetObjectStringArg[T nativeObject](slot uintptr, input string) (*T, error) {
-	if hook := currentHook.Load(); hook != nil {
+	if hook := o.hook(); hook != nil {
 		return hookObject(*hook, o, slot, input, func(native *Object) (*T, error) { return native.getObjectStringArg[T](slot, input) })
 	}
 
@@ -473,7 +473,7 @@ func (o *Object) getObjectStringArg[T nativeObject](slot uintptr, input string) 
 
 // PutString calls a setter with a BSTR input, freeing the temporary string.
 func (o *Object) PutString(slot uintptr, input string) error {
-	if hook := currentHook.Load(); hook != nil {
+	if hook := o.hook(); hook != nil {
 		return (*hook).Value(o, slot, input, nil, func(native *Object) error { return native.putString(slot, input) })
 	}
 
@@ -502,7 +502,7 @@ const (
 // never been set. Any other type is an error. The VARIANT is cleared before
 // returning.
 func (o *Object) GetDate(slot uintptr) (DATE, bool, error) {
-	hook := currentHook.Load()
+	hook := o.hook()
 	if hook == nil {
 		return o.getDate(slot)
 	}

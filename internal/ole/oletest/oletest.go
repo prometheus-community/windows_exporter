@@ -24,6 +24,8 @@ import (
 // ErrNoData is returned by a [Replay] for a call that was not recorded.
 var ErrNoData = errors.New("no recorded data")
 
+var errReleased = errors.New("release of a COM object that was already released")
+
 // Data is the recorded data: the created objects, in the order of their
 // creation.
 type Data struct {
@@ -244,6 +246,11 @@ func (r *Recorder) Release(o *ole.Object, run func(*ole.Object)) {
 	r.mu.Lock()
 	released, ok := r.objects[o]
 	delete(r.objects, o)
+
+	if !ok {
+		r.err = errors.Join(r.err, errReleased)
+	}
+
 	r.mu.Unlock()
 
 	if ok {
@@ -375,6 +382,10 @@ func (r *Replay) Value(o *ole.Object, slot uintptr, arg string, dst any, _ func(
 func (r *Replay) Release(o *ole.Object, _ func(*ole.Object)) {
 	r.mu.Lock()
 	defer r.mu.Unlock()
+
+	if _, ok := r.objects[o]; !ok {
+		r.err = errors.Join(r.err, errReleased)
+	}
 
 	delete(r.objects, o)
 }
