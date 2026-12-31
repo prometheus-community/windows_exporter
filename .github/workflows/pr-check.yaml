@@ -39,9 +39,11 @@ jobs:
     name: check title prefix
     runs-on: ubuntu-slim
     steps:
-      # prombot syncs common files from prometheus/prometheus and sets the title.
+      # Bots of the Prometheus organization set their own titles.
       - name: check
-        if: github.event.pull_request.user.login != 'prombot'
+        if: >-
+          github.event.pull_request.user.login != 'prombot'
+          && github.event.pull_request.user.login != 'prometheus-org-infra[bot]'
         run: |
           # semrel reads the type, and "!" as the mark of a breaking change.
           PATTERN='^((feat|fix)\([^():]+\)|(docs|ci|chore|revert)(\([^():]+\))?)!?: [^ ]'
