@@ -83,14 +83,14 @@ that implements a documented remote protocol, so the protocol specification
 applies to the local call too: its error codes, size limits, and enumeration
 and resume rules. The Win32 API documentation defines how returned memory is
 freed; some specifications, e.g. `MS-DHCPM`, add which nested buffers the
-server allocates. Each specification is a
-PDF at
+server allocates. Each Windows specification
+is a PDF at
 `https://winprotocoldocs-bhdugrdyduf5h2e4.b02.azurefd.net/<NAME>/%5b<NAME>%5d.pdf`,
 for example
 [`MS-UAMG`](https://winprotocoldocs-bhdugrdyduf5h2e4.b02.azurefd.net/MS-UAMG/%5bMS-UAMG%5d.pdf).
 `pdftotext -layout` turns one into searchable text.
 
-Microsoft lists all of them under
+Microsoft lists the Windows specifications under
 [technical documents](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-winprotlp/e36c976a-6263-42a8-b119-7a3cc41ddd2a),
 [reference documents](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-winprotlp/1593dc07-6116-4e9e-8aeb-85c7438fab0a) and
 [overview documents](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-winprotlp/4a1806f9-2979-491d-af3c-f82ed0a4c1ba),
@@ -99,7 +99,7 @@ and recent changes under
 
 The `AGENTS.md` of each collector lists its own specifications.
 [`internal/AGENTS.md`](internal/AGENTS.md) names the collectors that have none.
-These are shared by several packages:
+These apply to shared packages or to many collectors:
 
 | Specification | Used by |
 |---|---|

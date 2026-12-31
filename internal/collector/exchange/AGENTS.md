@@ -12,3 +12,7 @@ does not use these protocols itself):
 - [`MS-OXDISCO`](https://learn.microsoft.com/en-us/openspecs/exchange_server_protocols/ms-oxdisco) Autodiscover HTTP service: `MSExchangeAutodiscover`.
 - [`MS-OXDSCLI`](https://learn.microsoft.com/en-us/openspecs/exchange_server_protocols/ms-oxdscli) Autodiscover publishing and lookup: `MSExchangeAutodiscover`.
 - [`MS-OXWAVLS`](https://learn.microsoft.com/en-us/openspecs/exchange_server_protocols/ms-oxwavls) Availability Web Service: `MSExchange Availability Service`.
+
+These belong to the Exchange Server protocols, so the PDF address in the root
+`AGENTS.md` does not work for them. Theirs is
+`https://officeprotocoldocs-f5hpbjgea6b8gneq.b02.azurefd.net/files/<NAME>/%5b<NAME>%5d.pdf`.

@@ -2,8 +2,9 @@
 
 ## Protocol specifications
 
-Specifications that belong to one collector are listed in the `AGENTS.md` of that
-collector. The ones shared by several packages are in the root
+Specifications for the APIs or counters of a collector are listed in the
+`AGENTS.md` of that collector, even if another collector lists them too. Those
+for shared packages are in the root
 [AGENTS.md](../AGENTS.md#windows-protocol-specifications).
 
 These collectors have no specification of their own. Only the shared ones apply:
