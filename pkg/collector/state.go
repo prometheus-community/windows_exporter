@@ -11,6 +11,7 @@ import (
 	"errors"
 	"fmt"
 	"log/slog"
+	"maps"
 	"runtime/debug"
 	"sync"
 
@@ -82,11 +83,21 @@ func (s *collectionState) collector(name string) *collectorState {
 
 	state, ok := s.collectors[name]
 	if !ok {
-		state = &collectorState{slot: make(chan struct{}, 1)}
+		// A state created after Close must not start anything either.
+		state = &collectorState{slot: make(chan struct{}, 1), closing: s.closed}
 		s.collectors[name] = state
 	}
 
 	return state
+}
+
+// all returns the states of all collectors that were built or collected, including
+// those that Collection.Enable or Collection.Disable removed from the selection since.
+func (s *collectionState) all() map[string]*collectorState {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+
+	return maps.Clone(s.collectors)
 }
 
 // markClosed makes later Build calls fail.
@@ -170,6 +181,9 @@ type collectorState struct {
 	buildErr error
 	// built is true once Build was called, so Close only closes collectors that may hold resources.
 	built bool
+	// instance is the collector that was built. Close uses it instead of the selection of the
+	// Collection, which can change after Build.
+	instance Collector
 	// closing is true once Close was called. No Build or Collect starts afterwards.
 	closing bool
 	// closed is true once Collector.Close was called.
@@ -260,6 +274,7 @@ func (s *collectorState) build(ctx context.Context, logger *slog.Logger, miSessi
 	rebuild := s.built
 	// An earlier Build may have succeeded, so a rejected one doesn't reset built.
 	s.built = s.built || !closing
+	s.instance = collector
 	s.mu.Unlock()
 
 	if closing {
@@ -292,9 +307,10 @@ func (s *collectorState) build(ctx context.Context, logger *slog.Logger, miSessi
 // Build or Collect call to return. If the call does not return in time, the collector is left open,
 // because closing it would release resources that are still in use.
 // After close, the collector is never built or collected again.
-func (s *collectorState) close(ctx context.Context, collector Collector) (err error) {
+func (s *collectorState) close(ctx context.Context) (err error) {
 	s.mu.Lock()
 	s.closing = true
+	collector := s.instance
 	done := s.closed || !s.built
 	s.mu.Unlock()
 
