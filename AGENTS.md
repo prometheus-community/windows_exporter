@@ -88,7 +88,14 @@ PDF at
 `https://winprotocoldocs-bhdugrdyduf5h2e4.b02.azurefd.net/<NAME>/%5b<NAME>%5d.pdf`,
 for example
 [`MS-UAMG`](https://winprotocoldocs-bhdugrdyduf5h2e4.b02.azurefd.net/MS-UAMG/%5bMS-UAMG%5d.pdf).
-`pdftotext -layout` turns one into searchable text.
+`pdftotext -layout` turns one into searchable text. Microsoft lists all of them under
+[technical documents](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-winprotlp/e36c976a-6263-42a8-b119-7a3cc41ddd2a),
+[reference documents](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-winprotlp/1593dc07-6116-4e9e-8aeb-85c7438fab0a) and
+[overview documents](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-winprotlp/4a1806f9-2979-491d-af3c-f82ed0a4c1ba),
+and recent changes under
+[What's New](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-winprotlp/e168a474-7de2-421c-b460-91adf87692a3).
+
+### Specifications behind the APIs we call
 
 | Specification | Used by |
 |---|---|
@@ -103,7 +110,48 @@ for example
 | `MS-LSAT` LSA name translation | `process` owner lookup |
 | `MS-DNSP` DNS Server Management | `dns` (`MicrosoftDNS_Statistic`) |
 | `MS-WMI` WMI | `internal/mi` (WBEM HRESULTs in MI error details) |
+| `MS-DRSR` Directory Replication | `ad` (`DsReplicaGetInfoW` in `internal/headers/ntdsapi`, `DRA` counters) |
+| `MS-PCQ` Performance Counter Query | `internal/pdh` (counter sets and counter types) |
+| `MS-FSRM` File Server Resource Manager | `fsrmquota` (covers the COM interfaces, not the `MSFT_FSRMQuota` class) |
+| `MS-FSCC` File System Control Codes | `file` (reparse tags), `logical_disk` (volume information) |
+| `MS-VHDX` Virtual Hard Disk v2 | `hyperv` (`internal/headers/virtdisk`) |
+| `MS-RRP` Remote Registry | `registry` and the collectors that read registry values |
+| `MS-OAUT` OLE Automation, `MS-DCOM` DCOM | `internal/ole` (`scheduled_task`, `update`) |
 | `MS-ERREF`, `MS-DTYP` | Win32, HRESULT and NTSTATUS codes; common data types |
+| `MS-LCID` Language Code Identifiers | `update` (search locale), `internal/pdh` (localized counter names) |
+
+### Specifications behind the counters we export
+
+The exporter does not use these protocols itself. They explain what a counter
+measures, which helps with help texts, documentation, dashboards and alerts.
+They are matched by counter name, so check the meaning on a live system.
+
+| Specification | Counters of |
+|---|---|
+| `MS-ADTS` Active Directory | `ad` (LDAP operations, tombstones, RID pool) |
+| `MS-SAMR`, `MS-SAMS` Security Account Manager | `ad` (SAM operations, password updates sent to the PDC) |
+| `MS-NSPI` Name Service Provider Interface | `ad` (address book) |
+| `MS-NLMP` NTLM, `MS-SPNG` SPNEGO, `MS-DPSP` Digest | `ad` (bind types) |
+| `MS-WCCE`, `MS-ICPR` Certificate Enrollment | `adcs` |
+| `MS-OAPX`, `MS-OAPXBC` OAuth 2.0 | `adfs` (OAuth requests, logon certificates) |
+| `MS-MWBF` Federated Sign-On, `MS-PKAP` Public Key Authentication | `adfs` (passive requests, device authentication) |
+| `MS-FRS2` DFS Replication, `MS-RDC` Remote Differential Compression | `dfsr` |
+| `MS-DHCPF` DHCP Failover | `dhcp` (binding updates, failover states) |
+| `MS-HRL` Hyper-V Replica Log | `hyperv` (replication health) |
+| `MS-WDV` WebDAV | `iis` (`PROPFIND`, `LOCK` and similar requests) |
+| `MS-MQMQ`, `MS-MQDMPR` Message Queuing | `msmq` |
+| `MS-TDS` Tabular Data Stream | `mssql` (batch requests, logins) |
+| `MS-NRTP` .NET Remoting | `netframework` (remoting) |
+| `MS-RDPBCGR`, `MS-RDPEMT`, `MS-RDPEUDP`, `MS-RDPEUDP2` RDP transport | `remote_fx` (network) |
+| `MS-RDPEGFX`, `MS-RDPRFX` RDP graphics | `remote_fx` (graphics) |
+| `MS-SMB2` SMB 2 and 3, `MS-SMBD` SMB Direct | `smb`, `smbclient`, `hyperv` (virtual SMB) |
+
+The protocols behind the `exchange` counters are in the separate
+[Exchange Server documents](https://learn.microsoft.com/en-us/openspecs/exchange_server_protocols/ms-oxprotlp/229f77ea-6518-4fe7-84fe-bd535fc6c32e):
+`MS-ASHTTP` and `MS-ASCMD` (ActiveSync), `MS-OXCMAPIHTTP` (MAPI over HTTP),
+`MS-OXCRPC` (RPC Client Access), `MS-OXDISCO` and `MS-OXDSCLI` (Autodiscover)
+and `MS-OXWAVLS` (Availability Service). The PDF address above does not apply
+to them.
 
 The specifications describe the server's documented behavior. Windows may
 differ, which the "product behavior" notes at the end of each document list,
