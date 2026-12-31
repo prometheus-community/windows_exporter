@@ -76,20 +76,65 @@ func NewWithFlags(app *kingpin.Application) *Collector {
 
 	app.Flag(
 		"collector.file.file-patterns",
-		"Comma-separated list of file patterns. Each pattern is a glob pattern that can contain `*`, `?`, and `**` (recursive). See https://github.com/bmatcuk/doublestar#patterns",
+		"Comma-separated list of file patterns. Commas inside of braces, like in `*.{log,txt}`, belong to the pattern. Each pattern is a glob pattern that can contain `*`, `?`, and `**` (recursive). See https://github.com/bmatcuk/doublestar#patterns",
 	).Default(strings.Join(ConfigDefaults.FilePatterns, ",")).StringVar(&filePatterns)
 
 	app.Action(func(*kingpin.ParseContext) error {
-		for p := range strings.SplitSeq(filePatterns, ",") {
-			if p != "" {
-				c.config.FilePatterns = append(c.config.FilePatterns, p)
-			}
-		}
+		c.config.FilePatterns = append(c.config.FilePatterns, splitPatterns(filePatterns)...)
 
 		return nil
 	})
 
 	return c
+}
+
+// splitPatterns splits a comma-separated list of patterns and drops empty ones.
+// A comma inside of {alternatives} or a [character class] belongs to the pattern.
+func splitPatterns(list string) []string {
+	var (
+		patterns []string
+		start    int
+		depth    int
+	)
+
+	add := func(pattern string) {
+		if pattern != "" {
+			patterns = append(patterns, pattern)
+		}
+	}
+
+	for i := 0; i < len(list); i++ {
+		switch list[i] {
+		case '[':
+			// A ] directly after the opening bracket or its negation is a literal.
+			first := i + 1
+			if first < len(list) && (list[first] == '!' || list[first] == '^') {
+				first++
+			}
+
+			// Without a closing bracket the pattern is invalid, so its extent doesn't matter.
+			if first < len(list) {
+				if end := strings.IndexByte(list[first+1:], ']'); end >= 0 {
+					i = first + 1 + end
+				}
+			}
+		case '{':
+			depth++
+		case '}':
+			// Like for doublestar, a brace without an opening one is a literal.
+			depth = max(depth-1, 0)
+		case ',':
+			if depth == 0 {
+				add(list[start:i])
+
+				start = i + 1
+			}
+		}
+	}
+
+	add(list[start:])
+
+	return patterns
 }
 
 func (c *Collector) GetName() string {

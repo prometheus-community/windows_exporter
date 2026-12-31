@@ -13,6 +13,7 @@ Enabled by default? | No
 
 ### `--collector.file.file-patterns`
 Comma-separated list of file patterns. Each pattern is a glob pattern that can contain `*`, `?`, and `**` (recursive).
+A comma inside of braces belongs to the pattern: `C:\logs\*.{log,txt}` matches both extensions.
 See https://github.com/bmatcuk/doublestar#patterns for an extended description of the pattern syntax.
 
 A pattern that matches nothing, including one whose directory does not exist, is not an error. If a directory

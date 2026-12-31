@@ -10,16 +10,21 @@ import (
 	"context"
 	"io/fs"
 	"log/slog"
+	"maps"
 	"os"
 	"os/exec"
 	"path/filepath"
+	"slices"
 	"strings"
 	"testing"
+	"time"
 
+	"github.com/alecthomas/kingpin/v2"
 	"github.com/prometheus-community/windows_exporter/internal/collector/file"
 	"github.com/prometheus-community/windows_exporter/internal/utils/testutils"
 	"github.com/prometheus-community/windows_exporter/internal/utils/testutils/testacl"
 	"github.com/prometheus/client_golang/prometheus"
+	dto "github.com/prometheus/client_model/go"
 	"github.com/stretchr/testify/require"
 	"golang.org/x/sys/windows"
 )
@@ -325,6 +330,71 @@ func TestCollectorDeniedLink(t *testing.T) {
 
 			metrics := testutils.TestCollector(t, file.New, &file.Config{FilePatterns: []string{filepath.Join(users, "*", "*.log")}})
 			require.Len(t, metrics["windows_file_size_bytes"].GetMetric(), 1)
+		})
+	}
+}
+
+// TestFilePatternsFlag checks how the flag separates patterns.
+func TestFilePatternsFlag(t *testing.T) {
+	t.Parallel()
+
+	directory := t.TempDir()
+	for _, name := range []string{"a.log", "b.txt", "c.csv", "d,e.dat"} {
+		require.NoError(t, os.WriteFile(filepath.Join(directory, name), []byte("content"), 0o600))
+	}
+
+	for _, tc := range []struct {
+		name     string
+		patterns []string
+		files    []string
+	}{
+		{name: "list", patterns: []string{"*.log", "", "*.txt"}, files: []string{"a.log", "b.txt"}},
+		{name: "alternatives", patterns: []string{"*.{log,txt}"}, files: []string{"a.log", "b.txt"}},
+		{name: "alternatives in a list", patterns: []string{"*.{log,txt}", "*.csv"}, files: []string{"a.log", "b.txt", "c.csv"}},
+		{name: "nested alternatives", patterns: []string{"{a.{log,x},b.txt}", "*.csv"}, files: []string{"a.log", "b.txt", "c.csv"}},
+		{name: "comma in a class", patterns: []string{"d[],]e.dat", "*.csv"}, files: []string{"c.csv", "d,e.dat"}},
+		{name: "brace in a class", patterns: []string{"[{]*", "*.csv"}, files: []string{"c.csv"}},
+		{name: "closing brace", patterns: []string{"}*", "*.csv"}, files: []string{"c.csv"}},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			t.Parallel()
+
+			patterns := make([]string, 0, len(tc.patterns))
+			for _, pattern := range tc.patterns {
+				if pattern != "" {
+					pattern = filepath.Join(directory, pattern)
+				}
+
+				patterns = append(patterns, pattern)
+			}
+
+			app := kingpin.New("windows_exporter", "")
+			c := file.NewWithFlags(app)
+
+			_, err := app.Parse([]string{"--collector.file.file-patterns=" + strings.Join(patterns, ",")})
+			require.NoError(t, err)
+			require.NoError(t, c.Build(slog.New(slog.DiscardHandler), nil))
+
+			ch := make(chan prometheus.Metric, 100)
+
+			require.NoError(t, c.Collect(ch, time.Minute))
+			close(ch)
+
+			files := map[string]struct{}{}
+
+			for metric := range ch {
+				var m dto.Metric
+
+				require.NoError(t, metric.Write(&m))
+
+				for _, label := range m.GetLabel() {
+					if label.GetName() == "file" {
+						files[filepath.Base(label.GetValue())] = struct{}{}
+					}
+				}
+			}
+
+			require.Equal(t, tc.files, slices.Sorted(maps.Keys(files)))
 		})
 	}
 }
