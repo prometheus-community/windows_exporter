@@ -152,13 +152,26 @@ func (a *AutomaticUpdates) Results() (*AutomaticUpdatesResults, error) {
 // Automatic Updates. ok is false if it never searched. Searches of other
 // clients, including this exporter, do not change it.
 func (r *AutomaticUpdatesResults) LastSearchSuccessDate() (ole.DATE, bool, error) {
-	return r.GetDate(resultsLastSearchSuccess)
+	return r.date(resultsLastSearchSuccess)
 }
 
 // LastInstallationSuccessDate is the UTC time of the last successful
 // installation of Automatic Updates. ok is false if it never installed.
 func (r *AutomaticUpdatesResults) LastInstallationSuccessDate() (ole.DATE, bool, error) {
-	return r.GetDate(resultsLastInstallSuccess)
+	return r.date(resultsLastInstallSuccess)
+}
+
+// noDate is 1601-01-01, a FILETIME of zero. Windows Server 2025 returns it
+// instead of an empty VARIANT for a date that has never been set.
+const noDate ole.DATE = -109205
+
+func (r *AutomaticUpdatesResults) date(slot uintptr) (ole.DATE, bool, error) {
+	date, ok, err := r.GetDate(slot)
+	if err != nil || !ok || date == noDate {
+		return 0, false, err
+	}
+
+	return date, true, nil
 }
 
 func (u *Update) Title() (string, error)        { return u.String(updateTitle) }

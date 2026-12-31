@@ -195,6 +195,8 @@ func TestAppendAutomaticUpdatesResults(t *testing.T) {
 		vtNull  = 1
 		vtI4    = 3
 		vtDate  = 7
+		// noDate stands for a VT_DATE of 1601-01-01.
+		noDate = 0xffff
 	)
 
 	for _, tc := range []struct {
@@ -206,6 +208,7 @@ func TestAppendAutomaticUpdatesResults(t *testing.T) {
 		// LastSearchSuccessDate is 1970-01-02 UTC; Automatic Updates never installed an update.
 		{name: "unknown date is omitted", searchType: vtDate, installType: vtEmpty, wantSearchMetric: true},
 		{name: "null date is omitted", searchType: vtDate, installType: vtNull, wantSearchMetric: true},
+		{name: "zero FILETIME is omitted", searchType: vtDate, installType: noDate, wantSearchMetric: true},
 		{name: "unexpected type is skipped", searchType: vtI4, installType: vtEmpty, wantLog: "failed to get Automatic Updates last search success date"},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
@@ -251,12 +254,21 @@ func TestHistoryCountError(t *testing.T) {
 
 // fakeAutomaticUpdates returns IAutomaticUpdates2 results whose success dates
 // have the given VARIANT types. A VT_DATE or VT_I4 value is 1970-01-02 UTC.
+// The type 0xffff returns a VT_DATE of 1601-01-01, like a host that never
+// installed an update.
 func fakeAutomaticUpdates(searchType, installType uint16) *wuapi.AutomaticUpdates {
 	release := windows.NewCallback(func(uintptr) uintptr { return 0 })
 
 	getter := func(vt uint16) uintptr {
 		return windows.NewCallback(func(_ uintptr, out *ole.Variant) uintptr {
 			out.Type = vt
+			if vt == 0xffff {
+				out.Type = 7
+				out.Value = int64(math.Float64bits(-109205))
+
+				return 0
+			}
+
 			if vt != 0 && vt != 1 {
 				out.Value = int64(math.Float64bits(25570))
 			}

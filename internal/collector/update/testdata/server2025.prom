@@ -1,6 +1,3 @@
-# HELP windows_update_last_installation_success_timestamp_seconds Time of the last successful update installation of Windows Automatic Updates
-# TYPE windows_update_last_installation_success_timestamp_seconds gauge
-windows_update_last_installation_success_timestamp_seconds -1.16444736e+10
 # HELP windows_update_last_search_success_timestamp_seconds Time of the last successful update search of Windows Automatic Updates. Searches of the update collector do not change it.
 # TYPE windows_update_last_search_success_timestamp_seconds gauge
 windows_update_last_search_success_timestamp_seconds 1.79721566e+09
