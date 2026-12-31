@@ -141,7 +141,7 @@ func (c *Collector) Collect(ch chan<- prometheus.Metric, _ time.Duration) error 
 	// The boot time does not depend on the performance counters.
 	bootTimeErr := c.collectBootTime(ch)
 
-	err := c.perfDataCollector.Collect(&c.perfDataObject)
+	err := pdh.RequireData(c.perfDataCollector.Collect(&c.perfDataObject))
 	if err != nil {
 		return errors.Join(bootTimeErr, fmt.Errorf("failed to collect System metrics: %w", err))
 	} else if len(c.perfDataObject) == 0 {

@@ -386,7 +386,7 @@ func (c *Collector) collectGlobalMemoryStatus(ch chan<- prometheus.Metric) error
 }
 
 func (c *Collector) collectPDH(ch chan<- prometheus.Metric) error {
-	err := c.perfDataCollector.Collect(&c.perfDataObject)
+	err := pdh.RequireData(c.perfDataCollector.Collect(&c.perfDataObject))
 	if err != nil {
 		return fmt.Errorf("failed to collect Memory metrics: %w", err)
 	} else if len(c.perfDataObject) == 0 {

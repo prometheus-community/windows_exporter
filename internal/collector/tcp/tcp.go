@@ -310,11 +310,11 @@ func (c *Collector) Collect(ch chan<- prometheus.Metric, _ time.Duration) error 
 func (c *Collector) collect(ch chan<- prometheus.Metric) error {
 	errs := make([]error, 0)
 
-	if err := c.perfDataQuery.Collect(); err != nil {
+	if err := pdh.RequireData(c.perfDataQuery.Collect()); err != nil {
 		return fmt.Errorf("failed to collect TCP metrics: %w", err)
 	}
 
-	if err := c.perfDataCollector4.Collect(&c.perfDataObject4); err != nil {
+	if err := pdh.RequireData(c.perfDataCollector4.Collect(&c.perfDataObject4)); err != nil {
 		errs = append(errs, fmt.Errorf("failed to collect TCPv4 metrics. %w", err))
 	} else if len(c.perfDataObject4) == 0 {
 		errs = append(errs, fmt.Errorf("failed to collect TCPv4 metrics: %w", types.ErrNoDataUnexpected))
@@ -322,7 +322,7 @@ func (c *Collector) collect(ch chan<- prometheus.Metric) error {
 		c.writeTCPCounters(ch, c.perfDataObject4, ipAddressFamilyIPv4)
 	}
 
-	if err := c.perfDataCollector6.Collect(&c.perfDataObject6); err != nil {
+	if err := pdh.RequireData(c.perfDataCollector6.Collect(&c.perfDataObject6)); err != nil {
 		errs = append(errs, fmt.Errorf("failed to collect TCPv6 metrics. %w", err))
 	} else if len(c.perfDataObject6) == 0 {
 		errs = append(errs, fmt.Errorf("failed to collect TCPv6 metrics: %w", types.ErrNoDataUnexpected))
