@@ -4,6 +4,14 @@ Immutable releases are enabled for this repository. A published release, its
 tag and its assets can never be changed, so **never create a release by hand**
 in the GitHub UI.
 
+There are two ways to start a release:
+
+- **Merge the release pull request.** This is the preferred way for every final
+  version from `main`. Follow the steps below.
+- **Run the Create tag workflow.** Use it only for
+  [prereleases and release branches](#prereleases-and-release-branches), which
+  have no release pull request.
+
 ## Steps
 
 1. Merge the release pull request `chore(release): vX.Y.Z`.
@@ -38,9 +46,10 @@ matching title. The release pull request lists the features, fixes and
 breaking changes since the last release and changes no files. The notes of the
 GitHub release are generated from the pull request labels.
 
-## Release branches and prereleases
+## Prereleases and release branches
 
-semrel only releases final versions from `main`. For anything else, run the
+semrel only releases final versions from `main`. For a prerelease such as
+`v1.2.3-rc.0`, or a patch version from a release branch, run the
 [Create tag](https://github.com/prometheus-community/windows_exporter/actions/workflows/tag.yml)
 workflow on `main` or a release branch such as `0.32` with the new tag. It
 refuses any other branch. Alternatively, push a `v*` tag on the release commit.
