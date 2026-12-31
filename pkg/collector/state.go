@@ -232,6 +232,7 @@ func (s *collectorState) logBusy() bool {
 }
 
 // build runs Collector.Build while it holds the slot and records the result.
+// It closes the collector first if it was built before.
 // A panic in Collector.Build is returned as an error.
 func (s *collectorState) build(ctx context.Context, logger *slog.Logger, miSession *mi.Session, collector Collector) (err error) {
 	select {
@@ -256,6 +257,7 @@ func (s *collectorState) build(ctx context.Context, logger *slog.Logger, miSessi
 
 	s.mu.Lock()
 	closing := s.closing
+	rebuild := s.built
 	// An earlier Build may have succeeded, so a rejected one doesn't reset built.
 	s.built = s.built || !closing
 	s.mu.Unlock()
@@ -269,6 +271,16 @@ func (s *collectorState) build(ctx context.Context, logger *slog.Logger, miSessi
 			err = fmt.Errorf("panic: %v. stack: %s", r, string(debug.Stack()))
 		}
 	}()
+
+	// Build replaces the handles of an earlier Build without closing them.
+	if rebuild {
+		if err := collector.Close(); err != nil {
+			logger.LogAttrs(ctx, slog.LevelWarn, "failed to close the collector before its new initialization",
+				slog.String("collector", collector.GetName()),
+				slog.Any("err", err),
+			)
+		}
+	}
 
 	// Cached metrics refer to the descriptors of an earlier Build.
 	scrapecache.Reset(collector)
