@@ -29,8 +29,11 @@ var (
 type collectionState struct {
 	mu         sync.Mutex
 	collectors map[string]*collectorState
-	miApp      *mi.Application
-	miSession  *mi.Session
+	// miInitMu serializes the initialization of MI, so that concurrent Build calls of
+	// filtered views share one session. It is held during the MI calls, unlike mu.
+	miInitMu  sync.Mutex
+	miApp     *mi.Application
+	miSession *mi.Session
 	// closed is true once Collection.Close was called. No Build starts afterwards.
 	closed bool
 

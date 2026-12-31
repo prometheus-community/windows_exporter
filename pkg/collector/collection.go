@@ -248,6 +248,9 @@ func (c *Collection) Close() error {
 // initMI To be called by the exporter for collector initialization.
 // It returns the session of an earlier call, if there is one.
 func (c *Collection) initMI() (*mi.Session, error) {
+	c.state.miInitMu.Lock()
+	defer c.state.miInitMu.Unlock()
+
 	if session := c.state.session(); session != nil {
 		return session, nil
 	}
