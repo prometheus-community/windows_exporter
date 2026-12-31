@@ -552,3 +552,17 @@ func TestCollectorMetricType(t *testing.T) {
 		})
 	}
 }
+
+func TestFormattedSecondValue(t *testing.T) {
+	t.Parallel()
+
+	counters := []string{"Available Bytes", "Available Bytes,secondvalue"}
+
+	c, err := pdh.NewDynamicCollector(slog.New(slog.DiscardHandler), pdh.CounterTypeFormatted, "Memory", nil, counters)
+	require.ErrorContains(t, err, "counter Available Bytes: formatted values have no second value")
+	require.Nil(t, c)
+
+	c, err = pdh.NewDynamicCollector(slog.New(slog.DiscardHandler), pdh.CounterTypeRaw, "Memory", nil, counters)
+	require.NoError(t, err)
+	c.Close()
+}
