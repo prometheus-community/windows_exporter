@@ -1,0 +1,34 @@
+# yaml-language-server: $schema=https://registry.semrel.io/schemas/core/v1.json
+#
+# semrel calculates the next version from the pull request titles on main and
+# keeps one release pull request open. Merging it creates the tag; CI then
+# builds the draft release. See RELEASE.md.
+schemaVersion: 1
+branches:
+  - name: main
+tagPrefix: v
+# Breaking changes raise the major version in semrel. Before 1.0.0 they raise the
+# minor version instead. Remove both lines to release 1.0.0.
+version_ceiling: "1.0.0"
+ceiling_strategy: clamp
+rules:
+  - type: feat
+    bump: minor
+  - type: fix
+    bump: patch
+  - type: revert
+    bump: patch
+# There is no CHANGELOG.md, so the release pull request has an empty commit.
+commit_changelog: false
+release_pr:
+  enabled: true
+  # Satisfies the required label check and keeps the release pull request out of
+  # the release notes (.github/release.yml).
+  labels:
+    - chore
+  # The DCO check requires a sign-off on every commit.
+  signoff: true
+  # Only manages the pull request. It is not listed under "plugins", because CI
+  # creates the GitHub release.
+  provider:
+    uses: "@semrel/provider-github"

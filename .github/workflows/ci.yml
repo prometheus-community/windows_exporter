@@ -5,7 +5,7 @@ name: CI
 # them.
 #
 # A release is built by exactly one run: the push of its tag, or the dispatch
-# on its tag from the Create tag workflow. That run builds and signs the
+# on its tag from the semrel job below or the Create tag workflow. That run builds and signs the
 # binaries once, pushes the container images and creates a draft release with
 # the same executables, so the images and the release assets match. The draft
 # is published by hand; with immutable releases, its assets and tag are locked
@@ -2175,6 +2175,32 @@ jobs:
             exit 1
           fi
 
+  # Shows what semrel would do after the merge.
+  semrel-dry-run:
+    name: semrel dry run
+    if: ${{ github.event_name == 'pull_request' }}
+    runs-on: ubuntu-26.04
+    permissions:
+      contents: read
+    env:
+      # semrel skips pull requests, unless this variable names the branch.
+      CI_COMMIT_BRANCH: main
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: 'false'
+          fetch-depth: '0'
+
+      - name: semrel release --dry-run
+        uses: SemRels/semrel@b7b407d697afdfe21b323d445c61456d88d0dd88 # v0.32.1
+        with:
+          dry-run: 'true'
+
+      - name: semrel release-pr --dry-run
+        run: |
+          "$RUNNER_TEMP/semrel" plugin restore
+          "$RUNNER_TEMP/semrel" release-pr --dry-run
+
   # Require this job in the merge rules. It is skipped, which counts as passing,
   # unless a needed job failed or was cancelled.
   fail:
@@ -2189,9 +2215,86 @@ jobs:
       - windows-arm64-test
       - lint
       - super-linter
+      - semrel-dry-run
     runs-on: ubuntu-26.04
     steps:
       - name: Verify checks passed
         run: |
           echo "Some checks have failed!"
           exit 1
+
+  # Updates the release pull request of semrel. When that pull request was merged,
+  # semrel tags the merged commit, and the CI run on the tag builds the release.
+  semrel:
+    name: semrel
+    if: github.repository == 'prometheus-community/windows_exporter' && github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    needs:
+      - build
+      - package
+      - docker
+      - windows-test
+      - windows-arm64-test
+      - lint
+      - super-linter
+    runs-on: ubuntu-26.04
+    concurrency:
+      group: semrel
+      cancel-in-progress: false
+    permissions:
+      actions: write # start CI on the new tag
+      contents: write # push the release branch and the tag
+      pull-requests: write # manage the release pull request
+    env:
+      # Don't comment on the pull requests that are part of a release.
+      SEMREL_PLUGIN_COMMENT_ON_PRS: 'false'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: 'true' # semrel pushes with git
+          fetch-depth: '0'
+
+      - name: Configure git identity
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+      - name: Tag the merged release pull request
+        id: semrel
+        uses: SemRels/semrel@b7b407d697afdfe21b323d445c61456d88d0dd88 # v0.32.1
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      # A tag pushed with GITHUB_TOKEN does not trigger the tag push run of CI,
+      # but a workflow_dispatch does.
+      - name: Start CI on the new tag
+        if: steps.semrel.outputs.released == 'true'
+        run: gh workflow run ci.yml --ref "$TAG"
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_REPO: ${{ github.repository }}
+          TAG: ${{ steps.semrel.outputs.version }}
+
+      # The action only runs "semrel release", so this step uses its semrel binary.
+      # CI runs can finish out of order. A run on an older commit would drop newer
+      # changes from the release pull request, so only the run on the latest does this.
+      - name: Update the release pull request
+        run: |
+          latest="$(git ls-remote origin refs/heads/main | cut -f1)"
+          if [[ "$latest" != "$GITHUB_SHA" ]]; then
+            echo "main is at $latest, the CI run on that commit updates the release pull request"
+            exit 0
+          fi
+
+          "$RUNNER_TEMP/semrel" plugin restore
+
+          # semrel only knows the tags on main. A version that a release branch
+          # already used would be proposed again and never released.
+          version="$("$RUNNER_TEMP/semrel" release-pr --dry-run -o json | jq -r '.version // empty')"
+          if [[ -n "$version" && -n "$(git ls-remote origin "refs/tags/$version")" ]]; then
+            echo "::error::$version already exists on another branch, see \"Release branches and prereleases\" in RELEASE.md"
+            exit 1
+          fi
+
+          "$RUNNER_TEMP/semrel" release-pr
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
