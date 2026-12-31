@@ -13,6 +13,14 @@
   values, not the DLL call, and hook the package's `Load` too, or the replay
   fails on a host without the DLL. Use `apihook.CallArg` for a function that is
   called for several paths or IDs, so the order of the calls does not matter.
+- COM calls through the getters of `internal/ole` replay through
+  `internal/ole/oletest`. A recording identifies a call by its vtable slot and
+  its input, so changing a slot, or reading one more property, needs a new
+  recording. A replay fails if a call was not recorded, also if the
+  collector only logs the error, or if an object was not released. It cannot
+  notice a wrong slot, only a recording on a real host can. A method with
+  pointer arguments must not use `GetObjectArg`; use `Invoke` or add a getter
+  that records the input. `oletest.ReplaceStrings` hides private names.
 - A recording is a pair `<name>.json` and `<name>.prom` in `testdata`. The name
   is the Windows version of the host, e.g. `server2025`, or the value of
   `WINDOWS_EXPORTER_FIXTURE_NAME`. `Run` replays all pairs, so a collector can

@@ -56,22 +56,19 @@ func (s *TaskService) Connect() error {
 	domain := ole.NewEmptyVariant()
 	password := ole.NewEmptyVariant()
 
-	fn, err := s.Method(taskServiceConnect)
-	if err != nil {
-		return err
-	}
+	return s.Invoke(taskServiceConnect, func(native *ole.Object, fn uintptr) error {
+		hr := ole.Call(
+			fn,
+			uintptr(unsafe.Pointer(native)),
+			uintptr(unsafe.Pointer(server)),
+			uintptr(unsafe.Pointer(user)),
+			uintptr(unsafe.Pointer(domain)),
+			uintptr(unsafe.Pointer(password)),
+		)
+		runtime.KeepAlive(native)
 
-	hr := ole.Call(
-		fn,
-		uintptr(unsafe.Pointer(s)),
-		uintptr(unsafe.Pointer(server)),
-		uintptr(unsafe.Pointer(user)),
-		uintptr(unsafe.Pointer(domain)),
-		uintptr(unsafe.Pointer(password)),
-	)
-	runtime.KeepAlive(s)
-
-	return ole.ResultError(hr)
+		return ole.ResultError(hr)
+	})
 }
 
 func (s *TaskService) Folder(path string) (*TaskFolder, error) {
@@ -112,12 +109,7 @@ type taskCollection[T TaskFolder | RegisteredTask] struct{ ole.Object }
 func (c *taskCollection[T]) count() (int32, error) { return c.Get[int32](taskCollectionCount) }
 
 func (c *taskCollection[T]) item(index int32) (*T, error) {
-	value := ole.NewInt32Variant(index + 1) // Task Scheduler uses one-based indices.
-
-	item, err := c.GetObjectArg[T](taskCollectionItem, uintptr(unsafe.Pointer(value)))
-	runtime.KeepAlive(value)
-
-	return item, err
+	return c.GetObjectInt32VariantArg[T](taskCollectionItem, index+1) // Task Scheduler uses one-based indices.
 }
 
 // All yields borrowed interfaces, valid only in the loop body. It releases each

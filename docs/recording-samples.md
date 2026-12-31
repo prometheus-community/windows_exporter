@@ -15,7 +15,8 @@ Windows version of the host, e.g. `server2025`:
 - `server2025.prom` holds the metrics that the collector built from those values.
 
 Performance counters, most WMI queries, the DHCP server API, the failover
-cluster API and the APIs that `container` and `hyperv` read are recorded so far.
+cluster API, the APIs that `container` and `hyperv` read, and the Task Scheduler
+and Windows Update interfaces are recorded so far.
 Collectors that also read other Windows APIs still read those from the host
 during a test.
 
@@ -23,16 +24,16 @@ A collector can have several recordings, and its test replays all of them.
 
 You can record a collector that has a `TestCollectorFixture` test in
 `internal/collector/<name>`: `adcs`, `adfs`, `cache`, `container`, `cpu`,
-`dfsr`, `dhcp`, `dns`, `hyperv`, `mscluster`, `msmq`, `nps`, `smb` and
-`smbclient`. If the collector you run has no such test, open an issue that names
-the collector and the role. A maintainer adds the test, and you run it as shown
-below.
+`dfsr`, `dhcp`, `dns`, `hyperv`, `mscluster`, `msmq`, `nps`, `scheduled_task`,
+`smb`, `smbclient` and `update`. If the collector you run has no such test, open
+an issue that names the collector and the role. A maintainer adds the test, and
+you run it as shown below.
 
 Read the comment of the test before you record: some collectors need a certain
-setup or traffic during the recording, e.g. `dhcp`, `hyperv`, `smb` and
-`smbclient`. `hyperv` needs a running virtual machine whose name starts with
-`lab-`, and also records the names and disk paths of all other ones. If its test
-fails on `windows_hyperv_hypervisor_logical_processor_total_run_time_seconds_total`
+setup or traffic during the recording, e.g. `dhcp`, `hyperv`, `scheduled_task`,
+`smb`, `smbclient` and `update`. `hyperv` needs a running virtual machine whose
+name starts with `lab-`, and also records the names and disk paths of all other
+ones. If its test fails on `windows_hyperv_hypervisor_logical_processor_total_run_time_seconds_total`
 right after the recording, run it once more with
 `WINDOWS_EXPORTER_UPDATE_FIXTURES=metrics`.
 

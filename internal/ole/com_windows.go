@@ -11,6 +11,7 @@ import (
 	"fmt"
 	"math"
 	"runtime"
+	"strconv"
 	"strings"
 	"syscall"
 	"unicode/utf16"
@@ -114,6 +115,16 @@ func (o *Object) Method(slot uintptr) (uintptr, error) {
 // iterator items. Like IUnknown::Release, it does not return an HRESULT, and
 // releasing a nil interface does nothing.
 func (o *Object) Release() {
+	if hook := currentHook.Load(); hook != nil && o != nil {
+		(*hook).Release(o, (*Object).release)
+
+		return
+	}
+
+	o.release()
+}
+
+func (o *Object) release() {
 	fn, err := o.Method(2)
 	if err != nil {
 		return
@@ -129,6 +140,15 @@ func (o *Object) Release() {
 //
 //nolint:ireturn // T is a native scalar output, not a Go interface.
 func (o *Object) Get[T nativeScalar](slot uintptr) (T, error) {
+	if hook := currentHook.Load(); hook != nil {
+		return hookValue(*hook, o, slot, "", func(native *Object) (T, error) { return native.get[T](slot) })
+	}
+
+	return o.get[T](slot)
+}
+
+//nolint:ireturn // T is a native scalar output, not a Go interface.
+func (o *Object) get[T nativeScalar](slot uintptr) (T, error) {
 	var value T
 
 	fn, err := o.Method(slot)
@@ -142,12 +162,22 @@ func (o *Object) Get[T nativeScalar](slot uintptr) (T, error) {
 	return value, ResultError(hr)
 }
 
-// GetArg calls a native getter with one input argument. T must exactly match
-// its native output type; arg must use the native argument representation.
+// GetArg calls a native getter with one scalar input argument. T must exactly
+// match its native output type; arg must use the native argument representation.
 //
 //nolint:ireturn // T is a native scalar output, not a Go interface.
 //go:uintptrescapes
 func (o *Object) GetArg[T nativeScalar](slot, arg uintptr) (T, error) {
+	if hook := currentHook.Load(); hook != nil {
+		return hookValue(*hook, o, slot, scalarArg(arg), func(native *Object) (T, error) { return native.getArg[T](slot, arg) })
+	}
+
+	return o.getArg[T](slot, arg)
+}
+
+//nolint:ireturn // T is a native scalar output, not a Go interface.
+//go:uintptrescapes
+func (o *Object) getArg[T nativeScalar](slot, arg uintptr) (T, error) {
 	var value T
 
 	fn, err := o.Method(slot)
@@ -169,6 +199,14 @@ func (o *Object) GetArg[T nativeScalar](slot, arg uintptr) (T, error) {
 // GetObject calls a native interface getter and returns an owned reference.
 // Successful calls must return a non-nil interface pointer.
 func (o *Object) GetObject[T nativeObject](slot uintptr) (*T, error) {
+	if hook := currentHook.Load(); hook != nil {
+		return hookObject(*hook, o, slot, "", func(native *Object) (*T, error) { return native.getObject[T](slot) })
+	}
+
+	return o.getObject[T](slot)
+}
+
+func (o *Object) getObject[T nativeObject](slot uintptr) (*T, error) {
 	var value *T
 
 	fn, err := o.Method(slot)
@@ -190,12 +228,42 @@ func (o *Object) GetObject[T nativeObject](slot uintptr) (*T, error) {
 	return value, nil
 }
 
-// GetObjectArg calls a native interface getter with one input argument and
-// returns an owned reference. The argument must use its native representation.
-// Convert pointer arguments to uintptr in the call expression.
+// GetObjectArg calls a native interface getter with one scalar input argument
+// and returns an owned reference. The argument must use its native
+// representation. A recording identifies the call by the argument, so it must
+// not be a pointer: use [Object.GetObjectStringArg] or
+// [Object.GetObjectInt32VariantArg] for these.
 //
 //go:uintptrescapes
 func (o *Object) GetObjectArg[T nativeObject](slot, arg uintptr) (*T, error) {
+	if hook := currentHook.Load(); hook != nil {
+		return hookObject(*hook, o, slot, scalarArg(arg), func(native *Object) (*T, error) { return native.getObjectArg[T](slot, arg) })
+	}
+
+	return o.getObjectArg[T](slot, arg)
+}
+
+// GetObjectInt32VariantArg calls a native interface getter with one VT_I4
+// VARIANT input and returns an owned reference.
+func (o *Object) GetObjectInt32VariantArg[T nativeObject](slot uintptr, input int32) (*T, error) {
+	if hook := currentHook.Load(); hook != nil {
+		return hookObject(*hook, o, slot, strconv.FormatInt(int64(input), 10), func(native *Object) (*T, error) {
+			return native.getObjectInt32VariantArg[T](slot, input)
+		})
+	}
+
+	return o.getObjectInt32VariantArg[T](slot, input)
+}
+
+func (o *Object) getObjectInt32VariantArg[T nativeObject](slot uintptr, input int32) (*T, error) {
+	return o.getObjectArg[T](slot, uintptr(unsafe.Pointer(NewInt32Variant(input))))
+}
+
+// getObjectArg is GetObjectArg without the hook. arg can be a pointer that is
+// converted to uintptr in the call expression.
+//
+//go:uintptrescapes
+func (o *Object) getObjectArg[T nativeObject](slot, arg uintptr) (*T, error) {
 	var value *T
 
 	fn, err := o.Method(slot)
@@ -222,8 +290,37 @@ func (o *Object) GetObjectArg[T nativeObject](slot, arg uintptr) (*T, error) {
 	return value, nil
 }
 
+// Invoke runs call with the native interface and the address of the method at
+// slot. It is for methods with inputs that the other functions don't support
+// and without output, which a recording could not hold. The inputs are not
+// recorded either.
+func (o *Object) Invoke(slot uintptr, call func(native *Object, fn uintptr) error) error {
+	if hook := currentHook.Load(); hook != nil {
+		return (*hook).Value(o, slot, "", nil, func(native *Object) error { return native.invoke(slot, call) })
+	}
+
+	return o.invoke(slot, call)
+}
+
+func (o *Object) invoke(slot uintptr, call func(native *Object, fn uintptr) error) error {
+	fn, err := o.Method(slot)
+	if err != nil {
+		return err
+	}
+
+	return call(o, fn)
+}
+
 // Put calls a native setter with a scalar argument.
 func (o *Object) Put(slot, arg uintptr) error {
+	if hook := currentHook.Load(); hook != nil {
+		return (*hook).Value(o, slot, scalarArg(arg), nil, func(native *Object) error { return native.put(slot, arg) })
+	}
+
+	return o.put(slot, arg)
+}
+
+func (o *Object) put(slot, arg uintptr) error {
 	fn, err := o.Method(slot)
 	if err != nil {
 		return err
@@ -238,6 +335,14 @@ func (o *Object) Put(slot, arg uintptr) error {
 // Create activates class and returns an owned interface reference for iid.
 // T must be the matching native interface wrapper, with Object as its first field.
 func Create[T nativeObject](class, iid windows.GUID) (*T, error) {
+	if hook := currentHook.Load(); hook != nil {
+		return hookCreate[T](*hook, class, iid)
+	}
+
+	return create[T](class, iid)
+}
+
+func create[T nativeObject](class, iid windows.GUID) (*T, error) {
 	var value *T
 
 	hr, _, _ := coCreateInstance.Call(
@@ -306,7 +411,15 @@ func (b bstr) string() string {
 
 // String calls a BSTR getter, copies its value, and frees the native string.
 func (o *Object) String(slot uintptr) (string, error) {
-	value, err := o.Get[bstr](slot)
+	if hook := currentHook.Load(); hook != nil {
+		return hookValue(*hook, o, slot, "", func(native *Object) (string, error) { return native.getString(slot) })
+	}
+
+	return o.getString(slot)
+}
+
+func (o *Object) getString(slot uintptr) (string, error) {
+	value, err := o.get[bstr](slot)
 	defer value.free()
 
 	if err != nil {
@@ -341,24 +454,40 @@ func (s *variantStorage) variant() *Variant {
 // GetObjectStringArg calls a native interface getter with one BSTR input and
 // returns an owned reference. The temporary BSTR is freed before returning.
 func (o *Object) GetObjectStringArg[T nativeObject](slot uintptr, input string) (*T, error) {
+	if hook := currentHook.Load(); hook != nil {
+		return hookObject(*hook, o, slot, input, func(native *Object) (*T, error) { return native.getObjectStringArg[T](slot, input) })
+	}
+
+	return o.getObjectStringArg[T](slot, input)
+}
+
+func (o *Object) getObjectStringArg[T nativeObject](slot uintptr, input string) (*T, error) {
 	value, err := newBSTR(input)
 	if err != nil {
 		return nil, err
 	}
 	defer value.free()
 
-	return o.GetObjectArg[T](slot, uintptr(unsafe.Pointer(value.ptr)))
+	return o.getObjectArg[T](slot, uintptr(unsafe.Pointer(value.ptr)))
 }
 
 // PutString calls a setter with a BSTR input, freeing the temporary string.
 func (o *Object) PutString(slot uintptr, input string) error {
+	if hook := currentHook.Load(); hook != nil {
+		return (*hook).Value(o, slot, input, nil, func(native *Object) error { return native.putString(slot, input) })
+	}
+
+	return o.putString(slot, input)
+}
+
+func (o *Object) putString(slot uintptr, input string) error {
 	value, err := newBSTR(input)
 	if err != nil {
 		return err
 	}
 	defer value.free()
 
-	return o.Put(slot, uintptr(unsafe.Pointer(value.ptr)))
+	return o.put(slot, uintptr(unsafe.Pointer(value.ptr)))
 }
 
 // Variant types read by GetDate.
@@ -373,6 +502,28 @@ const (
 // never been set. Any other type is an error. The VARIANT is cleared before
 // returning.
 func (o *Object) GetDate(slot uintptr) (DATE, bool, error) {
+	hook := currentHook.Load()
+	if hook == nil {
+		return o.getDate(slot)
+	}
+
+	// A date that is not set is recorded as null.
+	date, err := hookValue(*hook, o, slot, "", func(native *Object) (*DATE, error) {
+		date, ok, err := native.getDate(slot)
+		if !ok {
+			return nil, err
+		}
+
+		return &date, err
+	})
+	if err != nil || date == nil {
+		return 0, false, err
+	}
+
+	return *date, true, nil
+}
+
+func (o *Object) getDate(slot uintptr) (DATE, bool, error) {
 	fn, err := o.Method(slot)
 	if err != nil {
 		return 0, false, err
