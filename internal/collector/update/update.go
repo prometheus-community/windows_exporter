@@ -14,6 +14,7 @@ import (
 	"math"
 	"runtime"
 	"strconv"
+	"strings"
 	"sync"
 	"time"
 
@@ -26,7 +27,12 @@ import (
 	"github.com/prometheus/client_golang/prometheus"
 )
 
-const Name = "update"
+const (
+	Name              = "update"
+	maxHistoryEntries = 100
+	minRetryInterval  = time.Minute
+	maxRetryInterval  = 30 * time.Minute
+)
 
 type Config struct {
 	Online         bool          `yaml:"online"`
@@ -73,6 +79,15 @@ type Collector struct {
 	lastScrapeMetric           *prometheus.Desc
 	lastSearchSuccess          *prometheus.Desc
 	lastInstallationSuccess    *prometheus.Desc
+
+	pendingKBInfo        *prometheus.Desc
+	pendingDriverInfo    *prometheus.Desc
+	installedInfo        *prometheus.Desc
+	historyInfo          *prometheus.Desc
+	historyTimestamp     *prometheus.Desc
+	rebootRequired       *prometheus.Desc
+	querySuccess         *prometheus.Desc
+	lastSuccessTimestamp *prometheus.Desc
 }
 
 func New(config *Config) *Collector {
@@ -84,11 +99,9 @@ func New(config *Config) *Collector {
 		config.ScrapeInterval = ConfigDefaults.ScrapeInterval
 	}
 
-	c := &Collector{
+	return &Collector{
 		config: *config,
 	}
-
-	return c
 }
 
 func NewWithFlags(app *kingpin.Application) *Collector {
@@ -113,16 +126,6 @@ func NewWithFlags(app *kingpin.Application) *Collector {
 // stays below the 5 seconds that the collection waits for its collectors to close.
 const closeTimeout = 3 * time.Second
 
-// Close stops the Windows Update worker and waits up to closeTimeout for it.
-//
-// The worker observes the cancellation between searches only: a running
-// search is a synchronous WUA call that cannot be interrupted, and an online
-// search can take minutes. If the worker does not return in time, Close logs
-// a warning and returns. The worker keeps running until the search returns.
-// It owns its COM objects and only shares metricsBuf, under mu, with Collect.
-// After the cancellation it does not store the result of the running search:
-// it releases its COM objects, uninitializes COM and exits on its own without
-// starting another search. If the process exits first, the search is abandoned.
 func (c *Collector) Close() error {
 	if c.ctxCancelFn == nil {
 		return nil
@@ -146,13 +149,10 @@ func (c *Collector) Close() error {
 }
 
 func (c *Collector) Build(logger *slog.Logger, _ *mi.Session) error {
-	// The worker would search without a pause otherwise.
 	if c.config.ScrapeInterval <= 0 {
 		return fmt.Errorf("collector.update.scrape-interval must be positive, got %s", c.config.ScrapeInterval)
 	}
 
-	// A Build without a Close in between stops the worker of the earlier
-	// Build, which would otherwise keep searching until the process exits.
 	if c.ctxCancelFn != nil {
 		if err := c.Close(); err != nil {
 			return err
@@ -160,7 +160,6 @@ func (c *Collector) Build(logger *slog.Logger, _ *mi.Session) error {
 	}
 
 	c.logger = logger.With(slog.String("collector", Name))
-
 	c.logger.Info("update collector is in an experimental state! The configuration and metrics may change in future. Please report any issues.")
 
 	c.pendingUpdate = prometheus.NewDesc(
@@ -205,9 +204,64 @@ func (c *Collector) Build(logger *slog.Logger, _ *mi.Session) error {
 		nil,
 	)
 
+	c.pendingKBInfo = prometheus.NewDesc(
+		prometheus.BuildFQName(types.Namespace, Name, "pending_kb_info"),
+		"KB article associated with a pending update",
+		[]string{"id", "revision", "kb", "title"},
+		nil,
+	)
+
+	c.pendingDriverInfo = prometheus.NewDesc(
+		prometheus.BuildFQName(types.Namespace, Name, "pending_driver_info"),
+		"Driver metadata for a pending driver update",
+		[]string{"id", "revision", "title", "manufacturer", "model", "provider", "hardware_id", "driver_class"},
+		nil,
+	)
+
+	c.installedInfo = prometheus.NewDesc(
+		prometheus.BuildFQName(types.Namespace, Name, "installed_info"),
+		"Information for an installed Windows Update",
+		[]string{"id", "revision", "category", "title"},
+		nil,
+	)
+
+	c.historyInfo = prometheus.NewDesc(
+		prometheus.BuildFQName(types.Namespace, Name, "history_info"),
+		"Information for a recent Windows Update history entry",
+		[]string{"id", "revision", "title", "operation", "result_code", "client_application"},
+		nil,
+	)
+
+	c.historyTimestamp = prometheus.NewDesc(
+		prometheus.BuildFQName(types.Namespace, Name, "history_timestamp_seconds"),
+		"Timestamp of a Windows Update history entry",
+		[]string{"id", "revision", "operation", "result_code"},
+		nil,
+	)
+
+	c.rebootRequired = prometheus.NewDesc(
+		prometheus.BuildFQName(types.Namespace, Name, "reboot_required"),
+		"Whether Windows Update reports that a reboot is required",
+		nil,
+		nil,
+	)
+
+	c.querySuccess = prometheus.NewDesc(
+		prometheus.BuildFQName(types.Namespace, Name, "query_success"),
+		"Whether the most recent Windows Update collection cycle succeeded",
+		nil,
+		nil,
+	)
+
+	c.lastSuccessTimestamp = prometheus.NewDesc(
+		prometheus.BuildFQName(types.Namespace, Name, "last_success_timestamp_seconds"),
+		"Unix timestamp of the last successful Windows Update collection cycle",
+		nil,
+		nil,
+	)
+
 	ctx, cancel := context.WithCancel(context.Background())
 
-	// scheduleUpdateStatus sends exactly one value to initErrCh, nil after a successful initialization.
 	initErrCh := make(chan error, 1)
 	workerDone := make(chan struct{})
 
@@ -224,7 +278,6 @@ func (c *Collector) Build(logger *slog.Logger, _ *mi.Session) error {
 				slog.Any("err", err),
 			)
 
-			// Unblock Build if the panic happened during the initialization.
 			select {
 			case initErrCh <- err:
 			default:
@@ -249,8 +302,6 @@ func (c *Collector) Collect(ch chan<- prometheus.Metric, _ time.Duration) error 
 	defer c.mu.RUnlock()
 
 	if c.metricsBuf == nil {
-		// ErrNoUpdates stays in the chain, so callers can still tell that
-		// no search result is available yet.
 		if c.searchErr != nil {
 			return fmt.Errorf("%w: last Windows Update search failed: %w", ErrNoUpdates, c.searchErr)
 		}
@@ -266,9 +317,7 @@ func (c *Collector) Collect(ch chan<- prometheus.Metric, _ time.Duration) error 
 }
 
 func (c *Collector) scheduleUpdateStatus(ctx context.Context, logger *slog.Logger, initErrCh chan<- error, online bool) {
-	// COM initialization and every interface call stay on the same OS thread.
 	runtime.LockOSThread()
-
 	defer runtime.UnlockOSThread()
 
 	if err := ole.Initialize(); err != nil {
@@ -276,7 +325,6 @@ func (c *Collector) scheduleUpdateStatus(ctx context.Context, logger *slog.Logge
 
 		return
 	}
-
 	defer ole.Uninitialize()
 
 	session, err := wuapi.NewUpdateSession()
@@ -313,14 +361,12 @@ func (c *Collector) scheduleUpdateStatus(ctx context.Context, logger *slog.Logge
 		return
 	}
 
-	// A local history query checks that the Windows Update service is enabled.
 	if _, err := searcher.GetTotalHistoryCount(); err != nil {
 		initErrCh <- historyCountError(err)
 
 		return
 	}
 
-	// Automatic Updates is optional: without it the success timestamps are omitted.
 	autoUpdates, err := wuapi.NewAutomaticUpdates()
 	if err != nil {
 		logger.WarnContext(ctx, "failed to create Microsoft.Update.AutoUpdate, the last search and installation times are not published",
@@ -336,8 +382,11 @@ func (c *Collector) scheduleUpdateStatus(ctx context.Context, logger *slog.Logge
 
 	var metricsBuf []prometheus.Metric
 
+	retryDelay := minRetryInterval
+
 	for {
-		// A panic in a single search must not stop the worker.
+		started := time.Now()
+
 		err = recovery.Run(func() error {
 			var err error
 
@@ -346,7 +395,6 @@ func (c *Collector) scheduleUpdateStatus(ctx context.Context, logger *slog.Logge
 			return err
 		})
 
-		// The success times are optional; a panic reading them keeps the search metrics.
 		if err == nil && autoUpdates != nil {
 			if auErr := recovery.Run(func() error {
 				metricsBuf = c.appendAutomaticUpdatesResults(logger, autoUpdates, metricsBuf)
@@ -359,7 +407,6 @@ func (c *Collector) scheduleUpdateStatus(ctx context.Context, logger *slog.Logge
 			}
 		}
 
-		// A search that outlived Close publishes nothing.
 		if ctx.Err() != nil {
 			return
 		}
@@ -367,29 +414,59 @@ func (c *Collector) scheduleUpdateStatus(ctx context.Context, logger *slog.Logge
 		if err != nil {
 			logger.ErrorContext(ctx, "failed to fetch updates",
 				slog.Any("err", err),
+				slog.Duration("retry_in", retryDelay),
 			)
 
 			c.mu.Lock()
-			c.metricsBuf = nil
+			c.metricsBuf = c.failureMetrics(time.Since(started))
 			c.searchErr = err
 			c.mu.Unlock()
-		} else {
-			c.mu.Lock()
-			c.metricsBuf = metricsBuf
-			c.searchErr = nil
-			c.mu.Unlock()
+
+			if !waitContext(ctx, retryDelay) {
+				return
+			}
+
+			retryDelay *= 2
+			if retryDelay > maxRetryInterval {
+				retryDelay = maxRetryInterval
+			}
+
+			continue
 		}
 
-		// Failed searches also observe the interval and cancellation.
-		select {
-		case <-time.After(c.config.ScrapeInterval):
-		case <-ctx.Done():
+		c.mu.Lock()
+		c.metricsBuf = metricsBuf
+		c.searchErr = nil
+		c.mu.Unlock()
+
+		retryDelay = minRetryInterval
+		if !waitContext(ctx, c.config.ScrapeInterval) {
 			return
 		}
 	}
 }
 
-// historyCountError tells a disabled Windows Update service from other failures.
+func waitContext(ctx context.Context, duration time.Duration) bool {
+	timer := time.NewTimer(duration)
+	defer timer.Stop()
+
+	select {
+	case <-ctx.Done():
+		return false
+	case <-timer.C:
+		return true
+	}
+}
+
+func (c *Collector) failureMetrics(duration time.Duration) []prometheus.Metric {
+	return []prometheus.Metric{
+		prometheus.MustNewConstMetric(c.queryDurationSeconds, prometheus.GaugeValue, duration.Seconds()),
+		prometheus.MustNewConstMetric(c.querySuccess, prometheus.GaugeValue, 0),
+		prometheus.MustNewConstMetric(c.lastScrapeMetric, prometheus.GaugeValue, float64(time.Now().Unix())),
+		prometheus.MustNewConstMetric(c.rebootRequired, prometheus.GaugeValue, 0),
+	}
+}
+
 func historyCountError(err error) error {
 	// HRESULT_FROM_WIN32(ERROR_SERVICE_DISABLED)
 	if errors.Is(err, ole.HRESULT(0x80070422)) {
@@ -399,19 +476,19 @@ func historyCountError(err error) error {
 	return fmt.Errorf("get update history count: %w", err)
 }
 
-// fetchUpdates searches for pending updates. previousLen, the number of
-// metrics of the previous search, sizes the buffer. fetchUpdates reads no
-// collector state that Collect or Close change.
 func (c *Collector) fetchUpdates(logger *slog.Logger, searcher *wuapi.UpdateSearcher, previousLen int) ([]prometheus.Metric, error) {
-	metricsBuf := make([]prometheus.Metric, 0, previousLen+1)
+	capacity := previousLen + 1
+	if capacity < 256 {
+		capacity = 256
+	}
 
+	metricsBuf := make([]prometheus.Metric, 0, capacity)
 	timeStart := time.Now()
 
 	result, err := searcher.Search(searchCriteria)
 	if err != nil {
 		return nil, fmt.Errorf("search for updates: %w", err)
 	}
-
 	defer result.Release()
 
 	resultCode, err := result.ResultCode()
@@ -428,20 +505,12 @@ func (c *Collector) fetchUpdates(logger *slog.Logger, searcher *wuapi.UpdateSear
 		return nil, err
 	}
 
-	metricsBuf = append(metricsBuf, prometheus.MustNewConstMetric(
-		c.queryDurationSeconds,
-		prometheus.GaugeValue,
-		time.Since(timeStart).Seconds(),
-	))
-
 	updates, err := result.Updates()
 	if err != nil {
 		return nil, fmt.Errorf("get updates: %w", err)
 	}
 	defer updates.Release()
 
-	// Both criteria clauses are evaluated separately, so an update could be
-	// returned twice. Its publication metric must be emitted only once.
 	seen := make(map[string]struct{})
 
 	for item, err := range updates.All() {
@@ -457,9 +526,7 @@ func (c *Collector) fetchUpdates(logger *slog.Logger, searcher *wuapi.UpdateSear
 
 		update, err := c.getUpdateStatus(item)
 		if err != nil {
-			logger.Error("failed to fetch Windows Update history item",
-				slog.Any("err", err),
-			)
+			logger.Error("failed to read Windows Update pending item", slog.Any("err", err))
 
 			continue
 		}
@@ -483,7 +550,7 @@ func (c *Collector) fetchUpdates(logger *slog.Logger, searcher *wuapi.UpdateSear
 			update.deploymentAction,
 		))
 
-		if update.lastPublished != (time.Time{}) {
+		if !update.lastPublished.IsZero() {
 			metricsBuf = append(metricsBuf, prometheus.MustNewConstMetric(
 				c.pendingUpdateLastPublished,
 				prometheus.GaugeValue,
@@ -492,30 +559,151 @@ func (c *Collector) fetchUpdates(logger *slog.Logger, searcher *wuapi.UpdateSear
 				update.revision,
 			))
 		}
+
+		if c.pendingKBInfo != nil {
+			for _, kb := range update.kbIDs {
+				metricsBuf = append(metricsBuf, prometheus.MustNewConstMetric(
+					c.pendingKBInfo,
+					prometheus.GaugeValue,
+					1,
+					update.identity,
+					update.revision,
+					kb,
+					update.title,
+				))
+			}
+		}
+
+		if update.isDriver && c.pendingDriverInfo != nil {
+			metricsBuf = append(metricsBuf, prometheus.MustNewConstMetric(
+				c.pendingDriverInfo,
+				prometheus.GaugeValue,
+				1,
+				update.identity,
+				update.revision,
+				update.title,
+				update.driverManufacturer,
+				update.driverModel,
+				update.driverProvider,
+				update.driverHardwareID,
+				update.driverClass,
+			))
+		}
 	}
 
-	metricsBuf = append(metricsBuf, prometheus.MustNewConstMetric(
-		c.lastScrapeMetric,
-		prometheus.GaugeValue,
-		float64(time.Now().UnixMicro())/1e6,
-	))
+	if c.installedInfo != nil {
+		installedResult, err := searcher.Search("IsInstalled=1 and IsHidden=0")
+		if err != nil {
+			return nil, fmt.Errorf("search installed updates: %w", err)
+		}
+		defer installedResult.Release()
+
+		installedCode, err := installedResult.ResultCode()
+		if err != nil {
+			return nil, fmt.Errorf("get installed search result code: %w", err)
+		}
+
+		if err := checkSearchResult(logger, installedCode); err != nil {
+			return nil, fmt.Errorf("installed updates search: %w", err)
+		}
+
+		installedUpdates, err := installedResult.Updates()
+		if err != nil {
+			return nil, fmt.Errorf("get installed updates: %w", err)
+		}
+		defer installedUpdates.Release()
+
+		for item, err := range installedUpdates.All() {
+			if err != nil {
+				if _, ok := errors.AsType[*ole.CollectionItemError](err); !ok {
+					return nil, fmt.Errorf("enumerate installed updates: %w", err)
+				}
+
+				logger.Error("failed to fetch installed Windows Update item", slog.Any("err", err))
+
+				continue
+			}
+
+			update, err := c.getUpdateStatus(item)
+			if err != nil {
+				logger.Warn("failed to read installed Windows Update properties", slog.Any("err", err))
+
+				continue
+			}
+
+			metricsBuf = append(metricsBuf, prometheus.MustNewConstMetric(
+				c.installedInfo,
+				prometheus.GaugeValue,
+				1,
+				update.identity,
+				update.revision,
+				update.category,
+				update.title,
+			))
+		}
+	}
+
+	if c.historyInfo != nil || c.historyTimestamp != nil {
+		historyMetrics, err := c.readHistory(logger, searcher)
+		if err != nil {
+			return nil, fmt.Errorf("query update history: %w", err)
+		}
+
+		metricsBuf = append(metricsBuf, historyMetrics...)
+	}
+
+	if c.rebootRequired != nil {
+		reboot, err := readRebootRequired()
+		if err != nil {
+			logger.Warn("failed to read Windows Update reboot status", slog.Any("err", err))
+		} else {
+			value := 0.0
+			if reboot {
+				value = 1
+			}
+
+			metricsBuf = append(metricsBuf, prometheus.MustNewConstMetric(
+				c.rebootRequired,
+				prometheus.GaugeValue,
+				value,
+			))
+		}
+	}
+
+	now := float64(time.Now().UnixMicro()) / 1e6
+	metricsBuf = append(metricsBuf,
+		prometheus.MustNewConstMetric(c.queryDurationSeconds, prometheus.GaugeValue, time.Since(timeStart).Seconds()),
+		prometheus.MustNewConstMetric(c.lastScrapeMetric, prometheus.GaugeValue, now),
+	)
+
+	if c.querySuccess != nil {
+		metricsBuf = append(metricsBuf, prometheus.MustNewConstMetric(c.querySuccess, prometheus.GaugeValue, 1))
+	}
+
+	if c.lastSuccessTimestamp != nil {
+		metricsBuf = append(metricsBuf, prometheus.MustNewConstMetric(c.lastSuccessTimestamp, prometheus.GaugeValue, now))
+	}
 
 	return metricsBuf, nil
 }
 
 type windowsUpdate struct {
-	identity         string
-	revision         string
-	category         string
-	severity         string
-	title            string
-	deploymentAction string
-	lastPublished    time.Time
+	identity           string
+	revision           string
+	category           string
+	severity           string
+	title              string
+	deploymentAction   string
+	lastPublished      time.Time
+	kbIDs              []string
+	isDriver           bool
+	driverManufacturer string
+	driverModel        string
+	driverProvider     string
+	driverHardwareID   string
+	driverClass        string
 }
 
-// getUpdateStatus retrieves the update status of the given item.
-// other available properties can be found here:
-// https://learn.microsoft.com/en-us/previous-versions/windows/desktop/aa386114(v=vs.85)
 func (c *Collector) getUpdateStatus(item *wuapi.Update) (windowsUpdate, error) {
 	severity, err := item.MsrcSeverity()
 	if err != nil {
@@ -560,15 +748,17 @@ func (c *Collector) getUpdateStatus(item *wuapi.Update) (windowsUpdate, error) {
 
 	lastPublishedDate, err := lastPublished.Time()
 	if err != nil {
-		c.logger.Debug("failed to convert LastDeploymentChangeTime",
-			slog.String("title", title),
-			slog.Any("err", err),
-		)
+		if c.logger != nil {
+			c.logger.Debug("failed to convert LastDeploymentChangeTime",
+				slog.String("title", title),
+				slog.Any("err", err),
+			)
+		}
 
 		lastPublishedDate = time.Time{}
 	}
 
-	return windowsUpdate{
+	update := windowsUpdate{
 		identity:         updateID,
 		revision:         strconv.FormatInt(int64(revision), 10),
 		category:         categoryName,
@@ -576,15 +766,189 @@ func (c *Collector) getUpdateStatus(item *wuapi.Update) (windowsUpdate, error) {
 		title:            title,
 		deploymentAction: deploymentActionLabel(deploymentAction),
 		lastPublished:    lastPublishedDate,
-	}, nil
+	}
+
+	if c.pendingKBInfo != nil {
+		update.kbIDs = getKBArticleIDs(item)
+	}
+
+	if c.pendingDriverInfo != nil {
+		if driver, ok, err := item.AsDriverUpdate(); err == nil && ok {
+			defer driver.Release()
+
+			update.driverManufacturer, _ = driver.DriverManufacturer()
+			update.driverModel, _ = driver.DriverModel()
+			update.driverProvider, _ = driver.DriverProvider()
+			update.driverHardwareID, _ = driver.DriverHardwareID()
+			update.driverClass, _ = driver.DriverClass()
+			update.isDriver = true
+		} else if strings.Contains(strings.ToLower(categoryName), "driver") {
+			update.isDriver = true
+		}
+	}
+
+	return update, nil
 }
 
-// errSearchFailed reports a search that returned no usable result. Search
-// itself still succeeds in that case ([MS-UAMG] 2.2.9).
+func getKBArticleIDs(item *wuapi.Update) []string {
+	collection, err := item.KBArticleIDs()
+	if err != nil {
+		return nil
+	}
+	defer collection.Release()
+
+	var ids []string
+
+	for raw, err := range collection.All() {
+		if err != nil {
+			continue
+		}
+
+		id := strings.TrimSpace(raw)
+		if id == "" {
+			continue
+		}
+
+		if !strings.HasPrefix(strings.ToUpper(id), "KB") {
+			id = "KB" + id
+		}
+
+		ids = append(ids, id)
+	}
+
+	return ids
+}
+
+type historyItem struct {
+	id         string
+	revision   string
+	title      string
+	client     string
+	operation  string
+	resultCode string
+	date       time.Time
+}
+
+func readHistoryEntry(entry *wuapi.UpdateHistoryEntry) historyItem {
+	title, _ := entry.Title()
+	client, _ := entry.ClientApplicationID()
+	op, _ := entry.Operation()
+	rc, _ := entry.ResultCode()
+
+	var date time.Time
+	if rawDate, err := entry.Date(); err == nil {
+		if t, err := rawDate.Time(); err == nil {
+			date = t
+		}
+	}
+
+	var id, revision string
+	if identity, err := entry.UpdateIdentity(); err == nil {
+		defer identity.Release()
+
+		id, _ = identity.UpdateID()
+		rev, _ := identity.RevisionNumber()
+		revision = strconv.FormatInt(int64(rev), 10)
+	}
+
+	return historyItem{
+		id:         id,
+		revision:   revision,
+		title:      title,
+		client:     client,
+		operation:  strconv.FormatInt(int64(op), 10),
+		resultCode: strconv.FormatInt(int64(rc), 10),
+		date:       date,
+	}
+}
+
+func (c *Collector) readHistory(logger *slog.Logger, searcher *wuapi.UpdateSearcher) ([]prometheus.Metric, error) {
+	count, err := searcher.GetTotalHistoryCount()
+	if err != nil {
+		return nil, fmt.Errorf("GetTotalHistoryCount: %w", err)
+	}
+
+	if count <= 0 {
+		return nil, nil
+	}
+
+	if count > maxHistoryEntries {
+		count = maxHistoryEntries
+	}
+
+	history, err := searcher.QueryHistory(0, count)
+	if err != nil {
+		return nil, fmt.Errorf("QueryHistory: %w", err)
+	}
+	defer history.Release()
+
+	metrics := make([]prometheus.Metric, 0, int(count)*2)
+	seenInfo := make(map[string]struct{}, int(count))
+	seenTimestamp := make(map[string]struct{}, int(count))
+
+	for entry, err := range history.All() {
+		if err != nil {
+			if _, ok := errors.AsType[*ole.CollectionItemError](err); !ok {
+				return nil, fmt.Errorf("enumerate update history: %w", err)
+			}
+
+			logger.Warn("failed to read update history entry", slog.Any("err", err))
+
+			continue
+		}
+
+		item := readHistoryEntry(entry)
+
+		if c.historyInfo != nil {
+			infoKey := strings.Join([]string{item.id, item.revision, item.title, item.operation, item.resultCode, item.client}, "\x00")
+			if _, exists := seenInfo[infoKey]; !exists {
+				seenInfo[infoKey] = struct{}{}
+				metrics = append(metrics, prometheus.MustNewConstMetric(
+					c.historyInfo,
+					prometheus.GaugeValue,
+					1,
+					item.id,
+					item.revision,
+					item.title,
+					item.operation,
+					item.resultCode,
+					item.client,
+				))
+			}
+		}
+
+		if c.historyTimestamp != nil && !item.date.IsZero() {
+			timestampKey := strings.Join([]string{item.id, item.revision, item.operation, item.resultCode}, "\x00")
+			if _, exists := seenTimestamp[timestampKey]; !exists {
+				seenTimestamp[timestampKey] = struct{}{}
+				metrics = append(metrics, prometheus.MustNewConstMetric(
+					c.historyTimestamp,
+					prometheus.GaugeValue,
+					float64(item.date.Unix()),
+					item.id,
+					item.revision,
+					item.operation,
+					item.resultCode,
+				))
+			}
+		}
+	}
+
+	return metrics, nil
+}
+
+func readRebootRequired() (bool, error) {
+	sysInfo, err := wuapi.NewSystemInformation()
+	if err != nil {
+		return false, err
+	}
+	defer sysInfo.Release()
+
+	return sysInfo.RebootRequired()
+}
+
 var errSearchFailed = errors.New("windows update search did not succeed")
 
-// checkSearchResult fails a search whose result code is not a success. A
-// search that succeeded with errors keeps its results, which may be incomplete.
 func checkSearchResult(logger *slog.Logger, resultCode wuapi.OperationResultCode) error {
 	switch resultCode {
 	case wuapi.OperationResultSucceeded:
@@ -598,14 +962,10 @@ func checkSearchResult(logger *slog.Logger, resultCode wuapi.OperationResultCode
 	}
 }
 
-// appendAutomaticUpdatesResults appends the last search and installation
-// success times of Automatic Updates. A time that is not known is omitted.
 func (c *Collector) appendAutomaticUpdatesResults(logger *slog.Logger, autoUpdates *wuapi.AutomaticUpdates, metrics []prometheus.Metric) []prometheus.Metric {
 	results, err := autoUpdates.Results()
 	if err != nil {
-		logger.Warn("failed to get Automatic Updates results",
-			slog.Any("err", err),
-		)
+		logger.Warn("failed to get Automatic Updates results", slog.Any("err", err))
 
 		return metrics
 	}
@@ -621,9 +981,7 @@ func (c *Collector) appendAutomaticUpdatesResults(logger *slog.Logger, autoUpdat
 	} {
 		date, ok, err := value.read()
 		if err != nil {
-			logger.Warn("failed to get Automatic Updates "+value.name,
-				slog.Any("err", err),
-			)
+			logger.Warn("failed to get Automatic Updates "+value.name, slog.Any("err", err))
 
 			continue
 		}
@@ -634,9 +992,7 @@ func (c *Collector) appendAutomaticUpdatesResults(logger *slog.Logger, autoUpdat
 
 		t, err := date.Time()
 		if err != nil {
-			logger.Warn("invalid Automatic Updates "+value.name,
-				slog.Any("err", err),
-			)
+			logger.Warn("invalid Automatic Updates "+value.name, slog.Any("err", err))
 
 			continue
 		}

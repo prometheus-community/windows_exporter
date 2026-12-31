@@ -414,3 +414,79 @@ func NewInt32Variant(value int32) *Variant {
 
 	return v
 }
+
+// QueryInterface queries o for iid and returns an owned interface reference.
+func QueryInterface[T nativeObject](o *Object, iid windows.GUID) (*T, error) {
+	var value *T
+
+	fn, err := o.Method(0)
+	if err != nil {
+		return nil, err
+	}
+
+	hr := Call(
+		fn,
+		uintptr(unsafe.Pointer(o)),
+		uintptr(unsafe.Pointer(&iid)),
+		uintptr(unsafe.Pointer(&value)),
+	)
+	runtime.KeepAlive(o)
+
+	if err := ResultError(hr); err != nil {
+		return nil, err
+	}
+
+	if value == nil {
+		return nil, fmt.Errorf("QueryInterface(%s) returned a nil interface", iid)
+	}
+
+	return value, nil
+}
+
+// GetObjectTwoArgs calls a native interface getter with two input arguments
+// and returns an owned reference. Convert pointer arguments to uintptr in the
+// call expression.
+//
+//go:uintptrescapes
+func (o *Object) GetObjectTwoArgs[T nativeObject](slot, arg1, arg2 uintptr) (*T, error) {
+	var value *T
+
+	fn, err := o.Method(slot)
+	if err != nil {
+		return nil, err
+	}
+
+	hr := Call(
+		fn,
+		uintptr(unsafe.Pointer(o)),
+		arg1,
+		arg2,
+		uintptr(unsafe.Pointer(&value)),
+	)
+	runtime.KeepAlive(o)
+
+	if err := ResultError(hr); err != nil {
+		return nil, err
+	}
+
+	if value == nil {
+		return nil, fmt.Errorf("COM getter at slot %d returned a nil interface", slot)
+	}
+
+	return value, nil
+}
+
+// StringArg calls a BSTR getter with one input argument, copies its value,
+// and frees the native string.
+//
+//go:uintptrescapes
+func (o *Object) StringArg(slot, arg uintptr) (string, error) {
+	value, err := o.GetArg[bstr](slot, arg)
+	defer value.free()
+
+	if err != nil {
+		return "", err
+	}
+
+	return value.string(), nil
+}
