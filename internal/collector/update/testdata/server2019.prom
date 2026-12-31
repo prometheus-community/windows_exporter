@@ -1,0 +1,12 @@
+# HELP windows_update_last_installation_success_timestamp_seconds Time of the last successful update installation of Windows Automatic Updates
+# TYPE windows_update_last_installation_success_timestamp_seconds gauge
+windows_update_last_installation_success_timestamp_seconds 1.798469436e+09
+# HELP windows_update_last_search_success_timestamp_seconds Time of the last successful update search of Windows Automatic Updates. Searches of the update collector do not change it.
+# TYPE windows_update_last_search_success_timestamp_seconds gauge
+windows_update_last_search_success_timestamp_seconds 1.798468696e+09
+# HELP windows_update_pending_info Expose information for a single pending update item
+# TYPE windows_update_pending_info gauge
+windows_update_pending_info{category="Security Updates",deployment_action="installation",id="4dd018a5-7e44-49b1-a1c9-d57b02df33a3",revision="1",severity="",title="2026-12 Kumulatives Update für Windows Server 2019 (1809) für x64-basierte Systeme (KB5143582)"} 1
+# HELP windows_update_pending_published_timestamp Expose last published timestamp for a single pending update item
+# TYPE windows_update_pending_published_timestamp gauge
+windows_update_pending_published_timestamp{id="4dd018a5-7e44-49b1-a1c9-d57b02df33a3",revision="1"} 1.7968608e+09

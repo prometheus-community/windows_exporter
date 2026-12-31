@@ -1,0 +1,153 @@
+{
+    "osBuild": 26100,
+    "ole": {
+        "objects": [
+            {"class":"{4CB43D7F-7EEE-4906-8698-60DA1C38F2FE}","type":"wuapi.UpdateSession","calls":[
+                {"slot":16,"arg":"1033"},
+                {"slot":8,"arg":"windows_exporter"},
+                {"slot":12,"type":"wuapi.UpdateSearcher","calls":[
+                    {"slot":21,"arg":"0"},
+                    {"slot":22,"value":30},
+                    {"slot":19,"arg":"IsInstalled=0 and IsHidden=0 and DeploymentAction='Installation' or IsInstalled=0 and IsHidden=0 and DeploymentAction='OptionalInstallation'","type":"wuapi.SearchResult","calls":[
+                        {"slot":7,"value":2},
+                        {"slot":9,"type":"wuapi.UpdateCollection","calls":[
+                            {"slot":10,"value":6},
+                            {"slot":7,"arg":"0","type":"wuapi.Update","calls":[
+                                {"slot":34,"value":""},
+                                {"slot":11,"type":"wuapi.CategoryCollection","calls":[
+                                    {"slot":9,"value":4},
+                                    {"slot":7,"arg":"0","type":"wuapi.Category","calls":[
+                                        {"slot":7,"value":"EU Browser Choice Update-For Europe Only"},
+                                        {"slot":12,"value":-1}
+                                    ]},
+                                    {"slot":7,"arg":"1","type":"wuapi.Category","calls":[
+                                        {"slot":7,"value":"Update Rollups"},
+                                        {"slot":12,"value":-1}
+                                    ]},
+                                    {"slot":7,"arg":"2","type":"wuapi.Category","calls":[
+                                        {"slot":7,"value":"Windows Server 2019"},
+                                        {"slot":12,"value":-1}
+                                    ]},
+                                    {"slot":7,"arg":"3","type":"wuapi.Category","calls":[
+                                        {"slot":7,"value":"Windows Server, version 1903 and later"},
+                                        {"slot":12,"value":-1}
+                                    ]}
+                                ]},
+                                {"slot":7,"value":"Windows Malicious Software Removal Tool x64 - v5.148 (KB890830)"},
+                                {"slot":48,"value":1},
+                                {"slot":19,"type":"wuapi.UpdateIdentity","calls":[
+                                    {"slot":8,"value":"55a39e14-fef1-4c60-83b3-b717938b74f0"},
+                                    {"slot":7,"value":200}
+                                ]},
+                                {"slot":30,"value":46364}
+                            ]},
+                            {"slot":7,"arg":"1","type":"wuapi.Update","calls":[
+                                {"slot":34,"value":""},
+                                {"slot":11,"type":"wuapi.CategoryCollection","calls":[
+                                    {"slot":9,"value":2},
+                                    {"slot":7,"arg":"0","type":"wuapi.Category","calls":[
+                                        {"slot":7,"value":"Definition Updates"},
+                                        {"slot":12,"value":-1}
+                                    ]},
+                                    {"slot":7,"arg":"1","type":"wuapi.Category","calls":[
+                                        {"slot":7,"value":"Windows Security platform"},
+                                        {"slot":12,"value":-1}
+                                    ]}
+                                ]},
+                                {"slot":7,"value":"Update for Windows Security platform - KB5007651 (Version 10.0.29700.1004) - Current Channel (Broad)"},
+                                {"slot":48,"value":1},
+                                {"slot":19,"type":"wuapi.UpdateIdentity","calls":[
+                                    {"slot":8,"value":"a32ca1d0-ddd4-486b-b708-d941db4f1195"},
+                                    {"slot":7,"value":200}
+                                ]},
+                                {"slot":30,"value":46366}
+                            ]},
+                            {"slot":7,"arg":"2","type":"wuapi.Update","calls":[
+                                {"slot":34,"value":""},
+                                {"slot":11,"type":"wuapi.CategoryCollection","calls":[
+                                    {"slot":9,"value":2},
+                                    {"slot":7,"arg":"0","type":"wuapi.Category","calls":[
+                                        {"slot":7,"value":"Definition Updates"},
+                                        {"slot":12,"value":-1}
+                                    ]},
+                                    {"slot":7,"arg":"1","type":"wuapi.Category","calls":[
+                                        {"slot":7,"value":"Microsoft Defender Antivirus"},
+                                        {"slot":12,"value":-1}
+                                    ]}
+                                ]},
+                                {"slot":7,"value":"Security Intelligence Update for Microsoft Defender Antivirus - KB2267602 (Version 1.469.53.0) - Current Channel (Broad)"},
+                                {"slot":48,"value":1},
+                                {"slot":19,"type":"wuapi.UpdateIdentity","calls":[
+                                    {"slot":8,"value":"c6e4be26-fed2-40a4-9cbf-abb93593318f"},
+                                    {"slot":7,"value":201}
+                                ]},
+                                {"slot":30,"value":46387}
+                            ]},
+                            {"slot":7,"arg":"3","type":"wuapi.Update","calls":[
+                                {"slot":34,"value":""},
+                                {"slot":11,"type":"wuapi.CategoryCollection","calls":[
+                                    {"slot":9,"value":1},
+                                    {"slot":7,"arg":"0","type":"wuapi.Category","calls":[
+                                        {"slot":7,"value":"Security Updates"},
+                                        {"slot":12,"value":-1}
+                                    ]}
+                                ]},
+                                {"slot":7,"value":"2026-09 Security Update (KB5122871) (26100.33438)"},
+                                {"slot":48,"value":1},
+                                {"slot":19,"type":"wuapi.UpdateIdentity","calls":[
+                                    {"slot":8,"value":"c802a52d-8518-45c9-a0e7-1bc968ad4643"},
+                                    {"slot":7,"value":1}
+                                ]},
+                                {"slot":30,"value":46273}
+                            ]},
+                            {"slot":7,"arg":"4","type":"wuapi.Update","calls":[
+                                {"slot":34,"value":""},
+                                {"slot":11,"type":"wuapi.CategoryCollection","calls":[
+                                    {"slot":9,"value":2},
+                                    {"slot":7,"arg":"0","type":"wuapi.Category","calls":[
+                                        {"slot":7,"value":"Updates"},
+                                        {"slot":12,"value":-1}
+                                    ]},
+                                    {"slot":7,"arg":"1","type":"wuapi.Category","calls":[
+                                        {"slot":7,"value":"Windows Subsystem for Linux"},
+                                        {"slot":12,"value":-1}
+                                    ]}
+                                ]},
+                                {"slot":7,"value":"Windows Subsystem for Linux 3.0.5.0 (x64)"},
+                                {"slot":48,"value":1},
+                                {"slot":19,"type":"wuapi.UpdateIdentity","calls":[
+                                    {"slot":8,"value":"2de349cd-24eb-4744-acfe-83ee05ec01e2"},
+                                    {"slot":7,"value":1}
+                                ]},
+                                {"slot":30,"value":46335}
+                            ]},
+                            {"slot":7,"arg":"5","type":"wuapi.Update","calls":[
+                                {"slot":34,"value":""},
+                                {"slot":11,"type":"wuapi.CategoryCollection","calls":[
+                                    {"slot":9,"value":1},
+                                    {"slot":7,"arg":"0","type":"wuapi.Category","calls":[
+                                        {"slot":7,"value":"Security Updates"},
+                                        {"slot":12,"value":-1}
+                                    ]}
+                                ]},
+                                {"slot":7,"value":"2026-12 .NET Framework Security Update (KB5137282)"},
+                                {"slot":48,"value":1},
+                                {"slot":19,"type":"wuapi.UpdateIdentity","calls":[
+                                    {"slot":8,"value":"666574af-9e91-4393-8758-839dba9aef9e"},
+                                    {"slot":7,"value":1}
+                                ]},
+                                {"slot":30,"value":46364}
+                            ]}
+                        ]}
+                    ]}
+                ]}
+            ]},
+            {"class":"{BFE18E9C-6D87-4450-B37C-E02F0B373803}","type":"wuapi.AutomaticUpdates","calls":[
+                {"slot":14,"type":"wuapi.AutomaticUpdatesResults","calls":[
+                    {"slot":7,"value":46387.56350694445},
+                    {"slot":8,"value":46384.612662037034}
+                ]}
+            ]}
+        ]
+    }
+}
