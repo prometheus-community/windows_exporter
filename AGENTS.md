@@ -83,27 +83,32 @@ that implements a documented remote protocol, so the protocol specification
 applies to the local call too: its error codes, size limits, and enumeration
 and resume rules. The Win32 API documentation defines how returned memory is
 freed; some specifications, e.g. `MS-DHCPM`, add which nested buffers the
-server allocates. Each specification is a
-PDF at
+server allocates. Each Windows specification
+is a PDF at
 `https://winprotocoldocs-bhdugrdyduf5h2e4.b02.azurefd.net/<NAME>/%5b<NAME>%5d.pdf`,
 for example
 [`MS-UAMG`](https://winprotocoldocs-bhdugrdyduf5h2e4.b02.azurefd.net/MS-UAMG/%5bMS-UAMG%5d.pdf).
 `pdftotext -layout` turns one into searchable text.
 
+Microsoft lists the Windows specifications under
+[technical documents](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-winprotlp/e36c976a-6263-42a8-b119-7a3cc41ddd2a),
+[reference documents](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-winprotlp/1593dc07-6116-4e9e-8aeb-85c7438fab0a) and
+[overview documents](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-winprotlp/4a1806f9-2979-491d-af3c-f82ed0a4c1ba),
+and recent changes under
+[What's New](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-winprotlp/e168a474-7de2-421c-b460-91adf87692a3).
+
+The `AGENTS.md` of each collector lists its own specifications.
+[`internal/AGENTS.md`](internal/AGENTS.md) names the collectors that have none.
+These apply to shared packages or to many collectors:
+
 | Specification | Used by |
 |---|---|
-| `MS-TSCH` Task Scheduler | `scheduled_task` |
-| `MS-SCMR` Service Control Manager | `service` |
-| `MS-UAMG` Windows Update Agent | `update` |
-| `MS-DHCPM` DHCP Server Management | `dhcp` (`internal/headers/dhcpsapi`) |
-| `MS-CMRP` Failover Cluster Management | `mscluster` (`internal/headers/clusapi`) |
-| `MS-W32T` W32Time | `time` (W32Time configuration and status behind its counters) |
-| `MS-TSTS` Terminal Services | `terminal_services` |
-| `MS-RPRN` Print System | `printer` |
-| `MS-LSAT` LSA name translation | `process` owner lookup |
-| `MS-DNSP` DNS Server Management | `dns` (`MicrosoftDNS_Statistic`) |
 | `MS-WMI` WMI | `internal/mi` (WBEM HRESULTs in MI error details) |
+| `MS-PCQ` Performance Counter Query | `internal/pdh` (counter sets and counter types, not the behavior of local PDH calls) |
+| `MS-OAUT` OLE Automation, `MS-DCOM` DCOM | `internal/ole` (`scheduled_task`, `update`) |
+| `MS-RRP` Remote Registry | `registry` and the collectors that read registry values |
 | `MS-ERREF`, `MS-DTYP` | Win32, HRESULT and NTSTATUS codes; common data types |
+| `MS-LCID` Language Code Identifiers | `internal/pdh` (localized counter names), `update` |
 
 The specifications describe the server's documented behavior. Windows may
 differ, which the "product behavior" notes at the end of each document list,

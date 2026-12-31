@@ -52,6 +52,17 @@ Communication Counters`) are multi-instance and had no instances on the
 one-node farm. Their counters are `AverageTimer32` averages with
 `NumberOfItems64` failure counts.
 
+## Protocol specifications
+
+Behind the counters, matched by counter name (background only, the collector
+does not use these protocols itself):
+
+- [`MS-OAPX`](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-oapx) OAuth 2.0 extensions: OAuth requests.
+- [`MS-OAPXBC`](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-oapxbc) OAuth 2.0 broker clients: logon certificate requests.
+- [`MS-OIDCE`](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-oidce) OpenID Connect extensions: client authentication methods.
+- [`MS-MWBF`](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-mwbf) Federated Sign-On: passive requests.
+- [`MS-PKAP`](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-pkap) Public Key Authentication: device authentication.
+
 ## Counter reference
 
 Recorded on Windows Server 2025 (build 26100). `Raw` and `Base` are the first and second

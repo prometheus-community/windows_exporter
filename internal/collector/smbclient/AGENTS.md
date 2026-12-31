@@ -32,6 +32,14 @@ host has connected to. These notes were recorded on a Windows Server 2025
   `testdata/server2025.json` was recorded that way against a share of a second
   server.
 
+## Protocol specifications
+
+Behind the counters, matched by counter name (background only, the collector
+does not use these protocols itself):
+
+- [`MS-SMB2`](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-smb2) SMB 2 and 3: requests and credit stalls.
+- [`MS-SMBD`](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-smbd) SMB Direct: the SMB Direct counters.
+
 ## Counter reference
 
 Recorded on Windows Server 2025 (build 26100). `Raw` and `Base` are the first and second

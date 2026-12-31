@@ -31,6 +31,14 @@ Server 2025 enterprise root CA so that changes can be checked without one.
   CA database, so do not request certificates on a shared machine just to get
   non-zero values.
 
+## Protocol specifications
+
+Behind the counters, matched by counter name (background only, the collector
+does not use these protocols itself):
+
+- [`MS-WCCE`](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-wcce) Certificate Enrollment: requests, challenge responses, certificate timestamps.
+- [`MS-ICPR`](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-icpr) ICertPassage: requests over the older RPC interface.
+
 ## Counter reference
 
 Recorded on Windows Server 2025 (build 26100). `Raw` and `Base` are the first and second

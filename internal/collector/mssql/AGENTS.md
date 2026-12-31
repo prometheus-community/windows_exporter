@@ -105,6 +105,13 @@ Edition (`PatchLevel` 16.0.1000.6), named instance `NONDEFAULT`.
   times. The counters had reset in between (`Page lookups/sec` fell from
   92847 to 11432), so raw values differ.
 
+## Protocol specifications
+
+Behind the counters, matched by counter name (background only, the collector
+does not use these protocols itself):
+
+- [`MS-TDS`](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-tds) Tabular Data Stream: batch requests and logins.
+
 ## Counter reference
 
 Recorded on Windows Server 2025 (build 26100). `Raw` and `Base` are the first and second

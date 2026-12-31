@@ -38,6 +38,12 @@ secondary server, so zone transfer counters stayed 0.
 - `collectPerfData` publishes one sample; test value mapping with it through
   a registry (see `dns_internal_test.go`).
 
+## Protocol specifications
+
+Behind the calls:
+
+- [`MS-DNSP`](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-dnsp) DNS Server Management: the server statistics behind `MicrosoftDNS_Statistic`.
+
 ## Counter reference
 
 Recorded on Windows Server 2025 (build 26100). `Raw` and `Base` are the first and second

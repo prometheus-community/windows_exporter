@@ -93,3 +93,9 @@
   factor; check units against a live cluster (`Get-Cluster | Format-List *`).
   The WMI help texts are not reliable: `QuarantineDuration` is seconds
   (default 7200), not milliseconds.
+
+## Protocol specifications
+
+Behind the calls:
+
+- [`MS-CMRP`](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-cmrp) Failover Cluster Management: the calls in `internal/headers/clusapi`.

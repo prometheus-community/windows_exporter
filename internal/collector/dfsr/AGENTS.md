@@ -33,6 +33,14 @@ provision DFSR. These notes were recorded on a single Windows Server 2025 DC.
   five small files were replicated through SYSVOL, so it has a connection
   instance and non-zero folder and connection counters.
 
+## Protocol specifications
+
+Behind the counters, matched by counter name (background only, the collector
+does not use these protocols itself):
+
+- [`MS-FRS2`](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-frs2) DFS Replication: staging and updates.
+- [`MS-RDC`](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-rdc) Remote Differential Compression: the `RDC` counters.
+
 ## Counter reference
 
 Recorded on Windows Server 2025 (build 26100). `Raw` and `Base` are the first and second

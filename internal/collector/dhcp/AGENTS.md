@@ -77,6 +77,17 @@ it again, authorize two DHCP servers in the same domain and create on the first:
 - `lab-failover-hs`, `10.250.2.0/24`, range `.10` to `.200`, in a hot standby
   relationship with this server active and 10 percent reserved for the partner.
 
+## Protocol specifications
+
+Behind the calls:
+
+- [`MS-DHCPM`](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-dhcpm) DHCP Server Management: the calls in `internal/headers/dhcpsapi`.
+
+Behind the counters, matched by counter name (background only, the collector
+does not use these protocols itself):
+
+- [`MS-DHCPF`](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-dhcpf) DHCP Failover: binding updates and failover states.
+
 ## Counter reference
 
 Recorded on Windows Server 2025 (build 26100). `Raw` and `Base` are the first and second

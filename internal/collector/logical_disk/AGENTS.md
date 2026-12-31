@@ -44,6 +44,12 @@ multi-instance. These notes were recorded on a Windows Server 2025
 - `Free Megabytes` is a gauge. The collector code notes that Windows caches
   it; the volume is queried directly when possible.
 
+## Protocol specifications
+
+Behind the calls:
+
+- [`MS-FSCC`](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-fscc) File System Control Codes: volume information.
+
 ## Counter reference
 
 Recorded on Windows Server 2025 (build 26100). `Raw` and `Base` are the first and second

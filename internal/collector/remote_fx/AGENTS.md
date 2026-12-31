@@ -36,6 +36,18 @@ with one active RDP session over TCP.
 - `RemoteFX Root GPU Management` exists but has no instances without GPU
   partitioning; the collector does not read it.
 
+## Protocol specifications
+
+Behind the counters, matched by counter name (background only, the collector
+does not use these protocols itself):
+
+- [`MS-RDPBCGR`](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-rdpbcgr) RDP basic connectivity: network counters.
+- [`MS-RDPEMT`](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-rdpemt) RDP multitransport: network counters.
+- [`MS-RDPEUDP`](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-rdpeudp) RDP over UDP: UDP round-trip time, loss and FEC.
+- [`MS-RDPEUDP2`](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-rdpeudp2) RDP over UDP version 2: UDP round-trip time and loss.
+- [`MS-RDPEGFX`](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-rdpegfx) RDP graphics pipeline: graphics counters.
+- [`MS-RDPRFX`](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-rdprfx) RemoteFX codec: graphics counters.
+
 ## Counter reference
 
 Recorded on Windows Server 2025 (build 26100). `Raw` and `Base` are the first and second

@@ -120,6 +120,12 @@ WinRM with a read-only diagnostic that printed the buffer.
   `ulSpikeWatchPeriod` and `ulSpecialPollInterval` are seconds.
 - `ClockHoldoverPeriod` is not part of the structure.
 
+## Protocol specifications
+
+Behind the calls:
+
+- [`MS-W32T`](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-w32t) W32Time: the configuration and status calls in `internal/headers/w32time`.
+
 ## Counter reference
 
 Recorded on Windows Server 2025 (build 26100). `Raw` and `Base` are the first and second

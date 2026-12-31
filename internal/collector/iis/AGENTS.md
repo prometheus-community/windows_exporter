@@ -89,6 +89,14 @@ notes were recorded on Windows Server 2025 (build 26100) with only
   duplicates in these objects. If pdh logs dropped duplicates for an IIS
   object, declare the field.
 
+## Protocol specifications
+
+Behind the counters, matched by counter name (background only, the collector
+does not use these protocols itself):
+
+- [`MS-WDV`](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-wdv) WebDAV client extensions: `PROPFIND`, `LOCK` and similar requests; RFC 4918 defines the methods.
+- [`MS-WDVSE`](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-wdvse) WebDAV server extensions: the same requests, as IIS handles them.
+
 ## Counter reference
 
 Recorded on Windows Server 2025 (build 26100). `Raw` and `Base` are the first and second

@@ -49,3 +49,9 @@
   enumeration. The first publishes the state without the configuration
   (`TestCollectorPublishesServiceWithDeniedConfig`); the second skips the
   service with a debug log.
+
+## Protocol specifications
+
+Behind the calls:
+
+- [`MS-SCMR`](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-scmr) Service Control Manager: service enumeration, state and configuration.
