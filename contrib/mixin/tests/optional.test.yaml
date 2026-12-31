@@ -279,16 +279,41 @@ tests:
       - alertname: WindowsScheduledTaskFailed
         eval_time: 60m
         exp_alerts:
-          - exp_labels: {job: windows-custom, instance: 'host:9182', cluster: test, task: /Backup, status: unknown, severity: warning}
+          - exp_labels: {job: windows-custom, instance: 'host:9182', cluster: test, task: /Backup, severity: warning}
             exp_annotations:
               runbook_url: https://runbooks.example.com/windows/windowsscheduledtaskfailed/
               summary: Windows scheduled task did not succeed
-              description: 'The last run of task /Backup on host:9182 ended with result unknown, and the task has not succeeded in the hour since.'
-          - exp_labels: {job: windows-custom, instance: 'host:9182', cluster: test, task: /Cleanup, status: terminated, severity: warning}
+              description: 'The last run of task /Backup on host:9182 failed or was terminated, and the task has not succeeded for an hour.'
+          - exp_labels: {job: windows-custom, instance: 'host:9182', cluster: test, task: /Cleanup, severity: warning}
             exp_annotations:
               runbook_url: https://runbooks.example.com/windows/windowsscheduledtaskfailed/
               summary: Windows scheduled task did not succeed
-              description: 'The last run of task /Cleanup on host:9182 ended with result terminated, and the task has not succeeded in the hour since.'
+              description: 'The last run of task /Cleanup on host:9182 failed or was terminated, and the task has not succeeded for an hour.'
+
+  - name: A scheduled task that keeps failing with changing results fires after an hour
+    interval: 1m
+    input_series:
+      - series: 'windows_scheduled_task_last_result_status{job="windows-custom", instance="host:9182", cluster="test", task="/Changing", status="unknown"}'
+        values: '1+0x29 0+0x29 1+0x29 0+0x29'
+      - series: 'windows_scheduled_task_last_result_status{job="windows-custom", instance="host:9182", cluster="test", task="/Changing", status="terminated"}'
+        values: '0+0x29 1+0x29 0+0x59'
+      - series: 'windows_scheduled_task_state{job="windows-custom", instance="host:9182", cluster="test", task="/Changing", state="disabled"}'
+        values: '0+0x119'
+      - series: 'windows_scheduled_task_last_result_status{job="windows-custom", instance="host:9182", cluster="test", task="/Disabled", status="unknown"}'
+        values: '1+0x119'
+      - series: 'windows_scheduled_task_state{job="windows-custom", instance="host:9182", cluster="test", task="/Disabled", state="disabled"}'
+        values: '1+0x119'
+    alert_rule_test:
+      - {alertname: WindowsScheduledTaskFailed, eval_time: 59m, exp_alerts: []}
+      - alertname: WindowsScheduledTaskFailed
+        eval_time: 60m
+        exp_alerts:
+          - exp_labels: {job: windows-custom, instance: 'host:9182', cluster: test, task: /Changing, severity: warning}
+            exp_annotations:
+              runbook_url: https://runbooks.example.com/windows/windowsscheduledtaskfailed/
+              summary: Windows scheduled task did not succeed
+              description: 'The last run of task /Changing on host:9182 failed or was terminated, and the task has not succeeded for an hour.'
+      - {alertname: WindowsScheduledTaskFailed, eval_time: 90m, exp_alerts: []}
 
   - name: Pending updates fire as info after the configured duration and count installations only
     interval: 1m
