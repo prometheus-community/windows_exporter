@@ -6,11 +6,11 @@ in the GitHub UI.
 
 There are two ways to start a release:
 
-- **Merge the release pull request.** This is the preferred way for every final
-  version from `main`. Follow the steps below.
-- **Run the Create tag workflow.** Use it only for
-  [prereleases and release branches](#prereleases-and-release-branches), which
-  have no release pull request.
+- **Merge the release pull request.** This is the preferred way to release a
+  final version from `main`. Follow the steps below.
+- **Run the Create tag workflow.** Use it for
+  [prereleases and release branches](#prereleases-and-release-branches), and for
+  the final version that follows a prerelease.
 
 ## Steps
 
