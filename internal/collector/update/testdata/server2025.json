@@ -1,0 +1,48 @@
+{
+    "osBuild": 26100,
+    "ole": {
+        "objects": [
+            {"class":"{4CB43D7F-7EEE-4906-8698-60DA1C38F2FE}","type":"wuapi.UpdateSession","calls":[
+                {"slot":16,"arg":"1033"},
+                {"slot":8,"arg":"windows_exporter"},
+                {"slot":12,"type":"wuapi.UpdateSearcher","calls":[
+                    {"slot":21,"arg":"0"},
+                    {"slot":22,"value":1},
+                    {"slot":19,"arg":"IsInstalled=0 and IsHidden=0 and DeploymentAction='Installation' or IsInstalled=0 and IsHidden=0 and DeploymentAction='OptionalInstallation'","type":"wuapi.SearchResult","calls":[
+                        {"slot":7,"value":2},
+                        {"slot":9,"type":"wuapi.UpdateCollection","calls":[
+                            {"slot":10,"value":1},
+                            {"slot":7,"arg":"0","type":"wuapi.Update","calls":[
+                                {"slot":34,"value":""},
+                                {"slot":11,"type":"wuapi.CategoryCollection","calls":[
+                                    {"slot":9,"value":2},
+                                    {"slot":7,"arg":"0","type":"wuapi.Category","calls":[
+                                        {"slot":7,"value":"Definition Updates"},
+                                        {"slot":12,"value":-1}
+                                    ]},
+                                    {"slot":7,"arg":"1","type":"wuapi.Category","calls":[
+                                        {"slot":7,"value":"Microsoft Defender Antivirus"},
+                                        {"slot":12,"value":-1}
+                                    ]}
+                                ]},
+                                {"slot":7,"value":"Update for Microsoft Defender Antivirus antimalware platform - KB4052623 (Version 4.18.26110.10) - Current Channel (Broad)"},
+                                {"slot":48,"value":1},
+                                {"slot":19,"type":"wuapi.UpdateIdentity","calls":[
+                                    {"slot":8,"value":"e4f5eb5c-650d-416a-ba4b-dcb9d640bcf7"},
+                                    {"slot":7,"value":200}
+                                ]},
+                                {"slot":30,"value":46370}
+                            ]}
+                        ]}
+                    ]}
+                ]}
+            ]},
+            {"class":"{BFE18E9C-6D87-4450-B37C-E02F0B373803}","type":"wuapi.AutomaticUpdates","calls":[
+                {"slot":14,"type":"wuapi.AutomaticUpdatesResults","calls":[
+                    {"slot":7,"value":46370.10717592593},
+                    {"slot":8,"value":-109205}
+                ]}
+            ]}
+        ]
+    }
+}

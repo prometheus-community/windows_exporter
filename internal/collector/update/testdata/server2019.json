@@ -1,0 +1,44 @@
+{
+    "osBuild": 17763,
+    "ole": {
+        "objects": [
+            {"class":"{4CB43D7F-7EEE-4906-8698-60DA1C38F2FE}","type":"wuapi.UpdateSession","calls":[
+                {"slot":16,"arg":"1033"},
+                {"slot":8,"arg":"windows_exporter"},
+                {"slot":12,"type":"wuapi.UpdateSearcher","calls":[
+                    {"slot":21,"arg":"0"},
+                    {"slot":22,"value":9},
+                    {"slot":19,"arg":"IsInstalled=0 and IsHidden=0 and DeploymentAction='Installation' or IsInstalled=0 and IsHidden=0 and DeploymentAction='OptionalInstallation'","type":"wuapi.SearchResult","calls":[
+                        {"slot":7,"value":2},
+                        {"slot":9,"type":"wuapi.UpdateCollection","calls":[
+                            {"slot":10,"value":1},
+                            {"slot":7,"arg":"0","type":"wuapi.Update","calls":[
+                                {"slot":34,"value":""},
+                                {"slot":11,"type":"wuapi.CategoryCollection","calls":[
+                                    {"slot":9,"value":1},
+                                    {"slot":7,"arg":"0","type":"wuapi.Category","calls":[
+                                        {"slot":7,"value":"Security Updates"},
+                                        {"slot":12,"value":-1}
+                                    ]}
+                                ]},
+                                {"slot":7,"value":"2026-12 Kumulatives Update für Windows Server 2019 (1809) für x64-basierte Systeme (KB5143582)"},
+                                {"slot":48,"value":1},
+                                {"slot":19,"type":"wuapi.UpdateIdentity","calls":[
+                                    {"slot":8,"value":"4dd018a5-7e44-49b1-a1c9-d57b02df33a3"},
+                                    {"slot":7,"value":1}
+                                ]},
+                                {"slot":30,"value":46366}
+                            ]}
+                        ]}
+                    ]}
+                ]}
+            ]},
+            {"class":"{BFE18E9C-6D87-4450-B37C-E02F0B373803}","type":"wuapi.AutomaticUpdates","calls":[
+                {"slot":14,"type":"wuapi.AutomaticUpdatesResults","calls":[
+                    {"slot":7,"value":46384.60990740741},
+                    {"slot":8,"value":46384.618472222224}
+                ]}
+            ]}
+        ]
+    }
+}

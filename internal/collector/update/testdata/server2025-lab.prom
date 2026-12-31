@@ -1,0 +1,22 @@
+# HELP windows_update_last_installation_success_timestamp_seconds Time of the last successful update installation of Windows Automatic Updates
+# TYPE windows_update_last_installation_success_timestamp_seconds gauge
+windows_update_last_installation_success_timestamp_seconds 1.798468934e+09
+# HELP windows_update_last_search_success_timestamp_seconds Time of the last successful update search of Windows Automatic Updates. Searches of the update collector do not change it.
+# TYPE windows_update_last_search_success_timestamp_seconds gauge
+windows_update_last_search_success_timestamp_seconds 1.798723887e+09
+# HELP windows_update_pending_info Expose information for a single pending update item
+# TYPE windows_update_pending_info gauge
+windows_update_pending_info{category="Definition Updates",deployment_action="installation",id="a32ca1d0-ddd4-486b-b708-d941db4f1195",revision="200",severity="",title="Update for Windows Security platform - KB5007651 (Version 10.0.29700.1004) - Current Channel (Broad)"} 1
+windows_update_pending_info{category="Definition Updates",deployment_action="installation",id="c6e4be26-fed2-40a4-9cbf-abb93593318f",revision="201",severity="",title="Security Intelligence Update for Microsoft Defender Antivirus - KB2267602 (Version 1.469.53.0) - Current Channel (Broad)"} 1
+windows_update_pending_info{category="EU Browser Choice Update-For Europe Only",deployment_action="installation",id="55a39e14-fef1-4c60-83b3-b717938b74f0",revision="200",severity="",title="Windows Malicious Software Removal Tool x64 - v5.148 (KB890830)"} 1
+windows_update_pending_info{category="Security Updates",deployment_action="installation",id="666574af-9e91-4393-8758-839dba9aef9e",revision="1",severity="",title="2026-12 .NET Framework Security Update (KB5137282)"} 1
+windows_update_pending_info{category="Security Updates",deployment_action="installation",id="c802a52d-8518-45c9-a0e7-1bc968ad4643",revision="1",severity="",title="2026-09 Security Update (KB5122871) (26100.33438)"} 1
+windows_update_pending_info{category="Updates",deployment_action="installation",id="2de349cd-24eb-4744-acfe-83ee05ec01e2",revision="1",severity="",title="Windows Subsystem for Linux 3.0.5.0 (x64)"} 1
+# HELP windows_update_pending_published_timestamp Expose last published timestamp for a single pending update item
+# TYPE windows_update_pending_published_timestamp gauge
+windows_update_pending_published_timestamp{id="2de349cd-24eb-4744-acfe-83ee05ec01e2",revision="1"} 1.7941824e+09
+windows_update_pending_published_timestamp{id="55a39e14-fef1-4c60-83b3-b717938b74f0",revision="200"} 1.796688e+09
+windows_update_pending_published_timestamp{id="666574af-9e91-4393-8758-839dba9aef9e",revision="1"} 1.796688e+09
+windows_update_pending_published_timestamp{id="a32ca1d0-ddd4-486b-b708-d941db4f1195",revision="200"} 1.7968608e+09
+windows_update_pending_published_timestamp{id="c6e4be26-fed2-40a4-9cbf-abb93593318f",revision="201"} 1.7986752e+09
+windows_update_pending_published_timestamp{id="c802a52d-8518-45c9-a0e7-1bc968ad4643",revision="1"} 1.7888256e+09

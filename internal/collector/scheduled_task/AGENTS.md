@@ -46,6 +46,33 @@ which an unprivileged user can read.
   every scrape during a software install or update look partial. Never skip
   errors of the root folder, which always exists.
 
+## Recording the fixture
+
+`TestCollectorFixture` needs these tasks. Create them as administrator, record
+within ten minutes, while `running` still runs, and remove the tasks and the
+`\lab` folders afterwards:
+
+```powershell
+$run = { param($path, $name, $command)
+    $action = New-ScheduledTaskAction -Execute cmd.exe -Argument "/c $command"
+    $principal = New-ScheduledTaskPrincipal -UserId SYSTEM
+    Register-ScheduledTask -TaskPath $path -TaskName $name -Action $action -Principal $principal -Force
+}
+& $run '\lab\' succeeded 'exit 0'
+& $run '\lab\' failed 'exit 1'
+& $run '\lab\' running 'ping -n 600 127.0.0.1'
+& $run '\lab\' never 'exit 0'
+& $run '\lab\' disabled 'exit 0'
+& $run '\lab\sub\' nested 'exit 0'
+& $run '\lab\excluded\' hidden 'exit 0'
+Disable-ScheduledTask -TaskPath '\lab\' -TaskName disabled
+'succeeded', 'failed', 'running' | ForEach-Object { Start-ScheduledTask -TaskPath '\lab\' -TaskName $_ }
+Start-Sleep -Seconds 5
+```
+
+The recording holds only the paths below `\lab`. All other tasks and folders of
+the host are recorded as `\hidden`, which the filters of the test exclude.
+
 ## Measured costs and rejected approaches
 
 Measured in October 2026 on a Windows 11 24H2 desktop (taskschd.dll

@@ -35,6 +35,7 @@
 //   - mi: WMI queries through mi.Session.Query, see the package mitest.
 //   - api: functions of internal/headers that use apihook.Call, see the
 //     package apitest.
+//   - ole: COM interfaces of internal/ole, see the package oletest.
 //
 // Run changes the data sources for the whole test binary, so a test that
 // calls it cannot call t.Parallel.
@@ -58,6 +59,8 @@ import (
 	"github.com/prometheus-community/windows_exporter/internal/headers/apihook/apitest"
 	"github.com/prometheus-community/windows_exporter/internal/mi"
 	"github.com/prometheus-community/windows_exporter/internal/mi/mitest"
+	"github.com/prometheus-community/windows_exporter/internal/ole"
+	"github.com/prometheus-community/windows_exporter/internal/ole/oletest"
 	"github.com/prometheus-community/windows_exporter/internal/osversion"
 	"github.com/prometheus-community/windows_exporter/internal/pdh"
 	"github.com/prometheus-community/windows_exporter/internal/pdh/pdhtest"
@@ -152,11 +155,13 @@ type file struct {
 	PDH json.RawMessage `json:"pdh,omitempty"`
 	MI  json.RawMessage `json:"mi,omitempty"`
 	API json.RawMessage `json:"api,omitempty"`
+	OLE json.RawMessage `json:"ole,omitempty"`
 }
 
 type options struct {
 	pdh []pdhtest.RecorderOption
 	api []apitest.RecorderOption
+	ole []oletest.RecorderOption
 }
 
 // Option configures the recording of a fixture.
@@ -174,6 +179,14 @@ func PDH(opts ...pdhtest.RecorderOption) Option {
 func API(opts ...apitest.RecorderOption) Option {
 	return func(o *options) {
 		o.api = append(o.api, opts...)
+	}
+}
+
+// OLE passes options to the recorder of COM calls, e.g.
+// [oletest.ReplaceStrings].
+func OLE(opts ...oletest.RecorderOption) Option {
+	return func(o *options) {
+		o.ole = append(o.ole, opts...)
 	}
 }
 
@@ -332,6 +345,14 @@ func replay(tb testing.TB, path string) {
 		}
 	}
 
+	oleData := &oletest.Data{}
+
+	if f.OLE != nil {
+		if oleData, err = oletest.Parse(f.OLE); err != nil {
+			tb.Fatalf("fixture %s: %v", path, err)
+		}
+	}
+
 	restoreBuild := func() {}
 	if f.OSBuild != 0 {
 		restoreBuild = osversion.ReplaceBuild(f.OSBuild)
@@ -341,10 +362,13 @@ func replay(tb testing.TB, path string) {
 	restoreMI := mi.SetQueryHook(mitest.NewReplay(miData))
 	apiReplay := apitest.NewReplay(apiData)
 	restoreAPI := apihook.Set(apiReplay)
+	oleReplay := oletest.NewReplay(oleData)
+	restoreOLE := ole.SetHook(oleReplay)
 
 	replaying.Add(1)
 	tb.Cleanup(func() {
 		replaying.Add(-1)
+		restoreOLE()
 		restoreAPI()
 		restoreMI()
 		restorePDH()
@@ -352,6 +376,10 @@ func replay(tb testing.TB, path string) {
 
 		if unused := apiReplay.Unused(); len(unused) > 0 && !tb.Failed() {
 			tb.Errorf("fixture %s: recorded functions were not called, maybe one lost its hook: %v", path, unused)
+		}
+
+		if err := oleReplay.Err(); err != nil {
+			tb.Errorf("fixture %s: %v", path, err)
 		}
 	})
 }
@@ -374,6 +402,9 @@ func record(tb testing.TB, path string, opts []Option) {
 	apiRecorder := apitest.NewRecorder(o.api...)
 	restoreAPI := apihook.Set(apiRecorder)
 
+	oleRecorder := oletest.NewRecorder(o.ole...)
+	restoreOLE := ole.SetHook(oleRecorder)
+
 	recording.Add(1)
 
 	pending.mu.Lock()
@@ -384,6 +415,7 @@ func record(tb testing.TB, path string, opts []Option) {
 	// closed before the recording is written.
 	tb.Cleanup(func() {
 		recording.Add(-1)
+		restoreOLE()
 		restoreAPI()
 		restoreMI()
 		restorePDH()
@@ -419,7 +451,14 @@ func record(tb testing.TB, path string, opts []Option) {
 			return
 		}
 
-		if err := write(path, pdhRecorder.Data(), miData, apiData); err != nil {
+		oleData, err := oleRecorder.Data()
+		if err != nil {
+			tb.Errorf("failed to record OLE data: %v", err)
+
+			return
+		}
+
+		if err := write(path, pdhRecorder.Data(), miData, apiData, oleData); err != nil {
 			tb.Error(err)
 
 			return
@@ -445,7 +484,7 @@ func writeFile(path string, b []byte) error {
 	return nil
 }
 
-func write(path string, pdhData *pdhtest.Data, miData *mitest.Data, apiData *apitest.Data) error {
+func write(path string, pdhData *pdhtest.Data, miData *mitest.Data, apiData *apitest.Data, oleData *oletest.Data) error {
 	var buf bytes.Buffer
 
 	separator := "{"
@@ -475,6 +514,14 @@ func write(path string, pdhData *pdhtest.Data, miData *mitest.Data, apiData *api
 		section("api")
 
 		if err := apiData.AppendJSON(&buf, "    "); err != nil {
+			return err
+		}
+	}
+
+	if len(oleData.Objects) > 0 {
+		section("ole")
+
+		if err := oleData.AppendJSON(&buf, "    "); err != nil {
 			return err
 		}
 	}

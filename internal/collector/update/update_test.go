@@ -12,6 +12,7 @@ import (
 
 	"github.com/alecthomas/kingpin/v2"
 	"github.com/prometheus-community/windows_exporter/internal/collector/update"
+	"github.com/prometheus-community/windows_exporter/internal/testfixture"
 	"github.com/prometheus-community/windows_exporter/internal/utils/testutils"
 	"github.com/stretchr/testify/require"
 )
@@ -22,6 +23,27 @@ func BenchmarkCollector(b *testing.B) {
 
 func TestCollector(t *testing.T) {
 	testutils.TestCollector(t, update.New, nil)
+}
+
+// TestCollectorFixture checks the metrics of data recorded on a real host.
+// To record it again, set WINDOWS_EXPORTER_UPDATE_FIXTURES=1 and run this
+// test on a host with pending updates. The search is offline, so let Windows
+// Update search for updates before.
+func TestCollectorFixture(t *testing.T) {
+	testfixture.Run(t, "testdata", func(t *testing.T) {
+		t.Helper()
+
+		families := testutils.TestCollector(t, update.New, nil)
+		require.Contains(t, families, "windows_update_pending_info", "the host has no pending updates")
+
+		// These two depend on the time of the test, not on the recording.
+		for _, name := range []string{"windows_update_scrape_query_duration_seconds", "windows_update_scrape_timestamp_seconds"} {
+			require.Contains(t, families, name)
+			delete(families, name)
+		}
+
+		testutils.RequireGolden(t, families)
+	})
 }
 
 // TestScrapeIntervalMustBePositive checks that an invalid interval stops the
