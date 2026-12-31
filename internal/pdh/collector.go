@@ -417,6 +417,13 @@ func newCollector[T any](logger *slog.Logger, query *Query, resultType CounterTy
 
 		counter := &collector.counters[i]
 
+		// PdhGetFormattedCounterArray returns one value per instance, so the second value would be 0.
+		if secondValue && resultType == CounterTypeFormatted {
+			errs = append(errs, fmt.Errorf("counter %s: formatted values have no second value", counterName))
+
+			continue
+		}
+
 		if secondValue {
 			counter.FieldIndexSecondValue = f.index
 		} else {
