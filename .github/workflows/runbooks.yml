@@ -33,7 +33,7 @@ concurrency:
 
 env:
   # renovate: github=gohugoio/hugo
-  HUGO_VERSION: '0.173.2'
+  HUGO_VERSION: '0.174.0'
 
 jobs:
   build:
@@ -61,7 +61,7 @@ jobs:
           go-version-file: go.mod
 
       - name: Install and cache pinned mixin tools
-        uses: jdx/mise-action@52c224d3fd1306f28093070a2459b5ad26d3fcf7 # v5.8.0
+        uses: jdx/mise-action@186c1e6956aee58542de6e7351b962c1cfdb5f59 # v5.9.0
         with:
           working_directory: contrib/mixin
 
