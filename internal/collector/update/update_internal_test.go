@@ -372,6 +372,7 @@ func fakeUpdateSearch(countError bool, resultCode wuapi.OperationResultCode) (*w
 
 		return 0
 	})
+
 	var kbMethods [11]uintptr
 
 	kbMethods[2] = release

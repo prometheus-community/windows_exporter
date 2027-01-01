@@ -506,6 +506,7 @@ func (c *Collector) fetchUpdates(logger *slog.Logger, searcher *wuapi.UpdateSear
 				update.revision,
 			))
 		}
+
 		for _, kb := range update.kbIDs {
 			metricsBuf = append(metricsBuf, prometheus.MustNewConstMetric(
 				c.pendingKBInfo,
@@ -592,6 +593,7 @@ func (c *Collector) getUpdateStatus(item *wuapi.Update) (windowsUpdate, error) {
 
 		lastPublishedDate = time.Time{}
 	}
+
 	kbIDs, err := getKBArticleIDs(item)
 	if err != nil {
 		c.logger.Debug("failed to get KBArticleIDs",
@@ -599,6 +601,7 @@ func (c *Collector) getUpdateStatus(item *wuapi.Update) (windowsUpdate, error) {
 			slog.Any("err", err),
 		)
 	}
+
 	return windowsUpdate{
 		identity:         updateID,
 		revision:         strconv.FormatInt(int64(revision), 10),
@@ -619,6 +622,7 @@ func getKBArticleIDs(item *wuapi.Update) ([]string, error) {
 	defer collection.Release()
 
 	var ids []string
+
 	seen := make(map[string]struct{})
 
 	for raw, err := range collection.All() {
