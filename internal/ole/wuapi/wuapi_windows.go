@@ -36,6 +36,7 @@ const (
 	updateIdentity                = 19
 	updateDeploymentTime          = 30
 	updateSeverity                = 34
+	updateKBArticleIDs            = 46
 	updateDeploymentAction        = 48
 	identityRevision              = 7
 	identityUpdateID              = 8
@@ -43,6 +44,8 @@ const (
 	categoryCollectionCount       = 9
 	categoryName                  = 7
 	categoryOrder                 = 12
+	stringCollectionItem          = 7
+	stringCollectionCount         = 10
 )
 
 type (
@@ -184,6 +187,10 @@ func (u *Update) Identity() (*UpdateIdentity, error) {
 	return u.GetObject[UpdateIdentity](updateIdentity)
 }
 
+func (u *Update) KBArticleIDs() (*StringCollection, error) {
+	return u.GetObject[StringCollection](updateKBArticleIDs)
+}
+
 func (u *Update) LastDeploymentChangeTime() (ole.DATE, error) {
 	return u.Get[ole.DATE](updateDeploymentTime)
 }
@@ -243,4 +250,19 @@ func (c *CategoryCollection) item(index int32) (*Category, error) {
 // The collection itself remains owned by the caller and must be released.
 func (c *CategoryCollection) All() iter.Seq2[*Category, error] {
 	return ole.BorrowedItems(c.count, c.item, func(item *Category) { item.Release() })
+}
+
+// StringCollection uses IStringCollection's native layout.
+type StringCollection struct{ ole.Object }
+
+func (c *StringCollection) count() (int32, error) {
+	return c.Get[int32](stringCollectionCount)
+}
+
+func (c *StringCollection) item(index int32) (string, error) {
+	return c.StringArg(stringCollectionItem, uintptr(index))
+}
+
+func (c *StringCollection) All() iter.Seq2[string, error] {
+	return ole.BorrowedItems(c.count, c.item, func(string) {})
 }

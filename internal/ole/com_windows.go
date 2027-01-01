@@ -565,3 +565,18 @@ func NewInt32Variant(value int32) *Variant {
 
 	return v
 }
+
+// StringArg calls a BSTR getter with one input argument, copies its value,
+// and frees the native string.
+//
+//go:uintptrescapes
+func (o *Object) StringArg(slot, arg uintptr) (string, error) {
+	value, err := o.GetArg[bstr](slot, arg)
+	defer value.free()
+
+	if err != nil {
+		return "", err
+	}
+
+	return value.string(), nil
+}

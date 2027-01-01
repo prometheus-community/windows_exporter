@@ -14,6 +14,7 @@ import (
 	"math"
 	"runtime"
 	"strconv"
+	"strings"
 	"sync"
 	"time"
 
@@ -73,6 +74,7 @@ type Collector struct {
 	lastScrapeMetric           *prometheus.Desc
 	lastSearchSuccess          *prometheus.Desc
 	lastInstallationSuccess    *prometheus.Desc
+	pendingKBInfo              *prometheus.Desc
 }
 
 func New(config *Config) *Collector {
@@ -204,7 +206,19 @@ func (c *Collector) Build(logger *slog.Logger, _ *mi.Session) error {
 		nil,
 		nil,
 	)
+	c.lastInstallationSuccess = prometheus.NewDesc(
+		prometheus.BuildFQName(types.Namespace, Name, "last_installation_success_timestamp_seconds"),
+		"Time of the last successful update installation of Windows Automatic Updates",
+		nil,
+		nil,
+	)
 
+	c.pendingKBInfo = prometheus.NewDesc(
+		prometheus.BuildFQName(types.Namespace, Name, "pending_kb_info"),
+		"KB article associated with a pending update",
+		[]string{"id", "revision", "kb"},
+		nil,
+	)
 	ctx, cancel := context.WithCancel(context.Background())
 
 	// scheduleUpdateStatus sends exactly one value to initErrCh, nil after a successful initialization.
@@ -492,6 +506,17 @@ func (c *Collector) fetchUpdates(logger *slog.Logger, searcher *wuapi.UpdateSear
 				update.revision,
 			))
 		}
+
+		for _, kb := range update.kbIDs {
+			metricsBuf = append(metricsBuf, prometheus.MustNewConstMetric(
+				c.pendingKBInfo,
+				prometheus.GaugeValue,
+				1,
+				update.identity,
+				update.revision,
+				kb,
+			))
+		}
 	}
 
 	metricsBuf = append(metricsBuf, prometheus.MustNewConstMetric(
@@ -511,6 +536,7 @@ type windowsUpdate struct {
 	title            string
 	deploymentAction string
 	lastPublished    time.Time
+	kbIDs            []string
 }
 
 // getUpdateStatus retrieves the update status of the given item.
@@ -568,6 +594,14 @@ func (c *Collector) getUpdateStatus(item *wuapi.Update) (windowsUpdate, error) {
 		lastPublishedDate = time.Time{}
 	}
 
+	kbIDs, err := getKBArticleIDs(item)
+	if err != nil {
+		c.logger.Debug("failed to get KBArticleIDs",
+			slog.String("title", title),
+			slog.Any("err", err),
+		)
+	}
+
 	return windowsUpdate{
 		identity:         updateID,
 		revision:         strconv.FormatInt(int64(revision), 10),
@@ -576,7 +610,49 @@ func (c *Collector) getUpdateStatus(item *wuapi.Update) (windowsUpdate, error) {
 		title:            title,
 		deploymentAction: deploymentActionLabel(deploymentAction),
 		lastPublished:    lastPublishedDate,
+		kbIDs:            kbIDs,
 	}, nil
+}
+
+func getKBArticleIDs(item *wuapi.Update) ([]string, error) {
+	collection, err := item.KBArticleIDs()
+	if err != nil {
+		return nil, err
+	}
+	defer collection.Release()
+
+	var ids []string
+
+	seen := make(map[string]struct{})
+
+	for raw, err := range collection.All() {
+		if err != nil {
+			if _, ok := errors.AsType[*ole.CollectionItemError](err); !ok {
+				return nil, fmt.Errorf("enumerate KBArticleIDs: %w", err)
+			}
+
+			continue
+		}
+
+		id := strings.TrimSpace(raw)
+		if len(id) >= 2 && strings.EqualFold(id[:2], "kb") {
+			id = strings.TrimSpace(id[2:])
+		}
+
+		if id == "" {
+			continue
+		}
+
+		id = "KB" + id
+		if _, exists := seen[id]; exists {
+			continue
+		}
+
+		seen[id] = struct{}{}
+		ids = append(ids, id)
+	}
+
+	return ids, nil
 }
 
 // errSearchFailed reports a search that returned no usable result. Search
