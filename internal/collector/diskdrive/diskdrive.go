@@ -143,7 +143,7 @@ var (
 		"Stopping",
 		"Service",
 		"Stressed",
-		"Nonrecover",
+		"NonRecover",
 		"No Contact",
 		"Lost Comm",
 	}
