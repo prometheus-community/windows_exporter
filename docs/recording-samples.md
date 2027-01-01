@@ -25,9 +25,9 @@ A collector can have several recordings, and its test replays all of them.
 You can record a collector that has a `TestCollectorFixture` test in
 `internal/collector/<name>`: `adcs`, `adfs`, `cache`, `container`, `cpu`,
 `dfsr`, `dhcp`, `dns`, `hyperv`, `mscluster`, `msmq`, `nps`, `scheduled_task`,
-`smb`, `smbclient` and `update`. If the collector you run has no such test, open
-an issue that names the collector and the role. A maintainer adds the test, and
-you run it as shown below.
+`smb`, `smbclient`, `storage_spaces` and `update`. If the collector you run has
+no such test, open an issue that names the collector and the role. A maintainer
+adds the test, and you run it as shown below.
 
 Read the comment of the test before you record: some collectors need a certain
 setup or traffic during the recording, e.g. `dhcp`, `hyperv`, `scheduled_task`,

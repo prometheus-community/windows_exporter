@@ -47,10 +47,17 @@ Join on `unique_id` to restrict other pool metrics to concrete pools, as shown i
 |------------------------------------------------------------------|------------------------------------------------------------------------------------------------------------------------|-------|---------------------|
 | `windows_storage_spaces_virtual_disk_info`                       | Virtual disk information (value is always 1)                                                                           | gauge | `virtual_disk`, `unique_id` |
 | `windows_storage_spaces_virtual_disk_health_status`              | Health status of the virtual disk. 0: Healthy, 1: Warning, 2: Unhealthy, 5: Unknown                                    | gauge | `virtual_disk`, `unique_id` |
+| `windows_storage_spaces_virtual_disk_operational_status`         | Operational status codes reported for the virtual disk (one series per status value)                                   | gauge | `virtual_disk`, `unique_id`, `status` |
 | `windows_storage_spaces_virtual_disk_size_bytes`                 | Total size of the virtual disk in bytes                                                                                | gauge | `virtual_disk`, `unique_id` |
 | `windows_storage_spaces_virtual_disk_allocated_size_bytes`       | Allocated size of the virtual disk in bytes (capacity actually provisioned, excludes thin-provisioned unused capacity) | gauge | `virtual_disk`, `unique_id` |
 | `windows_storage_spaces_virtual_disk_footprint_on_pool_bytes`    | Physical storage consumed by the virtual disk on the storage pool in bytes                                             | gauge | `virtual_disk`, `unique_id` |
 | `windows_storage_spaces_virtual_disk_storage_efficiency_ratio`   | Storage efficiency ratio (AllocatedSize / FootprintOnPool), omitted while FootprintOnPool is 0                          | gauge | `virtual_disk`, `unique_id` |
+
+The `status` label of `windows_storage_spaces_virtual_disk_operational_status` holds a value of the `OperationalStatus` property as a number.
+A virtual disk can report several values at once, for example `3` and `53251` while a disk of its pool is missing.
+The states that Microsoft [describes for Storage Spaces](https://learn.microsoft.com/en-us/windows-server/storage/storage-spaces/storage-spaces-states#virtual-disk-states) have these values:
+`2` (OK), `3` (Degraded), `11` (In Service, Windows is repairing the virtual disk), `53250` (Detached), `53251` (Incomplete), `53275` (Suboptimal) and `53284` (No Redundancy).
+A detached virtual disk has the health status `5` (Unknown), so its operational status `53250` is the only sign that it is detached.
 
 ### Example metric
 

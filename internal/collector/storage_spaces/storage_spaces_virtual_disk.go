@@ -8,6 +8,7 @@ package storage_spaces
 
 import (
 	"fmt"
+	"strconv"
 	"time"
 
 	"github.com/prometheus-community/windows_exporter/internal/mi"
@@ -22,6 +23,7 @@ type collectorVirtualDisk struct {
 
 	virtualDiskInfo              *prometheus.Desc
 	virtualDiskHealthStatus      *prometheus.Desc
+	virtualDiskOperationalStatus *prometheus.Desc
 	virtualDiskSize              *prometheus.Desc
 	virtualDiskAllocatedSize     *prometheus.Desc
 	virtualDiskFootprintOnPool   *prometheus.Desc
@@ -36,11 +38,12 @@ type msftVirtualDisk struct {
 	Size            uint64 `mi:"Size"`
 	AllocatedSize   uint64 `mi:"AllocatedSize"`
 	FootprintOnPool uint64 `mi:"FootprintOnPool"`
-	// OperationalStatus []uint16 `mi:"OperationalStatus"`  Not supported my mi query: https://github.com/prometheus-community/windows_exporter/pull/2296#issuecomment-3736584632
+	// OperationalStatus is a uint16 array and requires the mi UINT16A support from #2490.
+	OperationalStatus []uint16 `mi:"OperationalStatus"`
 }
 
 func (c *Collector) buildVirtualDisk() error {
-	wmiSelect := "FriendlyName,UniqueId,HealthStatus,Size,AllocatedSize,FootprintOnPool"
+	wmiSelect := "FriendlyName,UniqueId,HealthStatus,Size,AllocatedSize,FootprintOnPool,OperationalStatus"
 
 	virtualDiskMIQuery, err := mi.NewQuery(fmt.Sprintf("SELECT %s FROM MSFT_VirtualDisk", wmiSelect))
 	if err != nil {
@@ -60,6 +63,13 @@ func (c *Collector) buildVirtualDisk() error {
 		prometheus.BuildFQName(types.Namespace, nameVirtualDisk, "health_status"),
 		"Health status of the virtual disk. 0: Healthy, 1: Warning, 2: Unhealthy, 5: Unknown",
 		[]string{"virtual_disk", "unique_id"},
+		nil,
+	)
+
+	c.virtualDiskOperationalStatus = prometheus.NewDesc(
+		prometheus.BuildFQName(types.Namespace, nameVirtualDisk, "operational_status"),
+		"Operational status codes reported for the virtual disk (one series per status value)",
+		[]string{"virtual_disk", "unique_id", "status"},
 		nil,
 	)
 
@@ -123,6 +133,17 @@ func (c *Collector) collectVirtualDisk(ch chan<- prometheus.Metric, maxScrapeDur
 			vdisk.FriendlyName,
 			vdisk.UniqueId,
 		)
+
+		for _, status := range vdisk.OperationalStatus {
+			ch <- prometheus.MustNewConstMetric(
+				c.virtualDiskOperationalStatus,
+				prometheus.GaugeValue,
+				1.0,
+				vdisk.FriendlyName,
+				vdisk.UniqueId,
+				strconv.Itoa(int(status)),
+			)
+		}
 
 		ch <- prometheus.MustNewConstMetric(
 			c.virtualDiskSize,

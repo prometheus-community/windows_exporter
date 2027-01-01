@@ -1,0 +1,54 @@
+# HELP windows_storage_spaces_pool_allocated_size_bytes Allocated size of the storage pool in bytes
+# TYPE windows_storage_spaces_pool_allocated_size_bytes gauge
+windows_storage_spaces_pool_allocated_size_bytes{pool="GitHubActions",unique_id="{e526f3bd-7d7f-4aee-81aa-3a479bc35292}"} 6.7108864e+09
+windows_storage_spaces_pool_allocated_size_bytes{pool="Primordial",unique_id="{82e1bd04-bdee-11f1-a4bc-806e6f6e6963}"} 2.1439184896e+10
+# HELP windows_storage_spaces_pool_health_status Health status of the storage pool. 0: Healthy, 1: Warning, 2: Unhealthy, 5: Unknown
+# TYPE windows_storage_spaces_pool_health_status gauge
+windows_storage_spaces_pool_health_status{pool="GitHubActions",unique_id="{e526f3bd-7d7f-4aee-81aa-3a479bc35292}"} 1
+windows_storage_spaces_pool_health_status{pool="Primordial",unique_id="{82e1bd04-bdee-11f1-a4bc-806e6f6e6963}"} 0
+# HELP windows_storage_spaces_pool_info Storage pool information (value is always 1). primordial is true for the built-in primordial pool
+# TYPE windows_storage_spaces_pool_info gauge
+windows_storage_spaces_pool_info{pool="GitHubActions",primordial="false",unique_id="{e526f3bd-7d7f-4aee-81aa-3a479bc35292}"} 1
+windows_storage_spaces_pool_info{pool="Primordial",primordial="true",unique_id="{82e1bd04-bdee-11f1-a4bc-806e6f6e6963}"} 1
+# HELP windows_storage_spaces_pool_operational_status Operational status codes reported for the storage pool (one series per status value)
+# TYPE windows_storage_spaces_pool_operational_status gauge
+windows_storage_spaces_pool_operational_status{pool="GitHubActions",status="3",unique_id="{e526f3bd-7d7f-4aee-81aa-3a479bc35292}"} 1
+windows_storage_spaces_pool_operational_status{pool="Primordial",status="2",unique_id="{82e1bd04-bdee-11f1-a4bc-806e6f6e6963}"} 1
+# HELP windows_storage_spaces_pool_size_bytes Total size of the storage pool in bytes
+# TYPE windows_storage_spaces_pool_size_bytes gauge
+windows_storage_spaces_pool_size_bytes{pool="GitHubActions",unique_id="{e526f3bd-7d7f-4aee-81aa-3a479bc35292}"} 3.0548164608e+10
+windows_storage_spaces_pool_size_bytes{pool="Primordial",unique_id="{82e1bd04-bdee-11f1-a4bc-806e6f6e6963}"} 9.0194313216e+10
+# HELP windows_storage_spaces_pool_thin_provisioning_alert_thresholds Thin provisioning alert thresholds configured for the storage pool, in percent (one series per configured threshold)
+# TYPE windows_storage_spaces_pool_thin_provisioning_alert_thresholds gauge
+windows_storage_spaces_pool_thin_provisioning_alert_thresholds{pool="GitHubActions",threshold="70",unique_id="{e526f3bd-7d7f-4aee-81aa-3a479bc35292}"} 1
+windows_storage_spaces_pool_thin_provisioning_alert_thresholds{pool="Primordial",threshold="70",unique_id="{82e1bd04-bdee-11f1-a4bc-806e6f6e6963}"} 1
+# HELP windows_storage_spaces_virtual_disk_allocated_size_bytes Allocated size of the virtual disk in bytes (capacity actually provisioned, excludes thin-provisioned unused capacity)
+# TYPE windows_storage_spaces_virtual_disk_allocated_size_bytes gauge
+windows_storage_spaces_virtual_disk_allocated_size_bytes{unique_id="139CACE34DADB9489B7670EC43F63ECA",virtual_disk="CIMirror"} 1.073741824e+09
+windows_storage_spaces_virtual_disk_allocated_size_bytes{unique_id="9E058BF670099D47BA78B1B61C6FCA85",virtual_disk="CIVirtualDisk"} 3.221225472e+09
+# HELP windows_storage_spaces_virtual_disk_footprint_on_pool_bytes Physical storage consumed by the virtual disk on the storage pool in bytes
+# TYPE windows_storage_spaces_virtual_disk_footprint_on_pool_bytes gauge
+windows_storage_spaces_virtual_disk_footprint_on_pool_bytes{unique_id="139CACE34DADB9489B7670EC43F63ECA",virtual_disk="CIMirror"} 2.68435456e+09
+windows_storage_spaces_virtual_disk_footprint_on_pool_bytes{unique_id="9E058BF670099D47BA78B1B61C6FCA85",virtual_disk="CIVirtualDisk"} 3.221225472e+09
+# HELP windows_storage_spaces_virtual_disk_health_status Health status of the virtual disk. 0: Healthy, 1: Warning, 2: Unhealthy, 5: Unknown
+# TYPE windows_storage_spaces_virtual_disk_health_status gauge
+windows_storage_spaces_virtual_disk_health_status{unique_id="139CACE34DADB9489B7670EC43F63ECA",virtual_disk="CIMirror"} 1
+windows_storage_spaces_virtual_disk_health_status{unique_id="9E058BF670099D47BA78B1B61C6FCA85",virtual_disk="CIVirtualDisk"} 2
+# HELP windows_storage_spaces_virtual_disk_info Virtual disk information (value is always 1)
+# TYPE windows_storage_spaces_virtual_disk_info gauge
+windows_storage_spaces_virtual_disk_info{unique_id="139CACE34DADB9489B7670EC43F63ECA",virtual_disk="CIMirror"} 1
+windows_storage_spaces_virtual_disk_info{unique_id="9E058BF670099D47BA78B1B61C6FCA85",virtual_disk="CIVirtualDisk"} 1
+# HELP windows_storage_spaces_virtual_disk_operational_status Operational status codes reported for the virtual disk (one series per status value)
+# TYPE windows_storage_spaces_virtual_disk_operational_status gauge
+windows_storage_spaces_virtual_disk_operational_status{status="3",unique_id="139CACE34DADB9489B7670EC43F63ECA",virtual_disk="CIMirror"} 1
+windows_storage_spaces_virtual_disk_operational_status{status="3",unique_id="9E058BF670099D47BA78B1B61C6FCA85",virtual_disk="CIVirtualDisk"} 1
+windows_storage_spaces_virtual_disk_operational_status{status="53251",unique_id="139CACE34DADB9489B7670EC43F63ECA",virtual_disk="CIMirror"} 1
+windows_storage_spaces_virtual_disk_operational_status{status="53284",unique_id="9E058BF670099D47BA78B1B61C6FCA85",virtual_disk="CIVirtualDisk"} 1
+# HELP windows_storage_spaces_virtual_disk_size_bytes Total size of the virtual disk in bytes
+# TYPE windows_storage_spaces_virtual_disk_size_bytes gauge
+windows_storage_spaces_virtual_disk_size_bytes{unique_id="139CACE34DADB9489B7670EC43F63ECA",virtual_disk="CIMirror"} 1.073741824e+09
+windows_storage_spaces_virtual_disk_size_bytes{unique_id="9E058BF670099D47BA78B1B61C6FCA85",virtual_disk="CIVirtualDisk"} 3.221225472e+09
+# HELP windows_storage_spaces_virtual_disk_storage_efficiency_ratio Storage efficiency ratio (AllocatedSize / FootprintOnPool), omitted while FootprintOnPool is 0
+# TYPE windows_storage_spaces_virtual_disk_storage_efficiency_ratio gauge
+windows_storage_spaces_virtual_disk_storage_efficiency_ratio{unique_id="139CACE34DADB9489B7670EC43F63ECA",virtual_disk="CIMirror"} 0.4
+windows_storage_spaces_virtual_disk_storage_efficiency_ratio{unique_id="9E058BF670099D47BA78B1B61C6FCA85",virtual_disk="CIVirtualDisk"} 1
